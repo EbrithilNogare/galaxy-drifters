@@ -32,7 +32,7 @@ namespace GD.App.Sim.Tests
         {
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             Assert.That((Wehla.Zone, Wehla.Stations.Single().Race), Is.EqualTo(("frontier", "wenna")));
-            Assert.That(Travel.Gates(Data, "wehla").Select(g => g.Target), Is.EqualTo(new[] { "burn" }), "Ulwen is not built yet");
+            Assert.That(Travel.Gates(Data, "wehla").Select(g => g.Target), Is.EqualTo(new[] { "ulwen", "burn" }));
             Assert.That(TradeFeature.ShopAt(Data, Wehla.Stations[0].Name), Is.Not.Null);
             Assert.That((Wehla.Stations[0].At - Wehla.Start).Length - Wehla.Stations[0].Cells / 2f, Is.InRange(0f, 40f));
         }

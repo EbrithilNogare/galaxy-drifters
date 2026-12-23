@@ -3,5 +3,19 @@
   { "id": "kilns-north", "system": "kilns", "x": 270, "y": 210, "radius": 26, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 8, "free": ["wenna_scout", "wenna_warship"] },
   { "id": "wehla-heart", "system": "wehla", "x": -270, "y": -60, "radius": 64, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 21, "free": ["wenna_scout", "wenna_warship"] },
   { "id": "wehla-north", "system": "wehla", "x": -60, "y": 330, "radius": 28, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 4, "free": ["wenna_scout", "wenna_warship"] },
-  { "id": "wehla-south", "system": "wehla", "x": 110, "y": -320, "radius": 30, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 13, "free": ["wenna_scout", "wenna_warship"] }
+  { "id": "wehla-south", "system": "wehla", "x": 110, "y": -320, "radius": 30, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 13, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "ulwen-nest-1", "system": "ulwen", "x": 327, "y": 9, "radius": 19, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 31, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "ulwen-nest-2", "system": "ulwen", "x": 200, "y": 215, "radius": 24, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 34, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "ulwen-nest-3", "system": "ulwen", "x": -40, "y": 320, "radius": 30, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 37, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "ulwen-nest-4", "system": "ulwen", "x": -300, "y": 150, "radius": 26, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 40, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "ulwen-nest-5", "system": "ulwen", "x": -250, "y": -190, "radius": 34, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 43, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "ulwen-nest-6", "system": "ulwen", "x": 30, "y": -300, "radius": 26, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 46, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "ulwen-nest-7", "system": "ulwen", "x": 270, "y": -190, "radius": 24, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 49, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "senn-thread-1", "system": "senn", "x": -326, "y": 1, "radius": 18, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 61, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "senn-thread-2", "system": "senn", "x": -255, "y": -32, "radius": 23, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 66, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "senn-thread-3", "system": "senn", "x": -180, "y": -64, "radius": 18, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 71, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "senn-thread-4", "system": "senn", "x": -95, "y": -58, "radius": 23, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 76, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "senn-thread-5", "system": "senn", "x": -10, "y": -94, "radius": 18, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 81, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "senn-thread-6", "system": "senn", "x": 85, "y": -84, "radius": 23, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 86, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "senn-nursery", "system": "senn", "x": 230, "y": -110, "radius": 50, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 97, "free": ["wenna_scout", "wenna_warship"] }
 ]

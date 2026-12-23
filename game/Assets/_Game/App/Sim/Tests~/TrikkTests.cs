@@ -31,7 +31,7 @@ namespace GD.App.Sim.Tests
             var s = Trikk;
             Assert.That((s.Name, s.Zone, s.Stationless, s.Stations.Single().Race), Is.EqualTo(("Trikk", "badlands", false, "krett")));
             Assert.That(Travel.Rule(Data, "trikk"), Is.EqualTo("heat"));
-            Assert.That(Travel.Gates(Data, "trikk").Select(g => g.Target), Is.EqualTo(new[] { "kilns" }), "Kett is not built yet");
+            Assert.That(Travel.Gates(Data, "trikk").Select(g => g.Target), Is.EqualTo(new[] { "kilns", "kett" }));
             Assert.That(Data.Get(OreField.Topic()).Single(o => o.System == "trikk").Ores, Is.EqualTo(new[] { "aurelite", "copper" }));
             Assert.That((s.Stations[0].At - s.Start).Length - s.Stations[0].Cells / 2f, Is.InRange(0f, 40f), "a few seconds from the arrival");
             Assert.That(TradeFeature.ShopAt(Data, s.Stations[0].Name), Is.Not.Null);

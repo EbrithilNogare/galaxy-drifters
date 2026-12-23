@@ -4724,6 +4724,94 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "kett",
+   "system": "kett",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.7,
+   "ores": [
+    "aurelite",
+    "titanium"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.25,
+   "richMax": 1.75,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
+  },
+  {
+   "id": "skarr",
+   "system": "skarr",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.7,
+   "ores": [
+    "copper",
+    "titanium"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
+  },
+  {
+   "id": "ulwen",
+   "system": "ulwen",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.6,
+   "ores": [
+    "titanium",
+    "cryonite"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.25,
+   "richMax": 1.75,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
+  },
+  {
+   "id": "senn",
+   "system": "senn",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.7,
+   "ores": [
+    "quartz",
+    "copper"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -5883,6 +5971,222 @@ window.GDD_DATA = {
    "x": 118,
    "y": -327,
    "rich": 1.75
+  },
+  {
+   "id": "ulwen-1",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 336,
+   "y": 9,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-2",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 322,
+   "y": 17,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-3",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 322,
+   "y": 0,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-4",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 206,
+   "y": 225,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-5",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 188,
+   "y": 215,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-6",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 205,
+   "y": 204,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-7",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -46,
+   "y": 333,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-8",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -48,
+   "y": 307,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-9",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -25,
+   "y": 318,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-10",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -312,
+   "y": 151,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-11",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -295,
+   "y": 137,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-12",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -291,
+   "y": 160,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-13",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -261,
+   "y": -202,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-14",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -233,
+   "y": -193,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-15",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": -255,
+   "y": -173,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-16",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 33,
+   "y": -312,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-17",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 38,
+   "y": -290,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-18",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 17,
+   "y": -296,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-19",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 281,
+   "y": -193,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-20",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 267,
+   "y": -178,
+   "rich": 1.75
+  },
+  {
+   "id": "ulwen-21",
+   "system": "ulwen",
+   "ore": "cryonite",
+   "x": 261,
+   "y": -198,
+   "rich": 1.75
+  },
+  {
+   "id": "senn-1",
+   "system": "senn",
+   "ore": "quartz",
+   "x": 252,
+   "y": -110,
+   "rich": 1.25
+  },
+  {
+   "id": "senn-2",
+   "system": "senn",
+   "ore": "quartz",
+   "x": 241,
+   "y": -90,
+   "rich": 1.25
+  },
+  {
+   "id": "senn-3",
+   "system": "senn",
+   "ore": "quartz",
+   "x": 219,
+   "y": -90,
+   "rich": 1.25
+  },
+  {
+   "id": "senn-4",
+   "system": "senn",
+   "ore": "quartz",
+   "x": 208,
+   "y": -109,
+   "rich": 1.25
+  },
+  {
+   "id": "senn-5",
+   "system": "senn",
+   "ore": "quartz",
+   "x": 218,
+   "y": -129,
+   "rich": 1.25
+  },
+  {
+   "id": "senn-6",
+   "system": "senn",
+   "ore": "quartz",
+   "x": 240,
+   "y": -129,
+   "rich": 1.25
   }
  ],
  "ships": [
@@ -10820,6 +11124,1366 @@ window.GDD_DATA = {
    "encounters": []
   },
   {
+   "id": "kett",
+   "name": "Kett",
+   "star": "blue giant",
+   "zone": "badlands",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Flake",
+     "type": "rocky",
+     "au": 1,
+     "period": 310.5,
+     "l0": 80,
+     "e": 0.02,
+     "peri": 26.7
+    },
+    {
+     "name": "Cleave",
+     "type": "gas",
+     "au": 2.6,
+     "period": 1301.6,
+     "l0": 300,
+     "e": 0.02,
+     "peri": 100
+    },
+    {
+     "name": "The Chips",
+     "type": "belt",
+     "au": 3.4
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 350,
+   "startY": 70,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 420,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "blue-giant",
+     "layer": "planets",
+     "x": -66,
+     "y": 37,
+     "depth": 190,
+     "size": 27
+    },
+    {
+     "id": "flake",
+     "body": "Flake",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 98,
+     "y": 34,
+     "depth": 160,
+     "size": 8,
+     "tint": "#50707c",
+     "mute": 0.45
+    },
+    {
+     "id": "cleave",
+     "body": "Cleave",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -112,
+     "y": -26,
+     "depth": 120,
+     "size": 19,
+     "tint": "#7fb0b8",
+     "mute": 0.6
+    },
+    {
+     "id": "crystal-1",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 338,
+     "y": 47,
+     "depth": 11,
+     "size": 18,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 259,
+     "tilt": 0
+    },
+    {
+     "id": "crystal-2",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 329,
+     "y": 25,
+     "depth": 9,
+     "size": 12,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 150,
+     "tilt": 0
+    },
+    {
+     "id": "crystal-3",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 355,
+     "y": 29,
+     "depth": 17,
+     "size": 27,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 266,
+     "tilt": 0
+    },
+    {
+     "id": "crystal-4",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 374,
+     "y": 32,
+     "depth": 16,
+     "size": 10,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 0,
+     "tilt": 8
+    },
+    {
+     "id": "crystal-5",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 359,
+     "y": 46,
+     "depth": 9,
+     "size": 18,
+     "tint": "#9fd8c0",
+     "mute": 0.35,
+     "turn": 314,
+     "tilt": 14
+    },
+    {
+     "id": "crystal-6",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 349,
+     "y": 62,
+     "depth": 17,
+     "size": 13,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 185,
+     "tilt": 0
+    },
+    {
+     "id": "crystal-7",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -48,
+     "y": -40,
+     "depth": 10,
+     "size": 27,
+     "tint": "#9fd8c0",
+     "mute": 0.35,
+     "turn": 34,
+     "tilt": 22
+    },
+    {
+     "id": "crystal-8",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -45,
+     "y": -21,
+     "depth": 14,
+     "size": 10,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 226,
+     "tilt": 22
+    },
+    {
+     "id": "crystal-9",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -66,
+     "y": -29,
+     "depth": 14,
+     "size": 20,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 255,
+     "tilt": 14
+    },
+    {
+     "id": "crystal-10",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -93,
+     "y": -38,
+     "depth": 13,
+     "size": 14,
+     "tint": "#9fd8c0",
+     "mute": 0.35,
+     "turn": 95,
+     "tilt": 22
+    },
+    {
+     "id": "crystal-11",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -60,
+     "y": -51,
+     "depth": 9,
+     "size": 32,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 108,
+     "tilt": 14
+    },
+    {
+     "id": "crystal-12",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -32,
+     "y": -52,
+     "depth": 8,
+     "size": 8,
+     "tint": "#9fd8c0",
+     "mute": 0.35,
+     "turn": 272,
+     "tilt": 0
+    },
+    {
+     "id": "crystal-13",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -196,
+     "y": 249,
+     "depth": 10,
+     "size": 22,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 312,
+     "tilt": 22
+    },
+    {
+     "id": "crystal-14",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -220,
+     "y": 243,
+     "depth": 14,
+     "size": 14,
+     "tint": "#9fd8c0",
+     "mute": 0.35,
+     "turn": 38,
+     "tilt": 8
+    },
+    {
+     "id": "crystal-15",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -196,
+     "y": 230,
+     "depth": 17,
+     "size": 33,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 192,
+     "tilt": 8
+    },
+    {
+     "id": "crystal-16",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -177,
+     "y": 217,
+     "depth": 18,
+     "size": 9,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 318,
+     "tilt": 14
+    },
+    {
+     "id": "crystal-17",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -175,
+     "y": 238,
+     "depth": 14,
+     "size": 21,
+     "tint": "#9fd8c0",
+     "mute": 0.35,
+     "turn": 26,
+     "tilt": 8
+    },
+    {
+     "id": "crystal-18",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -184,
+     "y": 260,
+     "depth": 8,
+     "size": 14,
+     "tint": "#9fd8c0",
+     "mute": 0.35,
+     "turn": 160,
+     "tilt": 14
+    },
+    {
+     "id": "crystal-19",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 104,
+     "y": -300,
+     "depth": 15,
+     "size": 27,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 203,
+     "tilt": 22
+    },
+    {
+     "id": "crystal-20",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 78,
+     "y": -303,
+     "depth": 12,
+     "size": 11,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 14,
+     "tilt": 22
+    },
+    {
+     "id": "crystal-21",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 104,
+     "y": -318,
+     "depth": 17,
+     "size": 21,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 168,
+     "tilt": 0
+    },
+    {
+     "id": "crystal-22",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 123,
+     "y": -331,
+     "depth": 18,
+     "size": 13,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 114,
+     "tilt": 0
+    },
+    {
+     "id": "crystal-23",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 123,
+     "y": -313,
+     "depth": 8,
+     "size": 30,
+     "tint": "#7fc8d8",
+     "mute": 0.35,
+     "turn": 15,
+     "tilt": 22
+    },
+    {
+     "id": "crystal-24",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 129,
+     "y": -287,
+     "depth": 14,
+     "size": 11,
+     "tint": "#8ce0c8",
+     "mute": 0.35,
+     "turn": 279,
+     "tilt": 14
+    }
+   ],
+   "homes": [
+    {
+     "id": "pack-1",
+     "x": -190,
+     "y": 240,
+     "radius": 22
+    },
+    {
+     "id": "pack-2",
+     "x": 70,
+     "y": 300,
+     "radius": 22
+    },
+    {
+     "id": "pack-3",
+     "x": -330,
+     "y": 20,
+     "radius": 22
+    },
+    {
+     "id": "pack-4",
+     "x": -60,
+     "y": -40,
+     "radius": 22
+    },
+    {
+     "id": "pack-5",
+     "x": -200,
+     "y": -270,
+     "radius": 22
+    },
+    {
+     "id": "pack-6",
+     "x": 110,
+     "y": -310,
+     "radius": 22
+    },
+    {
+     "id": "pack-7",
+     "x": 240,
+     "y": -190,
+     "radius": 22
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-6"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-6"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-6"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-7"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-7"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-7"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "pack-4"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "skarr",
+   "name": "Skarr",
+   "star": "orange dwarf",
+   "zone": "badlands",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Stub",
+     "type": "rocky",
+     "au": 0.8,
+     "period": 222.1,
+     "l0": 200,
+     "e": 0.02,
+     "peri": 66.7
+    },
+    {
+     "name": "Dull",
+     "type": "gas",
+     "au": 1.9,
+     "period": 813.1,
+     "l0": 30,
+     "e": 0.02,
+     "peri": 10
+    },
+    {
+     "name": "The Grit",
+     "type": "belt",
+     "au": 2.7
+    }
+   ],
+   "backdropBodies": [],
+   "startX": -340,
+   "startY": 110,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 450,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "orange-dwarf",
+     "layer": "planets",
+     "x": 66,
+     "y": 38,
+     "depth": 190,
+     "size": 19
+    },
+    {
+     "id": "stub",
+     "body": "Stub",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -96,
+     "y": -32,
+     "depth": 160,
+     "size": 8,
+     "tint": "#6a625c",
+     "mute": 0.6
+    },
+    {
+     "id": "dull",
+     "body": "Dull",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 112,
+     "y": -28,
+     "depth": 120,
+     "size": 20,
+     "tint": "#8a7a68",
+     "mute": 0.7
+    },
+    {
+     "id": "dead-station",
+     "model": "astation_krett",
+     "layer": "hole",
+     "x": 210,
+     "y": -90,
+     "depth": 46,
+     "size": 120,
+     "tint": "#4a4e54",
+     "mute": 0.8,
+     "turn": 24,
+     "tilt": 16
+    },
+    {
+     "id": "idle-1",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": 203,
+     "y": -101,
+     "depth": 15,
+     "size": 7,
+     "tint": "#4e5258",
+     "mute": 0.78,
+     "turn": 343,
+     "tilt": 0
+    },
+    {
+     "id": "idle-2",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": 233,
+     "y": -104,
+     "depth": 12,
+     "size": 11,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 289,
+     "tilt": 22
+    },
+    {
+     "id": "idle-3",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": 222,
+     "y": -80,
+     "depth": 9,
+     "size": 16,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 143,
+     "tilt": 14
+    },
+    {
+     "id": "idle-4",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": 206,
+     "y": -60,
+     "depth": 11,
+     "size": 9,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 75,
+     "tilt": 14
+    },
+    {
+     "id": "idle-5",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": 194,
+     "y": -87,
+     "depth": 9,
+     "size": 6,
+     "tint": "#4e5258",
+     "mute": 0.78,
+     "turn": 208,
+     "tilt": 14
+    },
+    {
+     "id": "idle-6",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -339,
+     "y": 91,
+     "depth": 10,
+     "size": 11,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 138,
+     "tilt": 14
+    },
+    {
+     "id": "idle-7",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": -366,
+     "y": 76,
+     "depth": 11,
+     "size": 17,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 189,
+     "tilt": 8
+    },
+    {
+     "id": "idle-8",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": -332,
+     "y": 66,
+     "depth": 7,
+     "size": 6,
+     "tint": "#4e5258",
+     "mute": 0.78,
+     "turn": 118,
+     "tilt": 8
+    },
+    {
+     "id": "idle-9",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": -296,
+     "y": 76,
+     "depth": 12,
+     "size": 6,
+     "tint": "#4e5258",
+     "mute": 0.78,
+     "turn": 166,
+     "tilt": 14
+    },
+    {
+     "id": "idle-10",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -320,
+     "y": 89,
+     "depth": 15,
+     "size": 10,
+     "tint": "#565048",
+     "mute": 0.78,
+     "turn": 136,
+     "tilt": 14
+    },
+    {
+     "id": "idle-11",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": -44,
+     "y": 259,
+     "depth": 15,
+     "size": 15,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 277,
+     "tilt": 14
+    },
+    {
+     "id": "idle-12",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": -76,
+     "y": 250,
+     "depth": 12,
+     "size": 8,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 78,
+     "tilt": 8
+    },
+    {
+     "id": "idle-13",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": -41,
+     "y": 236,
+     "depth": 10,
+     "size": 6,
+     "tint": "#565048",
+     "mute": 0.78,
+     "turn": 168,
+     "tilt": 14
+    },
+    {
+     "id": "idle-14",
+     "model": "krett_spire",
+     "layer": "hole",
+     "x": -13,
+     "y": 228,
+     "depth": 15,
+     "size": 10,
+     "tint": "#4e5258",
+     "mute": 0.78,
+     "turn": 82,
+     "tilt": 0
+    },
+    {
+     "id": "idle-15",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": -30,
+     "y": 257,
+     "depth": 7,
+     "size": 18,
+     "tint": "#484c56",
+     "mute": 0.78,
+     "turn": 324,
+     "tilt": 22
+    }
+   ],
+   "homes": [
+    {
+     "id": "watch",
+     "x": 210,
+     "y": -90,
+     "radius": 30
+    },
+    {
+     "id": "stray",
+     "x": -60,
+     "y": -280,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "watch"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "watch"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "watch"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "watch"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "watch"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "stray"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "stray"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "stray"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "ulwen",
+   "name": "Ulwen",
+   "star": "white dwarf",
+   "zone": "frontier",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Bobbin",
+     "type": "rocky",
+     "au": 0.6,
+     "period": 144.3,
+     "l0": 140,
+     "e": 0.02,
+     "peri": 46.7
+    },
+    {
+     "name": "Hank",
+     "type": "gas",
+     "au": 1.7,
+     "period": 688.1,
+     "l0": 260,
+     "e": 0.02,
+     "peri": 86.7
+    },
+    {
+     "name": "The Fluff",
+     "type": "belt",
+     "au": 2.5
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 355,
+   "startY": 30,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "white-hot",
+     "layer": "planets",
+     "x": 68,
+     "y": 37,
+     "depth": 190,
+     "size": 13
+    },
+    {
+     "id": "bobbin",
+     "body": "Bobbin",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -98,
+     "y": 30,
+     "depth": 160,
+     "size": 7,
+     "tint": "#7a7490",
+     "mute": 0.45
+    },
+    {
+     "id": "hank",
+     "body": "Hank",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 114,
+     "y": -26,
+     "depth": 120,
+     "size": 22,
+     "tint": "#a6a8d4",
+     "mute": 0.55
+    }
+   ],
+   "homes": [
+    {
+     "id": "nest-2",
+     "x": 200,
+     "y": 215,
+     "radius": 14
+    },
+    {
+     "id": "nest-3",
+     "x": -40,
+     "y": 320,
+     "radius": 14
+    },
+    {
+     "id": "nest-4",
+     "x": -300,
+     "y": 150,
+     "radius": 14
+    },
+    {
+     "id": "nest-5",
+     "x": -250,
+     "y": -190,
+     "radius": 14
+    },
+    {
+     "id": "nest-6",
+     "x": 30,
+     "y": -300,
+     "radius": 14
+    },
+    {
+     "id": "nest-7",
+     "x": 270,
+     "y": -190,
+     "radius": 14
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-6"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-6"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-7"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nest-7"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "nest-5"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "nest-5"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "senn",
+   "name": "Senn",
+   "star": "red dwarf",
+   "zone": "frontier",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Thrum",
+     "type": "rocky",
+     "au": 0.5,
+     "period": 109.8,
+     "l0": 310,
+     "e": 0.02,
+     "peri": 103.3
+    },
+    {
+     "name": "Selvage",
+     "type": "gas",
+     "au": 1.4,
+     "period": 514.3,
+     "l0": 170,
+     "e": 0.02,
+     "peri": 56.7
+    },
+    {
+     "name": "The Snips",
+     "type": "belt",
+     "au": 2.2
+    }
+   ],
+   "backdropBodies": [],
+   "startX": -355,
+   "startY": 20,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 450,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "red-dwarf",
+     "layer": "planets",
+     "x": -68,
+     "y": 38,
+     "depth": 190,
+     "size": 20
+    },
+    {
+     "id": "thrum",
+     "body": "Thrum",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 100,
+     "y": 34,
+     "depth": 160,
+     "size": 7,
+     "tint": "#7c5a62",
+     "mute": 0.5
+    },
+    {
+     "id": "selvage",
+     "body": "Selvage",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -112,
+     "y": -30,
+     "depth": 120,
+     "size": 21,
+     "tint": "#b48aa4",
+     "mute": 0.6
+    },
+    {
+     "id": "nursery-1",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": 229,
+     "y": -124,
+     "depth": 11,
+     "size": 21,
+     "tint": "#c0a8e0",
+     "mute": 0.3,
+     "turn": 13,
+     "tilt": 8
+    },
+    {
+     "id": "nursery-2",
+     "model": "wenna_worker",
+     "layer": "hole",
+     "x": 245,
+     "y": -140,
+     "depth": 15,
+     "size": 8,
+     "tint": "#c0a8e0",
+     "mute": 0.3,
+     "turn": 89,
+     "tilt": 14
+    },
+    {
+     "id": "nursery-3",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": 251,
+     "y": -108,
+     "depth": 16,
+     "size": 16,
+     "tint": "#d8b0f0",
+     "mute": 0.3,
+     "turn": 218,
+     "tilt": 22
+    },
+    {
+     "id": "nursery-4",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": 263,
+     "y": -96,
+     "depth": 10,
+     "size": 19,
+     "tint": "#d8b0f0",
+     "mute": 0.3,
+     "turn": 162,
+     "tilt": 0
+    },
+    {
+     "id": "nursery-5",
+     "model": "wenna_worker",
+     "layer": "hole",
+     "x": 227,
+     "y": -94,
+     "depth": 12,
+     "size": 7,
+     "tint": "#d8b0f0",
+     "mute": 0.3,
+     "turn": 144,
+     "tilt": 8
+    },
+    {
+     "id": "nursery-6",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": 211,
+     "y": -79,
+     "depth": 11,
+     "size": 14,
+     "tint": "#d8b0f0",
+     "mute": 0.3,
+     "turn": 189,
+     "tilt": 0
+    },
+    {
+     "id": "nursery-7",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": 212,
+     "y": -106,
+     "depth": 10,
+     "size": 18,
+     "tint": "#c0a8e0",
+     "mute": 0.3,
+     "turn": 276,
+     "tilt": 22
+    },
+    {
+     "id": "nursery-8",
+     "model": "wenna_worker",
+     "layer": "hole",
+     "x": 191,
+     "y": -121,
+     "depth": 14,
+     "size": 8,
+     "tint": "#d8b0f0",
+     "mute": 0.3,
+     "turn": 236,
+     "tilt": 0
+    }
+   ],
+   "homes": [
+    {
+     "id": "nursery",
+     "x": 230,
+     "y": -110,
+     "radius": 30
+    },
+    {
+     "id": "thread",
+     "x": -95,
+     "y": -58,
+     "radius": 12
+    }
+   ],
+   "cast": [
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "nursery"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "nursery"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nursery"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nursery"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "nursery"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "thread"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "thread"
+    }
+   ],
+   "encounters": []
+  },
+  {
    "id": "shallows",
    "name": "The Shallows",
    "star": "orange dwarf",
@@ -11925,6 +13589,216 @@ window.GDD_DATA = {
    "grip": 5,
    "color": "#d8b0f0",
    "seed": 13,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "ulwen-nest-1",
+   "system": "ulwen",
+   "x": 327,
+   "y": 9,
+   "radius": 19,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 31,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "ulwen-nest-2",
+   "system": "ulwen",
+   "x": 200,
+   "y": 215,
+   "radius": 24,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 34,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "ulwen-nest-3",
+   "system": "ulwen",
+   "x": -40,
+   "y": 320,
+   "radius": 30,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 37,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "ulwen-nest-4",
+   "system": "ulwen",
+   "x": -300,
+   "y": 150,
+   "radius": 26,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 40,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "ulwen-nest-5",
+   "system": "ulwen",
+   "x": -250,
+   "y": -190,
+   "radius": 34,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 43,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "ulwen-nest-6",
+   "system": "ulwen",
+   "x": 30,
+   "y": -300,
+   "radius": 26,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 46,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "ulwen-nest-7",
+   "system": "ulwen",
+   "x": 270,
+   "y": -190,
+   "radius": 24,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 49,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "senn-thread-1",
+   "system": "senn",
+   "x": -326,
+   "y": 1,
+   "radius": 18,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 61,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "senn-thread-2",
+   "system": "senn",
+   "x": -255,
+   "y": -32,
+   "radius": 23,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 66,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "senn-thread-3",
+   "system": "senn",
+   "x": -180,
+   "y": -64,
+   "radius": 18,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 71,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "senn-thread-4",
+   "system": "senn",
+   "x": -95,
+   "y": -58,
+   "radius": 23,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 76,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "senn-thread-5",
+   "system": "senn",
+   "x": -10,
+   "y": -94,
+   "radius": 18,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 81,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "senn-thread-6",
+   "system": "senn",
+   "x": 85,
+   "y": -84,
+   "radius": 23,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 86,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "senn-nursery",
+   "system": "senn",
+   "x": 230,
+   "y": -110,
+   "radius": 50,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 97,
    "free": [
     "wenna_scout",
     "wenna_warship"
