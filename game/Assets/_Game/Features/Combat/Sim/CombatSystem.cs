@@ -101,7 +101,7 @@ namespace GD.Features.Combat.Sim
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = foe.Hull > 0 ? foe.Hull : classes[foe.ClassId].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Hides = foe.Hides, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Hides = foe.Hides, Hears = foe.Hears, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
             }
         }
 

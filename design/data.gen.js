@@ -1042,6 +1042,15 @@ window.GDD_DATA = {
       "voidglass",
       "cryonite"
      ]
+    },
+    {
+     "system": "uloh",
+     "name": "Uloh",
+     "zone": "badlands",
+     "resources": [
+      "cryonite",
+      "pyrax"
+     ]
     }
    ],
    "lines": [
@@ -1253,6 +1262,20 @@ window.GDD_DATA = {
    "foe": "oolm_warship",
    "kind": "crew",
    "model": "oolm_warship"
+  },
+  {
+   "id": "umbra-scout",
+   "class": "micro",
+   "foe": "umbra_scout",
+   "kind": "crew",
+   "model": "umbra_scout"
+  },
+  {
+   "id": "umbra-warship",
+   "class": "bigs",
+   "foe": "umbra_warship",
+   "kind": "crew",
+   "model": "umbra_warship"
   },
   {
    "id": "mining-midt",
@@ -1485,6 +1508,44 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.6,
    "pack": "oolm"
+  },
+  {
+   "id": "umbra_scout",
+   "class": "micro",
+   "name": "Umbra listener",
+   "color": "#e0e8ff",
+   "hull": 440,
+   "shield": 0,
+   "hears": true,
+   "sensors": 1200,
+   "dps": 28,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.5,
+   "pack": "umbra"
+  },
+  {
+   "id": "umbra_warship",
+   "class": "bigs",
+   "name": "Umbra warship",
+   "color": "#e0e8ff",
+   "hull": 1900,
+   "shield": 0,
+   "hears": true,
+   "sensors": 1200,
+   "dps": 100,
+   "antimatter": 4,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.6,
+   "pack": "umbra"
   },
   {
    "id": "oru",
@@ -3804,6 +3865,36 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "umbra_scout",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 2
+    },
+    {
+     "resource": "lens",
+     "min": 0,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "umbra_warship",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 7,
+     "max": 10
+    },
+    {
+     "resource": "core",
+     "min": 3,
+     "max": 5
+    }
+   ]
+  },
+  {
    "id": "oru",
    "drops": [
     {
@@ -4079,6 +4170,14 @@ window.GDD_DATA = {
     {
      "id": "wenna_spinner",
      "text": "Spinner"
+    },
+    {
+     "id": "umbra_warship",
+     "text": "Umbra warship"
+    },
+    {
+     "id": "umbra_scout",
+     "text": "Umbra listener"
     },
     {
      "id": "wenna_scout",
@@ -4684,6 +4783,61 @@ window.GDD_DATA = {
    "givesName": "Lightless Drive",
    "ask": "Something in Lohun attacks anything that shines. Turn yours off and drift.",
    "learn": "The Oolm grew in the dark at the rim of the light. They never wanted it brighter."
+  },
+  {
+   "id": "voice-dark",
+   "xp": 60,
+   "rec": 28,
+   "bestShip": "Max",
+   "thread": "umbra",
+   "name": "A voice in the dark",
+   "kind": "find",
+   "lode": 60000,
+   "antimatter": 30,
+   "voice": true,
+   "to": {
+    "system": "uloh",
+    "where": "Uloh",
+    "x": 40,
+    "y": 130,
+    "radius": 16,
+    "who": "the voice"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "The relay picks up a voice in Uloh. It is not a radio. It is your engines, played back. Go and look.",
+   "learn": "The Umbra hear ships the way we see them. To them you are loud."
+  },
+  {
+   "id": "their-harbour",
+   "xp": 60,
+   "rec": 28,
+   "bestShip": "Max",
+   "thread": "umbra",
+   "name": "Their harbour",
+   "kind": "find",
+   "lode": 65000,
+   "antimatter": 30,
+   "to": {
+    "system": "uloh",
+    "where": "Uloh",
+    "x": -190,
+    "y": -90,
+    "radius": 40,
+    "who": "the Umbra harbour, slowly"
+   },
+   "quiet": {
+    "throttle": 0.5,
+    "from": 130
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "gives": "umbra-harbour",
+   "givesName": "Umbra harbour",
+   "ask": "The Umbra will open their harbour to a quiet ship. Fly in with your engines low.",
+   "learn": "Inside, nobody speaks. They listen to the station breathe."
   }
  ],
  "modules": [
@@ -5621,6 +5775,28 @@ window.GDD_DATA = {
    ],
    "richMin": 1.25,
    "richMax": 1.75,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
+  },
+  {
+   "id": "uloh",
+   "system": "uloh",
+   "rimGap": 50,
+   "count": 45,
+   "beltRadius": 205,
+   "beltShare": 0.8,
+   "ores": [
+    "cryonite",
+    "pyrax"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
    "respawnSeconds": 20,
    "clearStation": 8,
    "clearShip": 14,
@@ -7670,6 +7846,44 @@ window.GDD_DATA = {
     },
     {
      "module": "heavy",
+     "mark": 2
+    }
+   ]
+  },
+  {
+   "id": "hark",
+   "station": "Hark Station",
+   "items": [
+    {
+     "module": "repair",
+     "mark": 3
+    },
+    {
+     "module": "thruster",
+     "mark": 3
+    },
+    {
+     "module": "pickup",
+     "mark": 3
+    },
+    {
+     "module": "cargo",
+     "mark": 3
+    },
+    {
+     "module": "generator",
+     "mark": 3
+    },
+    {
+     "module": "heavy",
+     "mark": 3
+    },
+    {
+     "module": "laser",
+     "mark": 3
+    },
+    {
+     "module": "shield",
      "mark": 2
     }
    ]
@@ -9732,6 +9946,36 @@ window.GDD_DATA = {
    "steps": 0,
    "reach": 4,
    "exposure": 0.36,
+   "size": 1
+  },
+  {
+   "id": "last-ember",
+   "seed": 34,
+   "name": "Star almost out",
+   "look": "A wide black-red disc like coal that went cold: only thin cracks of ember light are left between the dark plates, and a weak red breath at the rim.",
+   "core": "#7c2a16",
+   "edge": "#120508",
+   "corona": "#4a1010",
+   "limb": 1.8,
+   "grain": 0.6,
+   "grainScale": 3,
+   "spots": 0.95,
+   "facets": 0,
+   "coronaSize": 0.07,
+   "coronaStrength": 0.45,
+   "streamers": 0,
+   "haloSize": 0.45,
+   "haloStrength": 0.05,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 0.4,
    "size": 1
   }
  ],
@@ -14376,6 +14620,224 @@ window.GDD_DATA = {
    "encounters": []
   },
   {
+   "id": "uloh",
+   "name": "Uloh",
+   "star": "dying red",
+   "zone": "badlands",
+   "bodies": [
+    {
+     "name": "Lull",
+     "type": "rocky",
+     "au": 0.4,
+     "period": 330.4,
+     "l0": 80,
+     "e": 0.02,
+     "peri": 60
+    },
+    {
+     "name": "Dunn",
+     "type": "gas",
+     "au": 0.7,
+     "period": 790.1,
+     "l0": 210,
+     "e": 0.03,
+     "peri": 120
+    },
+    {
+     "name": "The Quieting",
+     "type": "belt",
+     "au": 0.85
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 250,
+   "startY": -60,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Hark Station",
+     "body": "Lull",
+     "model": "astation_umbra",
+     "x": -190,
+     "y": -90,
+     "cells": 150,
+     "race": "umbra",
+     "opens": "umbra-harbour"
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "last-ember",
+     "layer": "planets",
+     "x": -70,
+     "y": 40,
+     "depth": 190,
+     "size": 24
+    },
+    {
+     "id": "lull",
+     "body": "Lull",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 98,
+     "y": -30,
+     "depth": 130,
+     "size": 15,
+     "tint": "#3a3c52",
+     "mute": 0.6
+    },
+    {
+     "id": "dunn",
+     "body": "Dunn",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 60,
+     "y": 52,
+     "depth": 170,
+     "size": 12,
+     "tint": "#4a3a48",
+     "mute": 0.6
+    }
+   ],
+   "homes": [
+    {
+     "id": "choir-voice",
+     "x": 40,
+     "y": 130,
+     "radius": 25
+    },
+    {
+     "id": "choir-south",
+     "x": 60,
+     "y": -230,
+     "radius": 25
+    },
+    {
+     "id": "choir-west",
+     "x": -330,
+     "y": 110,
+     "radius": 25
+    },
+    {
+     "id": "drift-far",
+     "x": -200,
+     "y": 350,
+     "radius": 25
+    },
+    {
+     "id": "drift-south",
+     "x": -190,
+     "y": -360,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-voice"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-voice"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-voice"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "choir-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-south"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "choir-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "choir-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-far"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-far"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-far"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-south"
+    }
+   ],
+   "encounters": []
+  },
+  {
    "id": "shallows",
    "name": "The Shallows",
    "star": "orange dwarf",
@@ -15463,6 +15925,11 @@ window.GDD_DATA = {
    "id": "lightless-drive",
    "name": "Lightless Drive",
    "level": 27
+  },
+  {
+   "id": "umbra-harbour",
+   "name": "Umbra harbour",
+   "level": 0
   }
  ],
  "trade": [

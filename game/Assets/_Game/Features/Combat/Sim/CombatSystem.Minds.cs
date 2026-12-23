@@ -70,29 +70,35 @@ namespace GD.Features.Combat.Sim
             if (f.Angry)
             {
                 var hunted = world.Npcs.Get(id).Follow;
-                if (Cloaked.Is(world, hunted) || world.Bodies.Has(hunted) && Safe(world.Bodies.Get(hunted).Pos)) { Calm(world, id, ref f); return; }   // the hunt stops at the safe zone's rim or when the ship is gone from sight: back to patrol
+                if (Cloaked.Is(world, hunted) && !f.Hears || world.Bodies.Has(hunted) && Safe(world.Bodies.Get(hunted).Pos)) { Calm(world, id, ref f); return; }   // the hunt stops at the safe zone's rim or when the ship is gone from sight: back to patrol
                 if (Forget(world, id, ref f, here)) Count(sim, id, ref f);
                 return;
             }
-            var seen = mind.Guard ? Seen(world, open, openCount, here, f.Sensors) : Seen(world, watched, watchedCount, here, f.Sensors);
+            var seen = mind.Guard ? Seen(world, open, openCount, here, f) : Seen(world, watched, watchedCount, here, f);
             if (seen == 0) { f.Alert = 0; War(world, id, ref f, here, sim.Tick); return; }
             if (++f.Alert <= alertTicks) return;   // the beat between seeing and attacking
             Attack(world, id, seen, ref f);
         }
 
         /// <summary>The nearest watched ship inside the sensors' range, or 0.</summary>
-        static int Seen(World world, int[] ships, int count, Vec2 here, float sensors)
+        static int Seen(World world, int[] ships, int count, Vec2 here, in Fighter f)
         {
+            var sensors = f.Sensors;
             int best = 0;
             var bestDistance = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
-                if (Cloaked.Is(world, ships[i])) continue;
+                if (Cloaked.Is(world, ships[i]) && !f.Hears) continue;
                 var d = world.Bodies.Get(ships[i]).Pos - here;
                 var d2 = d.X * d.X + d.Y * d.Y;
-                var reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer
-                reach *= Perks.Of(world, ships[i], Perk.Hidden) * LightsOut.Of(world, ships[i]);
-                if (world.Stats.Has(ships[i])) reach *= 1f - world.Stats.Get(ships[i]).Dim;   // a Lightless Drive
+                float reach;
+                if (f.Hears) reach = sensors * Loudness(world, ships[i]);
+                else
+                {
+                    reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer
+                    reach *= Perks.Of(world, ships[i], Perk.Hidden) * LightsOut.Of(world, ships[i]);
+                    if (world.Stats.Has(ships[i])) reach *= 1f - world.Stats.Get(ships[i]).Dim;   // a Lightless Drive
+                }
                 if (d2 <= reach * reach && d2 <= bestDistance) { best = ships[i]; bestDistance = d2; }
             }
             return best;

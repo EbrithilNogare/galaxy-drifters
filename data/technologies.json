@@ -4,5 +4,6 @@
   { "id": "shard-laser", "name": "Shard Laser", "level": 14 },
   { "id": "silk-cargo", "name": "Silk Cargo", "level": 16 },
   { "id": "ember-map", "name": "Second Sunlighter map", "level": 0 },
-  { "id": "lightless-drive", "name": "Lightless Drive", "level": 27 }
+  { "id": "lightless-drive", "name": "Lightless Drive", "level": 27 },
+  { "id": "umbra-harbour", "name": "Umbra harbour", "level": 0 }
 ]

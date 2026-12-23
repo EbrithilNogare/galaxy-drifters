@@ -66,5 +66,14 @@
     "to": { "system": "lohun", "where": "Lohun", "x": -190, "y": 60, "radius": 14, "who": "the next mark" }, "trail": [[-190, 60], [-60, 10], [60, 70], [180, -20], [300, -70]], "unseen": 0.5, "needs": { "fuel": 0, "level": 27 },
     "gives": "lightless-drive", "givesName": "Lightless Drive",
     "ask": "Something in Lohun attacks anything that shines. Turn yours off and drift.",
-    "learn": "The Oolm grew in the dark at the rim of the light. They never wanted it brighter." }
+    "learn": "The Oolm grew in the dark at the rim of the light. They never wanted it brighter." },
+  { "id": "voice-dark", "xp": 60, "rec": 28, "bestShip": "Max", "thread": "umbra", "name": "A voice in the dark", "kind": "find", "lode": 60000, "antimatter": 30, "voice": true,
+    "to": { "system": "uloh", "where": "Uloh", "x": 40, "y": 130, "radius": 16, "who": "the voice" }, "needs": { "fuel": 0 },
+    "ask": "The relay picks up a voice in Uloh. It is not a radio. It is your engines, played back. Go and look.",
+    "learn": "The Umbra hear ships the way we see them. To them you are loud." },
+  { "id": "their-harbour", "xp": 60, "rec": 28, "bestShip": "Max", "thread": "umbra", "name": "Their harbour", "kind": "find", "lode": 65000, "antimatter": 30,
+    "to": { "system": "uloh", "where": "Uloh", "x": -190, "y": -90, "radius": 40, "who": "the Umbra harbour, slowly" }, "quiet": { "throttle": 0.5, "from": 130 }, "needs": { "fuel": 0 },
+    "gives": "umbra-harbour", "givesName": "Umbra harbour",
+    "ask": "The Umbra will open their harbour to a quiet ship. Fly in with your engines low.",
+    "learn": "Inside, nobody speaks. They listen to the station breathe." }
 ]

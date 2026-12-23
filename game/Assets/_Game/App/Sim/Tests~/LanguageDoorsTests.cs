@@ -89,9 +89,14 @@ namespace GD.App.Sim.Tests
         {
             var races = Data.Get(BookRace.Topic());
             var locked = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Where(s => s.Race != null).ToArray();
-            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Loom Station", "Splinter Station", "Skein Station", "Bloom Station" }));
+            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Loom Station", "Splinter Station", "Skein Station", "Bloom Station", "Hark Station" }));
             foreach (var s in locked)
             {
+                if (s.Opens != null)   // no language: a mission opens it (the Umbra)
+                {
+                    Assert.That(Data.Get(GD.Features.Missions.Sim.MainMission.Topic()).Any(m => m.Gives == s.Opens), Is.True, s.Name + " opens with a mission");
+                    continue;
+                }
                 var race = races.Single(r => r.Id == s.Race);
                 Assert.That(race.Name, Is.EqualTo(Speech.NameOf(s.Race)));
                 Assert.That(race.Places.Count(x => !x.Archive), Is.GreaterThan(0), "wrecks that come back: the pieces never run out");

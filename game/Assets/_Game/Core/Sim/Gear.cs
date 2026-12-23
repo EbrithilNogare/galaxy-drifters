@@ -130,10 +130,13 @@ namespace GD.Core.Sim
         public string Name;
         /// <summary>The race whose station it is (its language is <see cref="Speech"/>'s), or null: a human one.</summary>
         public string Race;
+        /// <summary>The technology (<see cref="Techs"/>) without which it trades with nobody (the Umbra harbour), or null.</summary>
+        public string Opens;
 
         public static ulong Hash(ulong h, in Dock d)
         {
             h = SimHash.Text(SimHash.Mix(h, SimHash.Bits(d.Radius)), d.Name);
+            if (d.Opens != null) h = SimHash.Text(h, d.Opens);
             return d.Race == null ? h : SimHash.Text(h, d.Race);
         }
 

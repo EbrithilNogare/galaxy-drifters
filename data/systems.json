@@ -808,6 +808,50 @@
       { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-east" }
     ],
     "encounters": []
+  },  {
+    "id": "uloh", "name": "Uloh", "star": "dying red", "zone": "badlands",
+    "bodies": [
+      { "name": "Lull",        "type": "rocky", "au": 0.4, "period": 330.4, "l0": 80.0,  "e": 0.02, "peri": 60.0 },
+      { "name": "Dunn",        "type": "gas",   "au": 0.7, "period": 790.1, "l0": 210.0, "e": 0.03, "peri": 120.0 },
+      { "name": "The Quieting", "type": "belt", "au": 0.85 }
+    ],
+    "backdropBodies": [],
+    "startX": 250, "startY": -60, "starX": 0, "starY": 0, "crossSeconds": 440, "orbitsTo": 1.0,
+    "stations": [
+      { "name": "Hark Station", "body": "Lull", "model": "astation_umbra", "x": -190, "y": -90, "cells": 150, "race": "umbra", "opens": "umbra-harbour" }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",  "sun": "last-ember", "layer": "planets", "x": -70, "y": 40, "depth": 190, "size": 24 },
+      { "id": "lull", "body": "Lull", "model": "planet_rocky", "layer": "planets", "x": 98, "y": -30, "depth": 130, "size": 15, "tint": "#3a3c52", "mute": 0.6 },
+      { "id": "dunn", "body": "Dunn", "model": "planet_gas",   "layer": "planets", "x": 60, "y": 52, "depth": 170, "size": 12, "tint": "#4a3a48", "mute": 0.6 }
+    ],
+    "homes": [
+      { "id": "choir-voice",  "x": 40,   "y": 130,  "radius": 25 },
+      { "id": "choir-south",  "x": 60,   "y": -230, "radius": 25 },
+      { "id": "choir-west",   "x": -330, "y": 110,  "radius": 25 },
+      { "id": "drift-far",    "x": -200, "y": 350,  "radius": 25 },
+      { "id": "drift-south",  "x": -190, "y": -360, "radius": 25 }
+    ],
+    "cast": [
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-voice" },
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-voice" },
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-voice" },
+      { "class": "bigs", "kind": "crew", "foe": "umbra_warship", "home": "choir-south" },
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-south" },
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-south" },
+      { "class": "bigs", "kind": "crew", "foe": "umbra_warship", "home": "choir-west" },
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-west" },
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-west" },
+      { "class": "micro", "kind": "crew", "foe": "umbra_scout", "home": "choir-west" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-far" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-far" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-far" },
+      { "class": "bigs", "kind": "crew", "foe": "oolm_warship", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-south" }
+    ],
+    "encounters": []
   },
   {
     "id": "shallows", "name": "The Shallows", "star": "orange dwarf", "zone": "haven",

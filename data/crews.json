@@ -21,5 +21,7 @@
   {"id": "wenna-warship", "class": "bigs", "foe": "wenna_warship", "kind": "crew", "model": "wenna_warship"},
   {"id": "oolm-scout", "class": "micro", "foe": "oolm_scout", "kind": "crew", "model": "oolm_scout"},
   {"id": "oolm-warship", "class": "bigs", "foe": "oolm_warship", "kind": "crew", "model": "oolm_warship"},
+  {"id": "umbra-scout", "class": "micro", "foe": "umbra_scout", "kind": "crew", "model": "umbra_scout"},
+  {"id": "umbra-warship", "class": "bigs", "foe": "umbra_warship", "kind": "crew", "model": "umbra_warship"},
   {"id": "mining-midt", "class": "midt", "kind": "crew", "model": "crew_miner", "color": "#6e4a2a", "accent": "#a8803f"}
 ]

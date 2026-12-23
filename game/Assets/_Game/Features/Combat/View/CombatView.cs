@@ -150,6 +150,7 @@ namespace GD.Features.Combat.View
             silk.EndFrame();
             gel.EndFrame(now / Simulation.TickRate);
             Unveil();
+            Listen(sim, fighters, now);
             Lines(sim, fighters);
             PlayBreakup(sim, now);
             PlayFelled(sim, now);
@@ -228,13 +229,14 @@ namespace GD.Features.Combat.View
             var spread = onShield ? 0.3f : 0.06f;   // on the hull the guns' beams meet at the burn
             var mine = shooter == view.Player;   // only your own beam is drawn over the ships (decisions 2026-12-15); theirs hide behind the hulls nearer the camera
             var color = mine ? yours : targetId == view.Player ? theirs : SideOf(shooter);   // red is at you; two sides at war burn in their own light
+            var horn = !mine && view.Driver.Sim.World.Find<Fighter>().Get(shooter).Hears;
             var age = (now - ship.Since) / Simulation.TickRate;
             int n = Mathf.Max(1, ship.Guns.Length);
             for (int i = 0; i < n; i++)
             {
                 var to = hit + across * ((i - (n - 1) * 0.5f) * spread);
                 var from = ship.Guns.Length > 0 ? ship.Muzzle(i) : origin + (to - origin).normalized + Vector3.up * 0.4f;   // from the barrel's end; a ship with no gun model burns from just off its middle
-                effects.Beam(from, to, color, now, age, shooter * 7 + i, mine);
+                effects.Beam(from, to, color, now, age, shooter * 7 + i, mine, horn);
             }
             effects.Impact(shooter, targetId, hit, away, radius, onShield, now);
         }

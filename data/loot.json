@@ -10,6 +10,8 @@
   { "id": "wenna_warship", "drops": [ { "resource": "boards", "min": 4, "max": 7 }, { "resource": "lens", "min": 4, "max": 6 }, { "resource": "silk", "min": 2, "max": 2 } ] },
   { "id": "oolm_scout", "drops": [ { "resource": "scrap", "min": 0, "max": 2 }, { "resource": "gel", "min": 1, "max": 1 } ] },
   { "id": "oolm_warship", "drops": [ { "resource": "lens", "min": 6, "max": 9 }, { "resource": "core", "min": 2, "max": 4 }, { "resource": "gel", "min": 2, "max": 2 } ] },
+  { "id": "umbra_scout", "drops": [ { "resource": "scrap", "min": 1, "max": 2 }, { "resource": "lens", "min": 0, "max": 1 } ] },
+  { "id": "umbra_warship", "drops": [ { "resource": "lens", "min": 7, "max": 10 }, { "resource": "core", "min": 3, "max": 5 } ] },
   { "id": "oru",   "drops": [ { "resource": "core", "min": 8, "max": 8 }, { "resource": "relic", "min": 5, "max": 5 } ] },
   { "id": "quiet", "drops": [ { "resource": "core", "min": 5, "max": 5 }, { "resource": "relic", "min": 10, "max": 10 } ] },
   { "id": "drone", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },

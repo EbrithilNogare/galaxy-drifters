@@ -206,9 +206,13 @@ namespace GD.Features.Sol.Sim
         /// <summary>The race that trades here only with who speaks its language (an id of data/books.json), or null.</summary>
         public string Race { get; }
 
+        /// <summary>The technology that opens it (an id of data/technologies.json: a mission gives it), or null: open.</summary>
+        public string Opens { get; }
+
         internal SystemStation(Fields f)
         {
             Name = f.String("name"); Body = f.String("body"); Model = f.String("model"); At = StarSystem.Point(f, "x", "y"); Cells = f.Float("cells"); Race = f.Has("race") ? f.String("race") : null;
+            if (f.Has("opens")) { Opens = f.String("opens"); if (Opens.Length == 0 || Race == null) throw f.Bad("opens", $"is \"{Opens}\": must be a technology, on a station of a race"); }
             if (Race == "") throw f.Bad("race", $"is empty: leave it out for a human station");
             if (Model.Length == 0) throw f.Bad("model", $"is empty");
             if (!(Cells >= 10 && Cells <= 500)) throw f.Bad("cells", $"is {Cells}, must be 10 to 500");

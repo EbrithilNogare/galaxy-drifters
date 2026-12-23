@@ -123,6 +123,8 @@ namespace GD.Features.Combat.Sim
         public float Cover => Shield + Silk + Gel;
         /// <summary>In a dark system nobody sees it until it fires (the key "hides": true; the Oolm).</summary>
         public bool Hides { get; }
+        /// <summary>It hears ships instead of seeing them (the key "hears": true; the Umbra): the dark, a cloak and lights turned off hide nobody from it, but who drifts it hears only from near (CombatSystem.Hearing).</summary>
+        public bool Hears { get; }
         /// <summary>How far its guns reach, pixels (the key "reach"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.LaserRange"/>). A sniper has one.</summary>
         public float Reach { get; }
         public float Dps { get; }
@@ -168,6 +170,7 @@ namespace GD.Features.Combat.Sim
             if (!(Gel >= 0 && Gel <= 100000)) throw f.Bad("gel", $"is {Gel}, must be 0 to 100000");
             if (Gel > 0 && Shield + Silk > 0) throw f.Bad("gel", $"is set beside a shield or silk: a ship has one of them");
             if (f.Has("hides")) Hides = f.Bool("hides");
+            if (f.Has("hears")) Hears = f.Bool("hears");
             if (f.Has("reach")) Reach = f.Float("reach");
             if (f.Has("reach") && !(Reach >= 1 && Reach <= 2000)) throw f.Bad("reach", $"is {Reach}, must be 1 to 2000");
             if (f.Has("hull")) Hull = f.Float("hull");

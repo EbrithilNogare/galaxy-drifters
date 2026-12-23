@@ -19,7 +19,7 @@ namespace GD.Features.Missions.Sim
         public string Id { get; }
         public string Arc { get; }
         /// <summary>The galaxy its story is told in, as the list says it.</summary>
-        public string Chapter => Arc == "ember" ? "Ember Reach" : Arc == "shroud" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
+        public string Chapter => Arc == "ember" ? "Ember Reach" : Arc == "shroud" || Arc == "umbra" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
         public string Name { get; }
         public string Kind { get; }
         public string Resource { get; }
@@ -37,6 +37,11 @@ namespace GD.Features.Missions.Sim
         public Destination[] Marks { get; } = System.Array.Empty<Destination>();
         /// <summary>A trail to be flown unseen (data "unseen"): from its first mark on the ship's lights are off and enemies see it only from this share of the distance; who is found, or fires, starts again at the first mark. 0: an ordinary trail.</summary>
         public float Unseen { get; }
+        /// <summary>A find flown quietly (data "quiet"): nearer than <see cref="QuietFrom"/> cells to its place the ship may fly at most at this share of its top speed, else it is not let in and has to come again. 0: an ordinary find.</summary>
+        public float Quiet { get; }
+        public float QuietFrom { get; }
+        /// <summary>The place of a find is a sound to follow (data "voice": true): the View draws its waves.</summary>
+        public bool Voice { get; }
         /// <summary>Where the mission sends the pilot after that much progress: the next mark of a trail, else <see cref="Goal"/>.</summary>
         public Destination To(int progress) => Marks.Length == 0 ? Goal : Marks[System.Math.Max(0, System.Math.Min(progress, Marks.Length - 1))];
         /// <summary>Where a collect mission's resource is found: a star system (an id of data/systems.json) and its name for the HUD ("The Narrows"); null for a mission that sends nowhere.</summary>
@@ -129,6 +134,14 @@ namespace GD.Features.Missions.Sim
                     if (Cargo.Length == 0 || Cargo.Length > 24) throw f.Bad("cargo", $"has {Cargo.Length} characters, must be 1 to 24");
                 }
                 Goal = f.Object("to", g => new Destination(g));
+                if (f.Has("voice")) Voice = f.Bool("voice");
+                if (f.Has("quiet"))
+                {
+                    (Quiet, QuietFrom) = f.Object("quiet", q => (q.Float("throttle"), q.Float("from")));
+                    if (Kind != Find || f.Has("trail")) throw f.Bad("quiet", $"is on a {Kind} or a trail: only a find with one place is flown quietly");
+                    if (!(Quiet >= 0.1f && Quiet < 1f)) throw f.Bad("quiet", $"throttle is {Quiet}, must be 0.1 to less than 1");
+                    if (!(QuietFrom > Goal.Radius && QuietFrom <= 1000f)) throw f.Bad("quiet", $"from is {QuietFrom}, must be more than the place's radius {Goal.Radius}");
+                }
                 if (f.Has("trail"))
                 {
                     var way = f.Pairs("trail");

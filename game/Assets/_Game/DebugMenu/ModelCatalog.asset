@@ -235,6 +235,11 @@ MonoBehaviour:
     model: {fileID: -3636324352418395955, guid: a32f5d6b381b966478ead1525e0b190e, type: 3}
     parts: {fileID: 0}
   - group: Aliens
+    name: Astation Umbra
+    path: Aliens/astation_umbra.glb
+    model: {fileID: 6033802543480821323, guid: 1b64d1b2660e2804e8b4ebeb7ec8f0b8, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
     name: Astation Wenna
     path: Aliens/astation_wenna.glb
     model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
@@ -323,6 +328,16 @@ MonoBehaviour:
     name: Tesk Worker
     path: Aliens/tesk_worker.glb
     model: {fileID: 784652119605757465, guid: fa78aff4059838a4785a22892c5cc160, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
+    name: Umbra Scout
+    path: Aliens/umbra_scout.glb
+    model: {fileID: 6067011400639173971, guid: a789535911f820548869a3534a6ae9f9, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
+    name: Umbra Warship
+    path: Aliens/umbra_warship.glb
+    model: {fileID: -2259625707162065664, guid: f6044aa4732e59047963b912130a0446, type: 3}
     parts: {fileID: 0}
   - group: Aliens
     name: Wenna Boss

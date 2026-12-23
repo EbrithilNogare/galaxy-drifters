@@ -47,7 +47,7 @@ namespace GD.Features.Sol.Sim
                 var id = sim.World.Create();
                 sim.World.Bodies.Set(id, Body.At(s.At));
                 stations.Set(id, new Station { Model = s.Model, Name = s.Name, Cells = s.Cells });
-                sim.World.Docks.Set(id, new Dock { Radius = s.Cells / 2f, Name = s.Name, Race = s.Race });   // over the station a ship is docked: Trade and Garage open there (the HUD draws the same circle)
+                sim.World.Docks.Set(id, new Dock { Radius = s.Cells / 2f, Name = s.Name, Race = s.Race, Opens = s.Opens });   // over the station a ship is docked: Trade and Garage open there (the HUD draws the same circle)
             }
             for (int i = 0; i < cast.Length; i++)
             {

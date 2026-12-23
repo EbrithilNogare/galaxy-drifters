@@ -44,7 +44,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - 2 alien modules each for now (3 for Oolm, Tesk and Umbra), later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each home system sells them for Lode and its drop (`02-resources.md`).
 - Every species builds stations shaped like its ships; you can dock at all of them, each with a safe zone. No friendly alien pilots: you overhear their chat.
 - **The Hush** is life in dark matter, the one enemy every species fears; it comes out around burned-out stars.
-- **Races (candidates, `13-races.md`):** six more shape rules; Umbra become a small faction in Shroud with a harbour in Uloh (they hear you in the dark and through a cloak), the rest wait.
+- **Races (candidates, `13-races.md`):** six more shape rules; Umbra are a small faction in Shroud with a harbour in Uloh (they hear you in the dark and through a cloak; built), the rest wait.
 
 ### Languages and battlefields
 Numbers: `gdd-data.js` → `languages`; what the game has: `data/books.json`, `Features/Books` (today the Krett in the Swallow, the Burn and Trikk, the Wenna in Wehla, the Oolm in the Leaving and Lohun: four wrecks a system, an archive in most).

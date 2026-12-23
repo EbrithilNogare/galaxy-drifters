@@ -67,6 +67,8 @@ namespace GD.Features.Combat.Sim
         public bool Silk;
         /// <summary>Its "shield" is gel (the Oolm): it grows back all the time, also in a fight, and radiation leaves it alone. <see cref="Hides"/>: in the dark nobody sees it. Not hashed: they follow the foe.</summary>
         public bool Gel, Hides;
+        /// <summary>It hears ships instead of seeing them (the Umbra; CombatSystem.Hearing). Not hashed: it follows the foe.</summary>
+        public bool Hears;
         /// <summary>Ticks a ship that hides is still seen after its last shot or the last hit on it.</summary>
         public int Shown;
         /// <summary>Presses on Fire refused so far because weapons are locked here (a station's safe zone, a zone without weapons): the View shows the line when it grows.</summary>

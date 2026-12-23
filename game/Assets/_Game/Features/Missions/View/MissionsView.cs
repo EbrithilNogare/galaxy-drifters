@@ -26,6 +26,7 @@ namespace GD.Features.Missions.View
             Comms.Start(view);
             TrailView.Start(view);
             LightsLine.Start(view);
+            SoundPlace.Start(view);
             view.Hud.Unlocks((sim, player, into) => Unlocks(view, missions, sim, player, into));
             view.Hud.Wants = (sim, player, into) => Wants(view, missions, sim, player, into);
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));

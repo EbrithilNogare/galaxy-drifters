@@ -11,7 +11,9 @@ namespace GD.Features.Combat.View
     /// made or thrown away once enough ribbons exist. Colours, widths and the flicker are data/beam.json (<see cref="BeamLook"/>).</summary>
     public sealed class Beams
     {
-        static readonly int GlowId = Shader.PropertyToID("_Color"), CoreId = Shader.PropertyToID("_Core"), CoreWId = Shader.PropertyToID("_CoreW"), FlickerId = Shader.PropertyToID("_Flicker"), GrowId = Shader.PropertyToID("_Grow"), ZTestId = Shader.PropertyToID("_ZTest");
+        static readonly int GlowId = Shader.PropertyToID("_Color"), CoreId = Shader.PropertyToID("_Core"), CoreWId = Shader.PropertyToID("_CoreW"), FlickerId = Shader.PropertyToID("_Flicker"), GrowId = Shader.PropertyToID("_Grow"), ZTestId = Shader.PropertyToID("_ZTest"), HornId = Shader.PropertyToID("_Horn"), ClockId = Shader.PropertyToID("_Clock");
+        /// <summary>How much wider than a beam the sound of a horn is.</summary>
+        const float HornWide = 3.4f;
 
         sealed class Piece { public Transform Body; public Material Material; public GameObject Go; }
 
@@ -47,8 +49,9 @@ namespace GD.Features.Combat.View
         public void Begin() => used = 0;
 
         /// <summary>One beam this frame, from <paramref name="from"/> to <paramref name="to"/>. <paramref name="now"/> is the Sim's time in seconds (the flicker), <paramref name="age"/> the seconds since
-        /// the burst began (the swell), <paramref name="salt"/> keeps two beams from flickering in step. <paramref name="onTop"/>: drawn over every ship (the player's own beam), else hidden behind the hulls nearer the camera.</summary>
-        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt, bool onTop = false)
+        /// the burst began (the swell), <paramref name="salt"/> keeps two beams from flickering in step. <paramref name="onTop"/>: drawn over every ship (the player's own beam), else hidden behind the hulls nearer the camera.
+        /// <paramref name="horn"/>: no light but sound (the Umbra): arcs that run from the horn to the target and grow on the way.</summary>
+        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt, bool onTop = false, bool horn = false)
         {
             var d = to - from;
             var length = d.magnitude;
@@ -58,13 +61,15 @@ namespace GD.Features.Combat.View
             piece.Go.SetActive(true);
             piece.Body.SetPositionAndRotation((from + to) * 0.5f, Quaternion.LookRotation(d / length, Vector3.up));
             var swell = look.StartSeconds <= 0f ? 1f : Mathf.Clamp01(age / look.StartSeconds);
-            piece.Body.localScale = new Vector3(look.GlowWidth * (0.55f + 0.45f * swell), 1f, length);
+            piece.Body.localScale = new Vector3(look.GlowWidth * (0.55f + 0.45f * swell) * (horn ? HornWide : 1f), 1f, length);
             var m = piece.Material;
             m.SetColor(GlowId, glow);
             m.SetColor(CoreId, Color.Lerp(glow, core, look.CoreShare));
             m.SetFloat(CoreWId, look.CoreWidth / look.GlowWidth);
             m.SetFloat(FlickerId, Flicker(now, salt));
             m.SetFloat(GrowId, Mathf.Max(0.02f, swell));
+            m.SetFloat(HornId, horn ? length : 0f);
+            m.SetFloat(ClockId, now);
             m.SetFloat(ZTestId, (float)(onTop ? CompareFunction.Always : CompareFunction.LessEqual));
         }
 

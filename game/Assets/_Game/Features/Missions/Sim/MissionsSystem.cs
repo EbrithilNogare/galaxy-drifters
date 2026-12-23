@@ -99,7 +99,7 @@ namespace GD.Features.Missions.Sim
         {
             var main = MissionsFeature.Current(missions, o);
             if (main != null && main.Loads && o.Progress < 1) return;
-            if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !main.To(o.Progress).Holds(sim.World.Bodies.Get(ship).Pos)) return;
+            if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !LetsIn(sim, ship, main) || !main.To(o.Progress).Holds(sim.World.Bodies.Get(ship).Pos)) return;
             if (main.Unseen > 0f && Found(sim, ship)) return;   // not with somebody on its tail
             if (o.Progress < main.Marks.Length - 1)   // a mark of a trail: it lights the next
             {

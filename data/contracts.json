@@ -20,7 +20,8 @@
       { "system": "ulwen",     "name": "Ulwen",        "zone": "frontier", "resources": ["titanium", "cryonite"] },
       { "system": "senn",      "name": "Senn",         "zone": "frontier", "resources": ["quartz", "copper"] },
       { "system": "leaving",   "name": "The Leaving",  "zone": "void",     "resources": ["pyrax", "voidglass"] },
-      { "system": "lohun",     "name": "Lohun",        "zone": "badlands", "resources": ["voidglass", "cryonite"] }
+      { "system": "lohun",     "name": "Lohun",        "zone": "badlands", "resources": ["voidglass", "cryonite"] },
+      { "system": "uloh",      "name": "Uloh",         "zone": "badlands", "resources": ["cryonite", "pyrax"] }
     ],
     "lines": [
       "{n} {ore} for the cities on the water. They will not say thank you. We will.",
