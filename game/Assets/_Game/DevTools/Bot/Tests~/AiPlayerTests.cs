@@ -12,6 +12,7 @@ using NUnit.Framework;
 namespace GD.DevTools.Bot.Tests
 {
     /// <summary>The playthrough's bot (docs/testing.md → The playthrough): it plays a few game minutes of a new game, the first things happen in the order a player meets them, and the same seed gives the same times.</summary>
+    [Parallelizable(ParallelScope.All)]   // no fields: every test plays its own game, and together they are the slowest of all
     public class AiPlayerTests
     {
         static string Root()
