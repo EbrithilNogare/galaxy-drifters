@@ -590,6 +590,8 @@ window.GDD_DATA = {
    "beamOn": 1,
    "beamOff": 0.2,
    "keepShare": 0.6,
+   "packReach": 1280,
+   "packPatience": 60,
    "wreckPerCell": 2,
    "wreckSize": 6,
    "explosionSeconds": 2,
@@ -761,6 +763,13 @@ window.GDD_DATA = {
    "accent": "#666b71"
   },
   {
+   "id": "krett-scout",
+   "class": "micro",
+   "foe": "krett_scout",
+   "kind": "crew",
+   "model": "krett_scout"
+  },
+  {
    "id": "mining-midt",
    "class": "midt",
    "kind": "crew",
@@ -875,6 +884,23 @@ window.GDD_DATA = {
     "laser"
    ],
    "keep": 0.7
+  },
+  {
+   "id": "krett_scout",
+   "class": "micro",
+   "name": "Krett scout",
+   "color": "#8ce0c8",
+   "hull": 200,
+   "shield": 0,
+   "dps": 20,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.3,
+   "pack": "krett",
+   "callSeconds": 12
   },
   {
    "id": "oru",
@@ -2873,6 +2899,16 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "krett_scout",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
    "id": "oru",
    "drops": [
     {
@@ -3054,6 +3090,10 @@ window.GDD_DATA = {
     {
      "id": "mili",
      "text": "Wakeful raider"
+    },
+    {
+     "id": "krett_scout",
+     "text": "Krett scout"
     },
     {
      "id": "midt",

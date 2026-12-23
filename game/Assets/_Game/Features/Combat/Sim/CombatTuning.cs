@@ -40,6 +40,9 @@ namespace GD.Features.Combat.Sim
         public float SafeMargin { get; }
         /// <summary>An enemy that is hit and turns on its shooter keeps this share of the laser reach (level 1) away from it.</summary>
         public float KeepShare { get; }
+        /// <summary>The ships of one pack (<see cref="Foe.Pack"/>) within this many pixels of each other hunt together; a pack that was called may fly <see cref="PackPatience"/> seconds before it forgets whom it was called for.</summary>
+        public float PackReach { get; }
+        public float PackPatience { get; }
         /// <summary>The wreck of a ship is as wide as the longest side of its class in cells times <see cref="WreckPerCell"/>; one with no class (nothing known of it) is <see cref="WreckSize"/> cells wide.</summary>
         public float WreckPerCell { get; }
         public float WreckSize { get; }
@@ -55,6 +58,7 @@ namespace GD.Features.Combat.Sim
             BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
             SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); SafeMargin = Min(f, "safeMargin", 0, 10000);
             KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
+            PackReach = Min(f, "packReach", 1, 100000); PackPatience = Min(f, "packPatience", 0, 600);
             var scale = f.Floats("rangeScale");
             if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
             RangeAtFirst = scale[0]; RangeAtTop = scale[1];
@@ -115,12 +119,23 @@ namespace GD.Features.Combat.Sim
         public bool Boss { get; }
         /// <summary>The Antimatter a player's kill of it pays (the key "antimatter", by its tier; none for a drone, and none for a lair's boss: its lair pays, data/lairs.json).</summary>
         public int Antimatter { get; }
+        /// <summary>Its guns are part of its hull (the key "hullGuns": true, the aliens): the View puts no gun model on its laser slots, the beams leave from the slots themselves.</summary>
+        public bool HullGuns { get; }
+        /// <summary>The kind of pack it flies in (the key "pack"; null: it fights alone), and after how many seconds of hunting its pack calls the next (the key "callSeconds"; 0: never).</summary>
+        public string Pack { get; }
+        public float CallSeconds { get; }
 
         public Foe(Fields f)
         {
             if (f.Has("antimatter")) Antimatter = f.Int("antimatter");
             if (Antimatter < 0 || Antimatter > 100) throw f.Bad("antimatter", $"is {Antimatter}, must be 0 to 100");
             if (f.Has("boss")) Boss = f.Bool("boss");
+            if (f.Has("hullGuns")) HullGuns = f.Bool("hullGuns");
+            if (f.Has("pack")) Pack = f.String("pack");
+            if (Pack != null && Pack.Length == 0) throw f.Bad("pack", $"is empty");
+            if (f.Has("callSeconds")) CallSeconds = f.Float("callSeconds");
+            if (!(CallSeconds >= 0 && CallSeconds <= 600)) throw f.Bad("callSeconds", $"is {CallSeconds}, must be 0 to 600");
+            if (CallSeconds > 0 && Pack == null) throw f.Bad("callSeconds", $"is set, but it has no pack to call");
             Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");

@@ -92,6 +92,7 @@ namespace GD.Features.Combat.View
             self.StartBreakup();
             self.StartBlasts();
             view.Driver.Ticked += self.Looted;
+            view.Driver.Ticked += self.PackCalled;
             self.Draw();
             return self;
         }
@@ -144,7 +145,7 @@ namespace GD.Features.Combat.View
                 else if (wreckStore != null && wreckStore.Has(id)) DrawWreck(sim, id, ref wreckStore.Get(id), now);
             }
             effects.EndFrame();
-            locked.End(Locked(sim, fighters));
+            Lines(sim, fighters);
             PlayBreakup(sim, now);
             PlayFelled(sim, now);
             TidyWrecks();
@@ -164,7 +165,7 @@ namespace GD.Features.Combat.View
                 ship = new Ship { Model = model, Radius = RadiusOf(model), Reach = ShipLabels.RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
                 ships[id] = ship;
             }
-            Arm(ship, GunsOf(sim, id));
+            Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
             var aimed = f.Target != 0 && view.Bodies.Of(f.Target) ? view.Bodies.Of(f.Target) : null;
             foreach (var gun in ship.Guns) Turn(gun, aimed ? aimed.position : (Vector3?)null, model);
             if (f.Beaming && aimed && fighters.Has(f.Target))

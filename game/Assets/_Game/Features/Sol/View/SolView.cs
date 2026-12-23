@@ -174,7 +174,7 @@ namespace GD.Features.Sol.View
                 if (pilots == null || !pilots.Has(id) || !sim.World.Bodies.Has(id)) continue;   // a ship docked at the station or gone from the system has no body
                 if (!view.Bodies.Of(id))
                 {
-                    var crew = Crew.Of(view.Data, pilots.Get(id).Class, pilots.Get(id).Kind);   // a human of another company flies its crew model, the Wakeful their class's own in red (data/crews.json)
+                    var crew = Crew.Of(view.Data, pilots.Get(id).Class, pilots.Get(id).Kind, sim.World.Npcs.Has(id) ? sim.World.Npcs.Get(id).Foe : null);   // a human of another company flies its crew model, the Wakeful their class's own in red (data/crews.json)
                     Show(id, models.Find(crew?.Model ?? pilots.Get(id).Class), true, 0f, crew?.Color != null ? new PaintColours(GD.UI.Palette.Hex(crew.Color), GD.UI.Palette.Hex(crew.Accent)) : view.Paint.Colours(crew?.Paint));
                 }
                 var model = view.Bodies.Of(id);

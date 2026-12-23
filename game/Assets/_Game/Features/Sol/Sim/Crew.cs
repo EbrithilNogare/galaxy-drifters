@@ -13,6 +13,8 @@ namespace GD.Features.Sol.Sim
         public string Id { get; }
         public string Class { get; }
         public string Model { get; }
+        /// <summary>The enemy of data/foes.json it is for (the key "foe", an alien that flies a model of its own), or null (whoever flies the class).</summary>
+        public string Foe { get; }
         /// <summary>The kind of cast member it is for, or null (any).</summary>
         public CastKind? Kind { get; }
         /// <summary>The paint it wears, or null (the model as built).</summary>
@@ -27,6 +29,11 @@ namespace GD.Features.Sol.Sim
             Class = f.Has("class") ? f.String("class") : Id;
             Model = f.String("model");
             if (Model.Length == 0) throw f.Bad("model", $"is empty");
+            if (f.Has("foe"))
+            {
+                Foe = f.String("foe");
+                if (Foe.Length == 0) throw f.Bad("foe", $"is empty");
+            }
             if (f.Has("kind"))
             {
                 var kind = f.String("kind");
@@ -56,17 +63,22 @@ namespace GD.Features.Sol.Sim
 
         public static Topic<Crew> Topic() => new Topic<Crew>("crews", f => new Crew(f));
 
-        /// <summary>The entry a cast member of that class and kind is drawn by: the one made for its kind, else the one for any kind, else null (the class's own model).</summary>
-        public static Crew Of(DataSet data, string shipClass, CastKind kind)
+        /// <summary>The entry a cast member of that class and kind is drawn by: the one made for its foe, else the one for its kind, else the one for any kind, else null (the class's own model).</summary>
+        public static Crew Of(DataSet data, string shipClass, CastKind kind, string foe = null)
         {
-            Crew any = null;
+            Crew any = null, ofKind = null;
             foreach (var c in data.Get(Topic()))
             {
                 if (c.Class != shipClass) continue;
-                if (c.Kind == kind) return c;
+                if (c.Foe != null)
+                {
+                    if (c.Foe == foe && (c.Kind == null || c.Kind == kind)) return c;
+                    continue;
+                }
+                if (c.Kind == kind && ofKind == null) ofKind = c;
                 if (c.Kind == null && any == null) any = c;
             }
-            return any;
+            return ofKind ?? any;
         }
 
         /// <summary>What is wrong across the entries: two for the same class and the same kind (or both for any kind) would leave the look to the order of the file. Empty when all is well; <see cref="Pilots"/> refuses to start with a problem.</summary>
@@ -76,7 +88,7 @@ namespace GD.Features.Sol.Sim
             var all = data.Get(Topic());
             for (int i = 0; i < all.Count; i++)
                 for (int j = i + 1; j < all.Count; j++)
-                    if (all[i].Class == all[j].Class && all[i].Kind == all[j].Kind)
+                    if (all[i].Class == all[j].Class && all[i].Kind == all[j].Kind && all[i].Foe == all[j].Foe)
                         found.Add($"crews.json: {all[i].Id} and {all[j].Id} are both for the class \"{all[i].Class}\" and {(all[i].Kind.HasValue ? "the kind " + all[i].Kind.Value.ToString().ToLowerInvariant() : "every kind")}: only one entry may be");
             return found;
         }

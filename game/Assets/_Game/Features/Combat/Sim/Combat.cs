@@ -30,6 +30,9 @@ namespace GD.Features.Combat.Sim
         /// <summary>A wreck was looted: entity = the player, other = the wreck, value = the pieces.</summary>
         public const string Looted = "wreck.looted";
 
+        /// <summary>A pack of enemies calls the next one (a Krett pack not beaten in time): entity = the ship that calls, other = the nearest ship of the called pack.</summary>
+        public const string Called = "pack.called";
+
         public static Topic[] Topics() => new Topic[] { CombatTuning.Topic(), Foe.Topic(), LootTable.Topic(), BeamLook.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new CombatSystem(data) };
@@ -63,6 +66,8 @@ namespace GD.Features.Combat.Sim
         /// <summary>Ticks until the shield recharges again and since the last hit taken.</summary>
         public int ShieldDown, Quiet;
         public int Shots, Hits;
+        /// <summary>Ticks a ship of a pack has hunted (its foe's <see cref="Foe.CallSeconds"/>: then it calls the next pack), -1 once it has called.</summary>
+        public int Call;
         /// <summary>Unit vector from this ship toward whoever hit it last, and whether its shield still had points then.</summary>
         public Vec2 HitDir;
         public bool HitShield;
@@ -74,6 +79,7 @@ namespace GD.Features.Combat.Sim
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.ShieldDown << 32) | (uint)f.Cycle), ((ulong)(uint)f.Quiet << 32) | (uint)f.Shots);
             h = SimHash.Mix(h, ((ulong)(uint)f.Away << 1) | (f.Beaming ? 1UL : 0UL));
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
+            if (f.Call != 0) h = SimHash.Mix(h, 0xCA1100000000UL | (uint)f.Call);
             return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
         }
 

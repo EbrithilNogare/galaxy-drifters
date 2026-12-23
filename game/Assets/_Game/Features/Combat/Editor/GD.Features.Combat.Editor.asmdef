@@ -1,7 +1,9 @@
 {
     "name": "GD.Features.Combat.Editor",
     "rootNamespace": "GD.Features.Combat.Editor",
-    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Combat.Sim", "GD.Features.Combat.View"],
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Combat.Sim",
+    "GD.Features.Sol.Sim",
+    "GD.Features.Sol.View", "GD.Features.Combat.View"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }

@@ -24,6 +24,9 @@ namespace GD.Features.Combat.View
             return new LockedLine(new TopLine(hud, root, "Weapons locked", Top, Rank));
         }
 
+        /// <summary>Shows other words in the same row this frame (a pack that was called).</summary>
+        public void Say(string words, UnityEngine.Color32 ink) => line.Show(words, ink);
+
         /// <param name="on">Whether the line shows this frame.</param>
         public void End(bool on)
         {

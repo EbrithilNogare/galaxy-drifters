@@ -62,15 +62,16 @@ namespace GD.Features.Combat.Sim
             Safe(at) || (world.Bodies.Has(target) && Safe(world.Bodies.Get(target).Pos)) || ZoneLocked(shooter) || ZoneLocked(target);
 
         /// <summary>One tick of an enemy's mind (see the class).</summary>
-        void Think(World world, int id, ref Fighter f, Vec2 here)
+        void Think(Simulation sim, int id, ref Fighter f, Vec2 here)
         {
+            var world = sim.World;
             ref readonly var mind = ref world.Npcs.Get(id);
             if (mind.Asleep || mind.Silent) { f.Alert = 0; return; }   // asleep or silent (Core's Npc.Asleep, Npc.Silent): it sees nothing until a hit, or the feature that flies it, wakes it
             if (f.Angry)
             {
                 var hunted = world.Npcs.Get(id).Follow;
                 if (Cloaked.Is(world, hunted) || world.Bodies.Has(hunted) && Safe(world.Bodies.Get(hunted).Pos)) { Calm(world, id, ref f); return; }   // the hunt stops at the safe zone's rim or when the ship is gone from sight: back to patrol
-                Forget(world, id, ref f, here);
+                if (Forget(world, id, ref f, here)) Count(sim, id, ref f);
                 return;
             }
             var seen = mind.Guard ? Seen(world, open, openCount, here, f.Sensors) : Seen(world, watched, watchedCount, here, f.Sensors);
@@ -99,7 +100,15 @@ namespace GD.Features.Combat.Sim
         /// <summary>The enemy turns on that ship: it follows it at <see cref="CombatTuning.KeepShare"/> of its reach and fires.</summary>
         void Attack(World world, int id, int enemy, ref Fighter f)
         {
-            if (!f.Angry) f.Away = 0;
+            var calm = !f.Angry;
+            Turn(world, id, enemy, ref f);
+            if (calm) Rally(world, id, enemy, 0);
+        }
+
+        /// <summary>That one ship turns on the enemy; its pack is <see cref="Attack"/>'s business.</summary>
+        void Turn(World world, int id, int enemy, ref Fighter f)
+        {
+            if (!f.Angry) { f.Away = 0; f.Call = 0; }
             f.Angry = true; f.Alert = 0; f.Target = enemy; f.Firing = true;
             ref var n = ref world.Npcs.Get(id);
             n.Follow = enemy; n.Keep = f.Keep > 0 ? f.Keep : range * t.KeepShare;
@@ -123,7 +132,7 @@ namespace GD.Features.Combat.Sim
 
         void Calm(World world, int id, ref Fighter f)
         {
-            f.Angry = false; f.Target = 0; f.Away = 0; f.Alert = 0;
+            f.Angry = false; f.Target = 0; f.Away = 0; f.Alert = 0; f.Call = 0;
             StopBeam(ref f);
             if (world.Npcs.Has(id)) { ref var n = ref world.Npcs.Get(id); n.Follow = 0; n.Keep = 0; }
         }

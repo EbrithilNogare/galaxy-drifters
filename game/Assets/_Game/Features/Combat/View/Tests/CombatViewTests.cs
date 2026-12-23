@@ -13,7 +13,7 @@ namespace GD.Features.Combat.View.Tests
 {
     /// <summary>Combat's View on the real models: the model list is current (every gun model too), the Nano shows the laser it starts with, a focus shows the ring and the label, a burning beam draws its ribbon
     /// and, on a shield, the ring of cells and sparks, on the hull sparks and chips, and a clicked ship is found (Earth's own ships are not).</summary>
-    public class CombatViewTests
+    public partial class CombatViewTests
     {
         [OneTimeSetUp]
         public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");

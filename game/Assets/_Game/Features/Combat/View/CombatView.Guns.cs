@@ -30,7 +30,7 @@ namespace GD.Features.Combat.View
         }
 
         /// <summary>Puts the guns of <paramref name="guns"/> on the ship's laser anchors when they are not there yet (and takes away the ones no longer fitted).</summary>
-        void Arm(Ship ship, IReadOnlyList<string> guns)
+        void Arm(Ship ship, IReadOnlyList<string> guns, bool hullGuns = false)
         {
             if (Same(ship.Mounted, guns)) return;
             foreach (var g in ship.Guns) if (g) Kill(g.gameObject);
@@ -44,15 +44,25 @@ namespace GD.Features.Combat.View
                 if (string.IsNullOrEmpty(guns[i])) continue;
                 ship.Mounted[i] = guns[i];
                 if (!anchors.TryGetValue(i, out var anchor)) continue;
-                var gun = Gun(guns[i], anchor);
+                var gun = hullGuns ? Bare(anchor) : Gun(guns[i], anchor);
                 if (!gun) continue;
                 made.Add(gun);
-                ends.Add(Muzzle.Of(gun));
+                ends.Add(hullGuns ? Vector3.zero : Muzzle.Of(gun));
             }
             ship.Guns = made.ToArray();
             ship.Muzzles = ends.ToArray();
             Guns += ship.Guns.Length;
         }
+
+        /// <summary>A gun that is part of the hull (an alien's): nothing to see, only the point its beam leaves from.</summary>
+        static Transform Bare(Transform anchor)
+        {
+            var point = new GameObject("gun:hull").transform;
+            point.SetParent(anchor, false);
+            return point;
+        }
+
+        bool HullGuns(Simulation sim, int id) => sim.World.Npcs.Has(id) && foes.TryGetValue(sim.World.Npcs.Get(id).FoeId, out var foe) && foe.HullGuns;
 
         /// <summary>A copy of the module's gun model on the anchor, lying along the ship, with its library parts and the materials' finish; null when the data or the model set has no such gun.</summary>
         Transform Gun(string module, Transform anchor)

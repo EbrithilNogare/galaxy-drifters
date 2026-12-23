@@ -31,7 +31,7 @@ namespace GD.Core.View
     {
         public string Name, Tag;
         public Color32 Color;
-        /// <summary>The bars of the focused ship (<see cref="Hp"/> and <see cref="Shield"/> are shares, 0 to 1).</summary>
+        /// <summary>The bars of the focused ship (<see cref="Hp"/> and <see cref="Shield"/> are shares, 0 to 1; a shield below 0: the ship has none, no bar for it).</summary>
         public bool Bars;
         public float Hp, Shield;
         /// <summary>The rank of a level, as the HUD's badge shows it (null: the game has no ranks, the level's number shows) and the level it is asked for (0: no level, nothing in front of the name).</summary>
@@ -67,7 +67,7 @@ namespace GD.Core.View
         CanvasGroup pillBlink;
         float shownHp = -2f, shownShield = -2f;
         int leadKey = int.MinValue;
-        bool below, barsOn, hasTag, ranked, leveled, alertOn, dirty = true;
+        bool shieldless, below, barsOn, hasTag, ranked, leveled, alertOn, dirty = true;
         object nameRef, tagRef;
         Color32 shownColor;
 
@@ -89,7 +89,7 @@ namespace GD.Core.View
         /// <summary>Whether the alert mark shows, and how much of each bar is filled (-1: the bars are hidden).</summary>
         public bool AlertShown => alertOn;
         public float HpShare => barsOn ? Mathf.Clamp01(shownHp) : -1f;
-        public float ShieldShare => barsOn ? Mathf.Clamp01(shownShield) : -1f;
+        public float ShieldShare => barsOn && !shieldless ? Mathf.Clamp01(shownShield) : -1f;
 
         static readonly List<ShipLabel> live = new List<ShipLabel>();   // every label there is, whichever feature owns it
         float wide;
@@ -169,7 +169,13 @@ namespace GD.Core.View
             var key = i.RankOf != null ? -i.Level - 1 : i.Level;
             if (key != leadKey) { leadKey = key; Lead(i); dirty = true; }
             if (i.Bars != barsOn) { barsOn = i.Bars; bars.gameObject.SetActive(barsOn); shownHp = shownShield = -2f; dirty = true; }
-            if (barsOn) { Fill(hp, i.Hp, ref shownHp); Fill(shield, i.Shield, ref shownShield); }
+            if (barsOn && i.Shield < 0f != shieldless)
+            {
+                shieldless = i.Shield < 0f; shownShield = -2f; dirty = true;
+                shield.transform.parent.gameObject.SetActive(!shieldless);
+                ((RectTransform)hp.transform.parent).anchoredPosition = new Vector2((Width - look.BarW) / 2f, shieldless ? 0f : -(look.BarH + look.Gap));
+            }
+            if (barsOn) { Fill(hp, i.Hp, ref shownHp); if (!shieldless) Fill(shield, i.Shield, ref shownShield); }
             var alert = i.Alert > 0f;
             if (alert && !pill) { MakePill(i.AlertColor); dirty = true; }
             if (alert != alertOn) { alertOn = alert; if (pill) pill.gameObject.SetActive(alert); }
@@ -228,7 +234,7 @@ namespace GD.Core.View
             float barsY = y + look.Gap + 1;
             bars.anchoredPosition = new Vector2(0f, -barsY);
             if (pill) pill.anchoredPosition = new Vector2(left + rowW + look.Gap, -(rowH - pill.sizeDelta.y) / 2f);   // beside the name, as tall as it needs: it does not move the name
-            root.sizeDelta = new Vector2(Width, barsOn ? barsY + 2 * look.BarH + look.Gap + 1 : y + 1);
+            root.sizeDelta = new Vector2(Width, barsOn ? barsY + (shieldless ? look.BarH : 2 * look.BarH + look.Gap) + 1 : y + 1);
             wide = Mathf.Max(rowW, hasTag ? tagText.Width : 0f, barsOn ? look.BarW : 0f);
         }
 
