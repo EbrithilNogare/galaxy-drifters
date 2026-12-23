@@ -31,11 +31,11 @@ namespace GD.Features.Achievements.View
         /// <summary>A bar in a colour: a dark track with a thin edge, the fill with a soft light (the design system's bar, in any colour).</summary>
         public static void Bar(Transform parent, float x, float y, float w, float h, float share, Color32 c)
         {
-            Kit.Card(parent, x, y, w, h, 2, new FrameStyle(Palette.A(c, .45f), Palette.A(Palette.Glass, .9f)));
+            Kit.Track(parent, x, y, w, h, new FrameStyle(Palette.A(c, .45f), Palette.A(Palette.Glass, .9f)));
             if (share <= 0f) return;
             var fw = Mathf.Max(h, Mathf.Round(w * share));
             Kit.Glow(parent, x, y, fw, h, 2, Palette.A(c, .35f), 3);
-            Kit.Card(parent, x, y, fw, h, 2, new FrameStyle(c, Palette.A(c, .85f)));
+            Kit.Track(parent, x, y, fw, h, new FrameStyle(c, Palette.A(c, .85f)));
         }
 
         /// <summary>The colour of an achievement's picture: the resource's own for a rock or mineral, else the kind's.</summary>
@@ -73,7 +73,7 @@ namespace GD.Features.Achievements.View
         {
             var s = new Sizes(big);
             var share = Mathf.Clamp01(have / (float)a.Goal);
-            var card = Kit.Card(parent, 0, y, w, h, 6, earned ? FrameStyle.Tint(Palette.Gold, .6f, .12f) : FrameStyle.Glass);
+            var card = Kit.Card(parent, 0, y, w, h, 5, earned ? FrameStyle.Tint(Palette.Gold, .6f, .12f) : FrameStyle.Glass);
             card.name = "Row " + a.Id;
             var row = card.transform;
             int mh = h - (big ? 10 : 8);

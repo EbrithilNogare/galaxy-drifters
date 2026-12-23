@@ -7,10 +7,11 @@ namespace GD.UI
     /// light round it; <see cref="SetDocked"/> gives it the amber of the station's own screens. Make it with <see cref="Kit.Button"/>.</summary>
     public sealed class UiButton : MonoBehaviour
     {
-        public const int Radius = 4, Reach = 4, Cut = 5;   // Cut: the two cut corners of a key (a square key is not rounded)
+        public const int Reach = 4, Cut = 5;   // Cut: the two cut corners of a key
         Image frame, glow, icon;
         UiText label;
         bool on, docked;
+        int cut;   // this key's cut corners: twice as large on a phone (Kit.CutOf)
         int hex;   // a hexagon key this high (the HUD's menu), 0 = a square key with two cut corners
 
         public Button Button { get; private set; }
@@ -25,9 +26,10 @@ namespace GD.UI
         public void Init(Image frame, Button button, int w, int h, float size, string text, string iconId, float iconScale, int hex = 0)
         {
             this.frame = frame; Button = button; this.hex = hex;
+            cut = Kit.CutOf(transform, Cut, w, h);
             glow = Kit.Rect("Glow", transform, -Reach, -Reach, w + 2 * Reach, h + 2 * Reach).gameObject.AddComponent<Image>();
             if (hex > 0) { glow.sprite = Frames.HexGlow(hex, Reach, Palette.A(Palette.White, .5f)); glow.rectTransform.sizeDelta = new Vector2(Frames.HexWidth(hex) + 2 * Reach, hex + 2 * Reach); }
-            else { glow.sprite = Frames.CutGlow(Cut, Reach, Palette.A(Palette.White, .5f)); glow.type = Image.Type.Sliced; }
+            else { glow.sprite = Frames.CutGlow(cut, Reach, Palette.A(Palette.White, .5f)); glow.type = Image.Type.Sliced; }
             glow.raycastTarget = false;
             glow.transform.SetAsFirstSibling();
             glow.enabled = false;
@@ -54,7 +56,7 @@ namespace GD.UI
         {
             if (!frame) return;
             var style = on ? (docked ? FrameStyle.DockedLit : FrameStyle.Lit) : docked ? FrameStyle.Docked : FrameStyle.Key;
-            frame.sprite = hex > 0 ? Frames.Hex(hex, style) : Frames.Cut(Cut, style);
+            frame.sprite = hex > 0 ? Frames.Hex(hex, style) : Frames.Cut(cut, style);
             var ink = docked ? Palette.AmberInk : on ? Palette.White : Palette.Menu;
             if (!Interactable) ink = Palette.A(Palette.Dim, .7f);
             label.Color = ink;

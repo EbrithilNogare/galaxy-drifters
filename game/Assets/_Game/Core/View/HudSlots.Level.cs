@@ -31,6 +31,8 @@ namespace GD.Core.View
 
         /// <summary>The left edge of the status panel, in GUI units from the left of the safe area (below 0: it reaches into the strip beside a cut-out); what hangs under it starts there too.</summary>
         public float StatusLeft { get; set; } = 8f;
+        /// <summary>The status panel's right edge: on a phone the gap between it and the menu keys holds the Level up box.</summary>
+        public float StatusRight { get; set; } = 8f;
 
         /// <summary>A feature that opens things at player levels lists them, in the order of its data.</summary>
         public void Unlocks(UnlockSource source) => unlocks.Add(source);

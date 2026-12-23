@@ -192,7 +192,7 @@ namespace GD.Features.Missions.View
         {
             int rowH = 48 * z;
             var on = key == chosen;
-            var card = Kit.Card(list, 0, y, lw, rowH, 6, on ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
+            var card = Kit.Card(list, 0, y, lw, rowH, 5, on ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
             card.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(TabActive, key));
             Kit.Text(card.transform, name, 8 * z, 6 * z, Palette.White, z);

@@ -22,7 +22,7 @@ namespace GD.Features.Trade.View
             var (have, need) = BookPieces.Of(sim.World, view.Player, dock.Race);
             var counts = how == Tongue.Unknown && need > 0;
             var ph = (counts ? 104 : 76) * zf;
-            var sign = Kit.Card(root, (w - pw) / 2f, top + (h - top - ph) / 2f, pw, ph, 6, FrameStyle.Screen).rectTransform;
+            var sign = Kit.Card(root, (w - pw) / 2f, top + (h - top - ph) / 2f, pw, ph, 5, FrameStyle.Screen).rectTransform;
             sign.name = "No words";
             Kit.Icon(sign, "Speech", pad + 11 * zf, pad + 11 * zf, 1.1f * zf).color = Palette.Bad;
             var title = Speech.WhyNot(sim.World, view.Player, dock);

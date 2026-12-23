@@ -60,7 +60,7 @@ namespace GD.Features.Hud.View
             {
                 var rt = bar.sizeDelta;
                 var white = new Color32(255, 255, 255, 255);
-                s.Flash = Kit.Card(bar, -1, -1, rt.x + 2, rt.y + 2, 2, new FrameStyle(white, white, white));
+                s.Flash = Kit.Track(bar, -1, -1, rt.x + 2, rt.y + 2, new FrameStyle(white, white, white));
                 s.Flash.canvasRenderer.SetAlpha(0f);
                 s.Flash.gameObject.SetActive(false);
             }

@@ -26,7 +26,7 @@ namespace GD.Features.Missions.View
             {
                 if (!o.MainDone.Contains(m.Id)) continue;
                 var learn = big ? UiWords.WrapChars(m.Learn, (w - 20 * z) / (UiFont.Advance * z)) : new System.Collections.Generic.List<string> { m.Learn };   // a phone's words wrap
-                var card = Kit.Card(page, 0, y, w, (17 + 11 * learn.Count + 2) * z, 6, FrameStyle.Row);
+                var card = Kit.Card(page, 0, y, w, (17 + 11 * learn.Count + 2) * z, 5, FrameStyle.Row);
                 Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
                 Kit.Text(card.transform, m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName, w - 10 * z, 6 * z, Palette.LodeText, z, 1);
                 var paid = m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName;

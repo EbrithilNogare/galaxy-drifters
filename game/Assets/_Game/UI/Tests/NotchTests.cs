@@ -40,6 +40,21 @@ namespace GD.UI.Tests
             Assert.Greater(Alpha(t, w / 2, 2), 0, "the top edge line runs along the middle, the part that stretches");
         }
 
+        [TestCase(false, 5)] [TestCase(true, 10)]
+        public void EveryBoxHasCutCornersTwiceAsLargeOnAPhone(bool phone, int cut)
+        {
+            var camGo = new GameObject("test camera");
+            var root = UiRoot.Create("Test", 0, null, camGo.AddComponent<Camera>());
+            try
+            {
+                root.Apply(2340, 1080, phone);
+                foreach (var made in new[] { Kit.Card(root.Art, 0, 0, 200, 100, 5), Kit.Cut(root.Art, 0, 0, 200, 100, 5), Kit.Button(root.Art, 0, 0, 200, 100, "Key", null).GetComponent<UnityEngine.UI.Image>() })
+                    Assert.AreEqual((cut + 1) * Frames.TexelsPerUnit, made.sprite.border.x, made.name);
+                Assert.AreEqual(4, Kit.CutOf(root.Art, 5, 100, phone ? 12 : 13), "a small box keeps a straight edge");
+            }
+            finally { Object.DestroyImmediate(root.gameObject); Object.DestroyImmediate(camGo); }
+        }
+
         [Test]
         public void TheGlowRoundACutKeyHasTheKeysSliceBorder()
         {

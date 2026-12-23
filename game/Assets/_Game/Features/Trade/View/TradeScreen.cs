@@ -127,7 +127,7 @@ namespace GD.Features.Trade.View
             else if (tab == 1) Shop(sim, purse, shop, message);
             else
             {
-                var panel = Kit.Card(root, 0, top, w, h - top - message, 6, FrameStyle.Screen).rectTransform;   // over the room, nearly solid: the words stay readable, the hall shows round it
+                var panel = Kit.Card(root, 0, top, w, h - top - message, 5, FrameStyle.Screen).rectTransform;   // over the room, nearly solid: the words stay readable, the hall shows round it
                 var body = Kit.Rect("Tab", panel, 8 * z, 8 * z, w - 16 * z, h - top - message - 16 * z);
                 if (tab == 0) Sell(sim, body);
                 else Cells(sim, purse, body);

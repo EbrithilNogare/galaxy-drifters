@@ -216,7 +216,7 @@ namespace GD.Features.Map.View
             float w = inner + 2f * CardPad, h = CardHeight(lines);
             return new Piece(w, h, (parent, at) =>
             {
-                var card = Kit.Cut(parent, at.X, at.Y, w, h, big ? 6 : 8, new FrameStyle(Palette.A(Palette.Holo, .55f), Solid));
+                var card = Kit.Cut(parent, at.X, at.Y, w, h, 6, new FrameStyle(Palette.A(Palette.Holo, .55f), Solid));
                 card.name = "Answers"; card.raycastTarget = false;   // a tap falls through to the star beneath
                 var y = CardPad;
                 foreach (var l in lines)

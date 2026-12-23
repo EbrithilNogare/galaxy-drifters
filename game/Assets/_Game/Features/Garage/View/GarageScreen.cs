@@ -161,8 +161,8 @@ namespace GD.Features.Garage.View
         void Deal(ShipClass ship, float x, float y, float aw, float ah, bool compact)
         {
             var g = Hangar;
-            var card = Kit.Card(root, x, y, aw, ah, 6, FrameStyle.Glass).rectTransform;
-            Kit.Brackets(card, 0, 0, (int)aw, (int)ah, Mathf.RoundToInt(8 * zf), Palette.A(Palette.Holo, .7f), big ? 2 : 1);
+            var card = Kit.Card(root, x, y, aw, ah, 5, FrameStyle.Glass).rectTransform;
+            Kit.CardBrackets(card, aw, ah, Mathf.RoundToInt(8 * zf), Palette.A(Palette.Holo, .7f), big ? 2 : 1);
             float tw = aw - 2f * pad, ty = pad;
             var status = Status(ship, out var colour, true);
             var statusW = UiFont.Width(status, .8f * zf);
@@ -221,7 +221,7 @@ namespace GD.Features.Garage.View
             if (text == null) return;
             var lines = UiWords.Wrap(text, aw - 2f * pad, .9f * zf);
             float step = 11f * zf, nh = Mathf.Ceil(2f * pad + lines.Count * step - 4f * zf);
-            var card = Kit.Card(root, x, bandY - 6f * zf - nh, aw, nh, 6, FrameStyle.Screen).rectTransform;
+            var card = Kit.Card(root, x, bandY - 6f * zf - nh, aw, nh, 5, FrameStyle.Screen).rectTransform;
             var ty = pad;
             foreach (var line in lines) { Kit.Text(card, line, aw / 2f, ty, g.Message != null ? Palette.Bad : Palette.Normal, .9f * zf, .5f); ty += step; }
         }

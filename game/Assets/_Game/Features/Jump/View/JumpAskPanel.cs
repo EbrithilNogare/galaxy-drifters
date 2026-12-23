@@ -33,9 +33,9 @@ namespace GD.Features.Jump.View
             float cap = UiFont.Cap, textH = cap * ts + between + cap * nameSize + between + cap * ts * .9f;
             int keysH = 2 * keyH + keyGap, inner = Mathf.CeilToInt(Mathf.Max(textH, keysH));
             int w = pad + textW + gap + keyW + pad, h = pad + inner + pad;
-            var card = Kit.Card(root.Art, Pixel.Round((root.Width - w) / 2f), root.Height - h - R(16 * k) - lift, w, h, 6, FrameStyle.Glass);
+            var card = Kit.Card(root.Art, Pixel.Round((root.Width - w) / 2f), root.Height - h - R(16 * k) - lift, w, h, 5, FrameStyle.Glass);
             card.raycastTarget = true;   // a press on the panel is the panel's, not a flight order
-            Kit.Brackets(card.transform, 0, 0, w, h, R(8 * k), Palette.A(Palette.Amber, .8f));
+            Kit.CardBrackets(card.transform, w, h, R(8 * k), Palette.A(Palette.Amber, .8f));
 
             float top = pad + (inner - textH) / 2f;
             Kit.Text(card.transform, words.AskTitle, pad, top, Palette.Amber, ts);

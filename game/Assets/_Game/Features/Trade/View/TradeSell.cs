@@ -44,7 +44,7 @@ namespace GD.Features.Trade.View
             while (cell > 8 && HoldGrid.Size(cell).x > leftW - 2 * pad) cell--;
             var size = HoldGrid.Size(cell);
             leftW = Mathf.Min(leftW, Mathf.CeilToInt(size.x) + 4 * pad);
-            var left = Kit.Card(body, 0, 0, leftW, h, 6, FrameStyle.Glass).rectTransform;
+            var left = Kit.Card(body, 0, 0, leftW, h, 5, FrameStyle.Glass).rectTransform;
             Kit.Icon(left, "Cargo", pad + 8 * zf, pad + 6 * zf, .7f * zf);
             Kit.Text(left, "Cargo", pad + 20 * zf, pad + 2 * zf, Palette.Ink, 1.2f * zf);
             Kit.Text(left, UiWords.Spaced(items.Total) + " / " + UiWords.Spaced(hold.Capacity), leftW - pad, pad + 2 * zf, has && items.Total >= hold.Capacity ? Palette.Amber : Palette.White, 1.2f * zf, 1f);
@@ -87,8 +87,8 @@ namespace GD.Features.Trade.View
         {
             var res = Resource.Find(view.Data, items.IdAt(at));
             int held = items.AmountAt(at), mark = Mathf.RoundToInt(20 * zf), keysY = pad + Mathf.RoundToInt(36 * zf), h = keysY + keyH + Mathf.RoundToInt(16 * zf) + pad;
-            var desk = Kit.Card(body, x, 0, w, h, 6, FrameStyle.Glass).rectTransform;
-            Kit.Brackets(desk, 0, 0, w, h, 10 * z, Palette.A(Palette.Holo, .7f), z);
+            var desk = Kit.Card(body, x, 0, w, h, 5, FrameStyle.Glass).rectTransform;
+            Kit.CardBrackets(desk, w, h, 10 * z, Palette.A(Palette.Holo, .7f), z);
             Kit.Hex(desk, pad, pad, Frames.HexWidth(mark), mark, Palette.Hex(res.Color));
             var tx = pad + mark + 6 * zf;
             Kit.Text(desk, res.Name, tx, pad, Palette.White, 1.6f * zf);

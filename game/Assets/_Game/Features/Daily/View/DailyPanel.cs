@@ -33,9 +33,9 @@ namespace GD.Features.Daily.View
             int keyW = Kit.KeyWidth("Take", ts, big ? 92 : 56), keyH = big ? Mathf.Max(tapMin, 40) : 26, stripTop = pad + UiFont.Cap * ts + R(8 * k);
             int w = pad + stripW + R(12 * k) + keyW + pad, h = stripTop + nowH + pad;
             int current = Mathf.Clamp(place, 1, DailyFeature.Days);
-            var card = Kit.Card(root.Art, (root.Width - w) / 2, root.Height - h - R(12 * k), w, h, 6, FrameStyle.Glass);
+            var card = Kit.Card(root.Art, (root.Width - w) / 2, root.Height - h - R(12 * k), w, h, 5, FrameStyle.Glass);
             card.raycastTarget = true;   // a press on the panel is the panel's, not a flight order
-            Kit.Brackets(card.transform, 0, 0, w, h, R(8 * k), Palette.A(Palette.Holo, .8f));
+            Kit.CardBrackets(card.transform, w, h, R(8 * k), Palette.A(Palette.Holo, .8f));
             Kit.Text(card.transform, "Daily reward", pad, pad, Palette.Gold, ts);
             Kit.Text(card.transform, "Day " + place, pad + stripW, pad, Palette.Label, ts, 1f);
             for (int i = 1; i <= DailyFeature.Days; i++)

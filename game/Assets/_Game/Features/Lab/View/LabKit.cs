@@ -45,9 +45,9 @@ namespace GD.Features.Lab.View
         public LabBar(Transform p, float x, float y, float w, float h, Color32 c, float size = 0, string left = null)
         {
             this.w = w; this.h = h;
-            Kit.Card(p, x, y, w, h, 2, new FrameStyle(Palette.A(c, .45f), Palette.A(Palette.Glass, .9f))).raycastTarget = false;
+            Kit.Track(p, x, y, w, h, new FrameStyle(Palette.A(c, .45f), Palette.A(Palette.Glass, .9f)));
             var g = Kit.Glow(p, x, y, h, h, 2, Palette.A(c, .3f), 3); g.raycastTarget = false; glow = g.rectTransform;
-            var f = Kit.Card(p, x, y, h, h, 2, new FrameStyle(c, Palette.A(c, .85f))); f.raycastTarget = false; fill = f.rectTransform;
+            var f = Kit.Track(p, x, y, h, h, new FrameStyle(c, Palette.A(c, .85f))); fill = f.rectTransform;
             if (size <= 0) return;
             var ty = y + (h - UiFont.Cap * size) / 2f;
             Left = Kit.Text(p, left ?? "", x + 5 * size, ty, Palette.Text, size, 0, TextLook.Rim);

@@ -33,7 +33,7 @@ namespace GD.Features.Hud.Editor
             float z = big ? 1.6f : 1f;
             int bw = LevelBadge.Width(big), bh = LevelBadge.Height(big);
             int x0 = Mathf.RoundToInt(root.Width / 2f - (shown.Length * step / 2f - 10) * z), y0 = Mathf.RoundToInt(150 * z);
-            Kit.Card(root.Art, x0 - bw - 16 * z, y0 - 30 * z, shown.Length * step * z + 2 * bw, bh * 4 + 90 * z, 6, FrameStyle.Glass);
+            Kit.Card(root.Art, x0 - bw - 16 * z, y0 - 30 * z, shown.Length * step * z + 2 * bw, bh * 4 + 90 * z, 5, FrameStyle.Glass);
             for (var i = 0; i < shown.Length; i++)
             {
                 float x = x0 + i * step * z;

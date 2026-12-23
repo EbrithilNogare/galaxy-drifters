@@ -36,9 +36,9 @@ namespace GD.EditorTools.Gdd
             LookShot.Warm(cam);
             Directory.CreateDirectory(Path.GetFullPath(Out));
             var g = GraphicsTuning.Of(GameData.Load());
-            UiScale.Use(g.DesktopUi);   // the GUI as a desktop player has it
+            UiScale.Use(g.DesktopUi); UiScale.Percent = 125;   // a little larger than a new player's, to be read in the document
             try { Run(root, cam); }
-            finally { UiScale.Use(1f); }
+            finally { UiScale.Use(1f); UiScale.Percent = UiScale.Normal; }
         }
 
         static void Run(GameRoot root, Camera cam)

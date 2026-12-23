@@ -10,14 +10,6 @@ namespace GD.Features.Trade.View
         /// <summary>The card's width in cells and in its own units, its height in units follows the words; how far under the plate's middle and toward the camera it lies (cells).</summary>
         const float CardCells = 2.5f, CardW = 120f, CardDrop = .3f, CardToward = 1.5f, Pad = 6f, NameMost = 1.2f, PriceMost = 1.9f;
 
-        const float Edge = 1f;
-
-        static void Bar(RectTransform parent, float x, float y, float w, float h, Color32 colour)
-        {
-            var img = Kit.Rect("Bar", parent, x, y, w, h).gameObject.AddComponent<UnityEngine.UI.Image>();
-            img.color = colour; img.raycastTarget = false;
-        }
-
         /// <summary>The words on a pedestal's card: <paramref name="title"/> (null: no card) and the price, each in its colour.</summary>
         public void Plate(int slot, string title, string price, Color32 titleColour, Color32 priceColour)
         {
@@ -45,9 +37,7 @@ namespace GD.Features.Trade.View
             var ray = (at - cam.position).normalized;   // toward the camera along the line of sight: the card stays on the same pixels, in front of what stands before it (the rope)
             go.transform.SetPositionAndRotation(at - ray * (CardToward * cell), cam.rotation);
             go.transform.localScale = Vector3.one * (CardCells / CardW);   // CardCells cells wide: a child's scale times the room's (one cell a unit)
-            Bar(rt, 0, 0, CardW, height, Palette.Hex("#07131bf4"));   // a flat card with a 1 unit edge of its own (the sliced card sprite's edge is one texel, which a world-space canvas drops at some sizes)
-            Bar(rt, 0, 0, CardW, Edge, Palette.Holo); Bar(rt, 0, height - Edge, CardW, Edge, Palette.Holo);
-            Bar(rt, 0, 0, Edge, height, Palette.Holo); Bar(rt, CardW - Edge, 0, Edge, height, Palette.Holo);
+            Kit.Cut(rt, 0, 0, CardW, height, 7, new FrameStyle(Palette.Holo, Palette.Hex("#07131bf4"), Palette.Holo));
             Kit.Text(rt, title, CardW / 2f, Pad, titleColour, nameSize, .5f);
             Kit.Text(rt, price, CardW / 2f, Pad + nameH + 5f, priceColour, priceSize, .5f);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;

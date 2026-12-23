@@ -117,10 +117,10 @@ namespace GD.Features.Trade.View
             var y = top + Mathf.Max(0f, (room - ph) / 2f);
             var shade = Kit.Rect("Shade", root, 0, top, w, h - top);   // a press beside the pop-up closes it; the tabs stay free
             Kit.Dim(shade, .45f).gameObject.AddComponent<Button>().onClick.AddListener(() => Pick(-1));
-            var card = Kit.Card(root, x, y, pw, ph, 6, FrameStyle.Screen);
+            var card = Kit.Card(root, x, y, pw, ph, 5, FrameStyle.Screen);
             card.raycastTarget = true;
             popup = card.rectTransform;
-            Kit.Brackets(popup, 0, 0, pw, (int)ph, 10 * z, Palette.A(Palette.Holo, .7f), z);
+            Kit.CardBrackets(popup, pw, ph, 10 * z, Palette.A(Palette.Holo, .7f), z);
             float ty = pad;
             foreach (var l in title) { Kit.Text(popup, l, pad, ty, Palette.Text, 1.4f * zf); ty += 14 * zf; }
             Kit.Text(popup, size, pad, ty, Palette.Label, .9f * zf); ty += 11 * zf + 8 * zf;

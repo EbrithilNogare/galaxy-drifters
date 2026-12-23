@@ -110,7 +110,7 @@ namespace GD.Features.Fit.View
             var (tile, cols, pad, gap) = Grid(storeW, zt, view.Hud.TapMin, big);
             int sh = (int)storeRoot.sizeDelta.y, inner = storeW - 2 * pad;
             Headings.Clear();
-            var field = Kit.Card(storeRoot, 0, 0, storeW, sh, 6, FrameStyle.Field);
+            var field = Kit.Card(storeRoot, 0, 0, storeW, sh, 5, FrameStyle.Field);
             field.raycastTarget = true;
             Kit.Text(storeRoot, "Modules", pad + 2, pad, Palette.Label, .9f * zt);
             int top = pad + Mathf.RoundToInt(12 * zt), nameH = Mathf.RoundToInt(11 * zt), headH = Mathf.RoundToInt(13 * zt);

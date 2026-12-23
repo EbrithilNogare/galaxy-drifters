@@ -206,6 +206,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-19 — Year plan check: the Night shift steps follow the built chain, the first Wakeful fight and the first lab job move into the first 15 minutes, Past Mars pays only the jump drive, the Narrows' Wakeful is the kiting kind. — AI
 
 ## GUI and design system
+- 2026-12-23 — Every box in the GUI has the two cut corners of the notched look, no rounded box is left; on a phone every cut corner and step is twice as large. — User
 - 2026-12-23 — UI scale is a slider from 25% to 400%; 100%, where a new player starts, is what Small was on a desktop and Normal on a phone. — User. The HUD and each menu grow only as far as they still fit whole, and a new size is asked about ("Keep this size?", 10 s). — AI
 - 2026-12-23 — The volumes are sliders 0 to 100, not steps; the Sound and Graphics pages have no lines under the names and no note at the bottom. — User
 - 2026-12-23 — Phone HUD: the status block stands as far from the left edge as from the top (past the safe area, unless a camera is in that corner), bars 30% shorter, menu keys are icons only; no Docked label anywhere, no system name on phones; the map's side toward the station is the border itself in white. Phones run at 60 FPS. — User

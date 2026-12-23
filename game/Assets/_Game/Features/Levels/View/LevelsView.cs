@@ -79,6 +79,9 @@ namespace GD.Features.Levels.View
             Rebuild();
         }
 
+        /// <summary>A desktop's warning lines (Core.View's TopLine) end above this.</summary>
+        const int UnderLines = 124;
+
         void Rebuild()
         {
             for (var i = root.Art.childCount - 1; i >= 0; i--)
@@ -90,8 +93,9 @@ namespace GD.Features.Levels.View
             var rank = Rank(level);
             var before = Rank(level - 1);
             var newClass = rank.HasValue && before.HasValue && rank.Value.Letter != before.Value.Letter;   // a new star class: the rank is the news
-            int z = root.Big ? 2 : 1, w = (root.Big ? 150 : 120) * z, h = (rank.HasValue ? 50 : 38) * z + 6, x = (root.Width - w) / 2, y = root.Big ? 96 : 66;   // under the menu row
-            var card = Kit.Card(root.Art, x, y, w, h, 6, FrameStyle.Tint(Palette.Holo, .9f, .2f));
+            int z = root.Big ? 2 : 1, w = (root.Big ? 150 : 120) * z, h = (rank.HasValue ? 50 : 38) * z + 6, x = (root.Width - w) / 2, y = UnderLines;   // under the menu row and the warning lines
+            if (root.Big) { x = Mathf.RoundToInt((view.Hud.StatusRight + MenuRow.Slot(0, 6, root.Width, true).x - w) / 2f); y = MenuRow.Margin; }   // a phone's lines are under the HUD: the box stands in the gap between the status panel and the keys
+            var card = Kit.Card(root.Art, x, y, w, h, 5, FrameStyle.Tint(Palette.Holo, .9f, .2f));
             Kit.Text(card.transform, newClass ? "New rank" : "Level up", w / 2f, 6 * z, Palette.Label, z, .5f);
             Kit.Text(card.transform, "Level " + level, w / 2f, 6 * z + 12 * z, Palette.White, z * 2, .5f);
             if (rank.HasValue) Kit.Text(card.transform, "Class " + rank.Value.Letter + " · " + rank.Value.Name, w / 2f, 6 * z + 32 * z, rank.Value.Color, z, .5f);

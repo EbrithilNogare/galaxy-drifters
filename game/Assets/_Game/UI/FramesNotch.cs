@@ -75,6 +75,27 @@ namespace GD.UI
             return Cache[(key, 0, style)] = Make(px, w, w, new Vector4(b * k, b * k, b * k, b * k));
         }
 
+        /// <summary>The corner brackets of a box with two cut corners of <paramref name="c"/> units: lines <paramref name="line"/> wide and <paramref name="length"/> long along the edge from each corner, across the cut at the two that are cut.
+        /// White on clear (tint it), 9-sliced like <see cref="Cut"/>.</summary>
+        public static Sprite CutBrackets(int c, int length, int line)
+        {
+            var key = $"cutbrackets{c}_{length}";
+            if (Cache.TryGetValue((key, line, default), out var cached) && cached) return cached;
+            int k = TexelsPerUnit, b = c + length + 1, w = (2 * b + 2) * k;
+            float cut = c * k, far = (c + length) * k;
+            var shape = CutPoints(w, w, cut);
+            var px = new Color32[w * w];
+            var strokes = new[]
+            {
+                new[] { new Vector2(0, far), new Vector2(0, cut), new Vector2(cut, 0), new Vector2(far, 0) },
+                new[] { new Vector2(w, w - far), new Vector2(w, w - cut), new Vector2(w - cut, w), new Vector2(w - far, w) },
+                new[] { new Vector2(w - length * k, 0), new Vector2(w, 0), new Vector2(w, length * k) },
+                new[] { new Vector2(0, w - length * k), new Vector2(0, w), new Vector2(length * k, w) },
+            };
+            Stroke(px, w, w, strokes, line * k, new Color32(255, 255, 255, 255), (x, y) => Shapes.Polygon(x, y, shape));
+            return Cache[(key, line, default)] = Make(px, w, w, new Vector4(b * k, b * k, b * k, b * k));
+        }
+
         /// <summary>A soft light round a <see cref="Cut"/> key, reaching <paramref name="reach"/> units out; sliced like it (put it under the key, larger by the reach on every side).</summary>
         public static Sprite CutGlow(int c, int reach, Color32 colour)
         {

@@ -25,11 +25,24 @@ namespace GD.UI
             return rt;
         }
 
-        /// <summary>A panel, card or row of any size: round corners (<paramref name="corner"/> units: 6 for a panel, 4 for a card, 2 for a small row), a flat fill and a thin edge.</summary>
+        /// <summary>How large a cut corner really is: as asked on a desktop, twice that on a phone (the user, 2026-12-23), and never more than a third of a small box. The one place that knows it: every box, key and notch asks here.</summary>
+        public static int CutOf(Transform inside, int cut, float w, float h) => Mathf.Clamp(cut * Twice(inside), 1, Mathf.Max(1, Mathf.FloorToInt(Mathf.Min(w, h) / 3f)));
+
+        static int Twice(Transform inside) => inside && inside.GetComponentInParent<UiRoot>(true) is { Big: true } ? 2 : 1;
+
+        /// <summary>A panel, card or row of any size: its top-left and bottom-right corners cut (<paramref name="corner"/> units: 5 for a panel, 4 for a card, 3 for a small row), a flat fill and a thin edge.</summary>
         public static Image Card(Transform parent, float x, float y, float w, float h, int corner = 4, FrameStyle? style = null, Corner at = Corner.TopLeft)
         {
             var img = Rect("Card", parent, x, y, w, h, at).gameObject.AddComponent<Image>();
-            img.sprite = Frames.Panel(corner, style ?? FrameStyle.Row); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            img.sprite = Frames.Cut(CutOf(parent, Mathf.Min(corner, UiButton.Cut), w, h), style ?? FrameStyle.Row); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>The track or the fill of a thin gauge: the only shape with softened corners (a box is a <see cref="Card"/>).</summary>
+        public static Image Track(Transform parent, float x, float y, float w, float h, FrameStyle style)
+        {
+            var img = Rect("Track", parent, x, y, w, h).gameObject.AddComponent<Image>();
+            img.sprite = Frames.Panel(2, style); img.type = Image.Type.Sliced; img.raycastTarget = false;
             return img;
         }
 
@@ -37,7 +50,8 @@ namespace GD.UI
         public static Image Notch(Transform parent, float x, float y, float w, float h, (int c, int j, int g) size, FrameStyle? style = null, Corner at = Corner.TopLeft)
         {
             var img = Rect("Notch", parent, x, y, w, h, at).gameObject.AddComponent<Image>();
-            img.sprite = Frames.Notch(size, style ?? FrameStyle.Glass); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            var twice = Twice(parent);
+            img.sprite = Frames.Notch((size.c * twice, size.j * twice, size.g * twice), style ?? FrameStyle.Glass); img.type = Image.Type.Sliced; img.raycastTarget = false;
             return img;
         }
 
@@ -45,7 +59,7 @@ namespace GD.UI
         public static Image Cut(Transform parent, float x, float y, float w, float h, int c, FrameStyle? style = null, Corner at = Corner.TopLeft)
         {
             var img = Rect("Cut", parent, x, y, w, h, at).gameObject.AddComponent<Image>();
-            img.sprite = Frames.Cut(c, style ?? FrameStyle.Glass); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            img.sprite = Frames.Cut(CutOf(parent, c, w, h), style ?? FrameStyle.Glass); img.type = Image.Type.Sliced; img.raycastTarget = false;
             return img;
         }
 
@@ -125,7 +139,7 @@ namespace GD.UI
             var rt = Rect("Button " + (label?.Length > 0 ? label : icon), parent, x, y, w, h, corner);
             var img = rt.gameObject.AddComponent<Image>();
             if (hex > 0) { img.sprite = Frames.Hex(hex, FrameStyle.Key); img.alphaHitTestMinimumThreshold = .1f; }
-            else { img.sprite = Frames.Cut(UiButton.Cut, FrameStyle.Key); img.type = Image.Type.Sliced; }
+            else { img.sprite = Frames.Cut(CutOf(parent, UiButton.Cut, w, h), FrameStyle.Key); img.type = Image.Type.Sliced; }
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = img;
             button.colors = new ColorBlock
@@ -200,6 +214,14 @@ namespace GD.UI
             var slider = Rect("Slider", parent, x, y, w, h).gameObject.AddComponent<UiSlider>();
             slider.Init(w, h, from, to, step, value, size, words);
             return slider;
+        }
+
+        /// <summary>Corner brackets on a <see cref="Card"/> w × h (its transform; the same <paramref name="corner"/>): they follow its cut corners.</summary>
+        public static Image CardBrackets(Transform card, float w, float h, int length, Color32 color, int thick = 1, int corner = UiButton.Cut, float inset = 0)
+        {
+            var img = Rect("Brackets", card, inset, inset, w - 2 * inset, h - 2 * inset).gameObject.AddComponent<Image>();
+            img.sprite = Frames.CutBrackets(CutOf(card, corner, w, h), length, thick); img.type = Image.Type.Sliced; img.color = color; img.raycastTarget = false;
+            return img;
         }
 
         /// <summary>Four corner brackets round a rect (the ore tap's shape): L lines <paramref name="length"/> units long and <paramref name="thick"/> wide.</summary>

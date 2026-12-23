@@ -85,7 +85,7 @@ namespace GD.Features.Garage.View
         /// <summary>On a phone too small to read the rack's monitor: what it says, in the place of the deal card while another thing is tried on the ship, with a key back to the deal card (it takes the thing off).</summary>
         void RackCard(ScreenRack rack, string ship, float x, float y, float width, float height)
         {
-            var card = Kit.Card(root, x, y, width, height, 6, FrameStyle.Glass).rectTransform;
+            var card = Kit.Card(root, x, y, width, height, 5, FrameStyle.Glass).rectTransform;
             float bw = Mathf.Max(KeyH, Kit.KeyWidth("Back", zf, KeyH)), scale = (width - bw - pad) / RackUnits;
             var canvas = Kit.Rect("Rack card", card, 0, 0, RackUnits, Mathf.Floor(height / scale));
             canvas.localScale = Vector3.one * scale;

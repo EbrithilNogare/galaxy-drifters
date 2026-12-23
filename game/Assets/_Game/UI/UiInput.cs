@@ -16,7 +16,8 @@ namespace GD.UI
         static readonly FrameStyle Idle = FrameStyle.Field;
 
         Image frame;
-        const int Radius = 3;
+        const int Cut = 4;   // its cut corners, as a key's
+        int cut;
 
         public TMP_InputField Field { get; private set; }
 
@@ -34,7 +35,8 @@ namespace GD.UI
             var go = rt.gameObject;
             go.SetActive(false);   // the input field makes its caret when it is enabled: everything must be in place first
             var img = go.AddComponent<Image>();
-            img.sprite = Frames.Panel(Radius, Idle); img.type = Image.Type.Sliced;
+            var c = Kit.CutOf(parent, Cut, w, h);
+            img.sprite = Frames.Cut(c, Idle); img.type = Image.Type.Sliced;
             int side = 6 * size;
             // the text area and the text are stretched over the field with their pivot in the middle, as TextMesh Pro's own input field is made: its caret and its scrolling measure the text
             // against the area in those terms (with the kit's top-left corners the caret was drawn above the field, cut off by the mask)
@@ -75,7 +77,7 @@ namespace GD.UI
                 disabledColor = new Color(1, 1, 1, 0.4f), colorMultiplier = 1, fadeDuration = 0.05f,
             };
             var ui = go.AddComponent<UiInput>();
-            ui.frame = img; ui.Field = field;
+            ui.frame = img; ui.cut = c; ui.Field = field;
             field.onSubmit.AddListener(_ => ui.Submitted?.Invoke());
             field.onSelect.AddListener(_ => ui.Light(true));
             field.onDeselect.AddListener(_ => ui.Light(false));
@@ -100,6 +102,6 @@ namespace GD.UI
             Field.ActivateInputField();
         }
 
-        void Light(bool on) => frame.sprite = Frames.Panel(Radius, on ? FrameStyle.Lit : Idle);
+        void Light(bool on) => frame.sprite = Frames.Cut(cut, on ? FrameStyle.Lit : Idle);
     }
 }

@@ -90,7 +90,7 @@ namespace GD.Features.Achievements.View
             int pad = big ? 10 : 6, nameY = pad + (big ? 20 : 12), h = nameY + Mathf.CeilToInt(UiFont.Cap * name) + pad + 4;
             int w = Mathf.Max(big ? 240 : 150, Mathf.Max(UiFont.WidthUnits(a.Name, name), UiFont.WidthUnits("Achievement: " + gives, label)) + 4 * pad), margin = big ? 16 : 10, key = big ? 84 : 44;   // key: the corner the web page's fullscreen key takes
             var up = Mathf.Max(key, Mathf.CeilToInt(Mathf.Max(view.Hud.BottomUnder(Screen), view.Hud.CornerTop)) + margin);   // no panel of its own there: the sum of all of them
-            var card = Kit.Card(root.Art, root.Width - w - margin, root.Height - h - up, w, h, 6, FrameStyle.Tint(Palette.Gold, .9f, .2f));
+            var card = Kit.Card(root.Art, root.Width - w - margin, root.Height - h - up, w, h, 5, FrameStyle.Tint(Palette.Gold, .9f, .2f));
             Kit.Text(card.transform, gives == null ? "Achievement" : "Achievement: " + gives, w / 2f, pad, Palette.Gold, label, .5f);
             Kit.Text(card.transform, a.Name, w / 2f, nameY, Palette.White, name, .5f);
         }

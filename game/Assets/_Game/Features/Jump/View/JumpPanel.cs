@@ -39,9 +39,9 @@ namespace GD.Features.Jump.View
             string left = look.SecondsLeft + " s";
             int colW = Mathf.Max(Mathf.Max(UiFont.WidthUnits(look.Name, nameSize), UiFont.WidthUnits("Jump to", ts)), Mathf.Max(UiFont.WidthUnits(cost, ts * .9f), strip + R(8 * k) + UiFont.WidthUnits("10 s", ts)));
             int w = pad + keyW + gap + colW + pad, h = pad + keyH + pad;
-            var card = Kit.Card(root.Art, Pixel.Round((root.Width - w) / 2f), root.Height - h - R(16 * k) - lift, w, h, 6, FrameStyle.Glass);
+            var card = Kit.Card(root.Art, Pixel.Round((root.Width - w) / 2f), root.Height - h - R(16 * k) - lift, w, h, 5, FrameStyle.Glass);
             card.raycastTarget = true;   // a press on the panel is the panel's, not a flight order
-            Kit.Brackets(card.transform, 0, 0, w, h, R(8 * k), Palette.A(Palette.Holo, .8f));
+            Kit.CardBrackets(card.transform, w, h, R(8 * k), Palette.A(Palette.Holo, .8f));
 
             var key = Kit.HexButton(card.transform, pad, pad, keyH, "", press, ts, look.Charging ? "Stop" : "Jump", 1.2f * k);
             key.SetOn(look.Charging);
@@ -71,7 +71,7 @@ namespace GD.Features.Jump.View
                 float sx = x + i * (segW + segGap);
                 bool on = i < look.Lit;
                 if (on) Kit.Glow(card.transform, sx, segY, segW, segH, 2, Palette.A(Palette.Holo, .6f), R(3 * k));
-                Kit.Card(card.transform, sx, segY, segW, segH, 2, on ? Charged : FrameStyle.Row);
+                Kit.Track(card.transform, sx, segY, segW, segH, on ? Charged : FrameStyle.Row);
             }
             Kit.Text(card.transform, left, x + strip + R(8 * k), lineY, Palette.Ink, ts * .9f);
             return (key, card);

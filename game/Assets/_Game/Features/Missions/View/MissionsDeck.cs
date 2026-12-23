@@ -137,7 +137,7 @@ namespace GD.Features.Missions.View
         {
             var b = Read(o, chosen);
             var rows = Check(o, chosen);
-            var frame = Kit.Card(parent, x, 0, w, h, 6, FrameStyle.Tint(Palette.Holo, .9f, .2f));
+            var frame = Kit.Card(parent, x, 0, w, h, 5, FrameStyle.Tint(Palette.Holo, .9f, .2f));
             int chipW = UiFont.WidthUnits(Readiness.Chip(rows, out _), z) + 8 * z;
             int size = h >= 240 && UiFont.WidthUnits(b.Title, 4) + chipW + 36 <= w ? 4 : 2, line = size * UiFont.Cap, head = 10 + line + 8;
             Kit.Text(frame.transform, b.Title, 10, 10, Palette.White, size);
@@ -165,7 +165,7 @@ namespace GD.Features.Missions.View
         /// <summary>The edge of the card beside the open one: a band in the colour of its chip and an arrow, a tap moves to it.</summary>
         void Sliver(in Orders o, Transform parent, int x, int w, int h, string key, int way)
         {
-            var off = Kit.Card(parent, x, 0, w, h, 6, FrameStyle.Row);
+            var off = Kit.Card(parent, x, 0, w, h, 5, FrameStyle.Row);
             off.raycastTarget = true;
             off.name = way > 0 ? "Peek next" : "Peek before";
             off.gameObject.AddComponent<Button>().onClick.AddListener(() => Swipe(way));

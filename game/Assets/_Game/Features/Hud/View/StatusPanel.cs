@@ -16,7 +16,6 @@ namespace GD.Features.Hud.View
     {
         /// <summary>How far it stands from the top and from the left edge of the glass, the same on both sides; on a phone its corner is cut so far that the screen's round corner takes nothing.</summary>
         public static int Edge(bool big) => big ? 10 : 8;
-        static readonly (int c, int j, int g) PhoneNotch = (12, 24, 3);
         public const int Rows = 4;
 
         readonly string[] ids = { HudSlots.Hp, HudSlots.Shield, HudSlots.Energy, HudSlots.Cargo };
@@ -59,10 +58,10 @@ namespace GD.Features.Hud.View
             float zf = big ? 1.6f : 1f;
             int w = Width(big), h = Height(big), pad = Pad(big), bd = LevelBadge.Width(big);
             int Y = Edge(big), X = Left(root);
-            slots.StatusLeft = X;
+            slots.StatusLeft = X; slots.StatusRight = X + w;
             var a = Area(big);
             Parts.Catcher(root.Art, X - Edge(big), 0, a.w, a.h);
-            Kit.Notch(root.Art, X, Y, w, h, big ? PhoneNotch : Frames.NotchSmall, FrameStyle.Glass);   // the notched outline (decisions 2026-12-20); its top edge is the light strip
+            Kit.Notch(root.Art, X, Y, w, h, Frames.NotchSmall, FrameStyle.Glass);   // the notched outline (decisions 2026-12-20); its top edge is the light strip
             self.level = LevelBadge.Build(root.Art, X + pad, Y + (h - LevelBadge.Height(big)) / 2f, big);
             if (slots.LevelPress != null) self.level.Press(() => slots.LevelPress());
             var icons = new[] { "Hp", "Shield", "Energy", "Cargo" };
@@ -76,7 +75,7 @@ namespace GD.Features.Hud.View
                     hits: i < 2, repairs: i == 0 || i == 3, fills: i == 3);   // HP and the shield show hits; HP a repair and the hold a pickup (the shield's own recharge is no news); the hold its fullness
             if (slots.CargoPress != null) self.cargoGlow = CargoKey(self.rows[3].transform, RowW(big), rh, Mathf.Max(rh + 6, big ? slots.TapMin : 0), () => slots.CargoPress());
             float my = Y + h + (big ? 6 : 8) * zf, ic = (big ? 14 : 16) * zf;
-            Kit.Cut(root.Art, X, my - 4 * zf, big ? w : 180, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
+            Kit.Cut(root.Art, X, my - 4 * zf, big ? w : 180, ic + 8 * zf, 4, FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
             slots.StatusBottom = my + ic + 4 * zf;
             Kit.Icon(root.Art, "Lode", X + 4 + ic / 2f, my + ic / 2f, ic / 24f);
             self.lodeX = X + 6 + ic;

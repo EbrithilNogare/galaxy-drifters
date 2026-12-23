@@ -63,7 +63,7 @@ namespace GD.Features.Fit.View
             pictureClass = cls;
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
-            var frame = Kit.Card(root, shipRect.x, shipRect.y, shipRect.width, shipRect.height, 6, FrameStyle.Field);
+            var frame = Kit.Card(root, shipRect.x, shipRect.y, shipRect.width, shipRect.height, 5, FrameStyle.Field);
             pictureFrame = frame.transform;
             stage = Kit.Rect("Picture", pictureFrame, 2, 2, shipRect.width - 4, shipRect.height - 4);
             var image = stage.gameObject.AddComponent<RawImage>();

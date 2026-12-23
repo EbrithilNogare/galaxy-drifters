@@ -53,10 +53,10 @@ namespace GD.Features.Map.View
             for (var i = root.childCount - 1; i >= 0; i--) Kill(root.GetChild(i).gameObject);
             W = (int)root.sizeDelta.x; H = (int)root.sizeDelta.y;
             ts = big ? 1.6f : 1f;
-            var stage = Kit.Card(root, 0, 0, W, H, 6, FrameStyle.Field);
+            var stage = Kit.Card(root, 0, 0, W, H, 5, FrameStyle.Field);
             clip = Kit.Rect("Clip", stage.transform, 1, 1, W - 2, H - 2);
             clip.gameObject.AddComponent<RectMask2D>();
-            Kit.Brackets(root, 3, 3, W - 6, H - 6, 10 * (big ? 2 : 1), Palette.A(Palette.Holo, .55f), big ? 2 : 1);
+            Kit.CardBrackets(root, W, H, 10 * (big ? 2 : 1), Palette.A(Palette.Holo, .55f), big ? 2 : 1, inset: 3);
             layer = null; chrome = null; tie = null;
             Fill();
         }

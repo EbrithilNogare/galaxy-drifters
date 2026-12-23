@@ -56,7 +56,7 @@ namespace GD.EditorTools
         {
             float z = big ? 1.6f : 1f;
             int Z(float v) => Mathf.RoundToInt(v * z);
-            Kit.Card(a, Z(12), Z(12), Z(300), Z(150), 6, FrameStyle.Glass);
+            Kit.Card(a, Z(12), Z(12), Z(300), Z(150), 5, FrameStyle.Glass);
             Kit.Text(a, "Titles size 2", Z(24), Z(22), Palette.Ink, 2 * z, 0, TextLook.Glow);
             var colours = new[] { ("Text", Palette.Text), ("Label", Palette.Label), ("Dim", Palette.Dim), ("Gold", Palette.Gold), ("Good", Palette.Good), ("Bad", Palette.Bad), ("Orange", Palette.Chosen), ("Lode", Palette.LodeText), ("Antimatter", Palette.AntimatterText) };
             for (var i = 0; i < colours.Length; i++) Kit.Text(a, colours[i].Item1, Z(24 + i % 3 * 92), Z(48 + i / 3 * 14), colours[i].Item2, z);
