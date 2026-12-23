@@ -86,7 +86,7 @@ namespace GD.UI
         {
             if (screenW == shownW && screenH == shownH && big == shownBig && shownScale == UiScale.Version && inset.Equals(shownInset)) return;
             shownW = screenW; shownH = screenH; shownBig = big; shownScale = UiScale.Version; shownInset = inset;
-            Scale = UiScale.Scale(Pixel.Scale(screenW, screenH), UiScale.Factor(big));
+            Scale = UiScale.Of(screenW, screenH, big);
             Big = big;
             scaler.scaleFactor = Scale;
             Canvas.scaleFactor = Scale;

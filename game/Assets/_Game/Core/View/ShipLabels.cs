@@ -56,7 +56,7 @@ namespace GD.Core.View
             cam = camera; frame++;
             int w = forced ? forceW : pictured ? pictureW : camera.pixelWidth, h = forced ? forceH : pictured ? pictureH : camera.pixelHeight;
             big = forced ? forceBig : pictured ? pictureBig : Pixel.IsBig(w, h, Screen.dpi, Application.isMobilePlatform);
-            var scale = UiScale.Scale(Pixel.Scale(w, h), UiScale.Factor(big));
+            var scale = UiScale.Of(w, h, big);
             var heightUnits = Mathf.Max(1f, h / scale);
             perUnit = camera.orthographic ? 2f * camera.orthographicSize / heightUnits : 2f * Mathf.Tan(camera.fieldOfView * .5f * Mathf.Deg2Rad) / heightUnits;
             if (built && big == builtBig) return false;

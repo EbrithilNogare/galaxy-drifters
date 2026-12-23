@@ -101,6 +101,7 @@ namespace GD.Features.Garage.View
             zf = big ? 1.6f : 1f; pad = 6f * zf;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
             float aw = Mathf.Round(w * (big ? .34f : .28f)), band = DealHeight(), bandY = h - band;
+            if (big) aw = Mathf.Min(aw, Mathf.Floor(w - 6f * zf - classes.Count * (FingerWide + 4f)));   // the strip's keys stay a finger wide on the narrowest phone
             EnsureDock(pad, bandY - 4f * zf);
             var ship = Find(chosen);
             if (dock != null)

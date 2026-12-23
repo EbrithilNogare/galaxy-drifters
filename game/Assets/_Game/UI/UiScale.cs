@@ -36,6 +36,18 @@ namespace GD.UI
             _ => phone ? 1f : desktop,
         };
 
+        /// <summary>No phone gets a stage narrower than this many units: a 1440-line phone (3088 x 1440) has it anyway, so every screen is laid out for it.</summary>
+        const float Narrowest = 1029f;
+
+        /// <summary>The scale of the GUI on a screen of <paramref name="w"/> by <paramref name="h"/> real pixels. A phone (<paramref name="big"/>) whose whole step is 1, one with a 720 or 750-line screen, takes the exact
+        /// fraction instead: rounded down, its keys would be a quarter smaller than on other phones, too small for a finger.</summary>
+        public static float Of(int w, int h, bool big)
+        {
+            var whole = Pixel.Scale(w, h);
+            var scale = Scale(whole, Factor(big));
+            return big && whole == 1 ? Math.Max(scale, Math.Min(w / Narrowest, h / 540f) * Factor(true)) : scale;
+        }
+
         /// <summary>The scale a canvas really has: the whole-number <see cref="Pixel.Scale"/> times <paramref name="factor"/>, never under 1 real pixel per art pixel, and a whole number when it is
         /// within a tenth of one (so most screens keep crisp pixels and only a screen that needs a fraction gets one).</summary>
         public static float Scale(int whole, float factor)

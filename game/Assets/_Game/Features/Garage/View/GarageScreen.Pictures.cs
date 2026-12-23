@@ -20,6 +20,8 @@ namespace GD.Features.Garage.View
         /// <summary>The keys of the strip by class id (the tests press them).</summary>
         public Dictionary<string, UiButton> ShipKeys { get; } = new Dictionary<string, UiButton>();
 
+        const float FingerWide = 56f;   // data/hud.json phoneTapMin
+
         /// <summary>The strip in a rect of the screen: every class, yours lit, the one you fly marked, the ones out of reach faint with their level.</summary>
         void Strip(float x, float y, float width, float height)
         {

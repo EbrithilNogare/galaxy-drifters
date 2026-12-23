@@ -19,6 +19,21 @@ namespace GD.UI.Tests
         [TestCase(2400, 1350, 3)]    // 2.5 rounds up to 3 (banker's rounding would say 2)
         public void PixelScaleIsAWholeNumberFromTheSmallerSide(int w, int h, int scale) => Assert.AreEqual(scale, Pixel.Scale(w, h));
 
+        [TestCase(1334, 750, 2f, TestName = "iPhone SE")]
+        [TestCase(1600, 720, 2f, TestName = "a cheap Android, 720 lines")]
+        [TestCase(2340, 1080, 3f, TestName = "Android, 1080 lines")]
+        [TestCase(2556, 1179, 3f, TestName = "iPhone 15")]
+        [TestCase(2400, 1080, 2.625f, TestName = "Pixel 8")]
+        [TestCase(3088, 1440, 3.5f, TestName = "Android, 1440 lines")]
+        public void AKeyForAFingerIsBigEnoughOnEveryPhone(int w, int h, float pixelRatio)
+        {
+            const float tapMin = 56f;   // data/hud.json phoneTapMin
+            var scale = UiScale.Of(w, h, true);
+            Assert.GreaterOrEqual(tapMin * scale / pixelRatio, 36f, "CSS pixels high");
+            Assert.That(h / scale, Is.InRange(470f, 600f), "units high: every phone lays out nearly the same stage");
+            Assert.GreaterOrEqual(w / scale, 1028f, "units wide");
+        }
+
         [Test]
         public void ARealPhoneIsBigAndADesktopIsNot()
         {

@@ -276,7 +276,9 @@ namespace GD.Features.Fit.View
             }
             else if (noEngine) { text = ShipSpeeds.NoEngine; colour = Palette.Bad; }
             else { text = "Drag a module onto the ship, or tap it, then a place. Tap a fitted one to take it out."; colour = Palette.Dim; }
-            Kit.Text(shipRoot, text, shipRect.x + 4, y, colour, .85f * zt);
+            var size = .85f * zt;
+            if (UiFont.Width(text, size) > shipRect.width - 8 && held == null && message == null && !noEngine) text = "Drag a module onto the ship. Tap a fitted one to take it out.";
+            Kit.Text(shipRoot, text, shipRect.x + 4, y, colour, Mathf.Min(size, (shipRect.width - 8) / Mathf.Max(1f, UiFont.Width(text, 1f))));   // never under the list at its right
         }
     }
 }
