@@ -18,10 +18,10 @@ The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Su
 - Never read these whole, search them instead: `design/design.gen.js`, `design/data.gen.js`, `docs/decisions.md`, `art/ships.py` (never `*.glb`, `*.blend`).
 - Agents, models and effort: only as the `work` skill's table says (coders default to Sonnet; models are built by the main session itself with the `modeler` skill, no agent).
 - Check numbers with a script, not by reasoning.
-- **Few words in files:** docs say what is true now, in a few lines, once per story. No history, no reasons, no AI diary.
+- **Short files:** docs say what is true now, once per story, in a few full, plain sentences. Shorten by saying fewer things, not by clipping the words. No history, no reasons, no AI diary.
 
 ## Answering the user
-Think as long as needed, but answer briefly:
+Think as long as needed, but answer briefly, in full, plain sentences the user understands without reading the code (no clipped notes, arrows or unexplained names):
 - At most one short paragraph of talk first (optional).
 - Then the list, nothing after it: ⚒️ each thing done, 👀 each thing the user should do, ❔ each question. One sentence each.
 - A question is numbered (❔ 1) …) and makes sense without the text above it. Its options go one per line, lettered A), B), C), the recommended one marked **recommended**.
@@ -87,7 +87,7 @@ Each fact has one home. Link to it, never copy it.
   1. update `design/gdd-data.js` (numbers/lists) and/or `docs/design/*.md` (rules),
   2. log the user's decision in `docs/decisions.md`,
   3. make sure `design/gdd.html` still renders it, then run `node tools/docs.js` and republish the artifact with `gdd-data.js`, `data.gen.js` and `design.gen.js` (same link).
-- **The game must not look made by AI.** Never build the first, intuitive take: think like an art director and a player first (what is this for, what in the world would answer it, what would players enjoy?), weigh a few variants, then build it only from the design system, which the user chose. It is a game, not a web form. Never restyle what the user already likes.
+- **The game must not look made by AI.** Never build the first, intuitive take: think like an art director and a player first (what is this for, what in the world would answer it, what would players enjoy?), weigh a few variants, then build it only from the design system, which the user chose. It is a game, not a web form. The first version that works usually looks too plain: before showing it, make it richer and more polished, within the design system and the phone's limits. Never restyle what the user already likes.
 - **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model; how: skill `modeler`). No PixelLab for game pictures. Every model has a text spec `art/specs/<id>.md` above its code: change spec → code → export → render (`06-art-style.md` → Model spec); the user steers on `design/models.html` (https://claude.ai/artifact/M3wB6NvSt8TaLpQTS64aUH; `node tools/models.js pack <dir>`).
 - Section ids are shared: `§ship`, `§build`, `§modules`… are the headings of `docs/design/*.md`; the page makes each one an anchor (`gdd.html#ship`).
 - Controls: point-to-move (hold = steer toward pointer, tap = fly to spot). No stick.

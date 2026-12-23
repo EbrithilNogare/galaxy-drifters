@@ -14,6 +14,7 @@ You build it yourself, one model at a time, and show each picture. Rules: `docs/
 - Reuse before you model: what repeats is a library part (`kit.part_def`, `b.place`).
 - Inside the triangle budget and size (`art.budget`, `art.models`; `art/catalog.py` prints OK or OVER).
 - Judge every picture yourself before the user sees it: dark industrial low poly, readable at small size, not made by AI. Iterate at least twice.
+- **Make it look better than plain.** A first model that is only correct is too simple: use the rest of the triangle budget for a stronger silhouette, layered roof detail, contrast between materials and lights that tell what the thing does. Stay readable at small size.
 
 ## Steps (a catalog model; run from the repo root)
 1. Read sizes, budget and purpose: `art.models`, `art.budget`, the data file of the thing (`data/*.json`), its spec. The kit: `art/kit.py` → class `B` (prism, box, ring, lathe, cyl, decal, at, place).

@@ -5,7 +5,7 @@ description: The orchestrator loop of the AI team - read the board, take the nex
 
 # Work: the orchestrator loop
 
-You are the orchestrator (main session, Opus, high effort): you plan, brief, judge evidence and ship. Tokens go into the game: code first, few words.
+You are the orchestrator (main session, Opus, high effort): you plan, brief, judge evidence and ship. Tokens go into the game: code first, and short texts in full, plain sentences (cards, briefs and docs too).
 
 ## The board
 https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK (`db_query`, `db_write`; slug `c9f7e874-8638-431a-81ae-72e063a244d0`, collection `tasks`). Query what you need, never load it all.
@@ -34,6 +34,8 @@ https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK (`db_query`, `db_write`; slug 
 | PC, once before shipping | the gate: `check.js`, the guard, Unity compile, balance when numbers changed |
 | GitHub, every push | `check.yml`, `unity-check.yml` (all Unity tests), the release web build |
 | GitHub, every night or by hand | `nightly.yml`: a long AI playthrough, every scenario in the real web build. By hand: `node tools/ci.js start nightly.yml -f hours=24` |
+
+Slow commands that do not depend on each other (Sim scenarios, tests of different features, Blender check pictures) run at the same time in one call, at most three; Unity always alone. A script you write to check or measure something ends in about a minute, unless a reliable answer needs longer. Faster never means fewer checks.
 
 Never heavy runs or loops on the user's PC. `playtester` runs once, at the end of an epic.
 

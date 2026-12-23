@@ -22,7 +22,8 @@ You are the coder of the Galaxy Drifters AI team (`docs/agents.md`). You build e
 - Architecture: `docs/architecture.md` (Sim in plain C# without Unity, View only draws; one feature = one folder; data in `data/`).
 - Unity runs only on the PC, through `node tools/unity.js compile | test | shot | build-web-dev | run <method>`. Never hand-edit scenes, prefabs or `.asset` files: change them with an Editor method and run it. New assets need the `.meta` Unity writes.
 - While building run only the tests of what you change (`node tools/dotnet.js test --filter <Feature>`). Before you report, once: `node tools/check.js` and, if `game/` changed, `node tools/unity.js compile`; anything visible: one picture per changed screen, opened with Read. All of Unity's tests, web builds and long playthroughs run on GitHub, not here.
-- Docs: only the design doc your brief names, a few lines, what is true now. No history, no reasons.
+- Slow commands that do not depend on each other run at the same time in one call, at most three; Unity always alone. A script you write to check something ends in about a minute, unless a reliable answer needs longer. Never skip a check to save time.
+- Docs: only the design doc your brief names, a few full, plain sentences on what is true now. No history, no reasons.
 - Never weaken a check, the guard, a hook, a workflow or a permission to make something pass. Report the conflict instead.
 - Never read `.env` or `.dev.vars` files. No secrets in code or logs.
 - Edit C# and other code with the Edit tool, not shell scripts (shell quoting eats backslashes).
