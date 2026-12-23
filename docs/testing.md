@@ -12,7 +12,7 @@ The code split that makes this possible: `docs/architecture.md`.
 
 ## `node tools/check.js` (any session, GitHub runs it too)
 One entry, one file per topic in `tools/check/`: `quick` (lengths: memories 60 lines, CLAUDE.md 100, docs 150; no doc copies a data number; `--fast` runs only this, the pre-commit hook does), `data` (no broken links or double ids), `docs` (length, paths that exist), `tests` (ship rules, the pace of the whole year),
-`security` (the agents' hooks, the security guard, the pre-commit hook is on), `game` (planted faults for the guard's C# and `.jslib` rules; every feature folder has a test), `workflows` (purpose comment, actions pinned by hash), `layout` (every top-level entry in `CLAUDE.md`,
+`security` (the agents' hooks, the security guard, the pre-commit hook is on), `game` (planted faults for the guard's C# and `.jslib` rules; every feature folder has a test), `workflows` (purpose comment, actions pinned by hash), `names` (every Sim event and command named in `data/` is in the code, every rock look has its three models), `layout` (every top-level entry in `CLAUDE.md`,
 `npm` scripts named, `.meta` files match, no `bin/` or `obj/` in `game/`, to-do marks with a task id), `dependencies` (every one in `docs/dependencies.md`, the one-version rule)
 `world` (no View file calls `WorldToScreenPoint` / `WorldToViewportPoint` outside its allow-list: what follows a thing in the world is a world-space object, `game/CLAUDE.md`) and `sim` (engine-free asmdefs, the Sim's bans, C# files at most 300 lines, then `node tools/dotnet.js test`; without the .NET SDK it says so and skips the tests, except on GitHub). It must pass before anything is called done.
 
