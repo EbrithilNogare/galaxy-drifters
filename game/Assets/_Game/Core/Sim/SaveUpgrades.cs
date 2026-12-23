@@ -154,6 +154,12 @@ namespace GD.Core.Sim
             if (save["snd"] != null) throw new FormatException("save: the sound settings came in version 14, but this version 13 save has them");
         }
 
+        /// <summary>Version 15 may hold pieces of alien books (<c>pieces</c>, <c>finds</c>): a version 14 save found none, and none means no key, so nothing changes.</summary>
+        public static void V14ToV15(Json save)
+        {
+            if (save["pieces"] != null || save["finds"] != null) throw new FormatException("save: book pieces came in version 15, but this version 14 save has them");
+        }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four digits 0 to 3.</summary>
         public static string Sound(string text)
         {

@@ -1,0 +1,10 @@
+[
+  { "id": "krett", "name": "Krett", "color": "#8ce0c8", "wreckModel": "krett_worker", "archiveModel": "krett_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "foes": ["krett_scout"],
+    "places": [
+      { "id": "swallow-1", "system": "swallow", "x": 200,  "y": -60 },
+      { "id": "swallow-2", "system": "swallow", "x": -120, "y": -180 },
+      { "id": "swallow-3", "system": "swallow", "x": -230, "y": 130 },
+      { "id": "swallow-4", "system": "swallow", "x": 60,   "y": 240 },
+      { "id": "swallow-archive", "system": "swallow", "x": 420, "y": -330, "archive": true }
+    ] }
+]

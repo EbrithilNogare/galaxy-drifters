@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Books.View",
+    "rootNamespace": "GD.Features.Books.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Books.Sim"],
+    "autoReferenced": true
+}

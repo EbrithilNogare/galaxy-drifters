@@ -446,6 +446,56 @@ window.GDD_DATA = {
    "alertBlinkHz": 4
   }
  ],
+ "books": [
+  {
+   "id": "krett",
+   "name": "Krett",
+   "color": "#8ce0c8",
+   "wreckModel": "krett_worker",
+   "archiveModel": "krett_carrier",
+   "need": 100,
+   "wreck": 5,
+   "ship": 2,
+   "archive": 10,
+   "backMinutes": 60,
+   "foes": [
+    "krett_scout"
+   ],
+   "places": [
+    {
+     "id": "swallow-1",
+     "system": "swallow",
+     "x": 200,
+     "y": -60
+    },
+    {
+     "id": "swallow-2",
+     "system": "swallow",
+     "x": -120,
+     "y": -180
+    },
+    {
+     "id": "swallow-3",
+     "system": "swallow",
+     "x": -230,
+     "y": 130
+    },
+    {
+     "id": "swallow-4",
+     "system": "swallow",
+     "x": 60,
+     "y": 240
+    },
+    {
+     "id": "swallow-archive",
+     "system": "swallow",
+     "x": 420,
+     "y": -330,
+     "archive": true
+    }
+   ]
+  }
+ ],
  "callsigns": [
   {
    "id": "default",
@@ -2167,28 +2217,28 @@ window.GDD_DATA = {
    "id": "krett",
    "name": "Krett language",
    "from": "book",
-   "minutes": 240,
+   "minutes": 10,
    "level": 1
   },
   {
    "id": "wenna",
    "name": "Wenna language",
    "from": "book",
-   "minutes": 240,
+   "minutes": 10,
    "level": 1
   },
   {
    "id": "oolm",
    "name": "Oolm language",
    "from": "book",
-   "minutes": 480,
+   "minutes": 10,
    "level": 1
   },
   {
    "id": "tesk",
    "name": "Tesk language",
    "from": "book",
-   "minutes": 480,
+   "minutes": 10,
    "level": 1
   },
   {
@@ -2904,8 +2954,13 @@ window.GDD_DATA = {
    "drops": [
     {
      "resource": "scrap",
+     "min": 0,
+     "max": 2
+    },
+    {
+     "resource": "teeth",
      "min": 1,
-     "max": 3
+     "max": 1
     }
    ]
   },

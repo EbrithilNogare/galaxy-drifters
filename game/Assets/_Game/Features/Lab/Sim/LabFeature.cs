@@ -19,9 +19,9 @@ namespace GD.Features.Lab.Sim
         public const string Unqueue = "lab.unqueue";
         /// <summary><c>lab.study:&lt;research id&gt;</c>: start a topic (one at a time).</summary>
         public const string Study = "lab.study";
-        /// <summary><c>lab.book:&lt;language id&gt;</c>: the player got the book of an alien language, which lets that topic start. The hook of the alien stations (M8): nothing in the game sends it yet.</summary>
+        /// <summary><c>lab.book:&lt;language id&gt;</c>: the player got the book of an alien language, which lets that topic start. Features/Books sends it with the last piece.</summary>
         public const string Book = "lab.book";
-        /// <summary><c>lab.drop:&lt;resource id&gt;</c>: the player got one alien drop, which lets its topic start. The drops are not kept in a store yet (Combat's salvage holds no drops), so the alien ships (M8) will send this when one falls.</summary>
+        /// <summary><c>lab.drop:&lt;resource id&gt;</c>: the player got one alien drop, which lets its topic start. The game itself looks at the drops lying with the salvage (LabSystem.Drops); this is for tests and tools.</summary>
         public const string Drop = "lab.drop";
         /// <summary><c>lab.away:&lt;seconds&gt;</c>: the game was closed for that long: the lab works through it, at most <see cref="LabTuning.OfflineHours"/> hours of it.</summary>
         public const string Away = "lab.away";

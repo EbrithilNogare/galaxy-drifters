@@ -91,7 +91,7 @@ namespace GD.Features.Lab.Tests
             room.Level[room.Plan.PartOf("desk")] = 2;
             room.Owned[room.Plan.TopicOf("krett")] = true;
             Run(room, "lab.study:krett");
-            Assert.That(room.ResLeft, Is.EqualTo(345600), "a language is 240 minutes, x0.8 at desk level 2");
+            Assert.That(room.ResLeft, Is.EqualTo(14400), "a language is 10 minutes, x0.8 at desk level 2");
         }
 
         [Test]
@@ -166,7 +166,7 @@ namespace GD.Features.Lab.Tests
             {
                 new[] { "lab.craft:rocket", "The crafter cannot make that." }, new[] { "lab.craft:cell", "Not enough hydrogen." }, new[] { "lab.unqueue:0", "There is no such job." },
                 new[] { "lab.unqueue:-1", "There is no such job." }, new[] { "lab.unqueue:x", "There is no such job." }, new[] { "lab.study:nothing", "The lab knows no such topic." },
-                new[] { "lab.study:krett", "You need its book first." }, new[] { "lab.study:teeth", "You need one of its drops first." },
+                new[] { "lab.study:krett", "Find all the pieces of its book first." }, new[] { "lab.study:teeth", "You need one of its drops first." },
                 new[] { "lab.upgrade:warp", "The lab has nothing called that." }, new[] { "lab.upgrade:neon", "Neon collector is not open yet." },
                 new[] { "lab.upgrade:hydrogen", "Not enough hydrogen." }, new[] { "lab.book:teeth", "That is not a book of ours." }, new[] { "lab.drop:krett", "That is not a drop we study." },
                 new[] { "lab.away:soon", "That is not a time." }, new[] { "lab.away:-5", "That is not a time." },

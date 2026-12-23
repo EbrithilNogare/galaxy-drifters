@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Lab.Sim;
 using GD.UI;
@@ -230,7 +231,7 @@ namespace GD.Features.Lab.View
             var plan = room.Plan;
             if (room.Finished[t]) return "Done";
             if (PlayerLevel() < plan.TopicLevel[t]) return "Needs level " + plan.TopicLevel[t];
-            if (plan.TopicFrom[t] == LabPlan.FromBook && !room.Owned[t]) return "Needs a book";
+            if (plan.TopicFrom[t] == LabPlan.FromBook && !room.Owned[t]) return BookPieces.Of(Sim.World, view.Player, plan.TopicId[t]) is var (have, need) && need > 0 ? $"Pieces {have}/{need}" : "Needs books";
             if (plan.TopicFrom[t] == LabPlan.FromDrop && !room.Owned[t]) return "Needs a drop";
             return null;
         }

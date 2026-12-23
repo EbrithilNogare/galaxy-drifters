@@ -1,8 +1,8 @@
 [
-  { "id": "krett",   "name": "Krett language",        "from": "book", "minutes": 240,  "level": 1 },
-  { "id": "wenna",   "name": "Wenna language",        "from": "book", "minutes": 240,  "level": 1 },
-  { "id": "oolm",    "name": "Oolm language",         "from": "book", "minutes": 480,  "level": 1 },
-  { "id": "tesk",    "name": "Tesk language",         "from": "book", "minutes": 480,  "level": 1 },
+  { "id": "krett",   "name": "Krett language",        "from": "book", "minutes": 10,  "level": 1 },
+  { "id": "wenna",   "name": "Wenna language",        "from": "book", "minutes": 10,  "level": 1 },
+  { "id": "oolm",    "name": "Oolm language",         "from": "book", "minutes": 10,  "level": 1 },
+  { "id": "tesk",    "name": "Tesk language",         "from": "book", "minutes": 10,  "level": 1 },
   { "id": "teeth",   "name": "Krett Teeth",           "from": "drop", "minutes": 45,   "level": 1 },
   { "id": "silk",    "name": "Wenna Silk",            "from": "drop", "minutes": 45,   "level": 1 },
   { "id": "gel",     "name": "Oolm Gel",              "from": "drop", "minutes": 60,   "level": 1 },

@@ -45,7 +45,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
   - A black-hole system holds the galaxy's best two ores but few rocks.
 - Open: rock size by galaxy and tier.
 - **Plain rocks** (the `stone_*` models, 1–6 cells, no ore): fill the field round ore rocks and the Belt.
-- **Alien drops** (Krett Teeth, Wenna Silk, Oolm Gel, Tesk Glyphs), only from alien ships; what a drop is for is learnt in the lab. They pay for alien modules.
+- **Alien drops** (Krett Teeth, Wenna Silk, Oolm Gel, Tesk Glyphs), only from alien ships; what a drop is for is learnt in the lab. They are kept with the salvage; a Krett scout leaves 1 Krett Teeth. They pay for alien modules.
 - **Ambient wrecks:** 1 per 100 living ships, plus the ones you make.
 - Higher tiers lie nearer each galaxy's black hole and in later galaxies.
 - The mining robot keystone picks up nearby rocks by itself (`08-progress.md` → Skills): the one exception to "nothing is picked up automatically".

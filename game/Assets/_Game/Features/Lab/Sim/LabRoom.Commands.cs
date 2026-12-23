@@ -128,7 +128,7 @@ namespace GD.Features.Lab.Sim
             if (ResTopic >= 0) return "Another topic is being studied.";
             if (Finished[t]) return "You know that already.";
             if (rank < Plan.TopicLevel[t]) return Needs(Plan.TopicLevel[t]);
-            if (Plan.TopicFrom[t] == LabPlan.FromBook && !Owned[t]) return "You need its book first.";
+            if (Plan.TopicFrom[t] == LabPlan.FromBook && !Owned[t]) return "Find all the pieces of its book first.";
             if (Plan.TopicFrom[t] == LabPlan.FromDrop && !Owned[t]) return "You need one of its drops first.";
             Owned[t] = false;   // the book or the drop is used up (a topic of the lab itself owns nothing)
             ResTopic = t; ResLeft = StudyTicks(t);

@@ -30,6 +30,8 @@ MonoBehaviour:
     model: {fileID: -6876905978904251973, guid: 381bc0cb8f9f19b47814fcf4def2773e, type: 3}
   - id: station_gate
     model: {fileID: -167485058081636684, guid: a5d0fd723a6ff1e4e8ca5c0002e5e35b, type: 3}
+  - id: krett_scout
+    model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
   - id: astation_krett
     model: {fileID: 4314569946369733834, guid: a5a28c90a862053469926bd179b6bc53, type: 3}
   - id: astation_wenna
@@ -38,8 +40,6 @@ MonoBehaviour:
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
-  - id: krett_scout
-    model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
   - id: ore_cubic_3
     model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
   - id: ore_tree_3

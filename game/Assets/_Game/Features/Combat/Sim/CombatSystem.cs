@@ -36,7 +36,7 @@ namespace GD.Features.Combat.Sim
             foreach (var f in data.Get(Foe.Topic())) foes[f.Id] = f;
             foreach (var s in data.Get(Ships.Topic())) classes[s.Id] = s;
             var ids = new List<string>();
-            foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Salvage) ids.Add(r.Id);
+            foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Salvage || r.Src == Resource.Drop) ids.Add(r.Id);   // alien drops lie with the salvage
             salvageIds = ids.ToArray();
             salvagePlaces = GameSave.CargoPlaces(data, salvageIds);
             foreach (var l in data.Get(LootTable.Topic()))

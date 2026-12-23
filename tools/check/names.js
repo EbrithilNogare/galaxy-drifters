@@ -10,7 +10,7 @@ const STRINGS_OR_COMMENTS = /("(?:\\.|[^"\\\n])*")|\/\/.*|\/\*[\s\S]*?\*\//g;
 const NAME = /^[a-z]+\.[a-z]+(:.*)?$/;
 
 /* Where the id behind a built event ("lair.beaten:oru") comes from. A new FooOf(id) event needs its line here. */
-const IDS = { 'achievement:': ['achievements', 'id'], 'lair.beaten:': ['lairs', 'id'], 'mission.done:': ['missions', 'id'], 'mission.gave:': ['missions', 'gives'] };
+const IDS = { 'achievement:': ['achievements', 'id'], 'books.found:': ['books', 'id'], 'books.whole:': ['books', 'id'], 'lair.beaten:': ['lairs', 'id'], 'mission.done:': ['missions', 'id'], 'mission.gave:': ['missions', 'gives'] };
 
 /* The text from `from` up to the first comma or unmatched bracket: one argument of a call. */
 function argument(text, from) {

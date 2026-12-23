@@ -145,7 +145,7 @@ namespace GD.Features.Lab.Tests
             foreach (var id in new[] { "krett", "wenna" }) Assert.That(Run(room, "lab.book:" + id), Is.Null);
             Assert.That(Run(room, "lab.study:krett"), Is.Null);
             Assert.That(Run(room, "lab.study:wenna"), Is.EqualTo("Another topic is being studied."));
-            room.Advance(240 * 1800 - 1);
+            room.Advance(10 * 1800 - 1);
             Assert.That(room.ResTopic, Is.EqualTo(room.Plan.TopicOf("krett")));
             room.Advance(1);
             Assert.That((room.Done, room.ResTopic), Is.EqualTo(("Krett language is done.", -1)));
@@ -157,11 +157,11 @@ namespace GD.Features.Lab.Tests
         public void ABookOrADropStartsItsTopicAndIsUsedUp()
         {
             var room = Room();
-            Assert.That(Run(room, "lab.study:krett"), Is.EqualTo("You need its book first."));
+            Assert.That(Run(room, "lab.study:krett"), Is.EqualTo("Find all the pieces of its book first."));
             Assert.That(Run(room, "lab.book:krett"), Is.Null);
             Assert.That(Run(room, "lab.study:krett"), Is.Null);
-            Assert.That((room.ResLeft, room.Owned[room.Plan.TopicOf("krett")]), Is.EqualTo((240 * 1800, false)), "240 minutes; the book is gone");
-            room.Advance(240 * 1800);
+            Assert.That((room.ResLeft, room.Owned[room.Plan.TopicOf("krett")]), Is.EqualTo((10 * 1800, false)), "10 minutes; the book is gone");
+            room.Advance(10 * 1800);
             Assert.That(room.Finished[room.Plan.TopicOf("krett")], Is.True);
             Assert.That(Run(room, "lab.book:krett"), Is.EqualTo("You know that already."));
             Assert.That(Run(room, "lab.drop:teeth"), Is.Null);

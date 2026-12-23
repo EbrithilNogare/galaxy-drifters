@@ -21,7 +21,7 @@ namespace GD.Features.Combat.Tests
                 foreach (var d in l.Drops)
                 {
                     var r = GD.Core.Sim.Resource.Find(data, d.Resource);
-                    Assert.That(r.Src, Is.EqualTo(GD.Core.Sim.Resource.Salvage), l.Id);
+                    Assert.That(r.Src, Is.EqualTo(GD.Core.Sim.Resource.Salvage).Or.EqualTo(GD.Core.Sim.Resource.Drop), l.Id);
                     top = System.Math.Max(top, r.Tier);
                     min += d.Min; max += d.Max;
                 }

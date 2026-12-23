@@ -90,5 +90,7 @@ namespace GD.Core.Sim
         public SkillsSave Skills = new SkillsSave();
         /// <summary>Version 14: the sound settings, one digit 0 to 3 each: master, effects, engines, background. Optional in the file (key snd); empty: never changed.</summary>
         public string Sound = "";
+        /// <summary>Version 15: the pieces of alien books found, by race, and the places they lay in that are empty (<see cref="SavedFind"/>). Optional in the file (keys pieces and finds); empty: none.</summary>
+        public List<SavedFind> Pieces = new List<SavedFind>(), Finds = new List<SavedFind>();
     }
 }

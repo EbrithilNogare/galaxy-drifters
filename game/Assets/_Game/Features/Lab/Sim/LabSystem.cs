@@ -59,12 +59,25 @@ namespace GD.Features.Lab.Sim
                 ref var wallet = ref (wallets != null && wallets.Has(id) ? ref wallets.Get(id) : ref none);
                 Antimatter nothing = default;
                 ref var premium = ref (antimatter != null && antimatter.Has(id) ? ref antimatter.Get(id) : ref nothing);
+                Drops(world, id, room);
+                var before = room.ResTopic;
                 foreach (var c in sim.Commands)
                     if (c.Entity == id && c.Type.StartsWith("lab.", StringComparison.Ordinal)) room.Run(c.Type, level, ref wallet, ref premium, fighting);
+                if (room.ResTopic >= 0 && room.ResTopic != before && plan.TopicFrom[room.ResTopic] == LabPlan.FromDrop && world.Find<Salvage>() is { } salvage && salvage.Has(id) && salvage.Get(id).Items.Of(plan.TopicId[room.ResTopic]) > 0)
+                    salvage.Get(id).Items.Add(plan.TopicId[room.ResTopic], -1);   // the one that is studied is used up
                 room.Advance(1);
                 LabFeature.Push(world, id, room);
                 if (room.DoneCount != finished) sim.Emit(new Event(LabFeature.Finished, id, value: room.DoneCount));
             }
+        }
+
+        /// <summary>An alien drop that lies with the player's salvage lets its topic start.</summary>
+        void Drops(World world, int id, LabRoom room)
+        {
+            var salvage = world.Find<Salvage>();
+            if (salvage == null || !salvage.Has(id)) return;
+            for (int t = 0; t < plan.Topics; t++)
+                if (plan.TopicFrom[t] == LabPlan.FromDrop && !room.Owned[t] && !room.Finished[t] && room.ResTopic != t && salvage.Get(id).Items.Of(plan.TopicId[t]) > 0) { room.Owned[t] = true; room.Version++; }
         }
     }
 }

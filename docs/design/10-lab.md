@@ -22,6 +22,8 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Craft:** from gas it makes fuel cells (level 1) and module parts (level 8; M3 modules need 2, M4 need 5). One job crafts at a time; the **queue** (3 slots at the start) counts the crafting job too. A job costs its gas when queued; taking it out gives it back.
 - **Cell store:** holds fuel cells, bought or crafted: 4 at the start, up to 100 at the top. A cell job is refused when it would pass what the store holds; stations sell no cell when it is full. Parts wait on the racks, at most 99.
 - **Research:** one topic at a time. Alien languages (a book starts it), alien drops (one drop starts it). A topic with a missing book or drop shows what it needs.
+- **Languages:** 100 pieces of a race's books start its topic; it takes 10 minutes (`09-world.md` → Languages). The desk shows the count, `37/100`.
+- **Alien drops** lie with the salvage; the first one lets its topic start, and the one studied is used up.
 - **Upgrades** cost gas and Lode, need a player level and take time. A collector pays in its own gas, a machine in helium. Collectors (with their tanks) go to level 10; levels 9 and 10 also cost Antimatter (50, then 150) and level 10 needs player level 34. Machines go to level 5: crafter (×0.85 time per level), research desk (×0.8), queue rack (+1 slot), cell store (more cells).
 - **Three things at once, each one at a time:** one upgrade, one craft and one research run together and never block each other; upgrading the crafter or desk does not stop it. Collectors always gather.
 - **Not during a fight:** while the ship was hit in the last 10 s or its guns fire, orders (upgrade, craft, take out, study) are refused ("Not during a fight."); what runs goes on.
@@ -40,9 +42,9 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - Every number is data in the files above. The lab's state is saved (`12-save.md`, version 3).
 
 ## Planned
+- **A known language** opens that race's stations and makes its chat plain English.
+- **A drop's topic** tells what the drop is for and where it sells best.
 - **Cells pay for jumps** between systems (M6, `05-energy-flight.md`); gas is everywhere, so you can never get stuck.
-- **Languages:** 100 pieces of a race's books start its topic (today one book); it takes 10 minutes (today 4 to 8 hours). It opens that race's stations and makes its chat plain English (`09-world.md` → Languages). The desk shows the count, `37/100`.
-- **Alien drops** reach the lab when alien ships exist (M8): `lab.drop` has no sender yet, `lab.book` neither. A drop topic tells what the drop is for and where it sells best.
 - **Recipes unlocked later by missions** (today by level only).
 - **Lab level 9 and level 10** each open one new research.
 - **Upgrades fill the gaps:** the lab fills while you are away and an upgrade takes time; there is no upgrade queue, so the daily return is "collect, start the next upgrade" (`08-progress.md` → Daily reward).

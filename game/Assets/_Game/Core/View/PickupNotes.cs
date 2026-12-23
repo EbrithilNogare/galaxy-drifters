@@ -88,21 +88,28 @@ namespace GD.Core.View
         /// <param name="hold">True when it went into the cargo hold.</param>
         public void Add(Resource resource, string icon, int amount, int breakTicks, int from, bool hold)
         {
+            if (resource == null) return;
+            ColorUtility.TryParseHtmlString(resource.Color, out var colour);
+            Add(resource.Id, resource.Name, colour, icon, amount, breakTicks, from, hold);
+        }
+
+        /// <summary>The same for a thing that is no resource (pieces of a book): <paramref name="id"/> says which line counts on, <paramref name="name"/> what it reads.</summary>
+        public void Add(string id, string name, Color colour, string icon, int amount, int breakTicks, int from, bool hold)
+        {
             var sim = view.Driver.Sim;
-            if (resource == null || amount <= 0 || sim == null) return;
+            if (amount <= 0 || sim == null) return;
             Follow(sim);
             var now = Now(sim);
             Expire(now);
             if (Shown == 0) fresh = true;   // a new block picks its place again
             Line line = null;
-            foreach (var l in lines) if (l.Live && l.Id == resource.Id) line = l;
+            foreach (var l in lines) if (l.Live && l.Id == id) line = l;
             if (line != null) line.From = At(line, now);
             else
             {
                 foreach (var l in lines) if (!l.Live) { line = l; break; }
                 if (line == null) { line = lines[0]; foreach (var l in lines) if (l.Born < line.Born) line = l; }
-                ColorUtility.TryParseHtmlString(resource.Color, out var colour);
-                line.Id = resource.Id; line.Name = resource.Name; line.Icon = icon; line.Colour = Lift(colour); line.Hold = hold; line.Total = line.From = 0;
+                line.Id = id; line.Name = name; line.Icon = icon; line.Colour = Lift(colour); line.Hold = hold; line.Total = line.From = 0;
                 Drop(line);
                 line.Live = true;
             }

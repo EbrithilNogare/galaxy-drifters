@@ -4,7 +4,7 @@
   { "id": "kiter", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
   { "id": "bigs",  "drops": [ { "resource": "boards", "min": 6, "max": 9 }, { "resource": "lens", "min": 4, "max": 6 } ] },
   { "id": "maxf",  "drops": [ { "resource": "core", "min": 6, "max": 9 }, { "resource": "relic", "min": 4, "max": 6 } ] },
-  { "id": "krett_scout", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
+  { "id": "krett_scout", "drops": [ { "resource": "scrap", "min": 0, "max": 2 }, { "resource": "teeth", "min": 1, "max": 1 } ] },
   { "id": "oru",   "drops": [ { "resource": "core", "min": 8, "max": 8 }, { "resource": "relic", "min": 5, "max": 5 } ] },
   { "id": "quiet", "drops": [ { "resource": "core", "min": 5, "max": 5 }, { "resource": "relic", "min": 10, "max": 10 } ] },
   { "id": "drone", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
