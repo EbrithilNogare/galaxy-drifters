@@ -30,3 +30,7 @@ MonoBehaviour:
     model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
   - id: krett_spire
     model: {fileID: -1550396438356943070, guid: dfaed0c959e5c1851e4b67f52b994ebf, type: 3}
+  - id: wenna_boss
+    model: {fileID: 3453896470859654945, guid: 34064c0b24eea404985a8bc3a7ac1195, type: 3}
+  - id: wenna_spinner
+    model: {fileID: -1494698328797806926, guid: 92ecf583cd3d4ce69eed334a78b8f793, type: 3}

@@ -7,12 +7,12 @@ namespace GD.Features.Lairs.Sim
     /// escort beside it, a silent boss still in the middle, a drone back to its boss. The same feel as Sol's pilots, own numbers (data/lairtuning.json).</summary>
     public sealed partial class LairShips
     {
-        void Fly(in Lair l, LairPlan plan)
+        void FlyAll(in Lair l, LairPlan plan, long tick)
         {
             if (l.Boss != 0) Fly(l, plan, l.Boss);
             foreach (var e in l.Escort) if (e != 0) Fly(l, plan, e);
             foreach (var d in l.Drones) if (d != 0) Fly(l, plan, d);
-            foreach (var s in l.Spires) if (s != 0) world.Bodies.Get(s).Vel = Vec2.Zero;
+            foreach (var s in l.Spires) if (s != 0) Circle(plan, s, tick);
             Part(l);
         }
 

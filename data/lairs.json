@@ -8,5 +8,8 @@
   { "id": "akkra", "system": "trikk", "x": 50, "y": -560, "radius": 14, "lode": 10000, "antimatter": 15, "backMinutes": 60,
     "boss": { "foe": "akkra", "class": "max", "model": "krett_boss" },
     "spires": { "ship": { "foe": "krett_spire", "class": "mids", "model": "krett_spire" }, "count": 3, "from": 34, "firstDegrees": 90, "pack": 3, "charge": 0.95, "chargeKeep": 12 },
-    "drones": { "ship": { "foe": "krett_guard", "class": "micro", "model": "krett_scout" }, "alive": 3, "stock": 27, "everySeconds": 5 } }
+    "drones": { "ship": { "foe": "krett_guard", "class": "micro", "model": "krett_scout" }, "alive": 3, "stock": 27, "everySeconds": 5 } },
+  { "id": "lissa", "system": "wehla", "x": -330, "y": -480, "radius": 14, "lode": 12000, "antimatter": 18, "backMinutes": 60,
+    "boss": { "foe": "lissa", "class": "max", "model": "wenna_boss" },
+    "spires": { "ship": { "foe": "wenna_spinner", "class": "mids", "model": "wenna_spinner" }, "count": 4, "from": 44, "firstDegrees": 45, "turn": 4, "openSeconds": 50, "charge": 0.5, "chargeKeep": 16 } }
 ]

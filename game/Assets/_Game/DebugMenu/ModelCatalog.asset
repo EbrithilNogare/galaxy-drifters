@@ -345,6 +345,11 @@ MonoBehaviour:
     model: {fileID: -93688446823159971, guid: 253b0fc4c138b884cabcd88531dcc1a3, type: 3}
     parts: {fileID: 0}
   - group: Aliens
+    name: Wenna Spinner
+    path: Aliens/wenna_spinner.glb
+    model: {fileID: -1494698328797806926, guid: 92ecf583cd3d4ce69eed334a78b8f793, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
     name: Wenna Warship
     path: Aliens/wenna_warship.glb
     model: {fileID: 8473170527406871680, guid: d1ef872fc0401b74289e9f3e79a741a5, type: 3}

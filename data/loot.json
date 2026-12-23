@@ -14,5 +14,7 @@
   { "id": "akkra", "drops": [ { "resource": "teeth", "min": 10, "max": 10 }, { "resource": "relic", "min": 5, "max": 5 } ] },
   { "id": "krett_spire", "drops": [ { "resource": "lens", "min": 1, "max": 3 } ] },
   { "id": "krett_guard", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
-  { "id": "hive",  "drops": [ { "resource": "core", "min": 4, "max": 6 }, { "resource": "relic", "min": 6, "max": 9 } ] }
+  { "id": "hive",  "drops": [ { "resource": "core", "min": 4, "max": 6 }, { "resource": "relic", "min": 6, "max": 9 } ] },
+  { "id": "lissa", "drops": [ { "resource": "silk", "min": 10, "max": 10 }, { "resource": "relic", "min": 5, "max": 5 } ] },
+  { "id": "wenna_spinner", "drops": [ { "resource": "lens", "min": 1, "max": 3 } ] }
 ]

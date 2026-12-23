@@ -262,6 +262,26 @@ def wenna(role):
             b.anchor('engine', (0, -R, 0))
     return f
 
+def wenna_spinner(b):
+    """One of Lissa's four spinners: a rock with six crooked legs like a spider, a bobbin of glowing silk on its back, webs begun between its legs."""
+    legs = [(i * math.pi / 3 + math.pi / 6, 5.0 if i % 3 else 5.7) for i in range(6)]
+    at = lambda a, r, z: (r * math.sin(a), r * math.cos(a), z)
+    with b.allow_clip():
+        lump(b, (0, 0, 0), 1.9, (1, 1.15, .6), 51, mats=WENNA)
+        for i, (a, r) in enumerate(legs):
+            b.cyl(at(a, 1.2, .3), at(a + .12, 3.3, 1.5), .5, .34, 5, 'wenna_2')
+            b.cyl(at(a + .12, 3.3, 1.5), at(a - .1, r, -.8), .34, .05, 5, 'wenna_3' if i % 2 else 'wenna_2')
+            knot(b, *at(a + .12, 3.3, 1.75), r=.2)
+        for i in range(0, 6, 2):                                                  # a web begun in every other gap
+            p, q = at(legs[i][0] + .12, 3.0, 0), at(legs[i + 1][0] + .12, 3.0, 0)
+            web(b, [(0, 0), p[:2], q[:2]], 1.25, 'wenna_1')
+        for k in range(4):                                                        # the bobbin: windings that narrow upward, silk and light in turn
+            r = 1.75 - k * .32
+            o = [(r * math.cos(j * math.pi / 5), r * math.sin(j * math.pi / 5)) for j in range(10)]
+            b.ring(o, [(x * .72, y * .72) for x, y in o], .95 + k * .3, 1.2 + k * .3, 'wenna_glow' if k % 2 else 'wenna_3')
+        b.cyl((0, 0, .8), (0, 0, 2.5), .45, .2, 6, 'wenna_2'); knot(b, 0, 0, 2.55, .26)
+    b.anchor('laser', (0, 1.9, 1.0))
+
 def wenna_station(b):
     with b.at(scale=(2, 2, 1.5)):          # drawn at 75 cells, shown at 150
         _wenna_station(b)
@@ -442,6 +462,7 @@ for sp, (ship, station) in SPECIES.items():
     for role in ROLES:
         draw('%s_%s' % (sp, role), 'alien', ship(role), role)
 draw('krett_spire', 'nest', krett_spire)
+draw('wenna_spinner', 'nest', wenna_spinner)
 for sp, (ship, station) in SPECIES.items():
     def flat_station(b, station=station, sp=sp):
         if sp != 'oolm': b.panels = 1.0                  # big plates are one shade each; Oolm's are round and stay smooth

@@ -97,7 +97,7 @@ namespace GD.Features.Lairs.View
             var body = Instantiate(model);
             body.name = model.name;
             ModelParts.Fill(body, set.parts, decks: false);   // only ever drawn from outside
-            if (!member.Model.StartsWith("krett_", System.StringComparison.Ordinal)) ModelParts.Mount(body, set.parts, "engine_", "part:thruster");   // the Krett have no engine of ours: their fire comes out of the crystal
+            if (!member.Model.StartsWith("krett_", System.StringComparison.Ordinal) && !member.Model.StartsWith("wenna_", System.StringComparison.Ordinal)) ModelParts.Mount(body, set.parts, "engine_", "part:thruster");   // the Krett and the Wenna have no engine of ours
             var ship = new ShipLook { Lair = s.Lair, Role = s.Role, Foe = member.Foe, Class = member.Class, Model = body.transform, Fire = Exhaust.Fit(body) };
             ModelParts.Show(body, Side.Outside);
             foreach (var t in body.GetComponentsInChildren<Transform>(true)) if (ModelParts.IsAnchor(t.name, "laser_") && t.name.EndsWith(Growth, System.StringComparison.Ordinal)) ship.Mouth = t;
@@ -113,6 +113,7 @@ namespace GD.Features.Lairs.View
         {
             foreach (var s in looks.Values) ModelTint.Remove(s.Glow);
             looks.Clear();
+            Untie();
         }
     }
 }

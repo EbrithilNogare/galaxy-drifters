@@ -37,10 +37,11 @@ namespace GD.Features.Combat.Sim
         /// Being hit starts combat (no HP repair for <see cref="CombatTuning.CombatSeconds"/>). A hit ship that is an NPC gets angry at the shooter and fires back.</summary>
         void Hit(Simulation sim, int target, int shooter, float damage, Vec2 towardShooter)
         {
-            damage = AtWar(sim.World, target, shooter, damage);
+            var shell = sim.World.Npcs.Has(target) && sim.World.Npcs.Get(target).Shell;   // something else takes the hit: it is told, not hurt
+            damage = shell ? 0f : AtWar(sim.World, target, shooter, damage);
             ref var f = ref fighters.Get(target);
             f.Hits++; f.Quiet = 0;
-            if (sim.World.Ships.Has(target)) sim.World.Ships.Get(target).CombatUntil = sim.Tick + quietTicks; f.HitDir = towardShooter; f.HitShield = f.Shield > 0;
+            if (sim.World.Ships.Has(target)) sim.World.Ships.Get(target).CombatUntil = sim.Tick + quietTicks; f.HitDir = towardShooter; f.HitShield = f.Shield > 0 || shell;
             var soaked = Math.Min(f.Shield, damage);
             f.Shield -= soaked;
             f.Hp -= damage - soaked;

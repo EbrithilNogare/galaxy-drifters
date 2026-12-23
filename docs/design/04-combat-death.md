@@ -46,11 +46,11 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 
 ### Species bosses
 - **Akkra** (Krett, far south in Trikk; lair `akkra` in `lairs.json`, 6000 hull): three tall crystal **spires** (600 hull, no guns) stand 34 cells round her nest. While the nest fights, they call packs of three scouts in turn, the next one some seconds after the last is dead, and later for every spire broken; 27 scouts at most. A spire's light beats faster before a call. While a spire stands she stays at home and shoots; with all three broken nobody comes any more and she charges at you. Her kill pays 10 000 Lode, 15 Antimatter, 10 Krett Teeth and 5 Relics, and she is back after an hour with new spires (`Features/Lairs/Sim/LairShips.Spires.cs`).
+- **Lissa** (Wenna, south-west in Wehla; lair `lissa`, 9000 hull): four **spinners** (800 hull, a weak gun each) circle her 44 cells out, each on a long thread. While one of them lives, silk takes every hit for her (`Npc.Shell`) and she stays at home. When the last is dead the silk tears: for 50 seconds she can be hurt and follows you slowly. Then she spins four new ones, which run out along their threads. Her kill pays 12 000 Lode, 18 Antimatter, 10 Wenna Silk and 5 Relics, and she is back after an hour.
 
 ## Planned
 - **Enemies of the world:** the four species, the Hush, the other bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
 - **Species bosses** (life, damage and loot: `bosses` → `fight` in `design/gdd-data.js`; `tools/balance.js` checks that your ship of that hour loses if it never leaves, and wins with a few pauses in 45 to 65 s of shooting):
-  - **Lissa** (Wenna, Wehla): a cocoon of silk takes every hit for her, fed by four small spinners far out on long threads. When all four are dead the silk tears and she is open, until she has spun new ones.
   - **Ullo** (Oolm, Lohun): every strong hit tears off a piece of gel. The pieces swim back and each that arrives heals it; a piece you destroy never comes back.
   - **The Auditor** (Tesk, Setik): the toughest hull and the longest guns of the four, and nothing to solve. His clerks, small Tesk scouts, swarm round you and draw your fire while he keeps shooting from afar; new ones come as long as he lives.
 - **System rules** on the four species and the Hush (today only the player's ship obeys them): `03-universe-zones.md`.

@@ -67,9 +67,10 @@ namespace GD.Features.Lairs.Sim
                     if (l.Back == 0 && (sim.Tick == Laid || !Watched(plan))) Raise(sim, id, ref l, plan);
                 }
                 Escorts(sim, id, ref l, plan);
-                if (plan.Spires != null) Calls(sim, id, ref l, plan);
+                if (plan.Spires is { OpenTicks: > 0 }) Silk(sim, id, ref l, plan);
+                else if (plan.Spires != null) Calls(sim, id, ref l, plan);
                 else if (plan.Drones != null) Drones(sim, id, ref l, plan);
-                Fly(l, plan);
+                FlyAll(l, plan, sim.Tick);
             }
         }
 

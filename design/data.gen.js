@@ -1237,6 +1237,40 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.3
+  },
+  {
+   "id": "lissa",
+   "class": "max",
+   "name": "Lissa",
+   "color": "#d8b0f0",
+   "boss": true,
+   "hull": 9000,
+   "shield": 0,
+   "dps": 160,
+   "reach": 900,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.8
+  },
+  {
+   "id": "wenna_spinner",
+   "class": "mids",
+   "name": "Spinner",
+   "color": "#d8b0f0",
+   "hull": 800,
+   "shield": 0,
+   "dps": 15,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.6
   }
  ],
  "galaxies": [
@@ -2845,6 +2879,35 @@ window.GDD_DATA = {
     "stock": 27,
     "everySeconds": 5
    }
+  },
+  {
+   "id": "lissa",
+   "system": "wehla",
+   "x": -330,
+   "y": -480,
+   "radius": 14,
+   "lode": 12000,
+   "antimatter": 18,
+   "backMinutes": 60,
+   "boss": {
+    "foe": "lissa",
+    "class": "max",
+    "model": "wenna_boss"
+   },
+   "spires": {
+    "ship": {
+     "foe": "wenna_spinner",
+     "class": "mids",
+     "model": "wenna_spinner"
+    },
+    "count": 4,
+    "from": 44,
+    "firstDegrees": 45,
+    "turn": 4,
+    "openSeconds": 50,
+    "charge": 0.5,
+    "chargeKeep": 16
+   }
   }
  ],
  "lairtuning": [
@@ -3385,6 +3448,31 @@ window.GDD_DATA = {
      "max": 9
     }
    ]
+  },
+  {
+   "id": "lissa",
+   "drops": [
+    {
+     "resource": "silk",
+     "min": 10,
+     "max": 10
+    },
+    {
+     "resource": "relic",
+     "min": 5,
+     "max": 5
+    }
+   ]
+  },
+  {
+   "id": "wenna_spinner",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 1,
+     "max": 3
+    }
+   ]
   }
  ],
  "maptuning": [
@@ -3501,6 +3589,14 @@ window.GDD_DATA = {
     {
      "id": "akkra",
      "text": "Akkra"
+    },
+    {
+     "id": "lissa",
+     "text": "Lissa"
+    },
+    {
+     "id": "wenna_spinner",
+     "text": "Spinner"
     },
     {
      "id": "wenna_scout",
@@ -7232,6 +7328,10 @@ window.GDD_DATA = {
     {
      "id": "akkra",
      "event": "lair.beaten:akkra"
+    },
+    {
+     "id": "lissa",
+     "event": "lair.beaten:lissa"
     },
     {
      "id": "night-shift",

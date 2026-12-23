@@ -50,8 +50,8 @@ namespace GD.Features.Lairs.Sim
             Mines = f.Has("mines") ? f.Object("mines", m => new MineField(m)) : null;
             Drones = f.Has("drones") ? f.Object("drones", d => new DroneBay(d)) : null;
             Spires = f.Has("spires") ? f.Object("spires", s => new SpireRing(s)) : null;
-            if (Spires != null && Drones == null) throw f.Bad("spires", $"needs drones: the ships they call");
-            if (Spires != null && Spires.Pack > Drones.Alive) throw f.Bad("spires", $"call {Spires.Pack}, but only {Drones.Alive} drones may be out");
+            if (Spires is { Pack: > 0 } && Drones == null) throw f.Bad("spires", $"needs drones: the ships they call");
+            if (Spires is { Pack: > 0 } && Spires.Pack > Drones.Alive) throw f.Bad("spires", $"call {Spires.Pack}, but only {Drones.Alive} drones may be out");
             Storm = f.Has("storm") ? Range(f, "storm", 10f, 300f) : 0f;
             Lode = f.Int("lode");
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
@@ -156,13 +156,20 @@ namespace GD.Features.Lairs.Sim
         public float From { get; }
         public float FirstDegrees { get; }
         public int Pack { get; }
+        /// <summary>Cells a second at which they go round the middle (0: they stand).</summary>
+        public float Turn { get; }
+        /// <summary>Above 0 they are spinners (Lissa's): while one lives, their silk takes every hit for the boss; with the last dead it is open for this long, then it spins new ones.</summary>
+        public float OpenSeconds { get; }
+        public int OpenTicks => (int)(OpenSeconds * Simulation.TickRate);
         public float Charge { get; }
         public float ChargeKeep { get; }
 
         internal SpireRing(Fields f)
         {
             Ship = f.Object("ship", s => new LairMember(s));
-            Count = LairPlan.Whole(f, "count", 1, 8); From = LairPlan.Range(f, "from", 5f, 200f); FirstDegrees = LairPlan.Range(f, "firstDegrees", 0f, 360f); Pack = LairPlan.Whole(f, "pack", 1, 8);
+            Count = LairPlan.Whole(f, "count", 1, 8); From = LairPlan.Range(f, "from", 5f, 200f); FirstDegrees = LairPlan.Range(f, "firstDegrees", 0f, 360f); Pack = f.Has("pack") ? LairPlan.Whole(f, "pack", 1, 8) : 0;
+            Turn = f.Has("turn") ? LairPlan.Range(f, "turn", 0f, 20f) : 0f; OpenSeconds = f.Has("openSeconds") ? LairPlan.Range(f, "openSeconds", 5f, 600f) : 0f;
+            if (Pack == 0 && OpenSeconds == 0f) throw f.Bad("pack", $"is missing, and so is openSeconds: the ring would do nothing");
             Charge = LairPlan.Range(f, "charge", 0.05f, 2f); ChargeKeep = LairPlan.Range(f, "chargeKeep", 1f, 100f);
         }
     }

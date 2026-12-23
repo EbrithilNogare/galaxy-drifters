@@ -169,7 +169,8 @@ namespace GD.Features.Combat.View
                 ships[id] = ship;
             }
             Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
-            if (f.Silk && silk.Draw(id, model, ship.Radius, Share(f.Shield, f.ShieldMax)) is var torn && torn > 0) effects.Tear(model.position, ship.Radius, torn, now);
+            var shell = sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).Shell;
+            if ((f.Silk || shell || silk.Has(id)) && silk.Draw(id, model, ship.Radius, shell ? 1f : f.Silk ? Share(f.Shield, f.ShieldMax) : 0f) is var torn && torn > 0) effects.Tear(model.position, ship.Radius, torn, now);
             var aimed = f.Target != 0 && view.Bodies.Of(f.Target) ? view.Bodies.Of(f.Target) : null;
             foreach (var gun in ship.Guns) Turn(gun, aimed ? aimed.position : (Vector3?)null, model);
             if (f.Beaming && aimed && fighters.Has(f.Target))

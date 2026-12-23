@@ -80,6 +80,7 @@ namespace GD.Features.Lairs.View
             var now = sim.Tick + view.Driver.Alpha;
             for (int id = 1; id < world.NextId; id++) if (lairs.Has(id)) DrawPlace(id, lairs.Get(id), now);
             DrawShips(sim, lairs, now);
+            DrawSilk(sim, lairs, now);
             var inside = InStorm(sim, view.Player);
             if (inside && !inStorm) line.Say(LairLine.StormText, Palette.Amber, now + look.LineSeconds * Simulation.TickRate);
             inStorm = inside;
@@ -111,6 +112,8 @@ namespace GD.Features.Lairs.View
             {
                 if (events[i].Type == LairsFeature.Blast) Blast(sim, events[i]);
                 else if (events[i].Type == LairsFeature.Fell) Fell(sim, events[i]);
+                else if (events[i].Type == LairsFeature.Torn) line.Say(LairLine.TornText, Palette.Good, sim.Tick + look.LineSeconds * Simulation.TickRate);
+                else if (events[i].Type == LairsFeature.Spun) line.Say(LairLine.SpunText, Palette.Amber, sim.Tick + look.LineSeconds * Simulation.TickRate);
                 else if (events[i].Type == LairsFeature.Called) line.Say(LairLine.SpireText, Palette.Amber, sim.Tick + look.LineSeconds * Simulation.TickRate);
             }
         }

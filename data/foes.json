@@ -13,5 +13,7 @@
   { "id": "drone",  "class": "nano", "name": "Hush drone",    "color": "#e04fc0", "shield": 0,   "dps": 8,   "guns": ["laser"] },
   { "id": "akkra",  "class": "max",  "name": "Akkra",         "color": "#8ce0c8", "boss": true, "hull": 6000, "shield": 0, "dps": 85, "guns": ["heavy", "heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.7 },
   { "id": "krett_spire", "class": "mids", "name": "Crystal spire", "color": "#8ce0c8", "hull": 600, "shield": 0, "dps": 0, "antimatter": 1, "guns": [], "hullGuns": true },
-  { "id": "krett_guard", "class": "micro", "name": "Krett scout", "color": "#8ce0c8", "hull": 200, "shield": 0, "dps": 20, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.3 }
+  { "id": "krett_guard", "class": "micro", "name": "Krett scout", "color": "#8ce0c8", "hull": 200, "shield": 0, "dps": 20, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.3 },
+  { "id": "lissa", "class": "max", "name": "Lissa", "color": "#d8b0f0", "boss": true, "hull": 9000, "shield": 0, "dps": 160, "reach": 900, "guns": ["heavy", "heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.8 },
+  { "id": "wenna_spinner", "class": "mids", "name": "Spinner", "color": "#d8b0f0", "hull": 800, "shield": 0, "dps": 15, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.6 }
 ]

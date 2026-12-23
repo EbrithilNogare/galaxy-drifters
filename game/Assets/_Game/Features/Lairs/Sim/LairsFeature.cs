@@ -13,6 +13,10 @@ namespace GD.Features.Lairs.Sim
         public const string Fell = "lair.fell";
         /// <summary>A spire called: entity = the spire, other = the first of the ships that came, point = where it stands, value = how many.</summary>
         public const string Called = "lair.called";
+        /// <summary>The silk round a boss tore, it can be hurt now: entity = the boss, point = where.</summary>
+        public const string Torn = "lair.torn";
+        /// <summary>It spun new silk: entity = the boss, other = the first of the new spinners, point = where, value = how many.</summary>
+        public const string Spun = "lair.spun";
         /// <summary>The player beat this lair's boss: entity = the player (data/skilltuning.json waits for it by name).</summary>
         public static string BeatenOf(string lair) => "lair.beaten:" + lair;
         /// <summary>A mine went off: entity = the lair, other = the mine's place in <see cref="Lair.Mines"/>, point = where it lay.</summary>
