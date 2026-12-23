@@ -5,7 +5,7 @@ using GD.Core.Sim;
 namespace GD.Features.Mining.Sim
 {
     /// <summary>Lays the system's ore field out and keeps it full (<see cref="OreField"/>). Part of <see cref="MiningSystem"/>: it makes rocks into Mining's own store. The field has two parts, the starter belt (a disc round the home station: the first dock)
-    /// and the far field (the rest of the system's disc); each keeps its own number of rocks, so the rocks stay where they were laid out however many are taken. Its random numbers come from its own
+    /// and the far field (the rest of the system's disc); each keeps its own number of rocks, so the rocks stay where they were laid out however many are taken. Some of them are kept at the work sites (<see cref="WorkSites"/>). Its random numbers come from its own
     /// <see cref="Rng"/>, started from the Sim's state without using it up, so the field is the same for the same seed and no other feature's random numbers move.</summary>
     sealed class Scatter
     {
@@ -19,6 +19,7 @@ namespace GD.Features.Mining.Sim
         int beltCount, farCount, beltTarget, farTarget;
         readonly List<int> due = new List<int>();   // the ticks new rocks are due, oldest first
         readonly List<(Vec2 at, float radius)> standing = new List<(Vec2, float)>();   // the landmarks (Core's IFootprints): no rock under one, as at a station's edge
+        readonly List<(Vec2 at, float radius)> sites = new List<(Vec2, float)>();   // the work sites named in the first tick
         Rng rng;
         int target;
         // the Debug menu's load test (WorldLoad): extra rocks made by the same rules, a few a tick, none of them counted in the field and none of them takeable
@@ -70,12 +71,42 @@ namespace GD.Features.Mining.Sim
             Recount(world);
             if (disc.Radius > 0f)
             {
+                FillSites(sim);
                 for (int tries = 0; beltCount < beltTarget && tries < 40 * beltTarget; tries++) if (Place(sim, true)) beltCount++;
                 for (int tries = 0; farCount < farTarget && tries < 40 * farTarget; tries++) if (Place(sim, false)) farCount++;
             }
             Recount(world);
             target = beltCount + farCount;
         }
+
+        /// <summary>The work sites of this tick's events, each filled up to its rocks (the fixed rocks in it count).</summary>
+        void FillSites(Simulation sim)
+        {
+            if (field.Sites == null) return;
+            foreach (var e in sim.Events.Items)
+                if (e.Type == field.Sites.Event) sites.Add((e.Point, e.Value * field.Sites.Reach));
+            foreach (var site in sites)
+                for (int have = Within(sim.World, site.at, site.radius); have < field.Sites.Rocks; have++)
+                {
+                    var belt = !ReachesOut(site.at, site.radius);
+                    if (!PlaceAt(sim, belt, site.at, site.radius)) break;
+                    if (belt) beltCount++; else farCount++;
+                }
+        }
+
+        /// <summary>Whether a site has ground outside the starter belt (its rocks are laid there, so the belt keeps its count).</summary>
+        bool ReachesOut(Vec2 at, float radius) => !hasBelt || (at - home).Length + radius > field.BeltRadius + field.RockGap;
+
+        /// <summary>The field's rocks within <paramref name="radius"/> of <paramref name="at"/>.</summary>
+        int Within(World world, Vec2 at, float radius)
+        {
+            var n = 0;
+            for (int id = 1; id < world.NextId; id++)
+                if (InField(world, id) && (world.Bodies.Get(id).Pos - at).Length <= radius) n++;
+            return n;
+        }
+
+        bool InField(World world, int id) => rocks.Has(id) && world.Bodies.Has(id) && world.Pickups.Get(id).Taken == 0 && !extraSet.Contains(id);
 
         /// <summary>Every tick: a rock that is gone (taken) is replaced after the delay in its own part of the field, somewhere with room.</summary>
         public void Tick(Simulation sim)
@@ -138,13 +169,13 @@ namespace GD.Features.Mining.Sim
             beltCount = 0; farCount = 0;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (!rocks.Has(id) || !world.Bodies.Has(id) || world.Pickups.Get(id).Taken != 0 || extraSet.Contains(id)) continue;
+                if (!InField(world, id)) continue;
                 if (InBelt(world.Bodies.Get(id).Pos)) beltCount++; else farCount++;
             }
             return beltCount + farCount;
         }
 
-        /// <summary>One new rock in the part of the field that is short of rocks (chosen by how many it lacks) at a clear spot.</summary>
+        /// <summary>One new rock in the part of the field that is short of rocks (chosen by how many it lacks) at a clear spot: at a work site that is short of rocks when that part has one.</summary>
         bool Spawn(Simulation sim)
         {
             int lackBelt = Math.Max(0, beltTarget - beltCount), lackFar = Math.Max(0, farTarget - farCount);
@@ -152,7 +183,28 @@ namespace GD.Features.Mining.Sim
             for (int tries = 0; tries < 6; tries++)
             {
                 var belt = rng.Next(lackBelt + lackFar) < lackBelt;
-                if (Place(sim, belt)) { if (belt) beltCount++; else farCount++; return true; }
+                if (PlaceAtShortSite(sim, belt) || Place(sim, belt)) { if (belt) beltCount++; else farCount++; return true; }
+            }
+            return false;
+        }
+
+        bool PlaceAtShortSite(Simulation sim, bool belt)
+        {
+            foreach (var site in sites)
+                if (Within(sim.World, site.at, site.radius) < field.Sites.Rocks && PlaceAt(sim, belt, site.at, site.radius)) return true;
+            return false;
+        }
+
+        /// <summary>Makes a rock at a random clear spot of a site that lies in that part of the field; false when it found none (a site with no ground in the part finds none).</summary>
+        bool PlaceAt(Simulation sim, bool belt, Vec2 middle, float radius)
+        {
+            var world = sim.World;
+            for (int attempt = 0; attempt < 96; attempt++)
+            {
+                var at = middle + new Vec2(rng.Range(-radius, radius), rng.Range(-radius, radius));
+                if ((at - middle).Length > radius || !disc.Holds(at) || InBelt(at) != belt || !Clear(world, at)) continue;
+                Make(world, at, rng);
+                return true;
             }
             return false;
         }

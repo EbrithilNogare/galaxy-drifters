@@ -168,10 +168,32 @@ namespace GD.Features.Mining.Tests
             Assert.That(a, Is.Not.EqualTo(c));
         }
 
-        [TestCase("\"beltShare\": 0.1", "\"beltShare\": 1.5", "beltShare")]
+        [Test]
+        public void EveryScatteredRockLiesClearOfTheStationTheOtherRocksAndTheStart()
+        {
+            var field = Field();
+            var fixedRocks = AppSimTests.RepoData().Get(RockSpot.Topic()).Count(s => s.System == "sol");
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                var sim = Game(out var player, seed);
+                var rocks = Rocks(sim);
+                Assert.That(rocks.Count, Is.EqualTo(field.Count), $"seed {seed}");
+                var station = sim.World.Bodies.Get(2).Pos;
+                var radius = sim.World.Docks.Get(2).Radius;
+                var start = sim.World.Bodies.Get(player).Pos;
+                foreach (var (id, at) in rocks.Skip(fixedRocks))
+                {
+                    Assert.That((at - station).Length, Is.GreaterThanOrEqualTo(radius + field.ClearStation - 0.01f), $"seed {seed} rock {id}: not in the station");
+                    Assert.That((at - start).Length, Is.GreaterThanOrEqualTo(field.ClearShip - 0.01f), $"seed {seed} rock {id}: not on the start point");
+                    Assert.That(rocks.Where(r => r.Id != id).All(r => (r.At - at).Length >= field.RockGap - 0.01f), Is.True, $"seed {seed} rock {id}: not on another rock");
+                }
+            }
+        }
+
+        [TestCase("\"beltShare\": 0.1,", "\"beltShare\": 1.5,", "beltShare")]
         [TestCase("\"beltRadius\": 205", "\"beltRadius\": 5", "beltRadius")]
         [TestCase("\"beltRadius\": 205", "\"beltRadius\": 20", "cannot keep")]   // 8 rocks 9 cells apart do not fit in 20 cells of radius
-        [TestCase("\"beltShare\": 0.1", "\"beltShare\": 0", "beltShare")]
+        [TestCase("\"beltShare\": 0.1,", "\"beltShare\": 0,", "beltShare")]
         [TestCase("\"count\": 80", "\"count\": 0", "count")]
         [TestCase("\"rimGap\": 50", "\"rimGap\": -5", "rimGap")]
         [TestCase("\"weights\": [1]", "\"weights\": [1, 1]", "weights")]

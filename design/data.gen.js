@@ -3620,7 +3620,7 @@ window.GDD_DATA = {
    "rimGap": 50,
    "count": 80,
    "beltRadius": 205,
-   "beltShare": 0.1,
+   "beltShare": 0.1125,
    "ores": [
     "iron"
    ],
@@ -3632,7 +3632,12 @@ window.GDD_DATA = {
    "respawnSeconds": 20,
    "clearStation": 8,
    "clearShip": 14,
-   "rockGap": 9
+   "rockGap": 9,
+   "sites": {
+    "event": "sol.worksite",
+    "rocks": 3,
+    "reach": 0.95
+   }
   },
   {
    "id": "narrows",

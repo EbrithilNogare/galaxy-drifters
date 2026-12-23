@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.Core.Sim;
 
 namespace GD.Features.Sol.Sim
@@ -9,7 +10,11 @@ namespace GD.Features.Sol.Sim
     /// Ships near the player keep apart with a cheap push (Pilots.Push).</summary>
     public sealed partial class Pilots
     {
+        /// <summary>A home a crew of the cast works at, sent in the first tick: point = its middle, value = its radius (cells). The ore field keeps rocks there (data/orefield.json → sites).</summary>
+        public const string Worksite = "sol.worksite";
+
         const int MoveList = 4, DriftList = 5, BackList = 6;   // the lists of a pilot's seeds: its moves, the phase of its drift, where it comes back
+        readonly List<int> inHome = new List<int>();   // the rocks of the home a crew is choosing from
 
         int[] slotOf, homeOf;   // by entry of the cast: its place among the pilots and crews (or the traffic), the index of its home (-1: traffic)
         int[] made;             // the ships the first tick made, by entry of the cast, until the roster holds them
@@ -35,6 +40,8 @@ namespace GD.Features.Sol.Sim
         {
             Gather(sim.World);
             PlaceLone(sim);
+            foreach (var h in system.Homes)
+                if (Array.Exists(system.Cast, c => c.Kind == CastKind.Crew && c.HomeId == h.Id)) sim.Emit(new Event(Worksite, 0, point: h.At, value: h.Radius));
             foreach (var s in system.Stations)
             {
                 var id = sim.World.Create();
@@ -136,21 +143,16 @@ namespace GD.Features.Sol.Sim
         bool Rock(World world, Home home, Vec2 from, ref ulong seed, out Vec2 at)
         {
             at = default;
-            var count = 0;
-            for (int id = 1; id < world.NextId; id++) if (IsRock(world, id, home)) count++;
-            if (count == 0) return false;
-            var k = Math.Min(count - 1, (int)(Callsigns.Next(ref seed) * count));
-            for (int id = 1; id < world.NextId; id++)
-            {
-                if (!IsRock(world, id, home) || k-- > 0) continue;
-                var rock = world.Bodies.Get(id).Pos;
-                var away = from - rock;
-                var d = away.Length;
-                var dir = d < 1e-4f ? new Vec2(1f, 0f) : away * (1f / d);
-                at = rock + dir * (world.Pickups.Get(id).Radius + t.MineGap);
-                return true;
-            }
-            return false;
+            inHome.Clear();
+            for (int id = 1; id < world.NextId; id++) if (IsRock(world, id, home)) inHome.Add(id);
+            if (inHome.Count == 0) return false;
+            var chosen = inHome[Math.Min(inHome.Count - 1, (int)(Callsigns.Next(ref seed) * inHome.Count))];
+            var rock = world.Bodies.Get(chosen).Pos;
+            var away = from - rock;
+            var d = away.Length;
+            var dir = d < 1e-4f ? new Vec2(1f, 0f) : away * (1f / d);
+            at = rock + dir * (world.Pickups.Get(chosen).Radius + t.MineGap);
+            return true;
         }
 
         static bool IsRock(World world, int id, Home home) =>
