@@ -160,11 +160,28 @@ namespace GD.Core.Sim
             if (save["pieces"] != null || save["finds"] != null) throw new FormatException("save: book pieces came in version 15, but this version 14 save has them");
         }
 
-        /// <summary>The text of <c>snd</c>, checked on the way in and out: four digits 0 to 3.</summary>
+        /// <summary>Version 16 saves the volumes (<c>snd</c>) as four numbers 0 to 100. Version 15 had four digits: the master off or on (0, 1), the others off, quiet, normal, loud (0 to 3), which were 0, 30, 60 and 100. Frozen: it writes its own numbers.</summary>
+        public static void V15ToV16(Json save)
+        {
+            if (save["snd"] == null) return;
+            var old = save["snd"].AsString();
+            if (old.Length != 4) throw new FormatException("save: snd of version 15 must be four digits 0 to 3");
+            var text = old[0] == '0' ? "0" : "100";
+            for (var i = 0; i < 4; i++)
+            {
+                if (old[i] < '0' || old[i] > '3') throw new FormatException("save: snd of version 15 must be four digits 0 to 3");
+                if (i > 0) text += old[i] == '0' ? " 0" : old[i] == '1' ? " 30" : old[i] == '2' ? " 60" : " 100";
+            }
+            save.Set("snd", Json.Of(text));
+        }
+
+        /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {
-            if (text.Length != 4) throw new FormatException("save: snd must be four digits 0 to 3");
-            foreach (var c in text) if (c < '0' || c > '3') throw new FormatException("save: snd must be four digits 0 to 3");
+            var numbers = text.Split(' ');
+            var good = numbers.Length == 4;
+            foreach (var n in numbers) good &= int.TryParse(n, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var v) && v <= 100 && n == v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (!good) throw new FormatException("save: snd must be four numbers 0 to 100");
             return text;
         }
     }

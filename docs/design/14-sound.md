@@ -16,7 +16,7 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **A module or paint goes on:** short and deep.
 - **Rest:** the same sound never comes twice within its gap, and gets quieter (down to half) the more often it comes, until it had a rest.
 - **Distance:** others are heard up to `hear` pixels away (a little more than a screen), a little to the left or right.
-- **Settings → Sound:** Master (on or off) and Effects, Engines, Background (Off, Quiet, Normal, Loud), kept in the save, so in the account. Another tab or window in front: silence. In a browser it starts with the first tap or key.
+- **Settings → Sound:** a slider 0 to 100 each for Master, Effects, Engines and Background; the change is heard while it is dragged, and it is kept in the save, so in the account. Another tab or window in front: silence. In a browser it starts with the first tap or key.
 - **Made by code:** `node art/sound/sounds.js [name]` writes the files and prints how loud an ear finds each one and how much lies above 1 kHz. No recordings, nothing to credit.
 
 ## Planned

@@ -9,25 +9,27 @@ namespace GD.Features.Sound.Sim
     /// the View. The sounds are made by code: art/sound/sounds.js.</summary>
     public static class SoundFeature
     {
-        /// <summary>The settings in the order of the save's digits. The master is only on (1) or off (0), the others are steps of <see cref="SoundTuning.Levels"/>.</summary>
+        /// <summary>The settings in the order of the save's numbers, each 0 (off) to <see cref="Loudest"/>.</summary>
         public static string[] Groups() => new[] { "master", "effects", "engines", "background" };
 
-        /// <summary>The player's order "sound.set:group:level".</summary>
+        public const int Loudest = 100;
+
+        /// <summary>The player's order "sound.set:group:volume".</summary>
         public const string Set = "sound.set";
         public static string SetTo(int group, int level) => Set + ":" + Groups()[group] + ":" + level;
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new SoundSystem(SoundTuning.Of(data)) };
 
-        /// <summary>The step chosen for a group (its place in <see cref="Groups"/>); what a new player starts with when nothing was chosen.</summary>
+        /// <summary>The volume chosen for a group, 0 to 100 (its place in <see cref="Groups"/>); what a new player starts with when nothing was chosen.</summary>
         public static int Level(SoundTuning tuning, World world, int player, int group)
         {
             var chosen = world?.Find<SoundChoice>();
-            return chosen != null && chosen.Has(player) ? chosen.Get(player).Of(group) : group == 0 ? 1 : tuning.Start;
+            return chosen != null && chosen.Has(player) ? chosen.Get(player).Of(group) : group == 0 ? Loudest : tuning.Start;
         }
 
         /// <summary>How loud a group is, 0 to 1, the master included.</summary>
         public static float Volume(SoundTuning tuning, World world, int player, string group) =>
-            Level(tuning, world, player, 0) == 0 ? 0f : tuning.Levels[Level(tuning, world, player, Array.IndexOf(Groups(), group))];
+            Level(tuning, world, player, 0) * Level(tuning, world, player, Array.IndexOf(Groups(), group)) / (float)(Loudest * Loudest);
 
         public static Topic[] Topics() => new Topic[] { Cue.Topic(), SoundTuning.Topic() };
     }
@@ -121,9 +123,6 @@ namespace GD.Features.Sound.Sim
     /// <summary>data/soundtuning.json: how far away things are heard, how a sound that comes again and again gets quieter, and the volumes of the settings.</summary>
     public sealed class SoundTuning : IEntry
     {
-        /// <summary>The names of <see cref="Levels"/>, as the settings show them.</summary>
-        public static string[] LevelNames() => new[] { "Off", "Quiet", "Normal", "Loud" };
-
         public string Id { get; }
         /// <summary>From this far on nothing is heard, in Full HD pixels like every distance of the data.</summary>
         public float Hear { get; }
@@ -137,18 +136,15 @@ namespace GD.Features.Sound.Sim
         public float TireStep { get; }
         public float TireMost { get; }
         public float TireSeconds { get; }
-        public float[] Levels { get; }
-        /// <summary>The level a device starts with.</summary>
+        /// <summary>The volume of effects, engines and background for a player who chose none, 0 to 100.</summary>
         public int Start { get; }
 
         public SoundTuning(Fields f)
         {
             Id = f.String("id"); Hear = Cue.Within(f, "hear", 1f, 100000f); Others = Cue.Within(f, "others", 0f, 1f); Side = Cue.Within(f, "side", 0f, 1f); Seam = Cue.Within(f, "seam", 0.05f, 5f);
             TireStep = Cue.Within(f, "tireStep", 0f, 1f); TireMost = Cue.Within(f, "tireMost", 0f, 1f); TireSeconds = Cue.Within(f, "tireSeconds", 0.1f, 600f);
-            Levels = f.Floats("levels"); Start = f.Int("start");
-            if (Levels.Length != LevelNames().Length || Levels[0] != 0f) throw f.Bad("levels", $"must be {LevelNames().Length} volumes, the first one 0 (off)");
-            for (var i = 0; i < Levels.Length; i++) if (!(Levels[i] >= 0f && Levels[i] <= 1f) || (i > 0 && Levels[i] <= Levels[i - 1])) throw f.Bad("levels", $"must rise from 0 to at most 1");
-            if (Start < 0 || Start >= Levels.Length) throw f.Bad("start", $"is {Start}, must be 0 to {Levels.Length - 1}");
+            Start = f.Int("start");
+            if (Start < 0 || Start > SoundFeature.Loudest) throw f.Bad("start", $"is {Start}, must be 0 to {SoundFeature.Loudest}");
         }
 
         public static Topic<SoundTuning> Topic() => new Topic<SoundTuning>("soundtuning", f => new SoundTuning(f));

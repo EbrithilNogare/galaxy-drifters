@@ -162,7 +162,7 @@ namespace GD.Features.Sound.View.Tests
             Assert.AreEqual(1f, music.Level, .01f);
             Order("background", 0); view.Flow(.1f);
             Assert.AreEqual(0f, music.Level);
-            Order("background", 2); view.Flow(.1f);
+            Order("background", 60); view.Flow(.1f);
             Assert.Less(music.Level, .1f);
         }
 

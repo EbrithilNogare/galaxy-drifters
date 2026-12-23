@@ -88,7 +88,7 @@ namespace GD.Core.Sim
         public List<LairDeath> Lairs = new List<LairDeath>();
         /// <summary>Version 13: the skills learned and what gave a point once (<see cref="SkillsSave"/>). Optional in the file (key skills); empty: none.</summary>
         public SkillsSave Skills = new SkillsSave();
-        /// <summary>Version 14: the sound settings, one digit 0 to 3 each: master, effects, engines, background. Optional in the file (key snd); empty: never changed.</summary>
+        /// <summary>Version 14 (numbers since 16): the volumes 0 to 100 of master, effects, engines and background, a space between. Optional in the file (key snd); empty: never changed.</summary>
         public string Sound = "";
         /// <summary>Version 15: the pieces of alien books found, by race, and the places they lay in that are empty (<see cref="SavedFind"/>). Optional in the file (keys pieces and finds); empty: none.</summary>
         public List<SavedFind> Pieces = new List<SavedFind>(), Finds = new List<SavedFind>();

@@ -58,18 +58,26 @@ namespace GD.Features.Sound.Tests
             var sim = NewGame.Create(1, Data, out var player);
             sim.Step(1);
             Assert.AreEqual("", GameSave.Capture(sim, player, null, 0).Sound, "nothing chosen, nothing saved");
-            foreach (var order in new[] { "sound.set:master:0", "sound.set:engines:1", "sound.set:master:3", "sound.set:nothing:1", "sound.set:effects:9" }) sim.Send(new Command(order, player));
+            foreach (var order in new[] { "sound.set:master:0", "sound.set:engines:35", "sound.set:master:101", "sound.set:nothing:1", "sound.set:effects:-1" }) sim.Send(new Command(order, player));
             sim.Step(1);
             var save = GameSave.Capture(sim, player, null, 0);
-            Assert.AreEqual("0212", save.Sound, "master off, engines quiet, the bad orders ignored");
+            Assert.AreEqual("0 60 35 60", save.Sound, "master off, engines low, the bad orders ignored");
             var again = NewGame.Create(2, Data, out var other, Save.Read(Save.Write(save, GameSave.Rules(Data)), GameSave.Rules(Data)), 0);
             Assert.AreEqual(0f, SoundFeature.Volume(SoundTuning.Of(Data), again.World, other, "background"), "the master is off");
-            again.Send(new Command(SoundFeature.SetTo(0, 1), other)); again.Step(1);
-            Assert.AreEqual(SoundTuning.Of(Data).Levels[1], SoundFeature.Volume(SoundTuning.Of(Data), again.World, other, "engines"), "and the rest was kept");
+            again.Send(new Command(SoundFeature.SetTo(0, 50), other)); again.Step(1);
+            Assert.AreEqual(.5f * .35f, SoundFeature.Volume(SoundTuning.Of(Data), again.World, other, "engines"), 1e-5f, "the rest was kept, and the master turns everything down");
         }
 
-        [TestCase("12")] [TestCase("1242")] [TestCase("12a2")]
+        [TestCase("1213")] [TestCase("1 2 3")] [TestCase("1 2 3 101")] [TestCase("1 2 3 -4")] [TestCase("1 2 3 04")] [TestCase("1 2  3")] [TestCase("1 2 x 3")]
         public void ABadSoundTextIsRefused(string text) => Assert.Throws<FormatException>(() => Save.Write(new SaveData { Sound = text }, GameSave.Rules(Data)));
+
+        /// <summary>Version 15 kept one digit a group; its steps were 0, 30, 60 and 100 of 100, and the master was off or on: nobody's volume moves.</summary>
+        [TestCase("1213", "100 60 30 100")] [TestCase("0000", "0 0 0 0")] [TestCase("0321", "0 100 60 30")]
+        public void TheOldStepsBecomeTheSameVolumes(string old, string now)
+        {
+            var save = System.IO.File.ReadAllText(System.IO.Path.Combine(GD.Core.Sim.Tests.SaveSamples.Root(), "tests", "saves", "v15-books.json")).Replace("\"snd\":\"1213\"", "\"snd\":\"" + old + "\"");
+            Assert.AreEqual(now, Save.Read(save, GameSave.Rules(Data)).Sound);
+        }
 
         /// <summary>The user's rule (2026-12-22): a sound for something that lasts is exactly as long. The explosion is one recording, so its file must follow data/combat.json.</summary>
         [Test]

@@ -5,7 +5,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ## Built
 **What for:** carry the player from one session (and device) to the next. Only what the player owns and has done is saved, never the world: rocks, wrecks and enemies are made fresh from the seed when a system loads.
 
-### What is in it (version 15)
+### What is in it (version 16)
 - `v`: the format version. Upgrade steps bring an old save to today (`docs/architecture.md` → Save).
 - `at`: system id, position (x, y), and the class flown (`fly`); `back`: where the jump to Earth of the skill Earth and back began (optional).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown, `jump` 1 when the pilot owns the jump drive (version 10, `05-energy-flight.md`). HP is saved only in `ships`.
@@ -20,7 +20,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - `daily` (version 9, `08-progress.md`): calendar day numbers of the player's own clock (days since 1970; `b` the first start, `s` the latest seen, `t` the day the last reward was taken, `n` its place in the row), `w` a reward waits, `u` the first main mission is done. A new save is all zeros.
 - `lairs` (version 12, `03-universe-zones.md` → Lairs; no key when no boss is away): each boss that is away and the unix second it died, "oru 1765431000,quiet 1765432000" (at most 8, none twice).
 - `skills` (version 13, `08-progress.md` → Skills; no key when there is nothing): "skills learned,what gave a point once,resets", ids separated by spaces (at most 128 and 64). A boss away in `lairs` or a mission done in `miss` counts as a giver too, so an old save gets its points.
-- `snd` (version 14, `14-sound.md`; no key when never changed): four digits 0 to 3: master (0 off, 1 on), effects, engines, background.
+- `snd` (version 14, numbers since 16, `14-sound.md`; no key when never changed): the volumes 0 to 100 of master, effects, engines and background, "100 60 35 60".
 - `pieces` (version 15, `09-world.md` → Languages; no key when none): the pieces of alien books found by race, "krett 37". `finds`: the places they lay in that are empty, each with the unix second it was emptied, 0 for ever ("swallow-1 1765431000,swallow-archive 0"; at most 64).
 - Not saved: the graphics choices (PlayerPrefs on the device).
 

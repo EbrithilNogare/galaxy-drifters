@@ -8021,13 +8021,7 @@ window.GDD_DATA = {
    "tireStep": 0.2,
    "tireMost": 0.5,
    "tireSeconds": 10,
-   "levels": [
-    0,
-    0.3,
-    0.6,
-    1
-   ],
-   "start": 2
+   "start": 60
   }
  ],
  "starmap": [

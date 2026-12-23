@@ -40,6 +40,9 @@ namespace GD.Features.Settings.Editor
         {
             hud.Open("Settings");
             hud.FrameRoot.GetComponentInChildren<SettingsScreen>().Show(id);
+            if (id != "Sound") return;
+            var sliders = hud.FrameRoot.GetComponentsInChildren<UiSlider>();
+            sliders[0].Show(100); sliders[1].Drag(35); sliders[2].Show(0); sliders[3].Show(80);   // one held, one at each end
         }
     }
 }

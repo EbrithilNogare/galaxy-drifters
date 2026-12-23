@@ -57,6 +57,7 @@ A Full HD screen is 960 × 540 GUI units (the old art pixels; `Pixel.Scale`), sm
 | `Backdrop`, `Frames.Menu` | The pattern behind a menu screen: the screen calls `Backdrop.Show(root, MenuPattern.X)`, else it has the default; a new pattern is a tile drawn with `TilePen` in `MenuTiles.cs` |
 | `Card` | Panels, cards, rows of any size; styles `FrameStyle.Glass`, `Screen`, `Row`, `Key`, `Lit`, `Docked`, `Chosen`, `Field`, `Off`, `Tint(colour)` |
 | `Button`, `HexButton`, `Tabs`, `KeyWidth` | Keys with a label and/or icon (a hexagon key: the HUD's menu); a row of tabs |
+| `Slider`, `SliderRow` | A number the player drags: a slanted track lit up to it, a hexagon to hold, the number at the right (`UiSlider`); the row of a settings page with one |
 | `Bar`, `StatRow` | Everything with a maximum; a stat with its icon, a slanted bar and its effects (`UiStatRow`) |
 | `Text` | Every word (`UiText`, `UiFont`) |
 | `Icon` | 24-unit line icons, 2-unit lines, round ends (`Icons`, drawn from SVG paths by `VectorArt`): Fit, Lab, Missions, Map, Settings, Trade, Garage, Achievements, Account, Graphics, Debug, Close, arrows, Cargo, Cell, Lock, Chevron, Lode, Antimatter, Hp, Shield, Energy, Power, Regen, Speed, Laser, Engine, Star, Jump (an arrow, turned toward where it leads), Stop, Dock (a station), Collect, Deliver, Hunt, Find (the kinds of order) |

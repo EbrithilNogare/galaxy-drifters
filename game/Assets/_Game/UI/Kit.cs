@@ -164,32 +164,42 @@ namespace GD.UI
             return list;
         }
 
-        /// <summary>One row of a settings table: name and a dim line about it on the left, the choices on the right, a rule under it. On a narrow page the choices go under the name. <paramref name="y"/> moves to the next row.</summary>
-        public static List<UiButton> Choices(RectTransform pane, string title, string about, string[] names, int chosen, System.Action<int> pick, ref int y, float size, int keyHeight, int gap, int w)
+        /// <summary>One row of a settings table: the name on the left, the choices on the right, a rule under it. On a narrow page the choices go under the name. <paramref name="y"/> moves to the next row.</summary>
+        public static List<UiButton> Choices(RectTransform pane, string title, string[] names, int chosen, System.Action<int> pick, ref int y, float size, int keyHeight, int gap, int w)
         {
             var keys = 0;
             foreach (var n in names) keys += KeyWidth(n, size, keyHeight * 2) + gap;
             var under = keys > w * .62f;
-            int words = Mathf.RoundToInt(20 * size), rowH = under ? words + gap + keyHeight : Mathf.Max(keyHeight, words) + 2 * gap;
-            float ty = y + (under ? gap : (rowH - words) / 2f);
-            Text(pane, title, 4, ty, Palette.Text, size);
-            Text(pane, about, 4, ty + 11 * size, Palette.Dim, .9f * size);
-            var top = under ? y + gap + words + gap / 2 : y + (rowH - keyHeight) / 2;
-            var made = Tabs(pane, under ? 4 : w - keys + gap, top, keyHeight, names, chosen, pick, size, gap);
+            var top = Row(pane, title, under, ref y, size, keyHeight, gap, w);
+            return Tabs(pane, under ? 4 : w - keys + gap, top, keyHeight, names, chosen, pick, size, gap);
+        }
+
+        /// <summary>The same row with a slider (<see cref="UiSlider"/>) over three fifths of the page.</summary>
+        public static UiSlider SliderRow(RectTransform pane, string title, int from, int to, int step, int value, ref int y, float size, int keyHeight, int gap, int w)
+        {
+            var top = Row(pane, title, false, ref y, size, keyHeight, gap, w);
+            var wide = Mathf.RoundToInt(w * .62f);
+            return Slider(pane, w - wide - 4, top, wide, keyHeight, from, to, step, value, size);
+        }
+
+        /// <summary>A row's name and the rule under it; returns the top of what stands in it.</summary>
+        static int Row(RectTransform pane, string title, bool under, ref int y, float size, int keyHeight, int gap, int w)
+        {
+            int words = Mathf.RoundToInt(UiFont.Cap * size), rowH = under ? words + 2 * gap + keyHeight : keyHeight + 2 * gap;
+            Text(pane, title, 4, under ? y + gap : y + (rowH - words) / 2f, Palette.Text, size);
+            var top = under ? y + 2 * gap + words : y + gap;
             y += rowH;
             Rule(pane, 0, y, w);
             y += gap + 1;
-            return made;
+            return top;
         }
 
-        /// <summary>A dim note under a settings table, wrapped to its width.</summary>
-        public static void Note(RectTransform pane, string text, int y, float size, int w)
+        /// <summary>A number the player drags, from <paramref name="from"/> to <paramref name="to"/> in steps; <paramref name="words"/> writes it (null: the number alone).</summary>
+        public static UiSlider Slider(Transform parent, float x, float y, int w, int h, int from, int to, int step, int value, float size = 1, System.Func<int, string> words = null)
         {
-            foreach (var line in UiWords.Wrap(text, w - 8, size))
-            {
-                Text(pane, line, 4, y, Palette.Dim, size);
-                y += Mathf.RoundToInt(12 * size);
-            }
+            var slider = Rect("Slider", parent, x, y, w, h).gameObject.AddComponent<UiSlider>();
+            slider.Init(w, h, from, to, step, value, size, words);
+            return slider;
         }
 
         /// <summary>Four corner brackets round a rect (the ore tap's shape): L lines <paramref name="length"/> units long and <paramref name="thick"/> wide.</summary>

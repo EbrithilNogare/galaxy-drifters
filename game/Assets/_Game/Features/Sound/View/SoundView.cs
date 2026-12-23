@@ -53,9 +53,34 @@ namespace GD.Features.Sound.View
             self.cues = new int[self.player.Loops.Count];
             for (var k = 0; k < self.cues.Length; k++) for (var i = 0; i < list.Count; i++) if (list[i].Id == self.player.Loops[k].Sound.Id) self.cues[k] = i;
             view.Driver.Ticked += self.Tick;
-            view.Hud.Screen(Section, (content, big) => SoundPane.Build(content, big, view, self.tuning));
+            view.Hud.Screen(Section, (content, big) => SoundPane.Build(content, big, view, self.tuning, self));
             view.Hud.Section(Section, Section);
             return self;
+        }
+
+        readonly int[] tried = { -1, -1, -1, -1 };   // a slider being dragged, until the Sim has its order
+
+        /// <summary>Hear this volume of a group now (its slider is being dragged).</summary>
+        public void Try(int group, int volume) => tried[group] = volume;
+
+        /// <summary>A slider was let go: what makes no sound by itself just now is heard once (effects, and the master over it).</summary>
+        public void Sample(int group)
+        {
+            if (group > 1) return;
+            var fit = System.Array.Find(sounds, s => s.Id == "fit");
+            if (fit != null) player.Play(fit.Files[0], fit.Volume * Volume(view.Driver.Sim?.World, fit.Group), 1f, 0f);
+        }
+
+        /// <summary>How loud a group is, 0 to 1, the master included; a slider being dragged counts as chosen.</summary>
+        public float Volume(World world, string group)
+        {
+            int At(int g)
+            {
+                var chosen = SoundFeature.Level(tuning, world, view.Player, g);
+                if (tried[g] == chosen) tried[g] = -1;
+                return tried[g] < 0 ? chosen : tried[g];
+            }
+            return At(0) * At(System.Array.IndexOf(SoundFeature.Groups(), group)) / (float)(SoundFeature.Loudest * SoundFeature.Loudest);
         }
 
         void OnDestroy()
@@ -111,7 +136,7 @@ namespace GD.Features.Sound.View
                     heard[i] = near; from[i] = e.Entity; until[i] = now + s.Hold;
                     continue;
                 }
-                var volume = SoundFeature.Volume(tuning, world, view.Player, s.Group);
+                var volume = Volume(world, s.Group);
                 if (volume <= 0f) continue;
                 var loud = rests[i].Ask(now) * near * volume;
                 if (loud <= 0f) continue;
@@ -151,7 +176,7 @@ namespace GD.Features.Sound.View
                 var loop = player.Loops[k];
                 var i = cues[k];
                 var s = loop.Sound;
-                var volume = SoundFeature.Volume(tuning, view.Driver.Sim?.World, view.Player, s.Group);
+                var volume = Volume(view.Driver.Sim?.World, s.Group);
                 var wanted = s.Loop == Cue.Always ? 1f : s.Loop == Cue.Thrust ? push : s.Ready < 1f && view.Rushing ? 1f : Time.unscaledTime < until[i] ? heard[i] * s.Ready : 0f;
                 loop.Move(wanted, Mathf.SmoothStep(s.Low, s.High, loop.Level), volume, dt);
             }
@@ -166,22 +191,22 @@ namespace GD.Features.Sound.View
         }
     }
 
-    /// <summary>The Sound section of the Settings screen: the master, on or off, and a volume per group. A press is an order to the Sim, so it is in the save and follows the account.</summary>
+    /// <summary>The Sound section of the Settings screen: four sliders. While one is dragged the change is heard; let go, it is an order to the Sim, so it is in the save and follows the account.</summary>
     static class SoundPane
     {
-        public static void Build(RectTransform pane, bool big, ViewContext view, SoundTuning tuning)
+        public static void Build(RectTransform pane, bool big, ViewContext view, SoundTuning tuning, SoundView sound)
         {
             float size = big ? 1.6f : 1f;
             int high = big ? view.Hud.TapMin : 24, gap = big ? 8 : 4, y = 0, w = (int)pane.sizeDelta.x;
             var titles = new[] { "Master", "Effects", "Engines", "Background" };
-            var about = new[] { "All sound at once", "Collecting, lasers, hits", "Your ship's engines", "The deep hum of space" };
             for (var g = 0; g < titles.Length; g++)
             {
                 var group = g;
-                Kit.Choices(pane, titles[g], about[g], g == 0 ? new[] { "Off", "On" } : SoundTuning.LevelNames(), SoundFeature.Level(tuning, view.Driver.Sim?.World, view.Player, g),
-                    level => view.Driver.Sim?.Send(new Command(SoundFeature.SetTo(group, level), view.Player)), ref y, size, high, gap, w);
+                var slider = Kit.SliderRow(pane, titles[g], 0, SoundFeature.Loudest, 1, SoundFeature.Level(tuning, view.Driver.Sim?.World, view.Player, g), ref y, size, high, gap, w);
+                slider.name = titles[g];
+                slider.Moving = v => sound.Try(group, v);
+                slider.Chosen = v => { view.Driver.Sim?.Send(new Command(SoundFeature.SetTo(group, v), view.Player)); sound.Sample(group); };
             }
-            Kit.Note(pane, "The settings apply at once and belong to your account: they are the same on every device you sign in on.", y + gap, size, w);
         }
     }
 }

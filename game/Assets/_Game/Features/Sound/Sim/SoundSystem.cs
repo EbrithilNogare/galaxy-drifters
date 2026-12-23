@@ -3,12 +3,12 @@ using GD.Core.Sim;
 
 namespace GD.Features.Sound.Sim
 {
-    /// <summary>The volumes a player chose, two bits per group (<see cref="SoundFeature.Groups"/>).</summary>
+    /// <summary>The volumes a player chose, eight bits per group (<see cref="SoundFeature.Groups"/>).</summary>
     public struct SoundChoice
     {
         public int Bits;
-        public int Of(int group) => (Bits >> (2 * group)) & 3;
-        public void Put(int group, int level) => Bits = (Bits & ~(3 << (2 * group))) | (level << (2 * group));
+        public int Of(int group) => (Bits >> (8 * group)) & 127;
+        public void Put(int group, int level) => Bits = (Bits & ~(127 << (8 * group))) | (level << (8 * group));
         public static ulong Hash(ulong h, in SoundChoice c) => SimHash.Mix(h, (ulong)c.Bits);
         public static void State(in SoundChoice c, GD.Data.Json e) => e.Add("sound", GD.Data.Json.Of(c.Bits));
     }
@@ -30,7 +30,7 @@ namespace GD.Features.Sound.Sim
                 if (!c.Type.StartsWith(SoundFeature.Set + ":", StringComparison.Ordinal) || !sim.World.Alive(c.Entity)) continue;
                 var words = c.Type.Split(':');
                 var group = words.Length == 3 ? Array.IndexOf(SoundFeature.Groups(), words[1]) : -1;
-                if (group < 0 || !int.TryParse(words[2], out var level) || level < 0 || level > (group == 0 ? 1 : 3)) continue;
+                if (group < 0 || !int.TryParse(words[2], out var level) || level < 0 || level > SoundFeature.Loudest) continue;
                 var now = new SoundChoice();
                 for (var g = 0; g < SoundFeature.Groups().Length; g++) now.Put(g, SoundFeature.Level(tuning, sim.World, c.Entity, g));
                 now.Put(group, level);
@@ -42,7 +42,7 @@ namespace GD.Features.Sound.Sim
         {
             if (!chosen.Has(player)) return;
             var text = "";
-            for (var g = 0; g < SoundFeature.Groups().Length; g++) text += chosen.Get(player).Of(g);
+            for (var g = 0; g < SoundFeature.Groups().Length; g++) text += (g > 0 ? " " : "") + chosen.Get(player).Of(g).ToString(System.Globalization.CultureInfo.InvariantCulture);
             into.Sound = text;
         }
 
@@ -50,7 +50,8 @@ namespace GD.Features.Sound.Sim
         {
             if (string.IsNullOrEmpty(from.Sound)) return;
             var c = new SoundChoice();
-            for (var g = 0; g < SoundFeature.Groups().Length; g++) c.Put(g, g == 0 ? Math.Min(1, from.Sound[g] - '0') : from.Sound[g] - '0');
+            var volumes = from.Sound.Split(' ');
+            for (var g = 0; g < SoundFeature.Groups().Length; g++) c.Put(g, int.Parse(volumes[g], System.Globalization.CultureInfo.InvariantCulture));   // checked by the reader (SaveSteps.Sound)
             chosen.Set(player, c);
         }
     }

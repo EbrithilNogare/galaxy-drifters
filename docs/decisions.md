@@ -206,6 +206,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-19 — Year plan check: the Night shift steps follow the built chain, the first Wakeful fight and the first lab job move into the first 15 minutes, Past Mars pays only the jump drive, the Narrows' Wakeful is the kiting kind. — AI
 
 ## GUI and design system
+- 2026-12-23 — The volumes are sliders 0 to 100, not steps; the Sound and Graphics pages have no lines under the names and no note at the bottom. — User
 - 2026-12-23 — Phone HUD: the status block stands as far from the left edge as from the top (past the safe area, unless a camera is in that corner), bars 30% shorter, menu keys are icons only; no Docked label anywhere, no system name on phones; the map's side toward the station is the border itself in white. Phones run at 60 FPS. — User
 - 2026-12-22 — Every menu has its own faint pattern behind its content: Missions star chart, Settings circuit traces, Achievements honeycomb, Fit blueprint marks, Lab alien pages (User); Map star chart, Trade circuit traces, Garage blueprint marks (AI).
 - 2026-12-21 — The Garage's Dry dock shows every ship at real size (a Nano sits small in the 105 m dock). — User

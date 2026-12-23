@@ -64,5 +64,21 @@ namespace GD.Features.Sound.View.Tests
             for (var i = 0; i < 5; i++) view.Flow(.1f);
             Assert.AreEqual(0f, Loud());
         }
+
+        [Test]
+        public void ASliderIsHeardWhileItIsDraggedAndSavedWhenLetGo()
+        {
+            Game();
+            var world = root.Driver.Sim.World;
+            Assert.AreEqual(.6f, view.Volume(world, "effects"), 1e-5f);
+            view.Try(1, 20);
+            Assert.AreEqual(.2f, view.Volume(world, "effects"), 1e-5f, "heard at once");
+            view.Try(0, 50);
+            Assert.AreEqual(.1f, view.Volume(world, "effects"), 1e-5f, "the master turns it down too");
+            Order("effects", 20); Order("master", 50);
+            Assert.AreEqual(.1f, view.Volume(world, "effects"), 1e-5f, "the same once the game has it");
+            Order("master", 100);
+            Assert.AreEqual(.2f, view.Volume(world, "effects"), 1e-5f, "and the slider's try is forgotten");
+        }
     }
 }
