@@ -101,7 +101,20 @@ namespace GD.Features.Settings.View.Tests
                 hud.Draw();
                 Assert.AreEqual(section, screen.Chosen);
                 Assert.IsTrue(Key(hud, section).On, section + ": its tab is lit");
-                if (section != "Debug") Assert.IsFalse(screen.Scroll.Scrolls, section + ": everything fits, so the list does not scroll");
+                if (section == "Graphics") Assert.IsTrue(!screen.Scroll.Track || !screen.Scroll.Track.gameObject.activeSelf, "no bar on a list that fits");
+                if (section != "Debug" && section != "Credits") Assert.IsFalse(screen.Scroll.Scrolls, section + ": everything fits, so the list does not scroll");
+                if (section != "Credits") continue;
+                Assert.IsTrue(screen.Scroll.Scrolls, "the licence is longer than the screen");
+                var bar = screen.Scroll.Track;
+                Assert.IsTrue(bar.gameObject.activeSelf, "a list that scrolls shows its bar");
+                Canvas.ForceUpdateCanvases();
+                foreach (var part in bar.GetComponentsInChildren<CanvasRenderer>()) Assert.IsFalse(part.hasRectClipping || part.cull, part.name + " is outside the list's mask and is not cut by it");
+                Assert.GreaterOrEqual(bar.anchoredPosition.x - bar.sizeDelta.x, 0f, "right of the list: it covers nothing");
+                var top = screen.Scroll.Thumb.anchoredPosition.y;
+                screen.Scroll.Content.anchoredPosition = new Vector2(0, screen.Scroll.Content.sizeDelta.y - screen.Scroll.Viewport.rect.height);
+                screen.Scroll.Draw();
+                Assert.Less(screen.Scroll.Thumb.anchoredPosition.y, top, "the thumb goes down with the list");
+                Assert.AreEqual(bar.sizeDelta.y, screen.Scroll.Thumb.sizeDelta.y - screen.Scroll.Thumb.anchoredPosition.y, 1f, "and ends at the foot of the track");
             }
             hud.Close();
         }
@@ -143,6 +156,22 @@ namespace GD.Features.Settings.View.Tests
             Assert.AreEqual(last, screen.Chosen);
             Assert.AreEqual(size, Panel(hud), "opening again shows the last section at its size");
             screen.Show(SettingsScreen.Graphics);
+            hud.Close();
+        }
+
+        [TestCase(844, 390)]   // the tightest phone: one unit is one pixel
+        [TestCase(2340, 1080)]
+        public void OnAPhoneTheRowOfTabsEndsInsideThePage(int width, int height)
+        {
+            var hud = Game();
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, true);
+            var screen = Open(hud);
+            var page = (RectTransform)screen.transform;
+            foreach (var section in screen.Sections)
+            {
+                var tab = (RectTransform)Key(hud, section).transform;
+                Assert.LessOrEqual(tab.anchoredPosition.x + tab.sizeDelta.x, page.sizeDelta.x, section);
+            }
             hud.Close();
         }
 

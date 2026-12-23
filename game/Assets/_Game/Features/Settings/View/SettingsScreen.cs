@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GD.Features.Settings.View
 {
     /// <summary>The inside of the Settings screen (the gear in the menu row; decisions 2026-12-13 "Settings are one level"): the sections as tabs across the top (Graphics, then the ones other features and plugins add:
-    /// Achievements, Account, Debug), and the chosen section below as one list; the panel is as high as that section needs (<see cref="ScreenPanel"/>)
+    /// Achievements, Account, Debug, and last its own Credits), and the chosen section below as one list; the panel is as high as that section needs (<see cref="ScreenPanel"/>)
     /// and the list scrolls when it is longer than the screen. A section is a screen made like any menu screen (<see cref="ScreenFill"/>) and is built into
     /// the page; the page follows the Sim like the screen would (<see cref="IScreenRefresh"/> is passed on). The chosen section is remembered while the game runs, also when the screen is built again. A scenario's
     /// snapshot picks a section by its id as the tab (<see cref="IScreenPose"/>).</summary>
@@ -56,6 +56,7 @@ namespace GD.Features.Settings.View
             ids.Add(Graphics); titles.Add(Graphics);
             foreach (var s in slots.Sections) { ids.Add(s.Id); titles.Add(s.Title); }
             foreach (var s in SettingsSections.All) { ids.Add(s.Id); titles.Add(s.Title); }
+            ids.Add(CreditsPane.Id); titles.Add(CreditsPane.Id);
             if (!ids.Contains(chosen)) chosen = Graphics;
             int th = big ? tapMin : 24, gap = big ? 8 : 4;
             top = th + (big ? 12 : 8);
@@ -86,6 +87,7 @@ namespace GD.Features.Settings.View
             pane = Kit.Rect("Section", scroll.Content, 0, 0, w, h);   // a section is built into all the room there is, like a screen; the panel follows what it uses, never the other way
             Backdrop.Show(root, MenuPattern.Circuit);   // a section may name its own after this
             if (chosen == Graphics) GraphicsPane.Build(pane, big, tapMin);
+            else if (chosen == CreditsPane.Id) CreditsPane.Build(pane, big);
             else
             {
                 ScreenFill fill = null;

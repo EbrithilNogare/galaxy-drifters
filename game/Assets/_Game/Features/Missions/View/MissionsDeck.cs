@@ -152,11 +152,10 @@ namespace GD.Features.Missions.View
             head = fix != null || pay != null ? lineY + 3 : head;
             Kit.Rule(frame.transform, 8, head, w - 16, .25f);
 
-            var scroll = UiScroll.Make(frame.transform, 0, head + 4, w, h - head - 8);
+            var scroll = UiScroll.Make(frame.transform, 0, head + 4, w - 6, h - head - 8);
             into = scroll.Content; t = z;
             try { scroll.SetContentHeight(Briefing(o, b, 10, 4, w - 20) + 10); }
             finally { into = null; t = 1; }
-            CardThumb.Add(scroll, w - 6);
             card = scroll;
             scroll.Content.anchoredPosition = new Vector2(0, cardKey == chosen ? Mathf.Clamp(cardAt, 0, Mathf.Max(0, scroll.Content.sizeDelta.y - scroll.Viewport.rect.height)) : 0);
             cardKey = chosen;

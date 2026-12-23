@@ -24,21 +24,36 @@ namespace GD.DebugMenu
         /// <summary>When the viewer was asked for, so it can say how long the scene took to open.</summary>
         public static float ViewerRequestedAt;
 
-        /// <summary>The buttons: their label, and what each does. The commands are the features' own names (Levels, Trade, Mining, Combat, Lab).</summary>
-        static readonly (string label, Action act)[] Tools =
+        /// <summary>The buttons by category (the category's icon of <see cref="Icons"/> and its name): their label, and what each does. The commands are the features' own names (Levels, Trade, Mining, Combat, Lab).</summary>
+        static readonly (string icon, string name, (string label, Action act)[] keys)[] Groups =
         {
-            ("Model viewer", () => { ViewerRequestedAt = Time.realtimeSinceStartup; SceneManager.LoadScene(ViewerScene); }),
-            ("XP +", () => Send("levels.nearly")),
-            ("Lode +", () => Send("debug.lode", new Vec2(Credits, 0))),
-            ("Antimatter +", () => Send("debug.antimatter", new Vec2(Premium, 0))),
-            ("Next day", () => Send("debug.nextday")),   // the daily reward's next calendar day (the first mission counts as done): the panel shows at once
-            ("Daily reset", () => Send("debug.dailyreset")),   // forgets the days and the streak of the daily reward
-            ("Jump drive", () => Send("debug.jumpdrive")),   // the pilot owns the jump drive (Past Mars gives it in the game)
-            ("Fill cargo", () => Send("debug.cargo")),
-            ("Heal", () => Send("debug.heal")),
-            ("Lab gas", () => Send("lab.fill:gas")),
-            ("FPS counter", () => PerfOverlay.Toggle()),   // frame times, draw calls, memory (PerfOverlay); off it does not exist
-            ("Load test", () => LoadTest.Toggle()),   // makes the world 2, 4, 8 ... times as full while the frame rate holds (WorldLoad), with a live readout and a Stop button (LoadTest)
+            ("Star", "Pilot", new (string, Action)[]
+            {
+                ("XP +", () => Send("levels.nearly")),
+                ("Jump drive", () => Send("debug.jumpdrive")),   // the pilot owns the jump drive (Past Mars gives it in the game)
+            }),
+            ("Lode", "Money", new (string, Action)[]
+            {
+                ("Lode +", () => Send("debug.lode", new Vec2(Credits, 0))),
+                ("Antimatter +", () => Send("debug.antimatter", new Vec2(Premium, 0))),
+            }),
+            ("Garage", "Ship", new (string, Action)[]
+            {
+                ("Fill cargo", () => Send("debug.cargo")),
+                ("Heal", () => Send("debug.heal")),
+                ("Lab gas", () => Send("lab.fill:gas")),
+            }),
+            ("Clock", "Days", new (string, Action)[]
+            {
+                ("Next day", () => Send("debug.nextday")),   // the daily reward's next calendar day (the first mission counts as done): the panel shows at once
+                ("Daily reset", () => Send("debug.dailyreset")),   // forgets the days and the streak of the daily reward
+            }),
+            ("Debug", "Tools", new (string, Action)[]
+            {
+                ("Model viewer", () => { ViewerRequestedAt = Time.realtimeSinceStartup; SceneManager.LoadScene(ViewerScene); }),
+                ("FPS counter", () => PerfOverlay.Toggle()),   // frame times, draw calls, memory (PerfOverlay); off it does not exist
+                ("Load test", () => LoadTest.Toggle()),   // makes the world 2, 4, 8 ... times as full while the frame rate holds (WorldLoad), with a live readout and a Stop button (LoadTest)
+            }),
         };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -53,19 +68,31 @@ namespace GD.DebugMenu
             driver.Sim.Send(new Command(type, pointer.Entity, point));
         }
 
-        /// <summary>The inside of the section: the buttons in rows that wrap at the pane's width, then the build line.</summary>
+        /// <summary>The inside of the section: a row for each category, its icon and name on the left and its keys beside them (they wrap under each other), then the build line.</summary>
         static void Fill(RectTransform pane, bool big)
         {
-            int z = big ? 2 : 1, bh = big ? SettingsSections.TapMin : 24, gap = 4 * z, width = (int)pane.sizeDelta.x, x = 0, y = 0;
-            foreach (var (label, act) in Tools)
+            int z = big ? 2 : 1, bh = big ? SettingsSections.TapMin : 24, gap = 4 * z, width = (int)pane.sizeDelta.x, y = 0;
+            float icon = big ? 1.5f : .75f, side = Icons.Size * icon;
+            var names = 0;
+            foreach (var g in Groups) names = Mathf.Max(names, UiFont.WidthUnits(g.name, z));
+            int left = Mathf.CeilToInt(side) + 2 * gap + names + 3 * gap;
+            foreach (var (mark, name, keys) in Groups)
             {
-                var run = act;
-                int w = Kit.KeyWidth(label, z);
-                if (x > 0 && x + w > width) { x = 0; y += bh + gap; }
-                Kit.Button(pane, x, y, w, bh, label, () => run(), z);
-                x += w + gap;
+                Kit.Icon(pane, mark, side / 2f, y + bh / 2f, icon);
+                Kit.Text(pane, name, side + 2 * gap, y + (bh - UiFont.Cap * z) / 2f, Palette.Label, z);
+                var x = left;
+                foreach (var (label, act) in keys)
+                {
+                    var run = act;
+                    int w = Kit.KeyWidth(label, z);
+                    if (x > left && x + w > width) { x = left; y += bh + gap; }
+                    Kit.Button(pane, x, y, w, bh, label, () => run(), z);
+                    x += w + gap;
+                }
+                y += bh + 2 * gap;
+                Kit.Rule(pane, 0, y - gap - 1, width);
             }
-            y += bh + 3 * gap;
+            y += 2 * gap;
             Kit.Text(pane, UiFont.Normalize(BuildInfo.Line), 0, y, Palette.Dim, z);
             Kit.Text(pane, UiFont.Normalize(DataOverlay.Line), 0, y + 10 * z, Palette.Dim, z);   // where the numbers came from: the build, or the server (RemoteConfig)
         }

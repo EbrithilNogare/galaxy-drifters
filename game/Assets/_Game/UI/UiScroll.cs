@@ -4,7 +4,8 @@ using UnityEngine.UI;
 namespace GD.UI
 {
     /// <summary>A list that scrolls (wheel, drag) and keeps its content on whole units while it moves.
-    /// Make it with <see cref="Make"/>; put the rows in <see cref="Content"/>, positioned from its top-left corner, and set <see cref="SetContentHeight"/> (or <see cref="FitContent"/>).</summary>
+    /// Make it with <see cref="Make"/>; put the rows in <see cref="Content"/>, positioned from its top-left corner, and set <see cref="SetContentHeight"/> (or <see cref="FitContent"/>).
+    /// A list longer than its viewport shows a thin scroll bar just right of the viewport, in the parent's padding, so it covers nothing (docs/design/07-ui-controls.md).</summary>
     [DefaultExecutionOrder(1000)]   // after the ScrollRect has moved the content this frame
     public sealed class UiScroll : MonoBehaviour
     {
@@ -26,7 +27,53 @@ namespace GD.UI
             return ui;
         }
 
-        public void SetContentHeight(int h) => Content.sizeDelta = new Vector2(Content.sizeDelta.x, h);
+        public void SetContentHeight(int h)
+        {
+            Content.sizeDelta = new Vector2(Content.sizeDelta.x, h);
+            Draw();
+        }
+
+        const int BarGap = 1, BarWide = 2, ShortestThumb = 12;   // 3 units in all: the narrowest padding a list has round it (the level window) is 4, the last one its border
+        RectTransform track, thumb;
+
+        /// <summary>The scroll bar's track and thumb, or null while the list has never been longer than its viewport.</summary>
+        public RectTransform Track => track;
+        public RectTransform Thumb => thumb;
+
+        /// <summary>Shows the bar where the list is now (<see cref="LateUpdate"/> calls it; pictures and tests of edit mode, where no LateUpdate runs, call it after they move the content).</summary>
+        public void Draw()
+        {
+            float view = Viewport.rect.height, whole = Content.sizeDelta.y;
+            var shows = view > 0 && whole > view + .5f;
+            if (!shows) { if (track) track.gameObject.SetActive(false); return; }
+            if (!track) MakeBar();
+            track.gameObject.SetActive(true);
+            float len = Mathf.Min(view, Mathf.Max(ShortestThumb, Mathf.Round(view * view / whole)));
+            var at = Mathf.Round(Mathf.Clamp01(Content.anchoredPosition.y / (whole - view)) * (view - len));
+            Set(track, new Vector2(BarWide, view), track.anchoredPosition);
+            Set(thumb, new Vector2(BarWide, len), new Vector2(0, -at));
+        }
+
+        static void Set(RectTransform r, Vector2 size, Vector2 at)
+        {
+            if (r.sizeDelta != size) r.sizeDelta = size;
+            if (r.anchoredPosition != at) r.anchoredPosition = at;
+        }
+
+        void MakeBar()
+        {
+            track = Part("Scroll bar", Viewport, -(BarGap + BarWide), .16f, Corner.TopRight);
+            thumb = Part("Grip", track, 0, .75f, Corner.TopLeft);
+        }
+
+        static RectTransform Part(string name, Transform parent, float x, float alpha, Corner corner)
+        {
+            var image = Kit.Rect(name, parent, x, 0, BarWide, 0, corner).gameObject.AddComponent<Image>();
+            image.color = Palette.A(Palette.Holo, alpha); image.raycastTarget = false;
+            image.maskable = false;   // it stands outside the viewport, whose mask would cut it away
+            image.RecalculateClipping();   // it joined the mask when it was added
+            return image.rectTransform;
+        }
 
         static readonly Vector3[] Corners = new Vector3[4];
 
@@ -64,6 +111,7 @@ namespace GD.UI
             var p = Content.anchoredPosition;
             var r = new Vector2(Mathf.Round(p.x), Mathf.Round(p.y));
             if (r != p) Content.anchoredPosition = r;
+            Draw();
         }
     }
 }

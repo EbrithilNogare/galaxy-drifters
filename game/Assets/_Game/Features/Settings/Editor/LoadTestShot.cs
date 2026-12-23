@@ -12,7 +12,8 @@ namespace GD.Features.Settings.Editor
 {
     /// <summary>The Debug menu's load test in the editor (<c>node tools/unity.js shot</c>, out/unity/loadtest-*.png and a result line in the log: "LoadTestShot: settled at xN ..."): the test is started as the Debug button starts it
     /// and fed the frames of a loop that runs one Sim tick, draws the views and renders the game camera at 960 × 540 (read back, so the graphics card's time is in the frame), timed with a stopwatch. The editor has no
-    /// player loop and no browser, so the frame rate is this Mac's editor, not the web build's: the proof that the search, the spawners and the readout work end to end.</summary>
+    /// player loop and no browser, so the frame rate is this Mac's editor, not the web build's: the proof that the search, the spawners and the readout work end to end. The world is shared with every later picture,
+    /// so the shot ends with the normal world again: the extras are taken away, the views drawn without them (out/unity/loadtest-after.png), and it says so as an error when any is left.</summary>
     public static class LoadTestShot
     {
         [SnapshotShot(21)]
@@ -24,12 +25,14 @@ namespace GD.Features.Settings.Editor
             HudShot.Crisp(() =>
             {
                 HudShot.Go(root, hud, false);
+                var sim = root.Driver.Sim;
+                int ships = Ships(sim), ore = Ore(sim);
+                var drawn = root.Bodies.Count;
                 if (!LoadTest.Toggle()) { UnityEngine.Debug.LogError("LoadTestShot: the test did not start"); return; }
                 var watch = new Stopwatch();
                 var target = new RenderTexture(960, 540, 24);
                 var pixel = new Texture2D(1, 1);
                 var was = cam.targetTexture;
-                var sim = root.Driver.Sim;
                 int rounds = 0, shots = 0;
                 double last = 0;
                 var total = Stopwatch.StartNew();
@@ -54,12 +57,14 @@ namespace GD.Features.Settings.Editor
                     }
                 }
                 Picture(root, cam, hud, "loadtest-settled");
-                UnityEngine.Debug.Log($"LoadTestShot: settled at x{LoadTest.Factor:0.##} after {rounds} frames and {total.Elapsed.TotalSeconds:0} s; the world: {Ships(sim)} ships, {Ore(sim)} ore (the normal world has 12 and 72)");
+                UnityEngine.Debug.Log($"LoadTestShot: settled at x{LoadTest.Factor:0.##} after {rounds} frames and {total.Elapsed.TotalSeconds:0} s; the world: {Ships(sim)} ships, {Ore(sim)} ore (before: {ships} and {ore})");
                 LoadTest.Stop();
                 Object.DestroyImmediate(target); Object.DestroyImmediate(pixel);
-                root.Driver.Step(200);   // the extras go 96 rocks and 96 pilots a tick
-                UnityEngine.Debug.Log($"LoadTestShot: stopped: {Ships(sim)} ships, {Ore(sim)} ore");
-                HudShot.Go(root, hud, false);
+                for (var i = 0; i < 40 && (Ships(sim) > ships || Ore(sim) > ore); i++) root.Driver.Step(20);   // the extras go a few dozen a tick
+                HudShot.Go(root, hud, false);   // draws every view again: the objects of the extras go with them
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "loadtest-after");
+                var left = $"LoadTestShot: stopped: {Ships(sim)} ships, {Ore(sim)} ore, {root.Bodies.Count} bodies drawn (before: {ships}, {ore}, {drawn})";
+                if (Ships(sim) > ships || Ore(sim) > ore) UnityEngine.Debug.LogError(left); else UnityEngine.Debug.Log(left);
             });
         }
 
