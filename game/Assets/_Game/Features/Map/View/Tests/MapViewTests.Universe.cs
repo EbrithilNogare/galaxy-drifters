@@ -114,6 +114,7 @@ namespace GD.Features.Map.View.Tests
             Assert.AreEqual(31, desk.Length, "a press on each system of the four galaxies");
             CollectionAssert.AreEqual(desk, wide, "nothing is laid out again for another screen");
             var map = Open(hud);
+            map.Pose(5f, "Universe");
             var view = map.GetComponentInChildren<GD.UI.UiPan>();
             var before = view.Offset;
             view.Show(before + new Vector2(-40, -30), 1f);

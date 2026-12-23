@@ -68,7 +68,9 @@ namespace GD.Features.Hud.View
         public void Show(string id)
         {
             Open = id;
+            slots.Opening = true;
             Rebuild();
+            slots.Opening = false;
         }
 
         public void Close()

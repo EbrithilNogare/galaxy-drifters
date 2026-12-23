@@ -32,7 +32,7 @@ namespace GD.Features.Map.View
         }
     }
 
-    /// <summary>Where the map was left: the level (0 the universe, 1 the system you are in), the system whose plate is open (-1: none), where the universe was dragged to. The map opens on the system the player is in (decisions 2026-12-15).</summary>
+    /// <summary>What the open map shows, kept while its screen is made again (a resize): the level (0 the universe, 1 the system you are in), the system whose plate is open (-1: none), where the universe was dragged to. Every opening starts on the system the player is in (decisions 2026-12-24).</summary>
     public sealed class MapState
     {
         public const int Universe = 0, System = 1;

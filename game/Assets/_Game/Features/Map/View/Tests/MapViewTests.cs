@@ -197,7 +197,7 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void AMapClosedInTheMiddleOfAZoomOpensAgainOnTheLevelItWasGoingTo()
+        public void AMapClosedInTheMiddleOfAZoomOpensAgainOnYourSystem()
         {
             var hud = Game();
             var screen = Open(hud);
@@ -207,11 +207,11 @@ namespace GD.Features.Map.View.Tests
             Assert.IsTrue(screen.Zooming, "half way");
             hud.Close();
             var again = Open(hud);
-            Assert.AreEqual(MapState.Universe, again.Level, "it opens where the zoom was going");
+            Assert.AreEqual(MapState.System, again.Level, "every opening is on your system");
             Assert.IsFalse(again.Zooming);
             var layers = again.GetComponentsInChildren<RectTransform>(true);
             Assert.IsFalse(layers.Any(t => t.name == "Leaving" || t.name == "Skip"), "nothing of the zoom is left");
-            var level = layers.Single(t => t.name == "Universe");
+            var level = layers.Single(t => t.name == "System");
             Assert.AreEqual(Vector3.one, level.localScale);
             Assert.AreEqual(Vector2.zero, level.anchoredPosition);
             Assert.AreEqual(1f, level.GetComponent<CanvasGroup>().alpha);

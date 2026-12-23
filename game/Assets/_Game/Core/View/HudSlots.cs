@@ -258,6 +258,9 @@ namespace GD.Core.View
         /// <summary>The screen of a menu button (the id of the HUD's menu: Fit, Lab, Missions, Settings, Trade, Garage; Achievements and Account are screens inside Settings, see <see cref="Section"/>). A button with none shows an empty frame; with a <paramref name="wish"/> the panel is that size, else full.</summary>
         public void Screen(string id, ScreenFill fill, ScreenWish wish = null) { screens[id] = fill; Wish(id, wish); }
 
+        /// <summary>True while a screen is being filled because it was just opened, not because it is made again (a resize): a screen that starts fresh each time asks it.</summary>
+        public bool Opening { get; set; }
+
         /// <summary>The Settings screen lists this screen as one of its sections (Achievements, Account): <paramref name="screenId"/> is a screen made with <see cref="Screen"/>, <paramref name="title"/> its name in the list.</summary>
         public void Section(string screenId, string title) { if (!sections.Exists(s => s.Id == screenId)) sections.Add(new SettingsSection(screenId, title, null)); }
 
