@@ -1,5 +1,6 @@
 using GD.App.View;
 using GD.EditorTools;
+using GD.Core.View;
 using GD.Features.Hud.Editor;
 using GD.Features.Hud.View;
 using GD.Features.Settings.Sim;
@@ -13,13 +14,21 @@ namespace GD.Features.Settings.Editor
     /// with the GUI sizes of data/graphics.json (the desktop's is smaller; out/unity/gui-desktop.png and gui-phone.png). The pictures use the game's GUI scale (<see cref="UiScale"/>), which only a running game sets.</summary>
     public static class SettingsShot
     {
+        /// <summary>The GUI size and the glow a new desktop player has (data/graphics.json).</summary>
+        [SnapshotSetup]
+        static void AsNewPlayer()
+        {
+            GraphicsPrefs.Start(GraphicsTuning.Of(GameData.Load()), false);   // sets the desktop's smaller GUI
+            UiScale.Percent = UiScale.Normal;
+            WorldLook.SetGlow(GraphicsPrefs.Glow);   // Apply() does this only in play
+        }
+
         [SnapshotShot(20)]
         public static void Shots(GameRoot root, Camera cam)
         {
             var hud = Object.FindAnyObjectByType<HudView>();
             if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
             var g = GraphicsTuning.Of(GameData.Load());
-            UiScale.Use(g.DesktopUi);
             GraphicsPrefs.Start(g, false);   // the choices a desktop starts with, as the running game does (the Editor applies none of them)
             DebugMenu.DebugMenu.Register();
             HudShot.Crisp(() =>
@@ -33,7 +42,7 @@ namespace GD.Features.Settings.Editor
                 }
                 hud.Close();
             });
-            UiScale.Use(1f);
+            AsNewPlayer();
         }
 
         static void Section(HudView hud, string id)

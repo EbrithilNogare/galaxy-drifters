@@ -15,6 +15,10 @@ namespace GD.EditorTools
         public SnapshotShotAttribute(int order) { Order = order; }
     }
 
+    /// <summary>Marks a static method <c>()</c> that puts the player's choices in place; run before every feature's pictures (one may have changed them), so a picture shows what a player sees.</summary>
+    [System.AttributeUsage(System.AttributeTargets.Method)]
+    public sealed class SnapshotSetupAttribute : System.Attribute { }
+
     /// <summary>A picture of the Boot scene as the game shows it, drawn by the editor: node tools/unity.js shot
     /// → out/unity/boot.png (1280 × 720), boot-phone.png (2340 × 1080) and boot-desktop.png (1920 × 1080), and the UI kit sample, out/unity/ui-*.png (UiKitShot). Needs a graphics card, so not on GitHub.</summary>
     public static class Snapshot
@@ -28,6 +32,7 @@ namespace GD.EditorTools
             root.Driver.Freeze();
             root.Driver.Step(1);   // features that add their own world do it in the first tick (Sol: the station and the pilots)
             Object.FindAnyObjectByType<GD.Features.Sol.View.SolView>()?.Draw();
+            SetUp();
             Render(cam, 1280, 720, "boot");
             Render(cam, 2340, 1080, "boot-phone");   // a phone in landscape
             Render(cam, 1920, 1080, "boot-desktop"); // Full HD
@@ -47,7 +52,13 @@ namespace GD.EditorTools
                 .OrderBy(m => ((SnapshotShotAttribute)System.Attribute.GetCustomAttribute(m, typeof(SnapshotShotAttribute))).Order);
             var only = System.Environment.GetEnvironmentVariable("GD_SHOTS");   // e.g. GD_SHOTS=LabShot,TradeShot: only those classes' pictures (a quicker look)
             foreach (var m in shots)
-                if (string.IsNullOrEmpty(only) || only.Split(',').Contains(m.DeclaringType.Name)) m.Invoke(null, new object[] { root, cam });
+                if (string.IsNullOrEmpty(only) || only.Split(',').Contains(m.DeclaringType.Name)) { SetUp(); m.Invoke(null, new object[] { root, cam }); }
+        }
+
+        /// <summary>Every <see cref="SnapshotSetupAttribute"/> method.</summary>
+        public static void SetUp()
+        {
+            foreach (var m in TypeCache.GetMethodsWithAttribute<SnapshotSetupAttribute>()) m.Invoke(null, null);
         }
 
         /// <summary>What LateUpdate would do in play: the bodies, then every feature view that has a public <c>Draw()</c> (editor pictures run no LateUpdate).</summary>
