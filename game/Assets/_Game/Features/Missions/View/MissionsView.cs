@@ -102,6 +102,10 @@ namespace GD.Features.Missions.View
 
         static string Name(ViewContext view, string resource) => Resource.Find(view.Data, resource).Name;
 
+        /// <summary>Where a Collect contract's ore is (<see cref="MissionsSystem.Source"/>), seen from the system the ship is in.</summary>
+        internal static SystemOres Source(ViewContext view, IReadOnlyList<MainMission> missions, in Orders o, string ore) =>
+            MissionsSystem.Source(ContractTuning.Of(view.Data), missions, o, StartKit.Of(view.Data).SystemId, view.Hud.Here?.Id, ore);
+
         /// <summary>What the collect orders want, for the cargo window: the tracked one first, then the main mission and the contracts.</summary>
         static void Wants(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<CargoWant> into)
         {

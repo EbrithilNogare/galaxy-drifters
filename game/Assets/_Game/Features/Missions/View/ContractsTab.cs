@@ -12,11 +12,9 @@ namespace GD.Features.Missions.View
     {
         static readonly Color32 Taken = Palette.Hex("#0a1e26c0");
 
-        /// <summary>The zone the contracts are in: the player's place (Core's <see cref="Place"/>, which the system feature writes) by the name and colour the zones' owner gave the HUD (data/zones.json); empty when nobody says.</summary>
-        (string name, Color32 colour) Zone()
+        /// <summary>A zone (data/zones.json) by the name and colour its owner gave the HUD; empty when nobody says.</summary>
+        (string name, Color32 colour) Zone(string id)
         {
-            var places = view.Driver.Sim?.World.Find<Place>();
-            var id = places != null && places.Has(view.Player) ? places.Get(view.Player).Zone : null;
             return id != null && view.Hud.TryZone(id, out var zone) ? (zone.Name, zone.Color) : ("", Palette.Dim);
         }
 
@@ -52,7 +50,7 @@ namespace GD.Features.Missions.View
             if (big)
             {
                 cPays = cVs - UiFont.WidthUnits("Vs market", z) - 14 * z;
-                var zoneName = Zone().name;
+                var zoneName = Zone("frontier").name;   // the longest
                 zones = zoneName.Length > 0 && cZone + 10 * z + UiFont.WidthUnits(zoneName, z) + 8 * z <= cPays - UiFont.WidthUnits("9999 LD", z);
             }
             Kit.Text(root, "Job", cJob, y, Palette.Dim, z);
@@ -114,6 +112,7 @@ namespace GD.Features.Missions.View
             float ty = (row - 7 * z) / 2f - (taken ? 2 * z : 0), jy = ty;
             var job = MissionsFeature.JobName(view.Data, j);
             var dest = j.Delivers ? t.Deliver?.Route(j.To) : null;   // a Deliver contract: where it goes
+            var from = dest == null ? MissionsView.Source(view, view.Data.Get(MainMission.Topic()), o, j.Resource) : null;   // a Collect contract: where its ore is
             var ready = Check(o, j);
             if (big)   // a phone: the chip under the job, the other columns on the row's middle
             {
@@ -127,12 +126,14 @@ namespace GD.Features.Missions.View
                 if (taken) Progress(plate.transform, cJob, (int)ty + 9 * z, Mathf.Min(120 * z, (route ? cRoute : cZone) - cJob - 12 * z), 3 * z, Have(j), Need(j), Aboard(o, id));
             }
             Kit.Text(plate.transform, job, cJob, jy, Palette.White, z);
-            if (route) Kit.Text(plate.transform, dest != null ? t.From + " > " + dest.Name : SystemName() + " > " + t.From, cRoute, ty, Palette.Normal, z);
-            var (zoneName, zoneColour) = Zone();
+            if (route) Kit.Text(plate.transform, dest != null ? t.From + " > " + dest.Name : (from?.Name ?? SystemName()) + " > " + t.From, cRoute, ty, Palette.Normal, z);
+            var (zoneName, zoneColour) = Zone(from?.Zone);
             if (dest != null)   // a delivery names where it goes; a phone has no route column, so the name sits on the chip's line, after the chip
             {
                 if (!route) Kit.Text(plate.transform, "> " + dest.Name, cJob + UiFont.WidthUnits(Readiness.Chip(ready, out _), z) + 16 * z, 12 * z + z, Palette.Normal, z);
             }
+            else if (!route && from != null && from.System != view.Hud.Here?.Id)   // a phone: where the ore is, when it is not here
+                Kit.Text(plate.transform, "in " + from.Name, cJob + UiFont.WidthUnits(Readiness.Chip(ready, out _), z) + 16 * z, 12 * z + z, Palette.Normal, z);
             else if (zones && zoneName.Length > 0)
             {
                 Box(plate.transform, cZone, (int)ty + z, 6 * z, 6 * z, zoneColour);

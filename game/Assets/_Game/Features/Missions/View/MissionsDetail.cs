@@ -169,7 +169,7 @@ namespace GD.Features.Missions.View
 
             // 3 Conditions
             y = Head(Blocks[2], x, y, w);
-            var zone = b.IsMain ? main.Where : b.Route?.Name;
+            var zone = b.IsMain ? main.Where : b.Route != null ? b.Route.Name : MissionsView.Source(view, view.Data.Get(MainMission.Topic()), o, b.Resource)?.Name;
             y = Row("Time", "No time limit", x, y, w);
             y = zone != null ? Row("Zone", zone + (b.Hunt && main.Kind != MainMission.Sell ? ", enemies" : b.Deliver || b.Carry ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
             var needs = b.IsMain ? Readiness.Of(main, o) : Readiness.Of(b.Tuning, o.Active[b.Index]);

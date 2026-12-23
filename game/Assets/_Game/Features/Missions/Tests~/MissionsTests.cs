@@ -41,10 +41,48 @@ namespace GD.Features.Missions.Tests
             {
                 Assert.That(j.Resource, Is.EqualTo("iron"));
                 Assert.That(j.N % t.Step, Is.Zero);
-                Assert.That(j.N, Is.InRange(t.Min, t.Max));
+                Assert.That(j.N, Is.InRange(150, 300), "0.75 to 1.5 holds of the Nano");
                 Assert.That(j.Pay, Is.EqualTo((int)System.Math.Round(j.N * 1.2)), "Iron sells for 1, a contract pays 1.2 times that");
             }
             Assert.That(o.Offers.Where(j => !j.Delivers).Select(j => j.Pay), Is.Ordered, "cheapest first");
+        }
+
+        [Test]
+        public void TheAmountsFollowTheShipsClassAndTheOresTheMissionsDone()
+        {
+            var data = AppSimTests.RepoData();
+            var order = data.Get(MainMission.Topic()).Select(m => m.Id).ToArray();
+            Job[] Table(string ship, string last)
+            {
+                var save = new SaveData { Level = 40, Xp = 220000, Flying = ship, Missions = new MissionsSave { Done = order.TakeWhile(id => id != last).Append(last).ToList() } };
+                save.Ships.Add(new OwnedShip { Id = ship, Paint = "steel", Hp = 100 });
+                var jobs = new System.Collections.Generic.List<Job>();
+                var sim = NewGame.Create(1, data, out var player, save, 0);
+                sim.Step(2);
+                for (int k = 0; k < 12; k++) { jobs.AddRange(Orders(sim, player).Offers.Where(j => !j.Delivers)); Orders(sim, player).OffersAt = sim.Tick; sim.Step(1); }
+                return jobs.ToArray();
+            }
+            Assert.That(Table("nano", order[0]).Select(j => j.Resource).Distinct(), Is.EqualTo(new[] { "iron" }), "before the Narrows Earth asks for Iron only");
+            Assert.That(Table("mids", "copper").Select(j => j.Resource).Distinct(), Is.EquivalentTo(new[] { "iron", "cobalt", "copper" }));
+            var far = Table("bigs", "burn");
+            Assert.That(far.Select(j => j.Resource), Does.Contain("aurelite").And.Contain("cryonite"));
+            Assert.That(far.Select(j => j.N), Is.All.InRange(750, 1500), "0.75 to 1.5 holds of a Big Speed");
+            Assert.That(Table("maxt", "burn").Select(j => j.N), Is.All.InRange(30000, 60000));
+            var t = ContractTuning.Of(data);
+            foreach (var s in data.Get(Ships.Topic()))
+                Assert.That(MissionsSystem.Amount(t, s.Cargo, t.Loads.Max()), Is.LessThanOrEqualTo(Loadout.Ceiling(data, s)), s.Id + ": Cargo modules can hold the biggest order");
+        }
+
+        [Test]
+        public void AnOreIsMinedWhereTheShipIsWhenItIsThereElseInAReachedSystem()
+        {
+            var data = AppSimTests.RepoData();
+            var missions = data.Get(MainMission.Topic());
+            var o = new Orders { MainDone = missions.Select(m => m.Id).ToList() };
+            string In(string here, string ore, in Orders orders) => MissionsSystem.Source(ContractTuning.Of(data), missions, orders, "sol", here, ore)?.System;
+            Assert.That(In("fence", "copper", o), Is.EqualTo("fence"));
+            Assert.That(In("sol", "copper", o), Is.EqualTo("narrows"), "the first system a mission led to that has it");
+            Assert.That(In("sol", "copper", new Orders { MainDone = new System.Collections.Generic.List<string>() }), Is.Null, "a new pilot has reached none");
         }
 
         [Test]

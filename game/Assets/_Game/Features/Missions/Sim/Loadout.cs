@@ -36,7 +36,7 @@ namespace GD.Features.Missions.Sim
         }
 
         /// <summary>The class's own hold plus every inner cell of its grid given to the Cargo module of the mark that gives most per cell.</summary>
-        static int Ceiling(DataSet data, ShipClass cls)
+        public static int Ceiling(DataSet data, ShipClass cls)
         {
             float best = 0f;
             foreach (var kind in data.Get(ModuleKind.Topic()))

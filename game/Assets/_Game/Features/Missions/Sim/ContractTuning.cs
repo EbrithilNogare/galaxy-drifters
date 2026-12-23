@@ -58,8 +58,25 @@ namespace GD.Features.Missions.Sim
         }
     }
 
+    /// <summary>What the exchange can ask for once the pilot has reached a system (data/contracts.json "ores"): the ores of its rocks, with its name and zone for the screens (a test checks them against data/orefield.json and systems.json).</summary>
+    public sealed class SystemOres
+    {
+        public string System { get; }
+        public string Name { get; }
+        public string Zone { get; }
+        public string[] Resources { get; }
+
+        internal SystemOres(Fields f)
+        {
+            System = f.String("system"); Name = f.String("name"); Zone = f.String("zone"); Resources = f.Strings("resources");
+            if (Name.Length == 0 || Name.Length > 24) throw f.Bad("name", $"has {Name.Length} characters, must be 1 to 24");
+            if (System.Length == 0 || System.Length > 32) throw f.Bad("system", $"is \"{System}\", must be 1 to 32 characters");
+            if (Resources.Length == 0) throw f.Bad("resources", $"is empty");
+        }
+    }
+
     /// <summary>How contracts are offered, data/contracts.json (one entry, "default"): the station they come from and are handed in at , how many may be taken (<see cref="Slots"/>) and offered at once,
-    /// how often the offers change, the pay over the market (<see cref="Collect"/>, design/gdd-data.js → shipRules.contracts.collect), the amounts (<see cref="Min"/> to <see cref="Max"/> in steps) and resources, and Earth's lines.
+    /// how often the offers change, the pay over the market (<see cref="Collect"/>, design/gdd-data.js → shipRules.contracts.collect), the amounts (<see cref="Loads"/> holds of the ship's class, rounded to <see cref="Step"/>), the ores of the systems the pilot has reached (<see cref="Ores"/>), and Earth's lines.
     /// The optional <see cref="Deliver"/> adds the contracts that carry goods to another system.</summary>
     public sealed class ContractTuning : IEntry, ILinks
     {
@@ -71,10 +88,9 @@ namespace GD.Features.Missions.Sim
         public int Offers { get; }
         public float RefreshMinutes { get; }
         public float Collect { get; }
-        public int Min { get; }
-        public int Max { get; }
+        public float[] Loads { get; }
         public int Step { get; }
-        public string[] Resources { get; }
+        public SystemOres[] Ores { get; }
         public string[] Lines { get; }
         /// <summary>What every contract asks of the ship besides its pieces (data "needs").</summary>
         public Needs Needs { get; }
@@ -88,7 +104,7 @@ namespace GD.Features.Missions.Sim
         public ContractTuning(Fields f)
         {
             Id = f.String("id"); From = f.String("from"); Slots = f.Int("slots"); Offers = f.Int("offers"); RefreshMinutes = f.Float("refreshMinutes"); Collect = f.Float("collect");
-            Min = f.Int("min"); Max = f.Int("max"); Step = f.Int("step"); Resources = f.Strings("resources"); Lines = f.Strings("lines");
+            Loads = f.Floats("loads"); Step = f.Int("step"); Ores = f.Records("ores", g => new SystemOres(g)); Lines = f.Strings("lines");
             Xp = f.Int("xp"); Rec = f.Has("rec") ? f.Int("rec") : 0; BestShip = f.Has("bestShip") ? f.String("bestShip") : "";
             if (Xp < 0 || Xp > 100000) throw f.Bad("xp", $"is {Xp}, must be 0 to 100000");
             if (Rec < 0 || Rec > 500) throw f.Bad("rec", $"is {Rec}, must be 0 to 500");
@@ -99,8 +115,12 @@ namespace GD.Features.Missions.Sim
             if (Offers < 1 || Offers > 12) throw f.Bad("offers", $"is {Offers}, must be 1 to 12");
             if (!(RefreshMinutes >= 0.5f && RefreshMinutes <= 600)) throw f.Bad("refreshMinutes", $"is {RefreshMinutes}, must be 0.5 to 600");
             if (!(Collect >= 0 && Collect <= 10)) throw f.Bad("collect", $"is {Collect}, must be 0 to 10");
-            if (Step < 1 || Min < Step || Max < Min || Max > 100000) throw f.Bad("max", $"min {Min}, max {Max}, step {Step}: need 1 <= step <= min <= max <= 100000");
-            if (Resources.Length == 0) throw f.Bad("resources", $"is empty");
+            if (Step < 1 || Step > 1000) throw f.Bad("step", $"is {Step}, must be 1 to 1000");
+            if (Loads.Length == 0 || Loads.Length > 32) throw f.Bad("loads", $"has {Loads.Length}, must be 1 to 32");
+            foreach (var l in Loads) if (!(l >= 0.1f && l <= 20f)) throw f.Bad("loads", $"has {l}, must be 0.1 to 20 holds");
+            if (Ores.Length == 0) throw f.Bad("ores", $"is empty");
+            var once = new HashSet<string>();
+            foreach (var o in Ores) if (!once.Add(o.System)) throw f.Bad("ores", $"has the system \"{o.System}\" twice");
             if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
             if (Deliver != null)
             {
@@ -110,10 +130,17 @@ namespace GD.Features.Missions.Sim
 
         public IEnumerable<(string Topic, string Id)> Links()
         {
-            foreach (var r in Resources) yield return ("resources", r);
+            foreach (var o in Ores) foreach (var r in o.Resources) yield return ("resources", r);
             if (Deliver != null) foreach (var r in Deliver.Resources) yield return ("resources", r);
             if (Deliver?.Technology != null) yield return ("technologies", Deliver.Technology);
             if (Needs.Mission != null) yield return ("missions", Needs.Mission);
+        }
+
+        /// <summary>The ores of a system (an id), or null when it has none here.</summary>
+        public SystemOres OresOf(string system)
+        {
+            foreach (var s in Ores) if (s.System == system) return s;
+            return null;
         }
 
         public static Topic<ContractTuning> Topic() => new Topic<ContractTuning>("contracts", f => new ContractTuning(f));

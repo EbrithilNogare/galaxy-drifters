@@ -26,13 +26,13 @@ namespace GD.Features.Missions.Editor
                 sim.Send(new Command(MissionsFeature.Skip, 1));
                 root.Driver.Step(2);
                 ref var o = ref sim.World.Find<Orders>().Get(1);   // earlier pictures left their orders: set them by hand
-                o.MainDone.Clear(); o.MainDone.Add("night-shift"); o.MainDone.Add("past-mars");
+                o.MainDone.Clear(); o.MainDone.Add("night-shift"); o.MainDone.Add("past-mars"); o.MainDone.Add("copper"); o.MainDone.Add("burn");   // the Narrows and the Burn reached: their ores say where they are
                 o.Progress = 0; o.Track = MissionsFeature.Contract(0);
                 o.Active.Clear();
                 o.Active.Add(Delivery("cobalt", 300, "shallows", false, 510));
                 o.Active.Add(new Job { Resource = "iron", N = 150, Done = 40, Pay = 180, Line = 0 });
                 o.Offers.Clear();
-                foreach (var n in new[] { 150, 300, 500 }) o.Offers.Add(new Job { Resource = "iron", N = n, Pay = n * 12 / 10, Line = 1 });
+                foreach (var (ore, n, pay) in new[] { ("copper", 1250, 3000), ("cryonite", 60000, 216000) }) o.Offers.Add(new Job { Resource = ore, N = n, Pay = pay, Line = 1 });   // a first ship's job to a Max Transporter's
                 o.Offers.Add(Delivery("iron", 500, "narrows", false, 850));
                 o.Offers.Add(Delivery("copper", 2500, "greyfield", false, 21250));
                 o.Version++; o.Message = null;

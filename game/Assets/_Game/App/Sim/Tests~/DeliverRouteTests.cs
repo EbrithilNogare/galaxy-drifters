@@ -45,6 +45,17 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void TheExchangeAsksForEverySystemsOwnOres()
+        {
+            var data = AppSimTests.RepoData();
+            var fields = data.Get(GD.Features.Mining.Sim.OreField.Topic()).ToDictionary(f => f.System, f => f.Ores);
+            var ores = ContractTuning.Of(data).Ores.ToDictionary(o => o.System, o => o.Resources);
+            Assert.That(ores.Keys, Is.EquivalentTo(fields.Keys));
+            foreach (var s in ores) Assert.That(s.Value, Is.EquivalentTo(fields[s.Key]), s.Key);
+            foreach (var o in ContractTuning.Of(data).Ores) Assert.That((o.Name, o.Zone), Is.EqualTo((StarSystem.Find(data, o.System).Name, StarSystem.Find(data, o.System).Zone)), o.System);
+        }
+
+        [Test]
         public void TheRateStaysInTheRangeWhereATransportersHourOnDeliverRunsMatchesTheYearsPlan()
         {
             var t = ContractTuning.Of(AppSimTests.RepoData());

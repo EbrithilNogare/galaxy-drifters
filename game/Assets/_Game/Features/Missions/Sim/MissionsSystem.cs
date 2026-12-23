@@ -27,6 +27,7 @@ namespace GD.Features.Missions.Sim
             this.system = system;
             home = StartKit.Of(data).SystemId;
             tuning = ContractTuning.Of(data);
+            foreach (var s in data.Get(Ships.Topic())) holds[s.Id] = s.Cargo;
             missions = data.Get(MainMission.Topic());
             refreshTicks = Math.Max(1, (int)Math.Round(tuning.RefreshMinutes * 60f * Simulation.TickRate));
         }
@@ -105,24 +106,6 @@ namespace GD.Features.Missions.Sim
             }
             Finish(sim, ship, main, ref o);
             o.Message = null; o.Version++;
-        }
-
-        /// <summary>New offers: <see cref="ContractTuning.Offers"/> collect jobs of a random resource and amount; the old ones go. The random numbers come from the tick and the ship, never from the world's.</summary>
-        void Offer(Simulation sim, int id, ref Orders o, in Market market)
-        {
-            var rng = new Rng(((ulong)(uint)sim.Tick << 20) ^ ((ulong)(uint)id * 0x9E3779B97F4A7C15UL) ^ 0x4D495353UL);
-            o.Offers.Clear();
-            int steps = (tuning.Max - tuning.Min) / tuning.Step + 1;
-            for (int i = 0; i < tuning.Offers; i++)
-            {
-                var res = tuning.Resources[rng.Next(tuning.Resources.Length)];
-                var n = tuning.Min + rng.Next(steps) * tuning.Step;
-                o.Offers.Add(new Job { Resource = res, N = n, Pay = Perks.Whole(sim.World, id, Perk.Pay, MissionsFeature.Pay(data, tuning, market, res, n)), Line = rng.Next(tuning.Lines.Length) });
-            }
-            o.Offers.Sort((a, b) => a.Pay.CompareTo(b.Pay));
-            OfferDeliver(sim, id, ref o);
-            o.OffersAt = sim.Tick + refreshTicks;
-            o.Version++;
         }
 
         string Do(Simulation sim, in Command c, ref Orders o)

@@ -1,6 +1,25 @@
 [
-  { "id": "default", "xp": 40, "rec": 3, "bestShip": "Transporter", "from": "Earth Station", "slots": 3, "offers": 4, "refreshMinutes": 10, "collect": 1.2, "min": 150, "max": 500, "step": 50,
-    "resources": ["iron"],
+  { "id": "default", "xp": 40, "rec": 3, "bestShip": "Transporter", "from": "Earth Station", "slots": 3, "offers": 4, "refreshMinutes": 10, "collect": 1.2, "loads": [0.75, 1, 1.25, 1.5], "step": 50,
+    "ores": [
+      { "system": "sol",       "name": "Sol",          "zone": "frontier", "resources": ["iron"] },
+      { "system": "narrows",   "name": "The Narrows",  "zone": "frontier", "resources": ["cobalt", "copper"] },
+      { "system": "sieve",     "name": "The Sieve",    "zone": "badlands", "resources": ["quartz", "titanium"] },
+      { "system": "fence",     "name": "The Fence",    "zone": "frontier", "resources": ["copper", "titanium"] },
+      { "system": "drain",     "name": "The Drain",    "zone": "frontier", "resources": ["titanium", "quartz"] },
+      { "system": "kilns",     "name": "The Kilns",    "zone": "frontier", "resources": ["aurelite", "cryonite"] },
+      { "system": "trikk",     "name": "Trikk",        "zone": "badlands", "resources": ["aurelite", "copper"] },
+      { "system": "shallows",  "name": "The Shallows", "zone": "haven",    "resources": ["iron", "cobalt"] },
+      { "system": "greyfield", "name": "Greyfield",    "zone": "frontier", "resources": ["iron", "quartz"] },
+      { "system": "breakers",  "name": "The Breakers", "zone": "badlands", "resources": ["cobalt", "copper"] },
+      { "system": "lastlight", "name": "Last Light",   "zone": "badlands", "resources": ["iron", "cobalt"] },
+      { "system": "swallow",   "name": "The Swallow",  "zone": "badlands", "resources": ["aurelite", "cryonite"] },
+      { "system": "burn",      "name": "The Burn",     "zone": "badlands", "resources": ["cryonite", "quartz"] },
+      { "system": "wehla",     "name": "Wehla",        "zone": "frontier", "resources": ["cryonite", "quartz"] },
+      { "system": "kett",      "name": "Kett",         "zone": "badlands", "resources": ["aurelite", "titanium"] },
+      { "system": "skarr",     "name": "Skarr",        "zone": "badlands", "resources": ["copper", "titanium"] },
+      { "system": "ulwen",     "name": "Ulwen",        "zone": "frontier", "resources": ["titanium", "cryonite"] },
+      { "system": "senn",      "name": "Senn",         "zone": "frontier", "resources": ["quartz", "copper"] }
+    ],
     "lines": [
       "{n} {ore} for the cities on the water. They will not say thank you. We will.",
       "{n} {ore}. Earth is building something. Earth is always building something."
