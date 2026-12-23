@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Map.Tests
 {
-    /// <summary>The chart's data files are read strictly and fit each other; the plan finds the neighbours, the links and the tunnels the design says (docs/design/03-universe-zones.md).</summary>
+    /// <summary>The chart's data files are read strictly and fit each other; the plan finds the neighbours and the links the design says (docs/design/03-universe-zones.md).</summary>
     public class MapDataTests
     {
         static List<string> Problems(string file, string from, string to)
@@ -39,6 +39,8 @@ namespace GD.Features.Map.Tests
         [TestCase("starmap", "\"rule\":\"heat\"", "\"rule\":\"cold\"", "must be radiation, dark or heat")]
         [TestCase("starmap", "\"kind\":\"hole\"", "\"kind\":\"core\"", "must be set on a system of kind hole")]
         [TestCase("maptuning", "\"dust\": 4200", "\"dust\": 20", "must be 200 to 8000")]
+        [TestCase("maptuning", "\"phoneGrow\": 1.7", "\"phoneGrow\": 0.5", "phoneGrow")]
+        [TestCase("maptuning", "\"universeSpread\": [2.4, 2.7]", "\"universeSpread\": [2.4]", "must be [across, down]")]
         [TestCase("maptuning", "\"twist\": 0.62", "\"twist\": 4", "must be 0 to 1.6 radians")]
         public void BadDataIsRefusedWithWhy(string file, string from, string to, string why) =>
             Assert.That(string.Join("\n", Problems(file, from, to)), Does.Contain(why));
@@ -73,18 +75,6 @@ namespace GD.Features.Map.Tests
             Assert.That(plan.Links("halo").Length, Is.EqualTo(6), "a ring of six");
             foreach (var g in plan.Galaxies)
                 foreach (var l in plan.Links(g.Id)) Assert.That(l.A, Is.LessThan(l.B));
-        }
-
-        [Test]
-        public void TunnelsRunFromBlackHoleToBlackHole()
-        {
-            var plan = Plan();
-            var t = plan.Tunnels();
-            Assert.That(t.Length, Is.EqualTo(3), "Milky Way - Ember - Shroud - Halo");
-            Assert.That(t.All(l => l.Tunnel), Is.True);
-            Assert.That(plan.Systems[t[0].A].Id, Is.EqualTo("drain"));
-            Assert.That(plan.Systems[t[0].B].Id, Is.EqualTo("swallow"));
-            Assert.That(plan.Systems[t[2].B].Id, Is.EqualTo("threshold"));
         }
 
         [Test]

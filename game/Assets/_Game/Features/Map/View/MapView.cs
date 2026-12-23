@@ -32,15 +32,15 @@ namespace GD.Features.Map.View
         }
     }
 
-    /// <summary>Where the map was left: the zoom level (0 the four galaxies, 1 one galaxy, 2 the system you are in), the galaxy shown, the system or galaxy whose card is open (-1: none), the Universe canvas's view. The map opens on the system the player is in (decisions 2026-12-15).</summary>
+    /// <summary>Where the map was left: the level (0 the universe, 1 the system you are in), the system whose plate is open (-1: none), where the universe was dragged to. The map opens on the system the player is in (decisions 2026-12-15).</summary>
     public sealed class MapState
     {
-        public const int Universe = 0, Galaxy = 1, System = 2;
+        public const int Universe = 0, System = 1;
         public int Level = System;
-        public int GalaxyShown = -1, SystemPicked = -1, GalaxyPicked = -1;
+        public int SystemPicked = -1;
         /// <summary>Whether the card of a system shows what waits behind its More key.</summary>
         public bool More;
-        /// <summary>Where the Universe canvas was dragged to and its zoom; NaN until the first look, which centres the player's galaxy.</summary>
-        public float PanX = float.NaN, PanY, PanZoom = 1f;
+        /// <summary>Where the Universe canvas was dragged to (its top-left corner on the stage); NaN: the next look puts your system in the middle.</summary>
+        public float PanX = float.NaN, PanY;
     }
 }

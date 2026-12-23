@@ -1,18 +1,16 @@
 {
   "version": 1,
   "name": "map",
-  "note": "The Map screen as pictures of the real build (npm run play): map-galaxy (the Milky Way as two dot-matrix arms round the Drain, its nine systems as stars in their zone colours joined by jump links, you ringed at Sol), map-card (the card of the Narrows: the way, the ores, the station, the enemies, Set course and More), map-system (Sol as one flat circle: the star, the planets on their orbits, the station to scale, the rocks and every ship live; where the map opens), map-universe (the four galaxies and the dashed black-hole tunnels between them), map-universe-card (Ember Reach: no charts yet), map-uncharted (its stars without names). A snapshot's screen/screenAt/screenTab are for the real build only; the Sim runner ignores them.",
+  "note": "The Map screen as pictures of the real build (npm run play): map-universe (the four galaxies on one canvas as dot-matrix holograms, the whole Milky Way in sight, the systems of the Milky Way as stars in their zone colours joined by jump links, you ringed at Sol), map-card (the plate of the Narrows: the way, the ores, the station, the enemies, Set course and More), map-system (Sol as one flat circle: the star, the planets on their orbits, the station to scale, the rocks and every ship live; where the map opens), map-uncharted (the plate of a system of Ember Reach: no charts yet, its stars without names). A snapshot's screen/screenAt/screenTab are for the real build only; the Sim runner ignores them.",
   "start": {
     "seed": 1
   },
   "steps": [
     { "at": 1, "expect": { "path": "entities[id=1].lab.levels.hydrogen", "value": 1 } },
-    { "at": 10, "snapshot": "map-galaxy", "screen": "Map", "screenAt": 5, "screenTab": "Galaxy" },
-    { "at": 10, "snapshot": "map-card", "screen": "Map", "screenAt": 5, "screenTab": "Galaxy-narrows", "differs": "map-galaxy" },
+    { "at": 10, "snapshot": "map-universe", "screen": "Map", "screenAt": 5, "screenTab": "Universe" },
+    { "at": 10, "snapshot": "map-card", "screen": "Map", "screenAt": 5, "screenTab": "Universe-narrows", "differs": "map-universe" },
     { "at": 10, "snapshot": "map-system", "screen": "Map", "screenAt": 5, "screenTab": "System", "differs": "map-card" },
-    { "at": 10, "snapshot": "map-universe", "screen": "Map", "screenAt": 5, "screenTab": "Universe", "differs": "map-system" },
-    { "at": 10, "snapshot": "map-universe-card", "screen": "Map", "screenAt": 5, "screenTab": "Universe-ember", "differs": "map-universe" },
-    { "at": 10, "snapshot": "map-uncharted", "screen": "Map", "screenAt": 5, "screenTab": "Galaxy-ember", "differs": "map-universe-card" },
+    { "at": 10, "snapshot": "map-uncharted", "screen": "Map", "screenAt": 5, "screenTab": "Universe-swallow", "differs": "map-system" },
     { "at": 11, "snapshot": "map-closed", "screen": "" }
   ]
 }

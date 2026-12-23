@@ -2943,14 +2943,11 @@ window.GDD_DATA = {
    "armStep": 1,
    "twist": 0.62,
    "barDepth": 2,
-   "universe": [
-    1400,
-    900
+   "universeSpread": [
+    2.4,
+    2.7
    ],
-   "galaxyBox": [
-    560,
-    380
-   ],
+   "phoneGrow": 1.7,
    "unchartedNote": "No charts of this galaxy yet.",
    "shake": 0.3,
    "kindNames": [
@@ -3103,35 +3100,6 @@ window.GDD_DATA = {
    ],
    "otherPlayers": [
     "midt"
-   ],
-   "shapeNames": [
-    {
-     "id": "spiral",
-     "text": "Spiral galaxy"
-    },
-    {
-     "id": "barred",
-     "text": "Barred galaxy"
-    },
-    {
-     "id": "irregular",
-     "text": "Irregular galaxy"
-    },
-    {
-     "id": "ring",
-     "text": "Ring galaxy"
-    }
-   ],
-   "dangerSteps": [
-    0.5,
-    1.5,
-    4
-   ],
-   "dangerNames": [
-    "Quiet",
-    "Rough",
-    "Deadly",
-    "Worse than deadly"
    ]
   }
  ],

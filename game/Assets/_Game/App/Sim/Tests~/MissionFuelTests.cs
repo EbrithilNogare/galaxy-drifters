@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace GD.App.Sim.Tests
 {
-    /// <summary>The fuel the main missions name (data/missions.json "needs": one cell a jump) is the jumps on the galaxy map from the start system: there and back for a mission handed in at Earth, there for a find or a hunt.
+    /// <summary>The fuel the main missions name (data/missions.json "needs": one cell a jump) is the jumps on the Map from the start system: there and back for a mission handed in at Earth, there for a find or a hunt.
     /// Missions knows no map, so the two features meet here.</summary>
     public class MissionFuelTests
     {

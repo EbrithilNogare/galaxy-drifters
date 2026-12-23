@@ -4,13 +4,14 @@ using GD.EditorTools;
 using GD.Features.Hud.Editor;
 using GD.Features.Hud.View;
 using GD.Features.Map.View;
+using GD.UI;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace GD.Features.Map.Editor
 {
-    /// <summary>The Map's pictures for <c>node tools/unity.js shot</c> (out/unity/map-*.png): the system chart with a course (where the map opens), the galaxy and the four galaxies with their dot-matrix stars, a system's plate,
-    /// frames of the zooms (into the system, out to the four galaxies), the running hexagon and a phone's flags and plate column.</summary>
+    /// <summary>The Map's pictures for <c>node tools/unity.js shot</c> (out/unity/map-*.png): the system chart with a course (where the map opens), the universe as the zoom out of a system lands on it and dragged, a system's plate,
+    /// frames of the zooms (into the system, out to the universe), the running hexagon and a phone's (667 x 375, one pixel to a unit) names, flags and plate column.</summary>
     public static class MapShot
     {
         [SnapshotShot(10)]
@@ -25,36 +26,37 @@ namespace GD.Features.Map.Editor
                 root.Driver.Step(90);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-system", h => Show(h, "System"));
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "map-phone-system", h => Show(h, "System"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-galaxy", h => Show(h, "Galaxy"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-card", h => Show(h, "Galaxy-narrows"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe", h => Show(h, "Universe"));
+                HudShot.Take(root, cam, hud, 667, 375, true, "map-universe-phone", h => Show(h, "Universe"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe-dragged", h => { Show(h, "Universe"); Drag(h, new Vector2(-500, -300)); });   // toward the other galaxies
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe-limit", h => { Show(h, "Universe"); Drag(h, new Vector2(-100000, -100000)); });   // as far as the drag goes
+                HudShot.Take(root, cam, hud, 667, 375, true, "map-universe-phone-limit", h => { Show(h, "Universe"); Drag(h, new Vector2(100000, 100000)); });
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-card", h => Show(h, "Universe-narrows"));
+                HudShot.Take(root, cam, hud, 667, 375, true, "map-card-phone", h => Show(h, "Universe-narrows"));
                 var far = hud.Slots.FarJump;
                 hud.Slots.FarJump = (sim, player) => "sieve";   // the way back of the skill Earth and back
-                HudShot.Take(root, cam, hud, 844, 390, true, "map-far", h => Show(h, "Galaxy-sieve", true));
+                HudShot.Take(root, cam, hud, 844, 390, true, "map-far", h => Show(h, "Universe-sieve", true));
                 hud.Slots.FarJump = far;
                 foreach (var (id, name) in new[] { ("breakers", "breakers"), ("kilns", "kilns"), ("shallows", "shallows"), ("sol", "sol"), ("narrows", "narrows"), ("sieve", "sieve") })   // the plate of a system with enemies, one with a rule (Ember Reach has no charts yet: charted for the picture) and a plain one
                 {
-                    var tab = "Galaxy-" + id;
+                    var tab = "Universe-" + id;
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "map-plate-" + name, h => Show(h, tab, true));
                     HudShot.Take(root, cam, hud, 844, 390, true, "map-plate-phone-" + name, h => Show(h, tab, true));
                 }
                 foreach (var phone in new[] { false, true })
-                    HudShot.Take(root, cam, hud, phone ? 844 : 1920, phone ? 390 : 1080, phone, "map-more" + (phone ? "-phone" : ""), h => { Show(h, "Galaxy-narrows", true); Key(h, "More"); });   // the state lives as long as the game: Show shuts it
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe", h => Show(h, "Universe"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe-card", h => Show(h, "Universe-ember"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-uncharted", h => Show(h, "Galaxy-ember"));
+                    HudShot.Take(root, cam, hud, phone ? 844 : 1920, phone ? 390 : 1080, phone, "map-more" + (phone ? "-phone" : ""), h => { Show(h, "Universe-narrows", true); Key(h, "More"); });   // the state lives as long as the game: Show shuts it
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-uncharted", h => Show(h, "Universe-ember"));
                 foreach (var t in new[] { 20, 50, 80 })
-                    HudShot.Take(root, cam, hud, 1920, 1080, false, "map-zoom-" + t, h => { Show(h, "Galaxy"); Screen(h).ShowAt(MapState.System, t / 100f); });
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-key-name", h => { Show(h, "System"); Screen(h).ShowKeyName("Galaxy"); });
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "map-phone-galaxy", h => Show(h, "Galaxy"));
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "map-phone-universe", h => Show(h, "Universe"));
-                // the zoom between a galaxy and the four: the galaxy ends where and as big as it is there
+                    HudShot.Take(root, cam, hud, 1920, 1080, false, "map-zoom-" + t, h => { Show(h, "Universe"); Screen(h).ShowAt(MapState.System, t / 100f); });
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-key-name", h => { Show(h, "System"); Screen(h).ShowKeyName("Universe"); });
+                // the zoom out of a system: it ends with your star in the middle
                 foreach (var t in new[] { 25, 50, 75 })
                 {
-                    HudShot.Take(root, cam, hud, 1920, 1080, false, "map-out-" + t, h => { Show(h, "Galaxy"); Screen(h).ShowAt(MapState.Universe, t / 100f); });
-                    HudShot.Take(root, cam, hud, 844, 390, true, "map-phone-out-" + t, h => { Show(h, "Galaxy"); Screen(h).ShowAt(MapState.Universe, t / 100f); });
+                    HudShot.Take(root, cam, hud, 1920, 1080, false, "map-out-" + t, h => { Show(h, "System"); Screen(h).ShowAt(MapState.Universe, t / 100f); });
+                    HudShot.Take(root, cam, hud, 844, 390, true, "map-phone-out-" + t, h => { Show(h, "System"); Screen(h).ShowAt(MapState.Universe, t / 100f); });
                 }
                 // the running hexagon at another moment of its round
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-hex", h => { Show(h, "Galaxy-sol"); Screen(h).Pose(5.9f, "Galaxy-sol"); });
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-hex", h => { Show(h, "Universe-sol"); Screen(h).Pose(5.9f, "Universe-sol"); });
                 // a phone with orders: the flags find free spots and the plate has its column
                 hud.Slots.Flags((sim, player, into) =>   // orders in three systems (the Map is the last to read them: nothing after these pictures changes)
                 {
@@ -62,11 +64,9 @@ namespace GD.Features.Map.Editor
                     into.Add(new OrderFlag("fence", FlagKinds.Find, "p1", "An impossible star", false));
                     into.Add(new OrderFlag("sieve", FlagKinds.Hunt, "p2", "Five Wakeful", false));
                 });
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-flags", h => Show(h, "Galaxy"));
-                HudShot.Take(root, cam, hud, 844, 390, true, "map-phone-flags", h => Show(h, "Galaxy"));
-                HudShot.Take(root, cam, hud, 844, 390, true, "map-phone-flag-plate", h => Show(h, "Galaxy-fence"));
-                HudShot.Take(root, cam, hud, 844, 390, true, "map-phone-universe-small", h => Show(h, "Universe"));
-                HudShot.Take(root, cam, hud, 844, 390, true, "map-phone-universe-card", h => Show(h, "Universe-ember"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-flags", h => Show(h, "Universe"));
+                HudShot.Take(root, cam, hud, 667, 375, true, "map-phone-flags", h => Show(h, "Universe"));
+                HudShot.Take(root, cam, hud, 667, 375, true, "map-phone-flag-plate", h => Show(h, "Universe-fence"));
                 hud.Close();
             });
         }
@@ -103,6 +103,13 @@ namespace GD.Features.Map.Editor
         }
 
         static MapScreen Screen(HudView hud) => hud.FrameRoot.GetComponentInChildren<MapScreen>();
+
+        /// <summary>Drags the universe's canvas by <paramref name="by"/> units (x right, y down), as far as the screen lets it.</summary>
+        static void Drag(HudView hud, Vector2 by)
+        {
+            var pan = Screen(hud).GetComponentInChildren<UiPan>();
+            pan.Show(pan.Offset + by, 1f);
+        }
 
         static void Show(HudView hud, string tab, bool seeAll = false)
         {

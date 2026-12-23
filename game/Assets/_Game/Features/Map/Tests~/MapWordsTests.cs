@@ -20,7 +20,6 @@ namespace GD.Features.Map.Tests
             Assert.That(t.Owner("nobody"), Is.EqualTo("Nobody"));
             Assert.That(t.Rule("heat"), Is.EqualTo("Heat: your engines run slower here."));
             Assert.That(t.Rule("radiation"), Does.StartWith("Radiation eats your shield"));
-            Assert.That(t.Shape("ring"), Is.EqualTo("Ring galaxy"));
         }
 
         [Test]
@@ -30,14 +29,7 @@ namespace GD.Features.Map.Tests
             Assert.That(t.Kind("odd"), Is.EqualTo("odd"));
             Assert.That(t.Owner("kai"), Is.EqualTo("Kai"));
             Assert.That(t.Rule("odd"), Is.EqualTo(""));
-            Assert.That(t.Shape("odd"), Is.EqualTo("odd"));
         }
 
-        [TestCase(0f, "Quiet")]
-        [TestCase(0.5f, "Quiet")]
-        [TestCase(1.5f, "Rough")]
-        [TestCase(4f, "Deadly")]
-        [TestCase(4.1f, "Worse than deadly")]
-        public void TheDangerWordGoesByTheStepsOfTheData(float enemies, string word) => Assert.That(Tuning().Danger(enemies), Is.EqualTo(word));
     }
 }

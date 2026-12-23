@@ -226,7 +226,7 @@ namespace GD.Core.View
         /// <summary>How many jumps (= fuel cells) lead from the system the player is in to the system with this id (the feature that charts the stars puts it here; null: none says). 0: it is here; -1: no way (another galaxy, unknown).</summary>
         public Func<string, int> JumpsTo { get; set; }
 
-        /// <summary>The steps of the player's orders that are in a star system (the feature that gives orders adds a source; none: no flags): the Galaxy map plants a flag on each system that holds one.</summary>
+        /// <summary>The steps of the player's orders that are in a star system (the feature that gives orders adds a source; none: no flags): the Universe map plants a flag on each system that holds one.</summary>
         public void Flags(FlagSource source) => flagSources.Add(source);
 
         readonly List<FlagSource> flagSources = new List<FlagSource>();

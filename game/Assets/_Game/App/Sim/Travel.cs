@@ -13,8 +13,8 @@ namespace GD.App.Sim
     /// <see cref="Hole"/> where the system's black hole is, <see cref="After"/> turns a finished jump or crossing into the save the next system is built from.</summary>
     public static class Travel
     {
-        /// <summary>The arcs of <paramref name="system"/>: one for each neighbour on the galaxy map (data/starmap.json) that data/systems.json lays out (decisions 2026-12-19), centred on the direction the map draws the line to it
-        /// (<see cref="MapPlan.Position"/>, whose y is down: north up, as in the system; decisions 2026-12-15 "its direction on the galaxy map"). None for a system the map does not chart.</summary>
+        /// <summary>The arcs of <paramref name="system"/>: one for each neighbour on the Map (data/starmap.json) that data/systems.json lays out (decisions 2026-12-19), centred on the direction the map draws the line to it
+        /// (<see cref="MapPlan.Position"/>, whose y is down: north up, as in the system; decisions 2026-12-15 "its direction on the Map"). None for a system the map does not chart.</summary>
         public static JumpGate[] Gates(DataSet data, string system)
         {
             var plan = new MapPlan(data);
@@ -48,7 +48,7 @@ namespace GD.App.Sim
         /// <summary>What the skill Earth and back needs: this system, the start kit's (Earth's), and the names of the systems the game can lay out.</summary>
         public static JumpFar Far(DataSet data, string system) => new JumpFar(system, StartKit.Of(data).SystemId, id => StarSystem.Find(data, id)?.Name);
 
-        /// <summary>The neighbours of <paramref name="system"/> on the galaxy map that data/systems.json does not lay out yet: no arc leads there.</summary>
+        /// <summary>The neighbours of <paramref name="system"/> on the Map that data/systems.json does not lay out yet: no arc leads there.</summary>
         public static string[] Uncharted(DataSet data, string system)
         {
             var plan = new MapPlan(data);

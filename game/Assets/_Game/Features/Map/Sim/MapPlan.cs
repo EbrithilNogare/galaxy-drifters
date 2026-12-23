@@ -11,16 +11,14 @@ namespace GD.Features.Map.Sim
         public Speck(float x, float y, float bright) { X = x; Y = y; Bright = bright; }
     }
 
-    /// <summary>A jump link between two systems of a galaxy (indexes into <see cref="MapPlan.Systems"/>), or a black-hole tunnel between two galaxies (<see cref="Tunnel"/>).</summary>
+    /// <summary>A jump link between two systems of a galaxy (indexes into <see cref="MapPlan.Systems"/>).</summary>
     public readonly struct Link
     {
         public readonly int A, B;
-        public readonly bool Tunnel;
-        public Link(int a, int b, bool tunnel) { A = a; B = b; Tunnel = tunnel; }
+        public Link(int a, int b) { A = a; B = b; }
     }
 
-    /// <summary>The rules of the star map, from the data and nothing else: where a system stands (<see cref="Position"/>), who borders whom (<see cref="Neighbours"/>, <see cref="Links"/>), the black-hole tunnels between galaxies
-    /// (<see cref="Tunnels"/>) and the dust that draws a galaxy's shape (<see cref="Dust"/>). Every side of a hexagon is a jump to the neighbour on that side; a side with no neighbour is the galaxy's edge.
+    /// <summary>The rules of the star map, from the data and nothing else: where a system stands (<see cref="Position"/>), who borders whom (<see cref="Neighbours"/>, <see cref="Links"/>) and the dust that draws a galaxy's shape (<see cref="Dust"/>). Every side of a hexagon is a jump to the neighbour on that side; a side with no neighbour is the galaxy's edge.
     /// Travel is not built (M6): the plan says which links exist, never that one can be taken.</summary>
     public sealed partial class MapPlan
     {
@@ -80,7 +78,7 @@ namespace GD.Features.Map.Sim
         {
             var list = new List<Link>();
             foreach (var a in SystemsOf(galaxy))
-                foreach (var b in Neighbours(a)) if (b > a) list.Add(new Link(a, b, false));
+                foreach (var b in Neighbours(a)) if (b > a) list.Add(new Link(a, b));
             return list.ToArray();
         }
 
@@ -89,15 +87,6 @@ namespace GD.Features.Map.Sim
         {
             foreach (var i in SystemsOf(galaxy)) if (Systems[i].IsHole) return i;
             return -1;
-        }
-
-        /// <summary>The tunnels between galaxies: from each galaxy's black hole to the black hole of the galaxy it leads on to.</summary>
-        public Link[] Tunnels()
-        {
-            var list = new List<Link>();
-            foreach (var g in Galaxies)
-                if (g.HoleTo.Length > 0) list.Add(new Link(HoleOf(g.Id), HoleOf(g.HoleTo), true));
-            return list.ToArray();
         }
 
         /// <summary>The corners of a galaxy's systems: (min x, min y, max x, max y) in the units of <see cref="Position"/>, a hexagon's half added on each side.</summary>

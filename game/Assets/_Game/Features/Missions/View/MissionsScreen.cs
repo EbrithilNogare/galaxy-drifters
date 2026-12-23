@@ -212,7 +212,7 @@ namespace GD.Features.Missions.View
             Vec2? dock = station != null && MissionsView.DockOf(Sim.World, station, out var pos) ? pos : (Vec2?)null;
             var (system, moveTo) = OrderFlags.Course(flags, key, view.Hud.Here?.Id, place, dock);
             if (moveTo.HasValue) Sim.Send(new Command(Commands.MoveTo, view.Player, moveTo.Value));
-            if (system != null) ScreenRemote.Open?.Invoke("Map", -1f, "Galaxy-" + system);
+            if (system != null) ScreenRemote.Open?.Invoke("Map", -1f, "Universe-" + system);
         }
     }
 }

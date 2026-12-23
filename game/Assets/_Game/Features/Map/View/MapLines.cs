@@ -4,13 +4,16 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>Straight lines in GUI units from the top-left corner of its rect, any angle, one mesh: the jump links of a galaxy and the tunnels between galaxies. <see cref="Dashed"/> is how a route that cannot be taken yet is drawn.</summary>
+    /// <summary>Straight lines in GUI units from the top-left corner of its rect, any angle, one mesh: the jump links of the galaxies and the way of an order. <see cref="Dashed"/> is how a route that cannot be taken yet is drawn.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class MapLines : MaskableGraphic
     {
         readonly List<(Vector2 a, Vector2 b, float w, Color32 c)> lines = new List<(Vector2, Vector2, float, Color32)>();
 
         public int Count => lines.Count;
+
+        /// <summary>The ends of every line (tests: no line runs from one galaxy to another).</summary>
+        public IEnumerable<(Vector2 a, Vector2 b)> Ends { get { foreach (var l in lines) yield return (l.a, l.b); } }
 
         public void Clear() { lines.Clear(); SetVerticesDirty(); }
 

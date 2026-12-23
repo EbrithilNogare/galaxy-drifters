@@ -137,7 +137,7 @@ namespace GD.Features.Missions.View
         /// <summary>The system Earth Station is in: where a contract is handed in and a delivery is loaded (the system a new game starts in).</summary>
         internal static string Home(ViewContext view) => StartKit.Of(view.Data).SystemId;
 
-        /// <summary>The Galaxy map's flags: where the open step of each order is (<see cref="OrderFlags"/>).</summary>
+        /// <summary>The Universe map's flags: where the open step of each order is (<see cref="OrderFlags"/>).</summary>
         internal static void Flags(ViewContext view, Simulation sim, int player, List<OrderFlag> into)
         {
             if (!Of(sim, player, out var o)) return;

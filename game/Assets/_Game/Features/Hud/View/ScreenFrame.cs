@@ -70,7 +70,7 @@ namespace GD.Features.Hud.View
             "Settings" => "Nothing to set. The screen is empty.",
             "Trade" => "The counter is closed.",
             "Garage" => "The garage doors are shut.",
-            "Map" => "The galaxy map is still being drawn. Earth sends the charts later.",
+            "Map" => "The map is still being drawn. Earth sends the charts later.",
             _ => "Nothing here yet.",
         };
 

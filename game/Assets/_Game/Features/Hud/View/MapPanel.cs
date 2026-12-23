@@ -9,7 +9,7 @@ namespace GD.Features.Hud.View
 {
     /// <summary>The map in the top right corner and the place name under it: a hexagon of glass standing on a point (decisions 2026-12-13: the HUD keeps hexagons) with a line of light in the zone's colour, the ships round you as grey (calm) or orange
     /// (angry) dots (in a dark system only those you see), you in the middle in cyan, the station as a large grey disc, and no resources. The side of the rim that faces the station lights while you are away from it;
-    /// over it, "Docked" shows under the place name in amber. Pressing it opens the Map screen (a placeholder until the galaxy map is built); it never flies the ship.</summary>
+    /// over it, "Docked" shows under the place name in amber. Pressing it opens the Map screen; it never flies the ship.</summary>
     sealed class MapPanel
     {
         static readonly Color32 Me = Palette.Holo, StationGrey = Palette.Hex("#5d6676");   // a dot's colour: Palette.DotOf
@@ -36,7 +36,7 @@ namespace GD.Features.Hud.View
             var glass = rt.gameObject.AddComponent<Image>();
             glass.sprite = Frames.Hex(d, new FrameStyle(Palette.A(Palette.Glass, .85f), Palette.A(Palette.Glass, .85f)));
             glass.alphaHitTestMinimumThreshold = .1f;
-            rt.gameObject.AddComponent<Button>().onClick.AddListener(() => open());   // the galaxy map opens from here
+            rt.gameObject.AddComponent<Button>().onClick.AddListener(() => open());   // the Map opens from here
             var mask = rt.gameObject.AddComponent<Mask>();
             mask.showMaskGraphic = true;
             self.inside = Kit.Rect("Inside", rt, 0, 0, w, d);

@@ -2,7 +2,7 @@
   { "id": "default", "zoomSeconds": 0.5, "zoomDepth": 12, "dust": 4200,
     "dotPitch": 6, "dotMax": 4, "dotFull": 3, "twinkle": 0.35, "twinkleSeconds": 7,
     "armStart": 1.1, "armStep": 1.0, "twist": 0.62, "barDepth": 2,
-    "universe": [1400, 900], "galaxyBox": [560, 380],
+    "universeSpread": [2.4, 2.7], "phoneGrow": 1.7,
     "unchartedNote": "No charts of this galaxy yet.", "shake": 0.3,
     "kindNames": [ { "id": "hole", "text": "Black hole" }, { "id": "core", "text": "Core system" }, { "id": "border", "text": "Border system" }, { "id": "wild", "text": "Wild space" }, { "id": "domain", "text": "Alien home" },
                    { "id": "shared", "text": "Shared system" }, { "id": "battlefield", "text": "Battlefield" }, { "id": "dark", "text": "Dark system" }, { "id": "built", "text": "Built system" } ],
@@ -14,7 +14,5 @@
     "foeWords": [ { "id": "frontier", "text": "calm until you shoot" }, { "id": "badlands", "text": "attack on sight" }, { "id": "void", "text": "attack on sight" } ],
     "foeWordsShort": [ { "id": "frontier", "text": "calm" }, { "id": "badlands", "text": "attack" }, { "id": "void", "text": "attack" } ],
     "onSight": ["badlands", "void"],
-    "otherPlayers": ["midt"],
-    "shapeNames": [ { "id": "spiral", "text": "Spiral galaxy" }, { "id": "barred", "text": "Barred galaxy" }, { "id": "irregular", "text": "Irregular galaxy" }, { "id": "ring", "text": "Ring galaxy" } ],
-    "dangerSteps": [0.5, 1.5, 4], "dangerNames": ["Quiet", "Rough", "Deadly", "Worse than deadly"] }
+    "otherPlayers": ["midt"] }
 ]

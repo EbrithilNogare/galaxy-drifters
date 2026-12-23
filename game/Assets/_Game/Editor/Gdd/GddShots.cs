@@ -52,7 +52,7 @@ namespace GD.EditorTools.Gdd
                 Fight(root, cam, hud);
             });
             Existing(root, cam);
-            foreach (var (from, to) in new[] { ("lab-room", "lab"), ("map-system", "map-system"), ("map-galaxy", "map-galaxy"), ("map-universe", "map-universe"), ("trade-sell", "trade"),
+            foreach (var (from, to) in new[] { ("lab-room", "lab"), ("map-system", "map-system"), ("map-universe", "map-universe"), ("trade-sell", "trade"),
                                                ("missions", "missions"), ("settings-graphics", "settings"), ("achievements", "achievements"), ("settings-account", "account") })
                 File.Copy(Path.GetFullPath($"../out/unity/{from}.png"), Path.GetFullPath(Out + to + ".png"), true);
         }

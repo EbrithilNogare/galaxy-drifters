@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>The plate of a system on the Galaxy level (the user's picks "05 Hex plate" and "Four answers", docs/design/03-universe-zones.md → Map screen): a solid plate pointed left and right beside the star with its
+    /// <summary>The plate of a system on the Universe (the user's picks "05 Hex plate" and "Four answers", docs/design/03-universe-zones.md → Map screen): a solid plate pointed left and right beside the star with its
     /// name and zone, under it one card whose lines answer what a player asks (can I go, what is there, who is there, what do I have to do) and two keys: Set course (<see cref="SetCourse"/>; Look closer in the system you
     /// are in) and More, which opens who holds it, the kinds of enemies, the kind of system and the jump links. White says it, grey explains it, orange is yours, red only where they attack on sight.
     /// It stands on the side of the star with the most room, or in its column on a low stage (<see cref="PlacePlate"/>), and takes away the names of the other stars it would touch.</summary>

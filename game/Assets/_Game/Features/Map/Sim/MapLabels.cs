@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace GD.Features.Map.Sim
 {
-    /// <summary>The words and flags of the Galaxy level on a low stage (a phone), where they cannot all stand under their stars: no two lie on each other. The names of the picked star and of "you are here" are
+    /// <summary>The words and flags of a galaxy on a low stage (a phone), where they cannot all stand under their stars: no two lie on each other. The names of the picked star and of "you are here" are
     /// placed first and always drawn, those of the flagged systems next; then the flags take free spots; then the other names from the middle outwards, each under its star or above it (slid along if that is what it takes), else left out (a press on the star still opens its plate with the name). A name stands nearer to its own star than to any other, or it would name the wrong one.</summary>
     public static class MapLabels
     {

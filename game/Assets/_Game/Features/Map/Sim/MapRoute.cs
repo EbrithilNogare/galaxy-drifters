@@ -5,7 +5,7 @@ namespace GD.Features.Map.Sim
     public sealed partial class MapPlan
     {
         /// <summary>The shortest way over the jump links from one system to another of the same galaxy, both ends included (indexes into <see cref="Systems"/>); one system when they are the same; null when there is none (another galaxy:
-        /// the tunnels between galaxies are not jumps). A jump is one fuel cell, so a way of n systems is n-1 jumps and n-1 cells (<see cref="Jumps"/>).</summary>
+        /// a black hole is not a jump). A jump is one fuel cell, so a way of n systems is n-1 jumps and n-1 cells (<see cref="Jumps"/>).</summary>
         public int[] Route(int from, int to)
         {
             if (from < 0 || to < 0 || from >= Systems.Length || to >= Systems.Length || Systems[from].Galaxy != Systems[to].Galaxy) return null;

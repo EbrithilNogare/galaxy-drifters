@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>The icons of the three map levels, drawn like the GUI's own (docs/design-system.md → Icon: 24-unit grid, 2-unit lines with round ends, at most one filled detail, white and tinted by the Image; <see cref="Icons"/>):
-    /// System, a star with one orbit and its planet; Galaxy, two arms curling out of a bright middle; Universe, four small galaxies. They belong to the Map, so they live in its folder.</summary>
+    /// <summary>The icons of the two map levels, drawn like the GUI's own (docs/design-system.md → Icon: 24-unit grid, 2-unit lines with round ends, at most one filled detail, white and tinted by the Image; <see cref="Icons"/>):
+    /// System, a star with one orbit and its planet; Universe, four small galaxies. They belong to the Map, so they live in its folder.</summary>
     static class MapIcons
     {
         static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
@@ -21,7 +21,6 @@ namespace GD.Features.Map.View
             return id switch
             {
                 "System" => new[] { S("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"), F("M14.6 12a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0M20.6 6.4a2 2 0 1 1-4 0a2 2 0 1 1 4 0") },
-                "Galaxy" => new[] { S("M12 12C14.2 10.4 17 11.6 17 14.4C17 17.2 13.4 19.6 9.8 18.8C6.2 18 3.6 13.4 5.6 8.8C7.6 4.2 12.6 3.2 17.6 5.4M12 12C9.8 13.6 7 12.4 7 9.6C7 6.8 10.6 4.4 14.2 5.2C17.8 6 20.4 10.6 18.4 15.2C16.4 19.8 11.4 20.8 6.4 18.6"), F("M13.8 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0") },
                 "Universe" => new[] { S("M2.5 7.5a4 2.2-20 1 0 8 0a4 2.2-20 1 0-8 0M13.5 6a4 2.2 20 1 0 8 0a4 2.2 20 1 0-8 0M2.5 17.5a4 2.2 20 1 0 8 0a4 2.2 20 1 0-8 0M13.5 16.5a4 2.2-20 1 0 8 0a4 2.2-20 1 0-8 0") },
                 _ => throw new ArgumentException($"no map icon {id}"),
             };

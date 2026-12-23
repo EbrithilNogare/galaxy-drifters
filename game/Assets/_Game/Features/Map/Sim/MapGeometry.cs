@@ -23,8 +23,7 @@ namespace GD.Features.Map.Sim
         public float Shared(in Box o) => Math.Max(0f, Math.Min(Right, o.Right) - Math.Max(X, o.X)) * Math.Max(0f, Math.Min(Bottom, o.Bottom) - Math.Max(Y, o.Y));
     }
 
-    /// <summary>How a galaxy's picture lies in a room: its systems' bounds with a margin (so the ends of the arms are in it), scaled evenly to fit and centred. The Galaxy level and the four galaxies of the Universe level use the same,
-    /// so the two pictures of a galaxy differ only in size and place.</summary>
+    /// <summary>How a galaxy's picture lies in a room: its systems' bounds with a margin (so the ends of the arms are in it), scaled evenly to fit and centred.</summary>
     public readonly struct GalaxyFit
     {
         const float Margin = .7f;
@@ -62,11 +61,11 @@ namespace GD.Features.Map.Sim
         public Box On(in Box b) => new Box(X + Scale * b.X, Y + Scale * b.Y, Scale * b.W, Scale * b.H);
     }
 
-    /// <summary>The numbers of the Map's stage: the room a galaxy gets on each level, the plate's column on a low stage, where the flags and the hexagon of the picked star go, and the zoom between levels. Pure numbers, so tests can
+    /// <summary>The numbers of the Map's stage: the room a galaxy gets, the plate's column on a low stage, where the flags and the hexagon of the picked star go, and the zoom between the levels. Pure numbers, so tests can
     /// ask them for every screen size.</summary>
     public static class MapGeometry
     {
-        /// <summary>A low stage (a phone, a very small window): the galaxy keeps to the left and the plate has a column of its own on the right.</summary>
+        /// <summary>A low stage (a phone, a very small window): the plate has a column of its own on the right, and a galaxy framed on the stage keeps left of it.</summary>
         public static bool Low(float w, float h, bool big) => h < (big ? 500f : 450f) && w > h * 1.9f;
 
         /// <summary>The column of the plate on a low stage, left of the level keys (<paramref name="keys"/>: their width).</summary>
@@ -76,7 +75,7 @@ namespace GD.Features.Map.Sim
             return new Box(w - keys - 20f - width, 0f, width, h);
         }
 
-        /// <summary>The room of the galaxy on the Galaxy level. On a low stage it is left of the plate's column, under the title.</summary>
+        /// <summary>The room a galaxy's picture fits on the stage: how large it is on the Universe. On a low stage it is left of the plate's column, under the galaxy's name.</summary>
         public static Box GalaxyRoom(float w, float h, bool big, float keys)
         {
             if (!Low(w, h, big))
@@ -87,18 +86,6 @@ namespace GD.Features.Map.Sim
             var right = PlateColumn(w, h, keys).X - 40f;   // the names of the outermost stars reach past the picture
             return new Box(40f, 34f, right - 40f, h - 34f - 16f);   // under the title's line; a name with no room under its star stands above it
         }
-
-        /// <summary>The room of a galaxy on the canvas of the four galaxies (data/galaxies.json at, maptuning universe and galaxyBox); its name stands under it.</summary>
-        public static Box UniverseRoom(Galaxy g, MapTuning t) => new Box(t.UniverseW * g.AtX - t.GalaxyW / 2f, t.UniverseH * g.AtY - t.GalaxyH / 2f, t.GalaxyW, t.GalaxyH * .86f);
-
-        /// <summary>How many times a galaxy is bigger on its own level than on the canvas of the four at <paramref name="zoom"/>: the zoom between the two levels uses it, so the galaxy ends at exactly the size and place it has there.</summary>
-        public static float Depth(in GalaxyFit own, in GalaxyFit onUniverse, float zoom) => own.Used.W / (onUniverse.Used.W * zoom);
-
-        /// <summary>The furthest the player can zoom out of the four galaxies (a small phone needs it further than the pan's own limit).</summary>
-        public const float FurthestOut = .3f;
-
-        /// <summary>The zoom of the first look at the four galaxies: the player's galaxy is clearly smaller there than on its own level (on a low stage the canvas's own size would make it bigger).</summary>
-        public static float FirstZoom(float galaxyWidth, float universeWidth, float min) => Math.Max(min, Math.Min(1f, .65f * galaxyWidth / universeWidth));
 
         /// <summary>The two layers of a zoom at <paramref name="u"/> (0: the outer level as it is, 1: the inner one as it is): the outer grows <paramref name="depth"/> times round its point (fx, fy), the inner grows out of that point to its
         /// full size as its point (cx, cy) goes home. A point of the outer and the same point of the inner (depth times bigger) stay on each other all the way.</summary>
@@ -115,9 +102,9 @@ namespace GD.Features.Map.Sim
             return t * t * (3f - 2f * t);
         }
 
-        // ---- the stars of the Galaxy level
+        // ---- the stars of the Universe
 
-        /// <summary>How big a star's marks are on the Galaxy level.</summary>
+        /// <summary>How big a star's marks are.</summary>
         public static float StarScale(bool big) => big ? 1.5f : 1f;
 
         /// <summary>The box of a star's marks (the "You are here" ring is this wide).</summary>
@@ -170,5 +157,106 @@ namespace GD.Features.Map.Sim
                 }
             return best;
         }
+    }
+
+    /// <summary>The Universe level: every galaxy on one canvas, each as large as it fits the stage's <see cref="Room"/> (on a low stage maptuning phoneGrow times bigger) and placed by data/galaxies.json `at` (maptuning universeSpread apart), so the words of one never reach another's.
+    /// The canvas only drags. An "offset" is where its top-left corner lies on the stage, in whole units; the drag limit (<see cref="Limit"/>) keeps the middle of the stage on the canvas, which is the box round the middles of the galaxies (on a low stage nearly to the outermost stars).</summary>
+    public sealed class UniverseMap
+    {
+        // how much further left than the middle of its room a picked star goes; the room of a galaxy's words round its picture: beside it, over it (its name) and under it
+        const float PlateGap = 10f, Side = 40f, Above = 34f, Below = 16f, NameTop = 10f;
+
+        /// <summary>The room a galaxy's picture fits, on the stage.</summary>
+        public Box Room { get; }
+        /// <summary>The canvas's size.</summary>
+        public float W { get; }
+        public float H { get; }
+        const float EdgeX = .2f, EdgeY = .22f;
+        readonly bool low;
+        readonly float windowW, windowH;
+        readonly GalaxyFit[] fits;
+        readonly Box[] pictures, cells;
+        readonly float[] x, y;
+
+        /// <summary>For a stage <paramref name="w"/> by <paramref name="h"/> (inside its frame of one unit).</summary>
+        public UniverseMap(MapPlan plan, MapTuning tune, float w, float h, bool big, float keys)
+        {
+            windowW = w - 2f; windowH = h - 2f;
+            Room = MapGeometry.GalaxyRoom(w, h, big, keys);
+            low = MapGeometry.Low(w, h, big);
+            var full = low ? Box.Round(Room.MidX, Room.MidY, Room.W * tune.PhoneGrow, Room.H * tune.PhoneGrow) : Room;
+            var n = plan.Galaxies.Length;
+            fits = new GalaxyFit[n]; pictures = new Box[n]; cells = new Box[n];
+            float widest = 0f;
+            for (var g = 0; g < n; g++) { fits[g] = GalaxyFit.Of(plan, plan.Galaxies[g].Id, full); widest = Math.Max(widest, fits[g].Used.W); }
+            float cellW = widest + 2f * Side, cellH = full.H + Above + Below;
+            var mid = new (float x, float y)[n];
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            void Take(float px, float py) { x0 = Math.Min(x0, px); y0 = Math.Min(y0, py); x1 = Math.Max(x1, px); y1 = Math.Max(y1, py); }
+            x = new float[plan.Systems.Length]; y = new float[plan.Systems.Length];
+            for (var g = 0; g < n; g++)
+            {
+                var gal = plan.Galaxies[g];
+                mid[g] = (gal.AtX * tune.SpreadX * cellW, gal.AtY * tune.SpreadY * cellH);
+                Take(mid[g].x + windowW / 2f - Room.MidX, mid[g].y + windowH / 2f - Room.MidY);   // where the middle of the stage is while this galaxy is framed
+                foreach (var s in plan.SystemsOf(gal.Id))
+                {
+                    var (ux, uy) = plan.Position(s);
+                    var (rx, ry) = fits[g].At(ux, uy);
+                    x[s] = mid[g].x + rx - fits[g].Used.MidX; y[s] = mid[g].y + ry - fits[g].Used.MidY;
+                    if (!low) continue;
+                    // the outermost stars stop a little before the middle of the stage, so it is never mostly empty
+                    if (x[s] < mid[g].x) Take(x[s] + EdgeX * windowW, mid[g].y);
+                    Take(mid[g].x, y[s] + (y[s] < mid[g].y ? EdgeY : -EdgeY) * windowH);
+                    Take(x[s] + windowW / 2f - Room.MidX + PlateGap, mid[g].y);   // left of its plate
+                }
+            }
+            W = x1 - x0; H = y1 - y0;
+            for (var s = 0; s < x.Length; s++) { x[s] -= x0; y[s] -= y0; }
+            for (var g = 0; g < n; g++)
+            {
+                float cx = mid[g].x - x0, cy = mid[g].y - y0;
+                pictures[g] = Box.Round(cx, cy, fits[g].Used.W, fits[g].Used.H);
+                cells[g] = new Box(cx - cellW / 2f, cy - full.H / 2f - Above, cellW, cellH);
+            }
+        }
+
+        /// <summary>Where a system is on the canvas.</summary>
+        public (float x, float y) At(int system) => (x[system], y[system]);
+
+        /// <summary>Where a point of a galaxy (the units of <see cref="MapPlan.Position"/>) is on the canvas.</summary>
+        public (float x, float y) At(int galaxy, float ux, float uy)
+        {
+            var (rx, ry) = fits[galaxy].At(ux, uy);
+            return (pictures[galaxy].MidX + rx - fits[galaxy].Used.MidX, pictures[galaxy].MidY + ry - fits[galaxy].Used.MidY);
+        }
+
+        /// <summary>A galaxy's picture on the canvas.</summary>
+        public Box Picture(int galaxy) => pictures[galaxy];
+
+        /// <summary>The part of the canvas a galaxy's picture, name, stars and flags keep to; no two overlap.</summary>
+        public Box Cell(int galaxy) => cells[galaxy];
+
+        /// <summary>The box of a galaxy's name, <paramref name="width"/> by <paramref name="height"/>, over the middle of its picture.</summary>
+        public Box Name(int galaxy, float width, float height) => new Box(pictures[galaxy].MidX - width / 2f, cells[galaxy].Y + NameTop, width, height);
+
+        /// <summary>The offset nearest to (ox, oy) that the drag allows.</summary>
+        public (float x, float y) Limit(float ox, float oy) => (Clamp(ox, windowW, W), Clamp(oy, windowH, H));
+
+        /// <summary>Where the zoom out of a system of <paramref name="galaxy"/> lands: on its whole galaxy; on a low stage, which does not hold it, halfway between the system and its galaxy's middle.</summary>
+        public (float x, float y) Land(int system, int galaxy) => low ? Limit((windowW - x[system] - pictures[galaxy].MidX) / 2f, (windowH - y[system] - pictures[galaxy].MidY) / 2f) : Frame(galaxy);
+
+        /// <summary>The offset with a picked system's plate open: its whole galaxy; on a low stage the system in the middle of the <see cref="Room"/>, left of the plate's column.</summary>
+        public (float x, float y) Beside(int system, int galaxy) => low ? Limit(Room.MidX - PlateGap - x[system], Room.MidY - y[system]) : Frame(galaxy);
+
+        /// <summary>The offset with the middle of a galaxy's picture in the middle of the <see cref="Room"/>: all of it is in sight, except on a low stage.</summary>
+        public (float x, float y) Frame(int galaxy) => Limit(Room.MidX - pictures[galaxy].MidX, Room.MidY - pictures[galaxy].MidY);
+
+        /// <summary>Whether a system lies right of the <see cref="Room"/> at the offset <paramref name="ox"/>: on a low stage the plate's column would cover it.</summary>
+        public bool Covered(int system, float ox) => ox + x[system] > Room.Right;
+
+        // the limits are rounded like the offset, so an offset inside them (a framed galaxy at the edge of the canvas) is not moved by a rounding
+        static float Clamp(float offset, float window, float canvas) =>
+            (float)Math.Max(Math.Round(window / 2f - canvas), Math.Min(Math.Round(window / 2f), Math.Round(offset)));
     }
 }

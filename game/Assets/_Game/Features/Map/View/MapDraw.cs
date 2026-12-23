@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>A press on a part of the map that is not a key of the kit (a star, a galaxy). The end of a drag of the Universe canvas that began on it is no press.</summary>
+    /// <summary>A press on a part of the map that is not a key of the kit (a star, a flag). The end of a drag of the Universe canvas that began on it is no press.</summary>
     sealed class MapClick : MonoBehaviour, IPointerClickHandler
     {
         public Action Do;
@@ -61,17 +61,5 @@ namespace GD.Features.Map.View
         }
 
         UiText Say(Transform parent, string text, float x, float y, Color32 colour, float size = 0f, float align = 0f) => Kit.Text(parent, text, x, y, colour, size <= 0f ? ts : size, align);
-
-        /// <summary>Writes a wrapped paragraph; returns the y under it.</summary>
-        float Paragraph(Transform parent, string text, float x, float y, float width, Color32 colour, float size = 0f)
-        {
-            size = size <= 0f ? ts : size;
-            foreach (var line in UiWords.Wrap(text, width, size))
-            {
-                Kit.Text(parent, line, x, y, colour, size);
-                y += UiFont.Cap * size + 5f * size;
-            }
-            return y;
-        }
     }
 }

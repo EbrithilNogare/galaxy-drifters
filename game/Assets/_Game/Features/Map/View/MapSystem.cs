@@ -25,7 +25,7 @@ namespace GD.Features.Map.View
     /// and its chart come from the feature that lays it out, through <see cref="HudSlots.Here"/>). The star in the middle, the planets as marks on their orbits (pictures far below the plane: their places are the chart's, not to
     /// scale), the belt as a dashed ring, the station as a small mark with its name (beside its planet, which it circles), the rocks that can be picked up, every ship in its colour (you pulsing, friendly green, angry orange) and, while you fly somewhere, your course and its end.
     /// Names keep off one another and step aside while the course runs through them. A tap anywhere sends the move command point to move sends, to that point of the system (outside the rim: to the rim), and the map stays open while the ship flies: a tap elsewhere re-targets. Not draggable, no zoom gestures,
-    /// no card of facts (that is the galaxy map's label).</summary>
+    /// no card of facts (that is the universe map's label).</summary>
     public sealed partial class MapScreen
     {
         MapDots rocks, ships;

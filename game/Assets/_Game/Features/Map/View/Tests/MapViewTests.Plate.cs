@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View.Tests
 {
-    /// <summary>The plate of a system on the Galaxy level (the picks "Hex plate" and "Four answers"): a head with the name, one card whose lines answer a player's questions, More, and Set course to the jump arc.</summary>
+    /// <summary>The plate of a system on the Universe (the picks "Hex plate" and "Four answers"): a head with the name, one card whose lines answer a player's questions, More, and Set course to the jump arc.</summary>
     public partial class MapViewTests
     {
         /// <summary>The game on a desktop screen: a plate that is too tall for a small stage drops its least needed plates, so the pictures of the tests are one size.</summary>
@@ -37,20 +37,20 @@ namespace GD.Features.Map.View.Tests
         public void TheCardAnswersTheWayWhatIsThereAndWhoIsThere()
         {
             var screen = Open(Desk());
-            screen.Pose(5f, "Galaxy-narrows");
+            screen.Pose(5f, "Universe-narrows");
             var lines = Lines(screen);
             CollectionAssert.AreEqual(new[] { "Jumps", "Why", "Ores", "Station", "Foes" }, lines.Keys, "in the order a player asks; no drive yet, so the way says why");
             StringAssert.StartsWith("1 JUMP | 1 FUEL CELL, YOU HAVE ", lines["Jumps"]);
             Assert.AreEqual("COBALT, COPPER | ROCKS X1.5", lines["Ores"]);
             Assert.AreEqual("RIME STATION", lines["Station"]);
             StringAssert.EndsWith("WAKEFUL | CALM UNTIL YOU SHOOT", lines["Foes"]);
-            screen.Pose(5f, "Galaxy-breakers");
+            screen.Pose(5f, "Universe-breakers");
             StringAssert.EndsWith("ATTACK ON SIGHT", Lines(screen)["Foes"]);
-            screen.Pose(5f, "Galaxy-shallows");
+            screen.Pose(5f, "Universe-shallows");
             Assert.AreEqual("NOBODY HOSTILE | WEAPONS LOCKED", Lines(screen)["Foes"]);
-            screen.Pose(5f, "Galaxy-drain");
+            screen.Pose(5f, "Universe-drain");
             Assert.IsTrue(Lines(screen).ContainsKey("Sealed") && !Lines(screen).ContainsKey("Ores"), "a black hole has no ore, only a sealed way");
-            screen.Pose(5f, "Galaxy");
+            screen.Pose(5f, "Universe");
             CollectionAssert.IsEmpty(Lines(screen), "no card until a star is pressed");
         }
 
@@ -58,7 +58,7 @@ namespace GD.Features.Map.View.Tests
         public void MoreOpensTheRestAndLessShutsIt()
         {
             var screen = Open(Desk());
-            screen.Pose(5f, "Galaxy-narrows");
+            screen.Pose(5f, "Universe-narrows");
             Assert.IsFalse(Lines(screen).ContainsKey("Held by"));
             Key(screen, "More").onClick.Invoke();
             var lines = Lines(screen);
@@ -73,7 +73,7 @@ namespace GD.Features.Map.View.Tests
             var hud = Desk();
             var screen = Open(hud);
             var sim = Object.FindAnyObjectByType<GameRoot>().Driver.Sim;
-            screen.Pose(5f, "Galaxy-fence");   // two jumps: the way starts at the Narrows
+            screen.Pose(5f, "Universe-fence");   // two jumps: the way starts at the Narrows
             var arc = hud.Slots.JumpCourse(sim, 1, "narrows");
             Assert.IsNotNull(arc);
             Assert.IsTrue(Key(screen, "Set course").interactable, "without a drive too: the ship may fly there");
@@ -93,9 +93,9 @@ namespace GD.Features.Map.View.Tests
             hud.Slots.FarJump = (sim, player) => "kilns";   // in another galaxy: no way leads there
             hud.Slots.FarPress = () => pressed++;
             var screen = Open(hud);
-            screen.Pose(5f, "Galaxy-narrows");
+            screen.Pose(5f, "Universe-narrows");
             Assert.IsNull(Key(screen, "Jump there"));
-            screen.Pose(5f, "Galaxy-kilns");
+            screen.Pose(5f, "Universe-kilns");
             Key(screen, "Jump there").onClick.Invoke();
             Assert.AreEqual(1, pressed);
             Assert.IsNull(hud.FrameRoot.GetComponentInChildren<MapScreen>(), "the jump panel shows the charge");
@@ -107,15 +107,15 @@ namespace GD.Features.Map.View.Tests
             var hud = Desk();
             OrdersOn(hud);
             var screen = Open(hud);
-            foreach (var tab in new[] { "Galaxy-breakers", "Galaxy-fence", "Galaxy-sol" })
+            foreach (var tab in new[] { "Universe-breakers", "Universe-fence", "Universe-sol" })
             {
                 screen.Pose(5f, tab);
                 var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of "));
                 foreach (var g in plate.GetComponentsInChildren<Graphic>(true))
                     Assert.IsTrue(!g.raycastTarget || g.GetComponentInParent<Button>(true), tab + ": " + g.name + " must let a tap through to the star beneath");
                 Assert.AreEqual(2, plate.GetComponentsInChildren<Button>(true).Count(b => b.GetComponent<Image>().raycastTarget), tab + ": both keys take a tap");
-                var hits = screen.GetComponentsInChildren<Image>(true).Where(i => i.name == "Hit" && i.raycastTarget).ToArray();
-                Assert.GreaterOrEqual(hits.Length, 9, tab + ": every star keeps its press");
+                var hits = screen.GetComponentsInChildren<Image>(true).Where(i => i.name.StartsWith("Hit ") && i.raycastTarget).ToArray();
+                Assert.GreaterOrEqual(hits.Length, 31, tab + ": every star keeps its press");
             }
         }
 
@@ -124,10 +124,10 @@ namespace GD.Features.Map.View.Tests
         {
             var screen = Open(Desk());
             screen.SeeAll = true;
-            screen.Pose(5f, "Galaxy-kilns");
+            screen.Pose(5f, "Universe-kilns");
             Assert.AreEqual("HEAT: ENGINES SLOW", Lines(screen)["Rule"]);
             screen.SeeAll = false;
-            screen.Pose(5f, "Galaxy-kilns");
+            screen.Pose(5f, "Universe-kilns");
             CollectionAssert.AreEqual(new[] { "Uncharted" }, Lines(screen).Keys, "no charts: no facts, only the note");
             Assert.IsNull(Key(screen, "Set course"), "no way leads to another galaxy");
         }
@@ -136,9 +136,9 @@ namespace GD.Features.Map.View.Tests
         public void ThePickedStarKeepsItsNameInsideItsHexagonWhileThePlateShows()
         {
             var screen = Open(Desk());
-            screen.Pose(5f, "Galaxy");
+            screen.Pose(5f, "Universe");
             foreach (var id in new[] { "narrows", "shallows", "sol" }) Assert.IsTrue(NameShown(screen, id), id);
-            screen.Pose(5f, "Galaxy-narrows");
+            screen.Pose(5f, "Universe-narrows");
             Assert.IsTrue(NameShown(screen, "narrows"), "the picked star's own name stays readable");
             var hex = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name == "Hex chase");
             var name = (RectTransform)screen.GetComponentsInChildren<UiText>(true).First(t => t.name == "Name narrows").transform;
@@ -157,11 +157,11 @@ namespace GD.Features.Map.View.Tests
             var hud = Desk();
             OrdersOn(hud);
             var screen = Open(hud);
-            screen.Pose(5f, "Galaxy-fence");
+            screen.Pose(5f, "Universe-fence");
             Assert.IsTrue(Lines(screen).ContainsKey("Order c1"));
             var text = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name == "Line Order c1").GetComponentInChildren<UiText>();
             Assert.AreEqual((Color)Palette.ChosenText, (Color)text.Color);
-            screen.Pose(5f, "Galaxy-sol");
+            screen.Pose(5f, "Universe-sol");
             var lines = Lines(screen);
             Assert.IsTrue(lines.ContainsKey("Order c0") && lines["Here"] == "YOU ARE HERE" && !lines.ContainsKey("Jumps"));
             Assert.IsNotNull(Key(screen, "Look closer"));
@@ -175,7 +175,7 @@ namespace GD.Features.Map.View.Tests
             OrdersOn(hud);
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
             var screen = Open(hud);
-            foreach (var tab in new[] { "Galaxy-breakers", "Galaxy-fence", "Galaxy-narrows" })
+            foreach (var tab in new[] { "Universe-breakers", "Universe-fence", "Universe-narrows" })
             {
                 screen.Pose(5f, tab);
                 foreach (var more in new[] { "More", "Less" })
@@ -199,7 +199,7 @@ namespace GD.Features.Map.View.Tests
             OrdersOn(hud);
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 844, 390, true);
             var screen = Open(hud);
-            foreach (var (tab, station) in new[] { ("Galaxy-fence", "STILE STATION"), ("Galaxy-narrows", "RIME STATION") })
+            foreach (var (tab, station) in new[] { ("Universe-fence", "STILE STATION"), ("Universe-narrows", "RIME STATION") })
             {
                 screen.Pose(5f, tab);
                 var front = Lines(screen);

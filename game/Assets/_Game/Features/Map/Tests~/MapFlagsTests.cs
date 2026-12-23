@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Map.Tests
 {
-    /// <summary>The Galaxy map's flags: the steps of orders grouped one flag to a system with a count, the tracked order leading its flag; and the way (jumps, fuel cells) to a flagged system.</summary>
+    /// <summary>The Map's flags: the steps of orders grouped one flag to a system with a count, the tracked order leading its flag; and the way (jumps, fuel cells) to a flagged system.</summary>
     public class MapFlagsTests
     {
         static readonly MapPlan Plan = new MapPlan(AppSimTests.RepoData());

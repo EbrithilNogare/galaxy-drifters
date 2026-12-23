@@ -62,7 +62,7 @@ A Full HD screen is 960 × 540 GUI units (the old art pixels; `Pixel.Scale`), sm
 | `Icon` | 24-unit line icons, 2-unit lines, round ends (`Icons`, drawn from SVG paths by `VectorArt`): Fit, Lab, Missions, Map, Settings, Trade, Garage, Achievements, Account, Graphics, Debug, Close, arrows, Cargo, Cell, Lock, Chevron, Lode, Antimatter, Hp, Shield, Energy, Power, Regen, Speed, Laser, Engine, Star, Jump (an arrow, turned toward where it leads), Stop, Dock (a station), Collect, Deliver, Hunt, Find (the kinds of order) |
 | `Brackets`, `Glow`, `Rule`, `Banner`, `Dim` | Corner brackets, a soft light, a thin line, a label in a pill, the dark behind a screen |
 | `Plate`, `Hex` | Hexagons pointed left and right (only proposal pictures use them now); `Frames.Hex`, `HexRing`, `HexGlow`: hexagons standing on a point (level, menu, map) |
-| `UiScroll`, `UiInput`, `UiPan` | A list that scrolls; a text field; a big canvas the player drags and zooms (the Universe map) |
+| `UiScroll`, `UiInput`, `UiPan` | A list that scrolls; a text field; a big canvas the player drags (the Universe map; it can zoom too) |
 
 ## Before drawing a new screen
 Think like an art director, so that the game does not look made by AI:

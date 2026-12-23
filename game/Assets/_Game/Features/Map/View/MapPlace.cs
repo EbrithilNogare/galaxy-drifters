@@ -7,9 +7,12 @@ using UnityEngine.UI;
 namespace GD.Features.Map.View
 {
     /// <summary>Where the plate of a system stands: beside its star, on the side and at the height that cover the fewest other stars, names and flags and nothing of the keys (<see cref="PlacePlate"/>), and on a low stage (a phone) in a column of its own
-    /// right of the galaxy; then it is drawn, tied to the star's hexagon by a thin line with a corner, and the names of the other stars it touches are taken away.</summary>
+    /// right of its galaxy; then it is drawn, tied to the star's hexagon by a thin line with a corner, and the names of the other stars it touches are taken away.</summary>
     public sealed partial class MapScreen
     {
+        /// <summary>The corner square at the bottom right that the web page's fullscreen key covers: nothing of ours goes there.</summary>
+        float Clear => big ? 72 : 44;
+
         void PlacePlate(int s, List<Piece> list)
         {
             var star = starWhere[s];
@@ -39,8 +42,9 @@ namespace GD.Features.Map.View
             }
             if (!bestRight) RightAlign(list, bw);
             var off = Mathf.Abs(star.y - hexY);
+            tie = Kit.Rect("Tie", clip, -1, -1, W, H);   // on the stage (the clip is one unit in), moving with the canvas under it
             Leader(star, off <= hexR / 2f ? half : 1.732f * (hexR - off), bestRight ? bestX : bestX + bw, bestY + head.H / 2f, bestRight);
-            var root = Kit.Rect("Plate of " + plan.Systems[s].Id, chrome, bestX, bestY, bw, bh);
+            var root = Kit.Rect("Plate of " + plan.Systems[s].Id, tie, bestX, bestY, bw, bh);
             foreach (var p in list) p.Draw(root, p);
             foreach (var (text, rect, system) in starNames)
             {
@@ -80,12 +84,10 @@ namespace GD.Features.Map.View
             }
         }
 
-        /// <summary>What the plate must not cover: the level keys, the title, the corner the web page's fullscreen key takes.</summary>
+        /// <summary>What the plate must not cover: the level keys, the corner the web page's fullscreen key takes, the picked star with its hexagon.</summary>
         List<Rect> ForbiddenRects()
         {
-            var k = big ? tapMin : 40;
-            var title = big ? 70f : 44f;   // the galaxy's name and its line at the top left
-            var list = new List<Rect> { new Rect(W - k - 18, 0, k + 18, 14 + 3 * (k + 8) + 4), new Rect(W - Clear, H - Clear, Clear, Clear), new Rect(0, 0, 14 + Mathf.Max(UiFont.Width(plan.Galaxies[st.GalaxyShown].Name, big ? 2.4f : 2f), UiFont.Width("Charted. Press a star.", ts)) + 14, title) };
+            var list = new List<Rect> { new Rect(W - Keys - 18, 0, Keys + 18, 14 + 2 * (Keys + 8) + 4), new Rect(W - Clear, H - Clear, Clear, Clear) };
             var star = starWhere[st.SystemPicked];
             list.Add(new Rect(star.x - hexR * .866f, hexY - hexR, hexR * 1.732f, 2f * hexR));   // the picked star, its name and the hexagon round them
             return list;
@@ -104,7 +106,7 @@ namespace GD.Features.Map.View
                 var wide = new Rect(r.x - 8, r.y - 8, r.width + 16, r.height + 16);
                 if (wide.Contains(star)) score += 5000;
                 for (var q = 0; q < starWhere.Length; q++)
-                    if (q != s && starWhere[q] != Vector2.zero && wide.Contains(starWhere[q])) score += 250;
+                    if (q != s && wide.Contains(starWhere[q])) score += 250;
                 foreach (var f in flagRects) if (r.Overlaps(f)) score += 8;
                 foreach (var (_, name, system) in starNames) if (system != s && r.Overlaps(name)) score += 1.5f;
             }
@@ -126,7 +128,7 @@ namespace GD.Features.Map.View
             void Bar(float x0, float y0, float x1, float y1)
             {
                 var horizontal = Mathf.Approximately(y0, y1);
-                var rect = horizontal ? Kit.Rect("Leader", chrome, Mathf.Min(x0, x1), y0 - line / 2f, Mathf.Abs(x1 - x0), line) : Kit.Rect("Leader", chrome, x0 - line / 2f, Mathf.Min(y0, y1), line, Mathf.Abs(y1 - y0));
+                var rect = horizontal ? Kit.Rect("Leader", tie, Mathf.Min(x0, x1), y0 - line / 2f, Mathf.Abs(x1 - x0), line) : Kit.Rect("Leader", tie, x0 - line / 2f, Mathf.Min(y0, y1), line, Mathf.Abs(y1 - y0));
                 var img = rect.gameObject.AddComponent<Image>();
                 img.color = colour; img.raycastTarget = false;
             }

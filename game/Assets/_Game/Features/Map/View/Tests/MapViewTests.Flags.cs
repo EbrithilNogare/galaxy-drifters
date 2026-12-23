@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View.Tests
 {
-    /// <summary>The orders on the Galaxy map (decisions: design 03 "Chart Table"): flags, counts, the card's way there and what Set course asks of the Map.</summary>
+    /// <summary>The orders on the Universe (decisions: design 03 "Chart Table"): flags, counts, the card's way there and what Set course asks of the Map.</summary>
     public partial class MapViewTests
     {
         /// <summary>Adds three orders by hand through Core's flag slot, as Missions does: a tracked collect in Sol (where the game's own first order stands too), a find in The Fence and a hunt in The Sieve.</summary>
@@ -38,7 +38,7 @@ namespace GD.Features.Map.View.Tests
             var hud = Game();
             OrdersOn(hud);
             var screen = Open(hud);
-            screen.Pose(5f, "Galaxy");
+            screen.Pose(5f, "Universe");
             Assert.IsNotNull(SpotIn(screen, "fence"));
             Assert.IsNotNull(SpotIn(screen, "sieve"));
             var sol = SpotIn(screen, "sol");
@@ -49,7 +49,7 @@ namespace GD.Features.Map.View.Tests
             CollectionAssert.Contains(names, "Flag fence");
             CollectionAssert.Contains(Words(screen).Select(w => w.ToUpperInvariant()).ToArray(), "X" + sol.Count);   // the GUI draws capitals
             screen.Pose(5f, "System");
-            Assert.IsFalse(screen.GetComponentsInChildren<Image>(true).Any(i => i.name.StartsWith("Flag ")), "flags are the Galaxy level's");
+            Assert.IsFalse(screen.GetComponentsInChildren<Image>(true).Any(i => i.name.StartsWith("Flag ")), "flags are the Universe's");
         }
 
         [Test]
@@ -59,7 +59,7 @@ namespace GD.Features.Map.View.Tests
             hud.DrawThrough(UnityEngine.Object.FindAnyObjectByType<UnityEngine.Camera>(), 1920, 1080, false);   // a stage tall enough for the whole plate
             OrdersOn(hud);
             var screen = Open(hud);
-            screen.Pose(5f, "Galaxy");
+            screen.Pose(5f, "Universe");
             PressFlag(screen, "fence");
             Assert.AreEqual("fence", new MapPlan(GameData.Load()).Systems[screen.SystemPicked].Id);
             var words = string.Join(" ", Words(screen));
@@ -72,11 +72,11 @@ namespace GD.Features.Map.View.Tests
             var hud = Game();
             OrdersOn(hud);
             var screen = Open(hud);
-            screen.Pose(5f, "Galaxy");
+            screen.Pose(5f, "Universe");
             hud.Open("Missions");
-            ScreenRemote.Open("Map", -1f, "Galaxy-fence");   // what Set course asks of the HUD
+            ScreenRemote.Open("Map", -1f, "Universe-fence");   // what Set course asks of the HUD
             screen = hud.FrameRoot.GetComponentInChildren<MapScreen>();
-            Assert.AreEqual(MapState.Galaxy, screen.Level);
+            Assert.AreEqual(MapState.Universe, screen.Level);
             Assert.AreEqual("fence", new MapPlan(GameData.Load()).Systems[screen.SystemPicked].Id);
             Assert.IsNotNull(SpotIn(screen, "fence"));
         }

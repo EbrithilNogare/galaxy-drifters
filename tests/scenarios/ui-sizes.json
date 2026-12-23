@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "ui-sizes",
-  "note": "Every screen of the GUI as a picture, for the GUI at every size (docs/testing.md): npm run play -- tests/scenarios/ui-sizes.json --sizes ui plays it at 3840x2160, 2560x1440, 1920x1080, a phone in landscape (844x390 at 3x) and in portrait (390x844 at 3x) and writes a contact sheet per size. The HUD, Settings with each section (Graphics, Achievements, Account, Debug), Fit, the Lab (the room, then the crafter selected), the Map's three levels, then the ship flies to Earth Station: Trade and Garage (garage-drawn: a tick later, once every class has its picture; they are drawn a few a frame). The Sim runner only checks the flight.",
+  "note": "Every screen of the GUI as a picture, for the GUI at every size (docs/testing.md): npm run play -- tests/scenarios/ui-sizes.json --sizes ui plays it at 3840x2160, 2560x1440, 1920x1080, a phone in landscape (844x390 at 3x) and in portrait (390x844 at 3x) and writes a contact sheet per size. The HUD, Settings with each section (Graphics, Achievements, Account, Debug), Fit, the Lab (the room, then the crafter selected), the Map's two levels, then the ship flies to Earth Station: Trade and Garage (garage-drawn: a tick later, once every class has its picture; they are drawn a few a frame). The Sim runner only checks the flight.",
   "start": {
     "seed": 1
   },
@@ -15,7 +15,6 @@
     {"at":2,"snapshot":"lab","screen":"Lab","screenAt":5,"screenTab":"Room"},
     {"at":2,"snapshot":"lab-selected","screen":"Lab","screenAt":5,"screenTab":"Pick-crafter"},
     {"at":2,"snapshot":"map-universe","screen":"Map","screenAt":5,"screenTab":"Universe"},
-    {"at":2,"snapshot":"map-galaxy","screen":"Map","screenAt":5,"screenTab":"Galaxy"},
     {"at":2,"snapshot":"map-system","screen":"Map","screenAt":5,"screenTab":"System"},
     {"at":3,"snapshot":"closed","screen":""},
     {"at":4,"command":{"type":"move.to","entity":1,"point":[89,6]}},

@@ -3,7 +3,7 @@ using GD.Core.Sim;
 
 namespace GD.Features.Map.Sim
 {
-    /// <summary>One flag of the Galaxy map: a star system (an index into <see cref="MapPlan.Systems"/>), the orders whose open step is there (<see cref="Orders"/>, the first the one the flag shows), how many they are, the kind its icon and colour say
+    /// <summary>One flag of the Map: a star system (an index into <see cref="MapPlan.Systems"/>), the orders whose open step is there (<see cref="Orders"/>, the first the one the flag shows), how many they are, the kind its icon and colour say
     /// (the tracked order's, else the first's) and whether one of them is tracked (the flag is lit).</summary>
     public sealed class FlagSpot
     {
@@ -15,7 +15,7 @@ namespace GD.Features.Map.Sim
         public int Count => Orders.Count;
     }
 
-    /// <summary>What the Galaxy map flags: the orders' steps (<see cref="OrderFlag"/>, from Core: the feature that gives orders lists them, the Map has never heard of it) grouped by system, one flag for all the orders of a system.</summary>
+    /// <summary>What the Map flags: the orders' steps (<see cref="OrderFlag"/>, from Core: the feature that gives orders lists them, the Map has never heard of it) grouped by system, one flag for all the orders of a system.</summary>
     public static class FlagBoard
     {
         /// <summary>The flags to draw, in the order of the systems of the plan; steps in a system the plan does not know are left out.</summary>

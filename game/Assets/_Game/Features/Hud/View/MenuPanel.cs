@@ -44,7 +44,7 @@ namespace GD.Features.Hud.View
         };
 
         /// <summary>The screens that have no key in the row (the Map: a press on the round map opens it; Skills: the Lab's research desk does), for the frame's title and icon.</summary>
-        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Galaxy map"), new MenuEntry("Skills", "Skills", "Your skills", icon: "Lab") };
+        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Map of the universe"), new MenuEntry("Skills", "Skills", "Your skills", icon: "Lab") };
 
         /// <summary>The entry of a screen by its id, a key of the row or not; false when none has it.</summary>
         public static bool Find(string id, out MenuEntry entry)

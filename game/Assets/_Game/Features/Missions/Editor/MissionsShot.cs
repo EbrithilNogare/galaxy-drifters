@@ -91,7 +91,7 @@ namespace GD.Features.Missions.Editor
             });
         }
 
-        /// <summary>Copper from the Narrows (out/unity/copper-*.png): its Active tab, the HUD line while the hold lacks the ore and the Galaxy map with the Narrows ringed.</summary>
+        /// <summary>Copper from the Narrows (out/unity/copper-*.png): its Active tab, the HUD line while the hold lacks the ore and the Universe map with the Narrows ringed.</summary>
         [SnapshotShot(42)]
         public static void Copper(GameRoot root, Camera cam)
         {
@@ -113,7 +113,7 @@ namespace GD.Features.Missions.Editor
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "copper-missions", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "copper-hud-phone", h => h.Close());
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "copper-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "Galaxy"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "copper-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "Universe"));
                 HudShot.Go(root, hud, false);
             });
         }
@@ -216,7 +216,7 @@ namespace GD.Features.Missions.Editor
             foreach (var b in hud.FrameRoot.GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name == name) { b.onClick.Invoke(); return; }
         }
 
-        /// <summary>Orders on the Map (out/unity/orders-map*.png): the Galaxy level with three flags (a find in The Fence, two contracts in Sol with the tracked one lit, and a hunt in The Sieve that only this picture adds by hand,
+        /// <summary>Orders on the Map (out/unity/orders-map*.png): the Universe with three flags (a find in The Fence, two contracts in Sol with the tracked one lit, and a hunt in The Sieve that only this picture adds by hand,
         /// since the game has one main order at a time), as Set course opens it on The Fence with the way in the card (desktop and phone), and with the Hunt chip on.</summary>
         [SnapshotShot(46)]
         public static void OrdersMap(GameRoot root, Camera cam)
@@ -237,16 +237,16 @@ namespace GD.Features.Missions.Editor
                 root.Driver.Step(2);
                 hud.Slots.Flags((s, p, into) => { if (fakeHunt) into.Add(new OrderFlag("sieve", FlagKinds.Hunt, "x", "The Sieve", false)); });
                 fakeHunt = true;
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map", h => ScreenRemote.Open("Map", 5f, "Galaxy-fence"));
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "orders-map-phone", h => ScreenRemote.Open("Map", 5f, "Galaxy-fence"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map-sol", h => ScreenRemote.Open("Map", 5f, "Galaxy-sol"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map", h => ScreenRemote.Open("Map", 5f, "Universe-fence"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "orders-map-phone", h => ScreenRemote.Open("Map", 5f, "Universe-fence"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map-sol", h => ScreenRemote.Open("Map", 5f, "Universe-sol"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map-hunt", h =>
                 {
-                    ScreenRemote.Open("Map", 5f, "Galaxy");
+                    ScreenRemote.Open("Map", 5f, "Universe");
                     Press(h, "Chip Hunt");
                 });
                 fakeHunt = false;
-                ScreenRemote.Open("Map", 5f, "Galaxy");   // the chip back on All, the screen shut
+                ScreenRemote.Open("Map", 5f, "Universe");   // the chip back on All, the screen shut
                 Press(hud, "Chip All");
                 ScreenRemote.Open("", 0f, null);
                 HudShot.Go(root, hud, false);

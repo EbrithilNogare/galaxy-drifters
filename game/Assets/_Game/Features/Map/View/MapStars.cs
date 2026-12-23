@@ -8,7 +8,7 @@ namespace GD.Features.Map.View
 {
     /// <summary>A galaxy's stars as the dot-matrix hologram (decisions 2026-12-15, round 4 picks r4stars-12 and -13, "09 Dot matrix"): the specks of its dust (<see cref="MapPlan.Dust"/>, a fixed seed per galaxy) fall into
     /// the cells of a staggered grid a few real screen pixels apart, and each cell with specks in it is one dot, bigger, whiter and brighter the more specks it holds. The grid and the dots are measured in real pixels and the dots
-    /// sit on whole pixels, so the picture is sharp at every screen size (it is made again for another size or zoom; nothing is baked and stretched). The dots breathe slowly, each at its own fixed phase. Numbers: data/maptuning.json.
+    /// sit on whole pixels, so the picture is sharp at every screen size (it is made again for another size; nothing is baked and stretched). The dots breathe slowly, each at its own fixed phase. Numbers: data/maptuning.json.
     /// The dots lie in <see cref="Buckets"/> meshes, every few-th dot in the same one, and a breath recolours one bucket at a time, so a step rebuilds a quarter of the vertices (the eye does not see which dots waited).</summary>
     sealed class MapStars
     {
@@ -19,7 +19,7 @@ namespace GD.Features.Map.View
         readonly List<MapDots>[] meshes = { new List<MapDots>(), new List<MapDots>(), new List<MapDots>(), new List<MapDots>() };
         readonly List<(Color32 colour, float phase, MapDots mesh, int index)> looks = new List<(Color32, float, MapDots, int)>();
         int turn;
-        // made once and reused: making the stars again after a zoom allocates nothing new for the grid
+        // made once and reused: making the stars again allocates nothing new for the grid
         static readonly Dictionary<(int x, int y), float> Cells = new Dictionary<(int x, int y), float>();
         static readonly List<(int x, int y)> Keys = new List<(int x, int y)>();
         readonly float twinkle, period;
@@ -30,8 +30,8 @@ namespace GD.Features.Map.View
         MapStars(RectTransform rect, MapTuning t) { Rect = rect; twinkle = t.Twinkle; period = t.TwinkleSeconds; }
 
         /// <summary>The stars over a <paramref name="w"/> by <paramref name="h"/> rect of <paramref name="parent"/> (its top-left corner at the parent's): <paramref name="at"/> turns a speck's place (galaxy units) into GUI units
-        /// of that rect, <paramref name="px"/> is how many real pixels one GUI unit is there, <paramref name="lift"/> brightens the dots (the picked galaxy).</summary>
-        public static MapStars Make(Transform parent, float w, float h, Speck[] specks, Func<float, float, Vector2> at, float px, MapTuning t, string seed, float lift = 1f)
+        /// of that rect, <paramref name="px"/> is how many real pixels one GUI unit is there.</summary>
+        public static MapStars Make(Transform parent, float w, float h, Speck[] specks, Func<float, float, Vector2> at, float px, MapTuning t, string seed)
         {
             var stars = new MapStars(Kit.Rect("Stars", parent, 0, 0, w, h), t);
             px = Mathf.Max(.25f, px);
@@ -56,7 +56,7 @@ namespace GD.Features.Map.View
                 var k = Mathf.Clamp01(cells[key] / t.DotFull);
                 var size = Mathf.Round(1f + (t.DotMax - 1f) * k);   // whole pixels
                 var p = new Vector2((key.x + (key.y & 1) * .5f) * pitch, key.y * pitch);
-                var colour = (Color32)new Color(.37f + .6f * k * k, .88f + .1f * k, 1f, Mathf.Clamp01((.35f + .65f * k) * lift));
+                var colour = (Color32)new Color(.37f + .6f * k * k, .88f + .1f * k, 1f, .35f + .65f * k);
                 var h2 = (hash ^ (uint)(key.x * 73856093) ^ (uint)(key.y * 19349663)) * 16777619u;
                 stars.Add(Snap(p, size, px), size / px, colour, (h2 >> 8 & 0xFFFF) / 65536f);
             }

@@ -14,8 +14,8 @@ using UnityEngine.UI;
 namespace GD.Features.Map.View.Tests
 {
     /// <summary>The Map screen on the real game (decisions 2026-12-15): it opens on the system you are in as one flat circle, a tap on it sends the move command to that point of the system (the rim when outside), the course shows,
-    /// three icon keys with names change the level by a zoom a second tap ends, the galaxy and universe stars are a dot matrix, a press on a star opens its card, its card sets a course, a galaxy with
-    /// no charts shows no names, and on a phone every key is a finger high.</summary>
+    /// two icon keys with names change the level by a zoom a second tap ends, the universe holds every system on a canvas that only drags and whose stars are a dot matrix, a press on a star opens its plate, a galaxy with
+    /// no charts shows no names, no line runs between galaxies and on a phone every key is a finger high.</summary>
     public partial class MapViewTests
     {
         [OneTimeSetUp]
@@ -56,32 +56,32 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void TheScreenOpensOnTheSystemAndTheIconKeysZoomBetweenTheLevels()
+        public void TheScreenOpensOnTheSystemAndTwoIconKeysZoomBetweenTheLevels()
         {
             var screen = Open(Game());
             Assert.IsNotNull(screen, "the Map key opens the star map, not the HUD's 'not built yet'");
             Assert.AreEqual(MapState.System, screen.Level, "decisions 2026-12-15: the map opens on the system");
-            foreach (var level in new[] { "System", "Galaxy", "Universe" })
+            Assert.IsNull(Key(screen, "Galaxy"), "two levels, two keys");
+            foreach (var level in new[] { "System", "Universe" })
             {
-                var key = screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button " + level);
-                Assert.IsNotNull(key, level + " key");
+                var key = screen.GetComponentsInChildren<Button>(true).First(b => b.name == "Button " + level);
                 Assert.IsTrue(key.GetComponentsInChildren<Image>(true).Any(i => i.name == "Icon " + level), level + ": an icon, no words");
                 Assert.IsTrue(screen.ShowKeyName(level));
                 CollectionAssert.Contains(Words(screen), level.ToUpperInvariant(), "its name, as a hover or a long press shows it");
             }
-            screen.Show(MapState.Galaxy);
-            Assert.AreEqual(MapState.Galaxy, screen.Level);
+            screen.Show(MapState.Universe);
+            Assert.AreEqual(MapState.Universe, screen.Level);
             Assert.IsTrue(screen.Zooming, "it zooms, it does not jump");
             screen.Tick(.3f);
             Assert.IsTrue(screen.Zooming);
             screen.Tick(.3f);
             Assert.IsFalse(screen.Zooming, "data/maptuning.json zoomSeconds 0.5");
-            Assert.AreEqual(0, screen.GalaxyShown, "out of Sol: the Milky Way");
-            screen.Show(MapState.Universe);
+            foreach (var id in new[] { "sol", "shallows", "greyfield", "breakers", "lastlight", "sieve", "drain", "fence", "narrows" }) Assert.IsTrue(OnStage(screen, id), id + ": out of Sol the whole Milky Way is in sight");
+            screen.Show(MapState.System);
             var skip = screen.GetComponentsInChildren<Image>(true).First(i => i.name == "Skip");
             ExecuteEvents.Execute(skip.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
             Assert.IsFalse(screen.Zooming, "a second tap ends the zoom");
-            Assert.AreEqual(MapState.Universe, screen.Level);
+            Assert.AreEqual(MapState.System, screen.Level);
         }
 
         [Test]
@@ -195,16 +195,16 @@ namespace GD.Features.Map.View.Tests
             var hud = Game();
             var screen = Open(hud);
             Assert.AreEqual(MapState.System, screen.Level);
-            screen.Show(MapState.Galaxy);
+            screen.Show(MapState.Universe);
             screen.Tick(.2f);
             Assert.IsTrue(screen.Zooming, "half way");
             hud.Close();
             var again = Open(hud);
-            Assert.AreEqual(MapState.Galaxy, again.Level, "it opens where the zoom was going");
+            Assert.AreEqual(MapState.Universe, again.Level, "it opens where the zoom was going");
             Assert.IsFalse(again.Zooming);
             var layers = again.GetComponentsInChildren<RectTransform>(true);
             Assert.IsFalse(layers.Any(t => t.name == "Leaving" || t.name == "Skip"), "nothing of the zoom is left");
-            var level = layers.Single(t => t.name == "Galaxy");
+            var level = layers.Single(t => t.name == "Universe");
             Assert.AreEqual(Vector3.one, level.localScale);
             Assert.AreEqual(Vector2.zero, level.anchoredPosition);
             Assert.AreEqual(1f, level.GetComponent<CanvasGroup>().alpha);
@@ -214,68 +214,12 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void TheGalaxyAndUniverseStarsAreADotMatrixNotABakedPicture()
-        {
-            var screen = Open(Game());
-            screen.Pose(5f, "Galaxy");
-            Assert.Greater(screen.StarDots, 500, "the Milky Way's dots");
-            Assert.IsFalse(screen.GetComponentsInChildren<RawImage>(true).Any(), "no baked dust picture");
-            screen.Pose(5f, "Universe");
-            Assert.Greater(screen.StarDots, 800, "four galaxies' dots");
-        }
-
-        [Test]
-        public void PoseShowsALevelAndThePlateOfASystemOrTheCardOfAGalaxy()
-        {
-            var screen = Open(Game());
-            screen.Pose(5f, "Galaxy-narrows");
-            Assert.AreEqual((MapState.Galaxy, true), (screen.Level, screen.SystemPicked >= 0));
-            screen.Pose(5f, "Universe-ember");
-            Assert.AreEqual((MapState.Universe, 1), (screen.Level, screen.GalaxyPicked));
-            screen.Pose(5f, "Galaxy");
-            Assert.AreEqual(-1, screen.SystemPicked, "a level on its own has no card open");
-        }
-
-        [Test]
-        public void ASystemOfAGalaxyWithNoChartsShowsNoName()
-        {
-            var screen = Open(Game());
-            screen.Pose(5f, "Galaxy-ember");
-            var words = string.Join(" ", Words(screen)).ToUpperInvariant();
-            Assert.That(words, Does.Contain("NO CHARTS"));
-            Assert.That(words, Does.Not.Contain("THE KILNS"), "the names of a galaxy nobody charted are not on the map");
-        }
-
-        [Test]
-        public void TheGalaxiesKeepTheirPlacesOnTheUniverseCanvasAtEverySizeAndTheCanvasDrags()
-        {
-            var hud = Game();
-            Vector2[] Places(int w, int h, bool big)
-            {
-                hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), w, h, big);
-                var screen = Open(hud);
-                screen.Pose(5f, "Universe");
-                var pan = screen.GetComponentInChildren<GD.UI.UiPan>();
-                Assert.IsNotNull(pan, "the Universe level lies on a canvas that drags");
-                return pan.Canvas.GetComponentsInChildren<RectTransform>(true).Where(t => t.name == "Hit").Select(t => t.anchoredPosition).ToArray();
-            }
-            var desk = Places(1920, 1080, false);
-            var wide = Places(3840, 2160, false);
-            Assert.AreEqual(4, desk.Length, "a press on each galaxy");
-            CollectionAssert.AreEqual(desk, wide, "nothing is laid out again for another screen");
-            var view = Open(hud).GetComponentInChildren<GD.UI.UiPan>();
-            var before = view.Offset;
-            view.Show(before + new Vector2(-40, -30), 1f);
-            Assert.AreEqual(before + new Vector2(-40, -30), view.Offset, "the canvas moves under the window");
-        }
-
-        [Test]
         public void OnAPhoneEveryKeyOfTheScreenIsAtLeastThePhoneTapHeightHigh()
         {
             var hud = Game();
             var min = hud.Slots.TapMin;
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
-            foreach (var tab in new[] { "System", "Universe", "Galaxy-narrows", "Galaxy-sol", "Galaxy-breakers", "Universe-ember" })
+            foreach (var tab in new[] { "System", "Universe", "Universe-narrows", "Universe-sol", "Universe-breakers", "Universe-ember" })
             {
                 var screen = Open(hud);
                 screen.Pose(5f, tab);
