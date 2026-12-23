@@ -149,7 +149,7 @@ namespace GD.Features.Trade.View
         {
             if (slot < 0 || slot >= Slots || stocked[slot] == id && (id == null || items[slot])) return;
             stocked[slot] = id;
-            if (items[slot]) Kill(items[slot]);
+            if (items[slot]) Scrap.Kill(items[slot]);
             items[slot] = null;
             dirty = 2;
             Lit(slot, id != null && anchors[slot]);
@@ -227,14 +227,13 @@ namespace GD.Features.Trade.View
 
         public void Dispose()
         {
-            for (var i = 0; i < Slots; i++) { if (items[i]) Kill(items[i]); if (plates[i]) Kill(plates[i]); }
-            if (rack) Kill(rack);
-            if (heap) Kill(heap);
+            for (var i = 0; i < Slots; i++) { if (items[i]) Scrap.Kill(items[i]); if (plates[i]) Scrap.Kill(plates[i]); }
+            if (rack) Scrap.Kill(rack);
+            if (heap) Scrap.Kill(heap);
             lamps.Dispose();
             DisposeStage();
             picture.Dispose();
         }
 
-        static void Kill(UnityEngine.Object o) { if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
     }
 }

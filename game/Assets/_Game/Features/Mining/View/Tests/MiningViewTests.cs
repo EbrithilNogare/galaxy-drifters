@@ -54,7 +54,7 @@ namespace GD.Features.Mining.View.Tests
             foreach (var r in rock.Root.GetComponentsInChildren<Renderer>())
                 foreach (var m in r.sharedMaterials)
                 {
-                    if (!m || !m.name.StartsWith("vein")) continue;
+                    if (!m || !m.name.StartsWith("vein", System.StringComparison.Ordinal)) continue;
                     var e = m.GetColor("emissiveFactor");
                     Assert.Greater(e.b, e.r * 2f, $"{m.name} glows blue like cobalt, not white");
                     seen++;
@@ -171,13 +171,13 @@ namespace GD.Features.Mining.View.Tests
             sim.World.Pickups.Get(8).Taken = sim.Tick;
             var rock = root.Bodies.Of(8);
             view.Draw();
-            Assert.LessOrEqual(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("piece_ore") && t.gameObject.activeInHierarchy), 2, "hardly anything has left the veins at the first instant (a piece and its model node)");
+            Assert.LessOrEqual(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("piece_ore", System.StringComparison.Ordinal) && t.gameObject.activeInHierarchy), 2, "hardly anything has left the veins at the first instant (a piece and its model node)");
             root.Driver.Step(12);   // about a third of the break-up: a few pieces are on their way
             view.Draw();
-            Assert.Greater(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("piece_ore") && t.gameObject.activeInHierarchy), 0);
+            Assert.Greater(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("piece_ore", System.StringComparison.Ordinal) && t.gameObject.activeInHierarchy), 0);
             root.Driver.Step(20);
             view.Draw();
-            Assert.Greater(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("stone_") && t.gameObject.activeInHierarchy), 0, "the empty rock is stones now");
+            Assert.Greater(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("stone_", System.StringComparison.Ordinal) && t.gameObject.activeInHierarchy), 0, "the empty rock is stones now");
         }
     }
 }

@@ -49,6 +49,6 @@ namespace GD.Features.Rim.View
             pulse.alpha = mode == Mode.Storm ? 0.65f + 0.35f * Mathf.Sin(clock * 7f) : 1f;
         }
 
-        public void Destroy() { if (root) Gone.Kill(root.gameObject); }
+        public void Destroy() { if (root) Scrap.Kill(root.gameObject); }
     }
 }

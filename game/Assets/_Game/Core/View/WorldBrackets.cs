@@ -58,6 +58,6 @@ namespace GD.Core.View
 
         public void Hide() { if (go.activeSelf) go.SetActive(false); }
 
-        public void Destroy() { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
+        public void Destroy() { Scrap.Kill(go); }
     }
 }

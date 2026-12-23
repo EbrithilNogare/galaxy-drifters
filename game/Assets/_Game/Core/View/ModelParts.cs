@@ -23,7 +23,7 @@ namespace GD.Core.View
             foreach (var node in body.GetComponentsInChildren<Transform>(true))
             {
                 var hash = node.name.IndexOf('#');
-                if (!node.name.StartsWith("part:") || hash < 0) continue;
+                if (!node.name.StartsWith("part:", System.StringComparison.Ordinal) || hash < 0) continue;
                 if (!byName.TryGetValue(node.name[..hash], out var part))
                 {
                     Debug.LogWarning($"{body.name}: no {node.name[..hash]} in parts.glb");
@@ -45,7 +45,7 @@ namespace GD.Core.View
             foreach (var layer in layers)
             {
                 layer.SetParent(null, false);
-                if (Application.isPlaying) Object.Destroy(layer.gameObject); else Object.DestroyImmediate(layer.gameObject);
+                Scrap.Kill(layer.gameObject);
             }
         }
 
@@ -70,14 +70,14 @@ namespace GD.Core.View
         }
 
         /// <summary>An anchor of a kind: "engine_" + its number (engine_0_nano), so other nodes that merely start alike never count.</summary>
-        public static bool IsAnchor(string name, string kind) => name.Length > kind.Length && name.StartsWith(kind) && char.IsDigit(name[kind.Length]);
+        public static bool IsAnchor(string name, string kind) => name.Length > kind.Length && name.StartsWith(kind, System.StringComparison.Ordinal) && char.IsDigit(name[kind.Length]);
 
         static Dictionary<string, GameObject> Library(GameObject library)
         {
             var byName = new Dictionary<string, GameObject>();
             if (library)
                 foreach (var t in library.GetComponentsInChildren<Transform>(true))
-                    if (t.name.StartsWith("part:") && !t.name.Contains("#")) byName[t.name] = t.gameObject;
+                    if (t.name.StartsWith("part:", System.StringComparison.Ordinal) && !t.name.Contains("#")) byName[t.name] = t.gameObject;
             return byName;
         }
 
@@ -88,7 +88,7 @@ namespace GD.Core.View
             copy.transform.localScale = Vector3.one;
         }
 
-        static bool IsDetail(string name) => name.EndsWith("_detail");
+        static bool IsDetail(string name) => name.EndsWith("_detail", System.StringComparison.Ordinal);
         static bool IsDeck(string name) => name.Contains("_floor_");
 
         /// <summary>True when the model has decks (a ship): only then does <see cref="Side.Inside"/> differ from the outside.</summary>
@@ -161,7 +161,7 @@ namespace GD.Core.View
         {
             if (layer.TryGetComponent<Renderer>(out var own)) own.enabled = on;
             foreach (var node in layer.GetComponentsInChildren<Transform>(true))
-                if (node != layer && node.name.StartsWith("part:"))
+                if (node != layer && node.name.StartsWith("part:", System.StringComparison.Ordinal))
                     foreach (var r in node.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
         }
 

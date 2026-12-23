@@ -205,14 +205,14 @@ namespace GD.Features.Missions.View
 
         void Clear()
         {
-            foreach (var o in made) Kill(o);
+            foreach (var o in made) Scrap.Kill(o);
             made.Clear(); marks.Clear(); ribbons.Clear();
             sceneRoot = null;
         }
 
         void ClearBase()
         {
-            foreach (var o in baseMade) Kill(o);
+            foreach (var o in baseMade) Scrap.Kill(o);
             baseMade.Clear();
         }
     }

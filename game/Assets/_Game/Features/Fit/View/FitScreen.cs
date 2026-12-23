@@ -217,7 +217,6 @@ namespace GD.Features.Fit.View
         /// <summary>Shows a layer of the ship: a floor (0 up), or the hull (the number of floors).</summary>
         public void ShowLayer(int index) { layer = index; held = null; note = null; ui++; Build(); }
 
-        static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
 
         /// <summary>Takes a module in hand, as a tap on its picture does (the pictures and tests use it): the places it fits get the orange edge.</summary>
         public void Select(string module, int mark) => Pick(module, mark);

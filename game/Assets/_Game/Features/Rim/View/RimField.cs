@@ -33,11 +33,19 @@ namespace GD.Features.Rim.View
             for (int i = pool.Length - 1; i >= 0; i--)
             {
                 var t = Object.Instantiate(models[i % models.Length], parent, false).transform;
-                width[i] = Gone.Width(t.gameObject);
+                width[i] = Width(t.gameObject);
                 t.gameObject.SetActive(false);
                 pool[i] = t;
                 free.Push(i);
             }
+        }
+
+        /// <summary>How many cells across a model is as it stands (the longer side on the plane; 1 for a model with nothing to draw): the stones differ, so a size in cells is divided by this.</summary>
+        internal static float Width(GameObject model)
+        {
+            var e = ModelParts.BoundsOf(model).extents;
+            var w = 2f * Mathf.Max(e.x, e.z);
+            return w > 1e-3f ? w : 1f;
         }
 
         static uint Hash(long cell, uint salt)
@@ -114,7 +122,7 @@ namespace GD.Features.Rim.View
 
         public void Destroy()
         {
-            foreach (var t in pool) if (t) Gone.Kill(t.gameObject);
+            foreach (var t in pool) if (t) Scrap.Kill(t.gameObject);
             held.Clear();
         }
     }

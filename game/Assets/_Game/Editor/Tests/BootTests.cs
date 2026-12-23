@@ -28,7 +28,7 @@ namespace GD.EditorTools.Tests
             var body = Object.Instantiate(root.Ship);
             try
             {
-                var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:") && t.name.Contains("#"));
+                var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:", System.StringComparison.Ordinal) && t.name.Contains("#"));
                 Assert.Greater(nodes, 0, "the ship places no parts");
                 Assert.AreEqual(nodes, ModelParts.Fill(body, root.Parts), "some parts are missing in parts.glb");
             }

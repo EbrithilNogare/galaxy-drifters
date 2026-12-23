@@ -288,7 +288,7 @@ namespace GD.Features.Jump.View
             for (var i = rect.childCount - 1; i >= 0; i--)
             {
                 var child = rect.GetChild(i).gameObject;
-                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+                Scrap.Kill(child);
             }
         }
     }

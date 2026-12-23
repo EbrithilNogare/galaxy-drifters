@@ -23,7 +23,7 @@ namespace GD.Features.Combat.View
             foreach (var f in model.GetComponentsInChildren<MeshFilter>(false))
             {
                 var r = f.GetComponent<MeshRenderer>();
-                if (!f.sharedMesh || !r || !r.enabled || (r.sharedMaterial && r.sharedMaterial.shader && r.sharedMaterial.shader.name.StartsWith("GD/") && r.sharedMaterial.shader.name != WorldLook.ModelShader)) continue;
+                if (!f.sharedMesh || !r || !r.enabled || (r.sharedMaterial && r.sharedMaterial.shader && r.sharedMaterial.shader.name.StartsWith("GD/", System.StringComparison.Ordinal) && r.sharedMaterial.shader.name != WorldLook.ModelShader)) continue;
                 parts.Add(f.transform);
                 boxes.Add(f.sharedMesh.bounds);
             }

@@ -1,3 +1,4 @@
+using GD.Core.View;
 using GD.Features.Map.Sim;
 using GD.UI;
 using UnityEngine;
@@ -84,9 +85,9 @@ namespace GD.Features.Map.View
         void EndZoom()
         {
             if (leaving == null) return;
-            Kill(leaving.gameObject);
+            Scrap.Kill(leaving.gameObject);
             leaving = null;
-            if (skip) Kill(skip.gameObject);
+            if (skip) Scrap.Kill(skip.gameObject);
             skip = null;
             zoomT = 1f;
             layer.localScale = Vector3.one;

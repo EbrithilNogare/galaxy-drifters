@@ -72,7 +72,7 @@ namespace GD.Features.CloudSave.View
 
         void Build()
         {
-            for (var i = root.childCount - 1; i >= 0; i--) Kill(root.GetChild(i).gameObject);
+            for (var i = root.childCount - 1; i >= 0; i--) Scrap.OffAndKill(root.GetChild(i).gameObject);
             message.Clear(); actions.Clear(); inputs.Clear(); facts.Clear(); time = null; nicknameInput = null; messageChars = 0; note = null;
             z = big ? 2 : 1;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
@@ -177,7 +177,7 @@ namespace GD.Features.CloudSave.View
         void ShowMessage()
         {
             shownMessage = account.MessageVersion;
-            foreach (var line in message) if (line) Kill(line.gameObject);
+            foreach (var line in message) if (line) Scrap.OffAndKill(line.gameObject);
             message.Clear();
             if (messageChars == 0) return;   // this page has no place for it
             var said = account.Message;
@@ -191,12 +191,6 @@ namespace GD.Features.CloudSave.View
 
         /// <summary>How high the message's place is: its lines 11 × size apart, the last 7 × size high.</summary>
         int MessageHeight => (MessageLines - 1) * 11 * z + 7 * z;
-
-        static void Kill(GameObject go)
-        {
-            go.SetActive(false);   // Destroy waits for the end of the frame: it must not count in the panel's height
-            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
-        }
 
         void ShowBusy()
         {

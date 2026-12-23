@@ -68,7 +68,7 @@ namespace GD.Features.Trade.View.Tests
         static Transform Node(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
 
         /// <summary>The model a pedestal holds, anywhere under the hall, or null.</summary>
-        static Transform ItemOn(Transform root, int slot) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("Item " + slot + " "));
+        static Transform ItemOn(Transform root, int slot) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("Item " + slot + " ", System.StringComparison.Ordinal));
 
         static List<string> Words(Transform t) => t.GetComponentsInChildren<UiText>(true).Select(x => x.Text).ToList();
 
@@ -128,7 +128,7 @@ namespace GD.Features.Trade.View.Tests
                 Assert.AreEqual(item.gameObject.layer, plate.gameObject.layer, "drawn by the hall's camera");
                 var name = ModuleKind.Find(GameData.Load(), id).Name.ToUpperInvariant();
                 StringAssert.Contains(name + " M1", string.Join(" ", Words(plate)), "its name and mark, on a phone's card perhaps on two lines");
-                Assert.IsTrue(Words(plate).Any(w => w.EndsWith(" LD")), $"pedestal {slot}: its price");
+                Assert.IsTrue(Words(plate).Any(w => w.EndsWith(" LD", System.StringComparison.Ordinal)), $"pedestal {slot}: its price");
             }
         }
 
@@ -182,10 +182,10 @@ namespace GD.Features.Trade.View.Tests
             var plate = Node(Hall(), "Plate " + slot);
             Assert.IsNotNull(ItemOn(Hall(), slot), "it is shown: a goal");
             CollectionAssert.Contains(Words(plate), "LEVEL " + need);
-            Assert.IsFalse(Words(plate).Any(w => w.EndsWith(" LD")), "no price while it is out of reach");
+            Assert.IsFalse(Words(plate).Any(w => w.EndsWith(" LD", System.StringComparison.Ordinal)), "no price while it is out of reach");
             Assert.AreEqual((Color32)Palette.Dim, plate.GetComponentsInChildren<UiText>(true).First(x => x.Text == "LEVEL " + need).Color);
             var one = Enumerable.Range(0, 8).First(s => screen.MarkAt(s) == 1);
-            Assert.IsTrue(Words(Node(Hall(), "Plate " + one)).Any(w => w.EndsWith(" LD")), "an M1 item has its price");
+            Assert.IsTrue(Words(Node(Hall(), "Plate " + one)).Any(w => w.EndsWith(" LD", System.StringComparison.Ordinal)), "an M1 item has its price");
             screen.Pick(slot);
             Assert.AreEqual(slot, screen.Picked, "pressing it opens the pop-up");
             CollectionAssert.Contains(Words(screen.transform), "NEEDS LEVEL " + need);
@@ -259,12 +259,12 @@ namespace GD.Features.Trade.View.Tests
             PurseOf(root).Lode = 1000;
             screen.Pose(-1f, "Buy-Pick-" + slot);
             Assert.AreEqual("repair", screen.ModuleAt(slot), "still on its pedestal");
-            var title = Node(Hall(), "Plate " + slot).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("REPAIR"));
+            var title = Node(Hall(), "Plate " + slot).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("REPAIR", System.StringComparison.Ordinal));
             Assert.AreEqual((Color32)Palette.ChosenText, title.Color, "the picked plate stays lit");
             CollectionAssert.Contains(Words(screen.transform), "NO USE ON YOUR SHIP NOW");
             Assert.IsTrue(screen.PopupBuy.Interactable, "it can still be bought");
             var other = Enumerable.Range(0, 8).First(s => s != slot && screen.ModuleAt(s) == "pickup");
-            var otherTitle = Node(Hall(), "Plate " + other).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("PICKUP"));
+            var otherTitle = Node(Hall(), "Plate " + other).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("PICKUP", System.StringComparison.Ordinal));
             Assert.AreEqual((Color32)Palette.Dim, otherTitle.Color, "a plate of no use is dim");
             spare.Useful.Add("repair", 1, 1);
             screen.Pose(-1f, "Buy-Pick-" + slot);

@@ -1,3 +1,4 @@
+using GD.Core.View;
 using GD.UI;
 using Unity.Profiling;
 using UnityEngine;
@@ -29,7 +30,7 @@ namespace GD.DebugMenu
         /// <summary>Switches the overlay on or off; returns whether it is on now.</summary>
         public static bool Toggle()
         {
-            if (shown) { if (Application.isPlaying) Destroy(shown.gameObject); else DestroyImmediate(shown.gameObject); shown = null; return false; }
+            if (shown) { Scrap.Kill(shown.gameObject); shown = null; return false; }
             var go = new GameObject("Perf overlay");
             if (Application.isPlaying) DontDestroyOnLoad(go);   // it stays on in the model viewer too
             shown = go.AddComponent<PerfOverlay>();
@@ -61,7 +62,7 @@ namespace GD.DebugMenu
         void OnDisable()
         {
             drawCalls.Dispose(); batches.Dispose(); triangles.Dispose(); objects.Dispose(); gcFrame.Dispose(); usedMemory.Dispose(); gcMemory.Dispose();
-            if (root) { if (Application.isPlaying) Destroy(root.gameObject); else DestroyImmediate(root.gameObject); }
+            if (root) Scrap.Kill(root.gameObject);
         }
 
         void Update()

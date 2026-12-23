@@ -106,7 +106,7 @@ namespace GD.Features.Levels.View
             for (var i = parent.childCount - 1; i >= 0; i--)
             {
                 var child = parent.GetChild(i).gameObject;
-                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+                Scrap.Kill(child);
             }
         }
 

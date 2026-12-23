@@ -24,7 +24,7 @@ namespace GD.Features.Map.Sim
                 var name = w.Text;
                 var space = name.IndexOf(' ');
                 if (first == null) first = space > 0 ? name.Substring(0, space + 1) : "";
-                else if (first.Length > 0 && name.StartsWith(first)) name = name.Substring(first.Length);   // "Wakeful" once
+                else if (first.Length > 0 && name.StartsWith(first, System.StringComparison.Ordinal)) name = name.Substring(first.Length);   // "Wakeful" once
                 text += (shown > 0 ? ", " : "") + n + " " + name + (n == 1 ? "" : "s");
                 shown++;
                 counted -= n;

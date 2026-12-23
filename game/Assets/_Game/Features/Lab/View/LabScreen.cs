@@ -153,7 +153,7 @@ namespace GD.Features.Lab.View
         void Build()
         {
             live.Clear();
-            for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Kill(root.GetChild(i).gameObject);
+            for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Scrap.Kill(root.GetChild(i).gameObject);
             var room = Room;
             z = big ? 2 : 1;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
@@ -195,7 +195,6 @@ namespace GD.Features.Lab.View
         static (LabPicture picture, LabStage stage) last;
         static LabScreen lastOwner;
 
-        static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
 
         Color32 GasColor(string id) => colours.TryGetValue(id, out var c) ? c : Palette.White;
 

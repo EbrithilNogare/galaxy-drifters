@@ -22,7 +22,7 @@ namespace GD.Features.Map.View.Tests
         }
 
         /// <summary>The lines of the card, by name, with their words.</summary>
-        static System.Collections.Generic.Dictionary<string, string> Lines(MapScreen screen) => screen.GetComponentsInChildren<RectTransform>(true).Where(r => r.name.StartsWith("Line "))
+        static System.Collections.Generic.Dictionary<string, string> Lines(MapScreen screen) => screen.GetComponentsInChildren<RectTransform>(true).Where(r => r.name.StartsWith("Line ", System.StringComparison.Ordinal))
             .GroupBy(r => r.name.Substring(5)).ToDictionary(g => g.Key, g => string.Join(" | ", g.SelectMany(r => r.GetComponentsInChildren<UiText>(true)).Select(t => t.Text)));
 
         static Button Key(MapScreen screen, string label) => screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button " + label);
@@ -110,11 +110,11 @@ namespace GD.Features.Map.View.Tests
             foreach (var tab in new[] { "Universe-breakers", "Universe-fence", "Universe-sol" })
             {
                 screen.Pose(5f, tab);
-                var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of "));
+                var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of ", System.StringComparison.Ordinal));
                 foreach (var g in plate.GetComponentsInChildren<Graphic>(true))
                     Assert.IsTrue(!g.raycastTarget || g.GetComponentInParent<Button>(true), tab + ": " + g.name + " must let a tap through to the star beneath");
                 Assert.AreEqual(2, plate.GetComponentsInChildren<Button>(true).Count(b => b.GetComponent<Image>().raycastTarget), tab + ": both keys take a tap");
-                var hits = screen.GetComponentsInChildren<Image>(true).Where(i => i.name.StartsWith("Hit ") && i.raycastTarget).ToArray();
+                var hits = screen.GetComponentsInChildren<Image>(true).Where(i => i.name.StartsWith("Hit ", System.StringComparison.Ordinal) && i.raycastTarget).ToArray();
                 Assert.GreaterOrEqual(hits.Length, 31, tab + ": every star keeps its press");
             }
         }
@@ -180,11 +180,11 @@ namespace GD.Features.Map.View.Tests
                 screen.Pose(5f, tab);
                 foreach (var more in new[] { "More", "Less" })
                 {
-                    var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of "));
+                    var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of ", System.StringComparison.Ordinal));
                     var stage = ((RectTransform)screen.transform).rect;
                     Assert.LessOrEqual(-plate.anchoredPosition.y + plate.rect.height, stage.height, tab + " fits its stage");
                     Assert.LessOrEqual(plate.anchoredPosition.x + plate.rect.width, stage.width, tab);
-                    foreach (var line in plate.GetComponentsInChildren<RectTransform>(true).Where(r => r.name.StartsWith("Line ")))
+                    foreach (var line in plate.GetComponentsInChildren<RectTransform>(true).Where(r => r.name.StartsWith("Line ", System.StringComparison.Ordinal)))
                         foreach (var t in line.GetComponentsInChildren<UiText>(true)) Assert.GreaterOrEqual(t.Size, 2f, tab + ": " + line.name);
                     foreach (var b in plate.GetComponentsInChildren<Button>(true)) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, hud.Slots.TapMin, tab + ": " + b.name);
                     Key(screen, more).onClick.Invoke();

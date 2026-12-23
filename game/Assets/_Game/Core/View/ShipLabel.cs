@@ -260,6 +260,6 @@ namespace GD.Core.View
 
         public void Show(bool on) { if (go.activeSelf != on) go.SetActive(on); }
 
-        public void Destroy() { live.Remove(this); if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go); }
+        public void Destroy() { live.Remove(this); Scrap.Kill(go); }
     }
 }

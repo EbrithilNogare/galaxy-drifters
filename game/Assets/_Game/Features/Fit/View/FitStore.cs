@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GD.Core.View;
 using GD.Core.Sim;
 using GD.Features.Fit.Sim;
 using GD.UI;
@@ -206,7 +207,7 @@ namespace GD.Features.Fit.View
 
         void KillGhost()
         {
-            if (ghost) Kill(ghost.gameObject);
+            if (ghost) Scrap.Kill(ghost.gameObject);
             ghost = null;
         }
 

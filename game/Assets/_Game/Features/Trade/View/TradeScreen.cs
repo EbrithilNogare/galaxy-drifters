@@ -108,7 +108,7 @@ namespace GD.Features.Trade.View
 
         void Build()
         {
-            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Kill(child.gameObject); }
+            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Scrap.Kill(child.gameObject); }
             shown = Key();
             var sim = view.Driver.Sim;
             var purses = sim?.World.Find<Purse>();
@@ -197,6 +197,5 @@ namespace GD.Features.Trade.View
         static TradeHall lastHall;
         static TradeScreen lastOwner;
 
-        static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
     }
 }

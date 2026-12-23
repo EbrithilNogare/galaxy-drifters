@@ -87,7 +87,7 @@ namespace GD.Features.Levels.View
             for (var i = root.Art.childCount - 1; i >= 0; i--)
             {
                 var child = root.Art.GetChild(i).gameObject;
-                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+                Scrap.Kill(child);
             }
             if (!Showing) return;
             var rank = Rank(level);

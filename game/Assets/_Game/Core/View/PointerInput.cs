@@ -18,8 +18,6 @@ namespace GD.Core.View
         const float MinMove = 0.05f;
         /// <summary>A second press within this long (seconds) and this close (pixels) of the first is a double tap.</summary>
         const float DoubleTapTime = 0.33f, DoubleTapDistance = 40f;
-        /// <summary>A click this far (cells) outside a thing still hits it: fingers are not exact.</summary>
-        const float ClickSlack = 1.5f;
 
         TickDriver driver;
         GameCamera view;
@@ -87,8 +85,7 @@ namespace GD.Core.View
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Pickups.Has(id) || !world.Bodies.Has(id) || world.Pickups.Get(id).Taken != 0) continue;
-                var d = (world.Bodies.Get(id).Pos - plane).Length - world.Pickups.Get(id).Radius;
-                if (d <= ClickSlack && d < bestDistance) { best = id; bestDistance = d; }
+                if (ClickPick.Nearer(plane, world.Bodies.Get(id).Pos, world.Pickups.Get(id).Radius, bestDistance, out var d)) { best = id; bestDistance = d; }
             }
             if (best == 0) return false;
             driver.Sim.Send(new Command(Pickups.Take, best));

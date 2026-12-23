@@ -118,7 +118,7 @@ namespace GD.App.View
             var model = shipModels ? shipModels.Find(cls) : null;
             if (!model) { if (shipModels) Debug.LogError($"GameRoot: no model for ship class \"{cls}\" in Resources/{ShipModels}: run ProjectSetup"); model = ship; }
             var old = Bodies.Of(player);
-            if (old) Remove(old.gameObject);
+            if (old) Scrap.Kill(old.gameObject);
             var body = Instantiate(model);
             body.name = model.name;
             ModelParts.Fill(body, parts);
@@ -142,7 +142,6 @@ namespace GD.App.View
             ShipPaint.Apply(model.gameObject, paint);
         }
 
-        static void Remove(GameObject go) { if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go); }
 
         /// <summary>The save on the device as a SaveData, or null (none, or unreadable: then the text is kept as a backup and a warning says so, without any of its content).</summary>
         static SaveData ReadDeviceSave(SaveRules rules)

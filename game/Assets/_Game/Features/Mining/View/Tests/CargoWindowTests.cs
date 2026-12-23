@@ -60,7 +60,7 @@ namespace GD.Features.Mining.View.Tests
             Assert.IsTrue(window.Open);
             Items.Add("copper", 5);
             window.Refresh();
-            Assert.IsTrue(window.Rows.Any(r => r.StartsWith("Copper 5")), string.Join(", ", window.Rows));
+            Assert.IsTrue(window.Rows.Any(r => r.StartsWith("Copper 5", System.StringComparison.Ordinal)), string.Join(", ", window.Rows));
             window.Choose("copper");
             Assert.AreEqual("copper", window.Chosen);
             key.onClick.Invoke();

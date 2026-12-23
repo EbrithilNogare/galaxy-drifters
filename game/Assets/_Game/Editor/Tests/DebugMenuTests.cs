@@ -32,7 +32,7 @@ namespace GD.EditorTools.Tests
             {
                 Assert.NotNull(e.model, $"{e.path} has no model");
                 Assert.AreEqual($"{DebugMenuSetup.ModelsRoot}/{e.path}", AssetDatabase.GetAssetPath(e.model), "the model is not the file named by path");
-                Assert.IsTrue(e.path.StartsWith(e.group + "/"), $"{e.path} is not in the group {e.group}");
+                Assert.IsTrue(e.path.StartsWith(e.group + "/", System.StringComparison.Ordinal), $"{e.path} is not in the group {e.group}");
                 Assert.IsNotEmpty(e.name);
                 Assert.IsFalse(e.name.Contains("_"), $"{e.name} is a file name, not a readable name");
             }
@@ -48,7 +48,7 @@ namespace GD.EditorTools.Tests
                 var body = Object.Instantiate(e.model);
                 try
                 {
-                    var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:") && t.name.Contains("#"));
+                    var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:", System.StringComparison.Ordinal) && t.name.Contains("#"));
                     Assert.AreEqual(nodes, ModelParts.Fill(body, e.Library(parts)), $"{e.path}: a part is missing in {(e.parts ? AssetDatabase.GetAssetPath(e.parts) : "parts.glb")}");
                     Assert.Greater(ModelParts.BoundsOf(body).size.magnitude, 0f, $"{e.path} draws nothing");
                 }
@@ -56,7 +56,7 @@ namespace GD.EditorTools.Tests
             }
             var lab = Catalog.entries.First(x => x.path == "Lab/lab.glb");
             Assert.AreEqual($"{DebugMenuSetup.ModelsRoot}/Lab/lab_parts.glb", AssetDatabase.GetAssetPath(lab.parts), "the Lab room's stacks and liquids come from its own library");
-            Assert.IsFalse(Catalog.entries.Any(x => x.path.EndsWith(DebugMenuSetup.PartsSuffix)), "a library is not a model to look at");
+            Assert.IsFalse(Catalog.entries.Any(x => x.path.EndsWith(DebugMenuSetup.PartsSuffix, System.StringComparison.Ordinal)), "a library is not a model to look at");
         }
 
         static int Drawn(Transform t) => t.GetComponentsInChildren<Renderer>(true).Count(r => r.enabled);

@@ -33,8 +33,7 @@ namespace GD.Features.Combat.View
                 if (!world.Npcs.Has(id) || !world.Bodies.Has(id)) continue;
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
-                var d = (world.Bodies.Get(id).Pos - plane).Length - Size(id, model);
-                if (d <= ClickSlack && d < bestDistance) { best = id; bestDistance = d; }
+                if (ClickPick.Nearer(plane, world.Bodies.Get(id).Pos, Size(id, model), bestDistance, out var d)) { best = id; bestDistance = d; }
             }
             return best;
         }
@@ -50,7 +49,7 @@ namespace GD.Features.Combat.View
 
         (Transform model, float radius, float reach) Known(int id, Transform model)
         {
-            if (!sizes.TryGetValue(id, out var known) || known.model != model) sizes[id] = known = (model, RadiusOf(model), ShipLabels.RadiusOf(model));
+            if (!sizes.TryGetValue(id, out var known) || known.model != model) sizes[id] = known = (model, ClickPick.RadiusOf(model), ShipLabels.RadiusOf(model));
             return known;
         }
     }

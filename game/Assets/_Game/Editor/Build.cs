@@ -100,7 +100,7 @@ namespace GD.EditorTools
         {
             var args = Environment.GetCommandLineArgs();
             var i = Array.IndexOf(args, name);
-            return i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : null;
+            return i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("-", StringComparison.Ordinal) ? args[i + 1] : null;
         }
 
         static bool Has(string name) => Environment.GetCommandLineArgs().Contains(name);

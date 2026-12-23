@@ -254,7 +254,7 @@ namespace GD.DevTools.Scenarios.Tests
         {
             var svg = MapSvg.Draw(Run(Drift).Snapshots[1].State, "drift & <test>");
             Assert.That(svg, Does.StartWith("<svg").And.Contain("#1 (0, 0)").And.Contain("#2 (4, 2)").And.Contain("drift &amp; &lt;test&gt;").And.Contain("tick 30"));
-            Assert.That(svg.Split('\n').Count(l => l.StartsWith("<circle")), Is.EqualTo(2));
+            Assert.That(svg.Split('\n').Count(l => l.StartsWith("<circle", System.StringComparison.Ordinal)), Is.EqualTo(2));
             Assert.That(svg, Does.Contain("stroke-dasharray"), "the moving body has a velocity arrow");
         }
 

@@ -49,7 +49,7 @@ namespace GD.Features.Map.View.Tests
             CollectionAssert.Contains(names, "Flag fence");
             CollectionAssert.Contains(Words(screen).Select(w => w.ToUpperInvariant()).ToArray(), "X" + sol.Count);   // the GUI draws capitals
             screen.Pose(5f, "System");
-            Assert.IsFalse(screen.GetComponentsInChildren<Image>(true).Any(i => i.name.StartsWith("Flag ")), "flags are the Universe's");
+            Assert.IsFalse(screen.GetComponentsInChildren<Image>(true).Any(i => i.name.StartsWith("Flag ", System.StringComparison.Ordinal)), "flags are the Universe's");
         }
 
         [Test]

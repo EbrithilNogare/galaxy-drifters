@@ -113,7 +113,7 @@ namespace GD.Features.Missions.View
             if (orders != null) ordersAt = orders.Content.anchoredPosition.y;
             orders = null;
             SaveCard();
-            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
+            for (var i = root.childCount - 1; i >= 0; i--) Scrap.Kill(root.GetChild(i).gameObject);
             shown = Key();
             if (!Orders(out var o)) return;
             ship = Loadout.Read(view.Data, Sim.World, view.Player);

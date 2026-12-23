@@ -14,9 +14,6 @@ namespace GD.Features.Flight.View
         /// <summary>Half a turn: <see cref="SimSpace.ModelYaw"/>; this feature's tests prove the stern ends up south.</summary>
         public const float ModelYaw = SimSpace.ModelYaw;
 
-        /// <summary>How fast the fire grows and shrinks, in thrust per second (from nothing to flat out in a quarter of a second).</summary>
-        const float FireRate = 4f;
-
         ViewContext view;
         float approach = 1f;
         ShipSpeeds speeds;
@@ -48,7 +45,7 @@ namespace GD.Features.Flight.View
         /// <summary>The fire for a ship <paramref name="distance"/> from where it flies: the speed its engines want, with the top speed times <paramref name="factor"/> (<see cref="Steering.SpeedFactor"/>),
         /// over the top speed of a normal place, 0 to 1: where a system slows the ship, its fire is smaller too.</summary>
         public static float Fire(float top, float factor, float distance, float approach) =>
-            top > 0f ? Mathf.Clamp01(Steering.WantedSpeed(top * factor, distance, approach) / top) : 0f;
+            Exhaust.ThrustFor(Steering.WantedSpeed(top * factor, distance, approach), top);
 
         /// <summary>How hard the engines work, 0 to 1 (<see cref="Fire"/>),
         /// and 0 when the ship has nowhere to go. The fire of <see cref="Exhaust"/> follows it.</summary>
@@ -80,7 +77,7 @@ namespace GD.Features.Flight.View
                 if (!model) continue;
                 ref var f = ref flying.Get(id);
                 model.rotation = SimSpace.Facing(f.PrevHeading, f.Heading, view.Driver.Alpha);
-                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Thrust = Mathf.MoveTowards(fire.Thrust, Wanted(sim.World, id, f), FireRate * Time.deltaTime);
+                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Toward(Wanted(sim.World, id, f), Exhaust.PlayerRate);
             }
             var player = view.Bodies.Of(view.Player);
             if (!player) return;

@@ -143,7 +143,7 @@ namespace GD.EditorTools
             foreach (var (key, value) in d.Props)
             {
                 if (!m.HasProperty(key)) throw new System.InvalidOperationException($"MaterialSetup: {d.Id}: {d.Shader} has no property {key}");
-                if (value.StartsWith("#")) m.SetColor(key, Hex(value));
+                if (value.StartsWith("#", System.StringComparison.Ordinal)) m.SetColor(key, Hex(value));
                 else if (value.Contains(' ')) { var v = value.Split(' '); m.SetColor(key, new Color(F(v[0]), F(v[1]), F(v[2]), 1f)); }
                 else m.SetFloat(key, F(value));
             }

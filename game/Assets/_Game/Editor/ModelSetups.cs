@@ -40,7 +40,7 @@ namespace GD.EditorTools
             foreach (var guid in AssetDatabase.FindAssets($"glob:\"{id}.glb\"", new[] { ModelsFolder }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (System.IO.Path.GetFileNameWithoutExtension(path) == id && path.EndsWith(".glb")) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == id && path.EndsWith(".glb", System.StringComparison.Ordinal)) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
             }
             return null;
         }

@@ -1,3 +1,4 @@
+using GD.Core.View;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,7 +22,7 @@ namespace GD.Features.Hud.View
             for (var i = parent.childCount - 1; i >= 0; i--)
             {
                 var child = parent.GetChild(i).gameObject;
-                if (Application.isPlaying) Object.Destroy(child); else Object.DestroyImmediate(child);
+                Scrap.Kill(child);
             }
         }
     }

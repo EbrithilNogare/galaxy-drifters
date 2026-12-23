@@ -67,6 +67,6 @@ namespace GD.Features.SystemRules.View
             rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
-        void OnDestroy() { if (fog) { if (Application.isPlaying) Destroy(fog); else DestroyImmediate(fog); } }
+        void OnDestroy() => Scrap.Kill(fog);
     }
 }

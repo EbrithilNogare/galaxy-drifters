@@ -31,9 +31,9 @@ namespace GD.Features.Trade.View.Tests
             var max = sim.World.Find<Cells>().Get(1).Max;
             var screen = Open(hud, "Cells");
             var hall = Hall();
-            int Cradles(bool all) => Node(hall, "Cell rack").Cast<Transform>().Count(t => t.name.StartsWith("part:lab_cell") && (all || t.gameObject.activeSelf));
+            int Cradles(bool all) => Node(hall, "Cell rack").Cast<Transform>().Count(t => t.name.StartsWith("part:lab_cell", System.StringComparison.Ordinal) && (all || t.gameObject.activeSelf));
             int Standing() => Cradles(false);
-            int Parts() => hall.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Module part "));
+            int Parts() => hall.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Module part ", System.StringComparison.Ordinal));
             Assert.AreEqual((2, 5), (Standing(), Parts()));
             Assert.AreEqual(max, Cradles(true), "a cradle for every cell it takes");
             for (var slot = 0; slot < 8; slot++) Assert.IsNull(ItemOn(hall, slot), "the shop is cleared away");

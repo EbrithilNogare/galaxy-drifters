@@ -19,7 +19,7 @@ namespace GD.DevTools.Scenarios.Runner
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--out" && i + 1 < args.Length) outDir = args[++i];
-                else if (file == null && !args[i].StartsWith("--")) file = args[i];
+                else if (file == null && !args[i].StartsWith("--", StringComparison.Ordinal)) file = args[i];
                 else return Usage();
             }
             if (file == null) return Usage();
@@ -52,7 +52,7 @@ namespace GD.DevTools.Scenarios.Runner
             foreach (var old in Directory.GetFiles(outDir))
             {
                 var n = Path.GetFileName(old);
-                if (n.StartsWith("state-") || n.StartsWith("map-") || n == "events.ndjson" || n == "result.json") File.Delete(old);
+                if (n.StartsWith("state-", StringComparison.Ordinal) || n.StartsWith("map-", StringComparison.Ordinal) || n == "events.ndjson" || n == "result.json") File.Delete(old);
             }
             foreach (var s in result.Snapshots)
             {

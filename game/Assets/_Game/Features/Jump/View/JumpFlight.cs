@@ -114,7 +114,7 @@ namespace GD.Features.Jump.View
             view.Camera.LookAt(view.Bodies.Of(view.Player) ? view.Bodies.Of(view.Player).position : view.Camera.Focus);
             if (froze) view.Driver.Thaw();
             froze = false;
-            if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
+            Scrap.Kill(gameObject);
         }
 
         /// <summary>Stops it now (a picture is taken, a test is done).</summary>

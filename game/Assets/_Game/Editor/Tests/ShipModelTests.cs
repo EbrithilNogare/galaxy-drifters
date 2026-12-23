@@ -117,7 +117,7 @@ namespace GD.EditorTools.Tests
                     ModelParts.Fill(body, parts);
                     var nodes = body.GetComponentsInChildren<Transform>(true);
                     var anchors = nodes.Where(t => ModelParts.IsAnchor(t.name, "lab_")).ToArray();
-                    var copies = nodes.Where(t => t.name.StartsWith("part:lab#")).ToArray();
+                    var copies = nodes.Where(t => t.name.StartsWith("part:lab#", System.StringComparison.Ordinal)).ToArray();
                     Assert.AreEqual(anchors.Length, copies.Length, $"{path}: one placed lab per lab anchor");
                     foreach (var a in anchors)
                     {

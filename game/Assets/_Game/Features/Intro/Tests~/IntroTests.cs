@@ -36,7 +36,7 @@ namespace GD.Features.Intro.Tests
             foreach (var shot in Film())
                 foreach (var thing in shot.Things)
                 {
-                    if (!thing.Model.StartsWith(IntroFeature.PropPrefix)) Assert.That(models, Does.Contain(thing.Model), shot.Id);
+                    if (!thing.Model.StartsWith(IntroFeature.PropPrefix, System.StringComparison.Ordinal)) Assert.That(models, Does.Contain(thing.Model), shot.Id);
                     if (thing.Gun != null) Assert.That(models, Does.Contain(thing.Gun), shot.Id);
                 }
         }

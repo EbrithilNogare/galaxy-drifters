@@ -76,7 +76,7 @@ namespace GD.Features.Lab.View.Tests
             var copy = GameObject.Find("Lab picture ship");
             Assert.IsNotNull(copy, "the room is its own model");
             Assert.IsNotNull(copy.transform.Find("lab_crafter"), "the standalone room, not a ship");
-            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture"));
+            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture", System.StringComparison.Ordinal));
             Assert.IsFalse(cam.orthographic);
             Assert.AreEqual(40f, cam.fieldOfView, .01f);
             Assert.AreEqual(45f, Vector3.Angle(cam.transform.forward, Vector3.down), .5f, "45 degrees from straight down");
@@ -161,7 +161,7 @@ namespace GD.Features.Lab.View.Tests
             var hud = Game(out _);
             hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, width, height, false);   // the picture's shape comes from the screen's: never the test machine's window
             var screen = Open(hud);
-            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture"));
+            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture", System.StringComparison.Ordinal));
             var (at, turn) = (cam.transform.position, cam.transform.rotation);
             screen.Pick("helium");
             Assert.AreEqual("helium", screen.Chosen);
@@ -183,7 +183,7 @@ namespace GD.Features.Lab.View.Tests
             root.Driver.Step(2);
             var screen = Open(hud);
             screen.Pick("crafter");
-            screen.GetComponentsInChildren<Button>().First(b => b.name.EndsWith("Craft")).onClick.Invoke();
+            screen.GetComponentsInChildren<Button>().First(b => b.name.EndsWith("Craft", System.StringComparison.Ordinal)).onClick.Invoke();
             root.Driver.Step(2);
             Assert.AreEqual(1, Room(root).QueueCount);
             screen.Refresh(); screen.Tick(0f, true);

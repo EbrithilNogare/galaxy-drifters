@@ -111,7 +111,7 @@ namespace GD.Features.Fit.View
             cell = 0;
             if (!sheet) return;
             sheet.Release();
-            if (Application.isPlaying) Object.Destroy(sheet); else Object.DestroyImmediate(sheet);
+            Scrap.Kill(sheet);
             sheet = null;
         }
 

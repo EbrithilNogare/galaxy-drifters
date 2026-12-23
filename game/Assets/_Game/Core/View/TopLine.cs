@@ -95,7 +95,7 @@ namespace GD.Core.View
             for (var i = Holder.childCount - 1; i >= 0; i--)
             {
                 var child = Holder.GetChild(i).gameObject;
-                if (Application.isPlaying) Object.Destroy(child); else Object.DestroyImmediate(child);
+                Scrap.Kill(child);
             }
             var pill = Kit.Banner(Holder, text, root.Width / 2f, Top, colour, size);
             SetLayer(pill.transform, Holder.gameObject.layer);

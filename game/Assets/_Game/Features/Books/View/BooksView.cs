@@ -133,7 +133,7 @@ namespace GD.Features.Books.View
         void OnDestroy()
         {
             if (view?.Driver) view.Driver.Ticked -= Tell;
-            foreach (var m in cold.Values) if (Application.isPlaying) Destroy(m); else DestroyImmediate(m);
+            foreach (var m in cold.Values) Scrap.Kill(m);
         }
     }
 }

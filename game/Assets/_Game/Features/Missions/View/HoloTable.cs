@@ -169,6 +169,5 @@ namespace GD.Features.Missions.View
             picture.Dispose();
         }
 
-        static void Kill(UnityEngine.Object o) { if (!o) return; if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
     }
 }

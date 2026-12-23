@@ -33,7 +33,7 @@ namespace GD.Features.Combat.View
         void Arm(Ship ship, IReadOnlyList<string> guns, bool hullGuns = false)
         {
             if (Same(ship.Mounted, guns)) return;
-            foreach (var g in ship.Guns) if (g) Kill(g.gameObject);
+            foreach (var g in ship.Guns) if (g) Scrap.Kill(g.gameObject);
             Guns -= ship.Guns.Length;
             var anchors = LaserAnchors(ship.Model);
             var made = new List<Transform>();
@@ -98,6 +98,5 @@ namespace GD.Features.Combat.View
             return found;
         }
 
-        static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
     }
 }

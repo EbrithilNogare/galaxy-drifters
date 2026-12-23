@@ -39,7 +39,7 @@ namespace GD.Features.Fit.View
             int gap = Mathf.RoundToInt(8 * zt), top = statsH + gap;
             shipRect = new Rect(keysW + gap, top, w - keysW - storeW - 2 * gap, h - top - Mathf.RoundToInt(14 * zt));
             EnsurePicture(cls);
-            for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Kill(root.GetChild(i).gameObject);
+            for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Scrap.Kill(root.GetChild(i).gameObject);
             statsRoot = Kit.Rect("Stats", root, 0, 0, w, statsH);
             shipRoot = Kit.Rect("Ship", root, 0, 0, w, h);
             storeRoot = Kit.Rect("Store", root, w - storeW, top, storeW, h - top);
@@ -57,7 +57,7 @@ namespace GD.Features.Fit.View
         {
             if (pictureFrame && cls == pictureClass) return;
             FreePicture();
-            if (pictureFrame) Kill(pictureFrame.gameObject);
+            if (pictureFrame) Scrap.Kill(pictureFrame.gameObject);
             for (var i = Made.Count - 1; i >= 0; i--)
                 if (!Made[i].owner) { Made[i].marks?.Dispose(); Made[i].picture.Dispose(); Made.RemoveAt(i); }
             pictureClass = cls;
@@ -93,7 +93,7 @@ namespace GD.Features.Fit.View
         /// <summary>The floor keys, the tiles and modules on the ship, and the line under it: the part that changes with the layer and the module in hand.</summary>
         void BuildShip()
         {
-            for (var i = shipRoot.childCount - 1; i >= 0; i--) Kill(shipRoot.GetChild(i).gameObject);
+            for (var i = shipRoot.childCount - 1; i >= 0; i--) Scrap.Kill(shipRoot.GetChild(i).gameObject);
             if (!Read(out var fitted, out var cls, out var fitting, out var stock)) return;
             var ship = rules.Ship(cls);
             var shape = ship.Shape;

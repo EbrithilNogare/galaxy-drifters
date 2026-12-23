@@ -148,7 +148,7 @@ namespace GD.Features.Missions.Tests
             Assert.That((Orders(sim, p).Active[0].Aboard, Orders(sim, p).Message), Is.EqualTo((true, (string)null)));
             Take(sim, p, "narrows", 1);
             Do(sim, p, MissionsFeature.GiveOf("c1"));
-            Assert.That((Orders(sim, p).Active[1].Aboard, Orders(sim, p).Message.StartsWith("No room")), Is.EqualTo((false, true)), "the room of the goods already aboard is not counted twice");
+            Assert.That((Orders(sim, p).Active[1].Aboard, Orders(sim, p).Message.StartsWith("No room", System.StringComparison.Ordinal)), Is.EqualTo((false, true)), "the room of the goods already aboard is not counted twice");
             Orders(sim, p).Active.RemoveAt(1);
             Assert.That(Hold(sim, p).Total, Is.Zero, "the goods are no ore: nothing in the hold, nothing to sell");
             Do(sim, p, MissionsFeature.GiveOf("c0"));
@@ -245,7 +245,7 @@ namespace GD.Features.Missions.Tests
             o.Active.Add(new Job { Resource = "iron", N = 300 });
             var flags = new List<OrderFlag>();
             OrderFlags.Of(Data, "sol", o, _ => 0, flags);
-            var c = flags.Where(f => f.Order.StartsWith("c")).ToList();
+            var c = flags.Where(f => f.Order.StartsWith("c", System.StringComparison.Ordinal)).ToList();
             Assert.That(c.Select(f => (f.System, f.Kind)), Is.EqualTo(new[] { ("sol", FlagKinds.Deliver), ("greyfield", FlagKinds.Deliver), ("sol", FlagKinds.Collect) }));
         }
 

@@ -132,8 +132,8 @@ namespace GD.Core.View
         public RenderTexture Keep()
         {
             if (Owners[Layer - FirstLayer] == this) Owners[Layer - FirstLayer] = null;
-            if (Camera) { PictureStudio.Remove(Camera); Camera.targetTexture = null; Destroy(Camera.gameObject); }   // unhooked first: a camera destroyed with its texture took the picture with it (black)
-            if (Copy) Destroy(Copy);
+            if (Camera) { PictureStudio.Remove(Camera); Camera.targetTexture = null; Scrap.Kill(Camera.gameObject); }   // unhooked first: a camera destroyed with its texture took the picture with it (black)
+            if (Copy) Scrap.Kill(Copy);
             return Texture;
         }
 
@@ -147,7 +147,7 @@ namespace GD.Core.View
             Copy.transform.SetParent(null, false);
             Copy.transform.SetPositionAndRotation(new Vector3(StageX + StageStep * (layer - FirstLayer), 0f, StageZ), SimSpace.Facing(Mathf.PI / 2f));   // a place per layer: lights ignore layers, so a picture's lamps (Lamps) must never reach another picture, even one going away this frame
             SetLayer(Copy.transform, layer);
-            foreach (var b in Copy.GetComponentsInChildren<MonoBehaviour>(true)) { b.enabled = false; Destroy(b); }   // a picture, not a ship: nothing of the live one (the exhaust, a feature's script) works on the copy
+            foreach (var b in Copy.GetComponentsInChildren<MonoBehaviour>(true)) { b.enabled = false; Scrap.Kill(b); }   // a picture, not a ship: nothing of the live one (the exhaust, a feature's script) works on the copy
             foreach (Transform part in Copy.transform)   // the outside as the live ship draws it: hull, detail, and what features mounted on it (guns, thrusters, fire)
                 if (ModelParts.DeckOf(part.name) < 0)
                     foreach (var r in part.GetComponentsInChildren<Renderer>(true)) outside.Add((r, r.enabled));
@@ -208,11 +208,10 @@ namespace GD.Core.View
         public void Dispose()
         {
             if (Owners[Layer - FirstLayer] == this) Owners[Layer - FirstLayer] = null;
-            if (Camera) { PictureStudio.Remove(Camera); Destroy(Camera.gameObject); }
-            if (Copy) Destroy(Copy);
-            if (Texture) { Texture.Release(); Destroy(Texture); }
+            if (Camera) { PictureStudio.Remove(Camera); Scrap.Kill(Camera.gameObject); }
+            if (Copy) Scrap.Kill(Copy);
+            if (Texture) { Texture.Release(); Scrap.Kill(Texture); }
         }
 
-        static void Destroy(UnityEngine.Object o) { if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
     }
 }

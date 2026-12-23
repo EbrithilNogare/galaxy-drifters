@@ -64,9 +64,9 @@ namespace GD.Features.Sol.View
         /// <summary>The Sim now lays out another system than the one this view was made for (a scenario of the dev build starts in one: <c>start.system</c>): the background, the name and the chart of the Map follow it.</summary>
         void Change(StarSystem next)
         {
-            foreach (var b in backdrop) if (b.Root) { if (Application.isPlaying) Destroy(b.Root.gameObject); else DestroyImmediate(b.Root.gameObject); }
+            foreach (var b in backdrop) if (b.Root) Scrap.Kill(b.Root.gameObject);
             backdrop.Clear();
-            foreach (var l in landmarks) if (l) { if (Application.isPlaying) Destroy(l.gameObject); else DestroyImmediate(l.gameObject); }
+            foreach (var l in landmarks) if (l) Scrap.Kill(l.gameObject);
             landmarks.Clear();
             system = next;
             Lay();
@@ -197,7 +197,7 @@ namespace GD.Features.Sol.View
                 if (!model) continue;
                 ref var p = ref pilots.Get(id);
                 model.rotation = SimSpace.Facing(p.PrevHeading, p.Heading, view.Driver.Alpha);
-                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Thrust = Mathf.MoveTowards(fire.Thrust, Thrust(sim, id, p.Class), 3f * Time.deltaTime);
+                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Toward(Thrust(sim, id, p.Class), Exhaust.NpcRate);
             }
             tags.Draw(sim);
         }
@@ -227,8 +227,7 @@ namespace GD.Features.Sol.View
         float Thrust(Simulation sim, int id, string cls)
         {
             if (!sim.World.Bodies.Has(id)) return 0f;
-            var top = speeds.Cells(cls);
-            return top > 0f ? Mathf.Clamp01(sim.World.Bodies.Get(id).Vel.Length / top) : 0f;
+            return Exhaust.ThrustFor(sim.World.Bodies.Get(id).Vel.Length, speeds.Cells(cls));
         }
     }
 }

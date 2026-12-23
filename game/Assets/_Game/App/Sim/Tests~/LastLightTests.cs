@@ -45,7 +45,7 @@ namespace GD.App.Sim.Tests
             Assert.That((s.Name, s.Star, s.Zone, s.Stationless, s.Stations.Length), Is.EqualTo(("Last Light", "red dwarf", "badlands", true, 0)));
             Assert.That(s.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("red-dwarf"));
             Assert.That(s.Backdrop.Single(b => b.Body == "Lull").Model, Is.EqualTo("planet_moon"), "the cold dead moon");
-            Assert.That(s.Backdrop.Count(b => b.Id.StartsWith("wreck-")), Is.GreaterThanOrEqualTo(8), "the drift of wreckage");
+            Assert.That(s.Backdrop.Count(b => b.Id.StartsWith("wreck-", System.StringComparison.Ordinal)), Is.GreaterThanOrEqualTo(8), "the drift of wreckage");
             Assert.That(s.Backdrop.Where(b => b.Model != null).Select(b => b.Model).Distinct().OrderBy(m => m), Is.EqualTo(new[] { "planet_moon", "planet_rocky" }), "existing models only");
             Assert.That(s.CrossSeconds, Is.InRange(400f, 500f), "loop times stay near Sol's");
             Assert.That(s.Zone, Is.EqualTo(data.Get(GD.Features.Map.Sim.StarNode.Topic()).Single(n => n.Id == Id).Zone), "the star map says the same zone");

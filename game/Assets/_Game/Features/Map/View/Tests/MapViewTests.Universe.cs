@@ -107,7 +107,7 @@ namespace GD.Features.Map.View.Tests
                 screen.Pose(5f, "Universe");
                 var pan = screen.GetComponentInChildren<GD.UI.UiPan>();
                 Assert.IsNotNull(pan, "the universe lies on a canvas that drags");
-                return pan.Canvas.GetComponentsInChildren<RectTransform>(true).Where(t => t.name.StartsWith("Hit ") && !t.name.StartsWith("Hit flag")).Select(t => t.anchoredPosition).ToArray();
+                return pan.Canvas.GetComponentsInChildren<RectTransform>(true).Where(t => t.name.StartsWith("Hit ", System.StringComparison.Ordinal) && !t.name.StartsWith("Hit flag", System.StringComparison.Ordinal)).Select(t => t.anchoredPosition).ToArray();
             }
             var desk = Places(1920, 1080, false);
             var wide = Places(3840, 2160, false);

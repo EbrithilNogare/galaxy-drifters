@@ -40,7 +40,7 @@ namespace GD.Features.Garage.View
         /// picture's layer; the one made before for that monitor goes. Null when the room has no such face.</summary>
         public RectTransform Monitor(string key, float units)
         {
-            if (monitors.TryGetValue(key, out var old) && old) Kill(old);
+            if (monitors.TryGetValue(key, out var old) && old) Scrap.OffAndKill(old);
             monitors.Remove(key);
             dirty = 2;
             var rt = FaceCanvas.Make("Monitor " + key, room, Node("garage_screen_" + key), picture.Camera, picture.Layer, units);

@@ -62,7 +62,7 @@ namespace GD.EditorTools
             bool deck = id.Contains(":"), ship = path.Contains("/Ships/"), room = path.Contains("/Places/") || path.Contains("/Lab/"), gear = path.Contains("/Gear/");
             foreach (var r in Every(Mathf.Max(.05f, box.extents.magnitude)))
             {
-                var flight = r.Name.StartsWith("flight");
+                var flight = r.Name.StartsWith("flight", System.StringComparison.Ordinal);
                 if (flight && (deck || room) || r.Name == "garage" && (deck || !ship && !gear && !room) || r.Name == "fit" && !ship && !gear) continue;
                 var rig = r;
                 rig.Look = look;

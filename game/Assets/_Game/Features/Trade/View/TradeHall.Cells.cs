@@ -54,8 +54,8 @@ namespace GD.Features.Trade.View
             counter = on;
             if (!on)
             {
-                if (rack) Kill(rack);
-                if (heap) Kill(heap);
+                if (rack) Scrap.Kill(rack);
+                if (heap) Scrap.Kill(heap);
                 rack = heap = null; rackMax = heaped = -1; cells = Array.Empty<Transform>();
                 Lit(cellSlot, false); Lit(partSlot, false);
             }
@@ -77,7 +77,7 @@ namespace GD.Features.Trade.View
         void Rack(int max)
         {
             rackMax = max;
-            if (rack) Kill(rack);
+            if (rack) Scrap.Kill(rack);
             rack = null; cells = Array.Empty<Transform>();
             dirty = 2;
             Transform best = null;
@@ -104,7 +104,7 @@ namespace GD.Features.Trade.View
         {
             if (heaped == count) return;
             heaped = count;
-            if (heap) Kill(heap);
+            if (heap) Scrap.Kill(heap);
             heap = null;
             dirty = 2;
             Lit(partSlot, true);   // an empty pedestal is lit too: something belongs there

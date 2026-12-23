@@ -152,7 +152,7 @@ namespace GD.Features.Garage.View
         {
             if (shipKey == key && (ship || model == null)) return;
             shipKey = key;
-            if (ship) Kill(ship);
+            if (ship) Scrap.OffAndKill(ship);
             ship = null; hull.Clear(); worn = -1f; dirty = 2;
             if (!model || !dockAnchor) return;
             var go = UnityEngine.Object.Instantiate(model, room, false);
@@ -162,7 +162,7 @@ namespace GD.Features.Garage.View
             ModelParts.Show(go, Side.Outside, detail: true);
             WorldLook.Finish(go);
             ShipPaint.Apply(go, paint);
-            foreach (var b in go.GetComponentsInChildren<MonoBehaviour>(true)) { b.enabled = false; Kill(b); }
+            foreach (var b in go.GetComponentsInChildren<MonoBehaviour>(true)) { b.enabled = false; Scrap.OffAndKill(b); }
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
             go.transform.rotation = SimSpace.Facing(Mathf.PI / 2f);   // nose along +z, across along +x: measured so
@@ -262,20 +262,12 @@ namespace GD.Features.Garage.View
 
         public void Dispose()
         {
-            foreach (var go in monitors.Values) if (go) Kill(go);
+            foreach (var go in monitors.Values) if (go) Scrap.OffAndKill(go);
             monitors.Clear();
-            if (ship) Kill(ship);
+            if (ship) Scrap.OffAndKill(ship);
             robots?.Dispose();
             lamps.Dispose();
             picture.Dispose();
-        }
-
-        /// <summary>An object is switched off first: Destroy ends the frame later, and the picture is drawn again in this frame (the ship before stood in the new one for a frame).</summary>
-        static void Kill(UnityEngine.Object o)
-        {
-            if (!Application.isPlaying) { UnityEngine.Object.DestroyImmediate(o); return; }
-            if (o is GameObject go) go.SetActive(false);
-            UnityEngine.Object.Destroy(o);
         }
     }
 }

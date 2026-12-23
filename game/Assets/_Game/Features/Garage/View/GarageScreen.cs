@@ -92,7 +92,7 @@ namespace GD.Features.Garage.View
 
         void Build()
         {
-            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Kill(child.gameObject); }
+            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Scrap.Kill(child.gameObject); }
             Action = BackKey = null;
             if (view.Driver.Sim == null || !view.Driver.Sim.World.Ships.Has(view.Player)) return;
             if (Find(chosen) == null) chosen = Flying;
@@ -124,7 +124,7 @@ namespace GD.Features.Garage.View
 
         void EnsureDock(float side, float bottom)
         {
-            if (dock != null && !dock.Alive) { dock.Dispose(); dock = null; if (pictureFrame) Kill(pictureFrame.gameObject); pictureFrame = null; }
+            if (dock != null && !dock.Alive) { dock.Dispose(); dock = null; if (pictureFrame) Scrap.Kill(pictureFrame.gameObject); pictureFrame = null; }
             if (pictureFrame) return;
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
@@ -259,12 +259,11 @@ namespace GD.Features.Garage.View
             if (lastOwner == this) { lastDock = null; lastOwner = null; }
             foreach (var (_, picture, _) in drawing) picture.Dispose();
             drawing.Clear();
-            foreach (var t in pictures.Values) if (t) { t.Release(); Kill(t); }
+            foreach (var t in pictures.Values) if (t) { t.Release(); Scrap.Kill(t); }
             pictures.Clear();
         }
 
         void Send(string type) => view.Driver.Sim.Send(new Command(type, view.Player));
 
-        static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
     }
 }

@@ -21,6 +21,6 @@ namespace GD.Core.Sim
         public bool Equals(Vec2 other) => X == other.X && Y == other.Y;
         public override bool Equals(object obj) => obj is Vec2 v && Equals(v);
         public override int GetHashCode() => HashCode.Combine(X, Y);
-        public override string ToString() => $"({X}, {Y})";
+        public override string ToString() => FormattableString.Invariant($"({X}, {Y})");
     }
 }

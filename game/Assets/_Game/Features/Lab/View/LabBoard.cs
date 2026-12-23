@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GD.Core.View;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -81,8 +82,7 @@ namespace GD.Features.Lab.View
 
         public void Dispose()
         {
-            if (Application.isPlaying) { UnityEngine.Object.Destroy(go); UnityEngine.Object.Destroy(mesh); }
-            else { UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(mesh); }
+            Scrap.Kill(go); Scrap.Kill(mesh);
         }
     }
 }

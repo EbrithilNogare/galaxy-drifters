@@ -50,7 +50,7 @@ namespace GD.Features.Map.View
         void Build()
         {
             StopZoom();
-            for (var i = root.childCount - 1; i >= 0; i--) Kill(root.GetChild(i).gameObject);
+            for (var i = root.childCount - 1; i >= 0; i--) Scrap.Kill(root.GetChild(i).gameObject);
             W = (int)root.sizeDelta.x; H = (int)root.sizeDelta.y;
             ts = big ? 1.6f : 1f;
             var stage = Kit.Card(root, 0, 0, W, H, 5, FrameStyle.Field);
@@ -67,19 +67,18 @@ namespace GD.Features.Map.View
             pulses.Clear(); stars.Clear();
             chase = null;   // a level that is left keeps its hexagon still
             ResetSystem();
-            if (tie) Kill(tie.gameObject);   // the plate of the level that is left
+            if (tie) Scrap.Kill(tie.gameObject);   // the plate of the level that is left
             tie = null;
             layer = Kit.Rect(LevelNames[st.Level], clip, 0, 0, W - 2, H - 2);
             layer.gameObject.AddComponent<CanvasGroup>();
             if (st.Level == MapState.Universe) UniverseLayer(); else SystemLayer();
-            if (chrome) Kill(chrome.gameObject);
+            if (chrome) Scrap.Kill(chrome.gameObject);
             chrome = Kit.Rect("Keys", root, 0, 0, W, H);
             Rail();
             if (st.Level == MapState.Universe && st.SystemPicked >= 0) SystemPlate(st.SystemPicked);
             Breathe(true);
         }
 
-        void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
 
         /// <summary>The two level keys at the top right, square icon keys a finger high on a phone, lit for the level shown; deepest first (System, Universe). Their names show on hover or a long press.</summary>
         void Rail()

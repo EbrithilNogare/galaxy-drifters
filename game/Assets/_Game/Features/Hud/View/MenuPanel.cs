@@ -172,7 +172,7 @@ namespace GD.Features.Hud.View
         public void Hide()
         {
             if (!caption) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(caption); else UnityEngine.Object.DestroyImmediate(caption);
+            Scrap.Kill(caption);
             caption = null;
         }
     }

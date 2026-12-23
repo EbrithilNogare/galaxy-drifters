@@ -91,7 +91,7 @@ namespace GD.EditorTools
             foreach (var path in Directory.GetFiles(ModelSetups.ModelsFolder, "*.glb", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal))
             {
                 var id = Path.GetFileNameWithoutExtension(path);
-                if (id.EndsWith("parts")) continue;
+                if (id.EndsWith("parts", StringComparison.Ordinal)) continue;
                 ids.Add(id);
                 for (var d = 0; d < ModelParts.Decks(ModelSetups.Load(id)); d++) ids.Add(id + ":" + d);
             }

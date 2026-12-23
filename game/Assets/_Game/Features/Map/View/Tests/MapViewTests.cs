@@ -233,7 +233,7 @@ namespace GD.Features.Map.View.Tests
                 foreach (var b in screen.GetComponentsInChildren<Button>(true))
                 {
                     var r = ((RectTransform)b.transform).rect;
-                    Assert.GreaterOrEqual(Mathf.Min(r.height, b.name.StartsWith("Button ") && r.width < r.height * 1.5f ? r.width : r.height), min, tab + ": " + b.name);
+                    Assert.GreaterOrEqual(Mathf.Min(r.height, b.name.StartsWith("Button ", System.StringComparison.Ordinal) && r.width < r.height * 1.5f ? r.width : r.height), min, tab + ": " + b.name);
                 }
             }
         }
@@ -266,7 +266,7 @@ namespace GD.Features.Map.View.Tests
             Assert.AreEqual(2.5f, screen.UniverseZoom, .01f, "no nearer than this");
             screen.ZoomBy(Pointer("sol"), .001f);
             Assert.AreEqual(.4f, screen.UniverseZoom, .01f, "and no farther");
-            var names = screen.GetComponentsInChildren<GD.UI.UiText>(true).Where(t => t.name.StartsWith("Name ")).Select(t => t.name).ToArray();
+            var names = screen.GetComponentsInChildren<GD.UI.UiText>(true).Where(t => t.name.StartsWith("Name ", System.StringComparison.Ordinal)).Select(t => t.name).ToArray();
             CollectionAssert.AreEqual(new[] { "Name sol" }, names, "far out only your own star says its name");
             screen.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hit narrows").GetComponent<UnityEngine.EventSystems.IPointerClickHandler>().OnPointerClick(new UnityEngine.EventSystems.PointerEventData(null));
             Assert.GreaterOrEqual(screen.SystemPicked, 0, "a press on a star still picks it");

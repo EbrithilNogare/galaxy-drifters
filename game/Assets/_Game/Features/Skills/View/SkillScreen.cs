@@ -82,7 +82,7 @@ namespace GD.Features.Skills.View
         void Build()
         {
             for (var i = root.childCount - 1; i >= 0; i--)
-                if (Application.isPlaying) Destroy(root.GetChild(i).gameObject); else DestroyImmediate(root.GetChild(i).gameObject);
+                Scrap.Kill(root.GetChild(i).gameObject);
             Key = null; Words.Clear();
             float w = root.sizeDelta.x, h = root.sizeDelta.y;
             if (!(Tree is { } tree)) { Kit.Text(root, "No skills on this ship.", w / 2f, h / 2f, Palette.Dim, z, .5f); return; }

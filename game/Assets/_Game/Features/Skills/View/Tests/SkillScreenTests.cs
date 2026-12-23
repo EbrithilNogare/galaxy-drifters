@@ -48,7 +48,7 @@ namespace GD.Features.Skills.View.Tests
             Earn(2000);
             Assert.IsTrue(SkillsView.CanSpend(plan, root.Driver.Sim, 1));
             var screen = Screen();
-            Assert.AreEqual(plan.Skills.Count + 1, screen.GetComponentsInChildren<UnityEngine.UI.Image>().Count(i => i.name.StartsWith("Skill ")));
+            Assert.AreEqual(plan.Skills.Count + 1, screen.GetComponentsInChildren<UnityEngine.UI.Image>().Count(i => i.name.StartsWith("Skill ", System.StringComparison.Ordinal)));
             screen.Pose(0f, "mining-4");
             Assert.IsFalse(screen.Key.Interactable);
             screen.Pose(0f, "mining-1");
@@ -107,7 +107,7 @@ namespace GD.Features.Skills.View.Tests
             {
                 screen.Pose(0f, id);
                 var size = ((RectTransform)screen.transform).sizeDelta;
-                foreach (var cell in screen.GetComponentsInChildren<UnityEngine.UI.Image>().Where(i => i.name.StartsWith("Skill ")))
+                foreach (var cell in screen.GetComponentsInChildren<UnityEngine.UI.Image>().Where(i => i.name.StartsWith("Skill ", System.StringComparison.Ordinal)))
                 {
                     var r = cell.rectTransform; var at = r.anchoredPosition;
                     Assert.IsTrue(at.x >= -1 && -at.y >= -1 && at.x + r.sizeDelta.x <= size.x && -at.y + r.sizeDelta.y <= size.y + 1, cell.name + " " + at + " in " + size);

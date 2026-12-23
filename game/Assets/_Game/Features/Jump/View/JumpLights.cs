@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GD.Core.View;
 using GD.Features.Jump.Sim;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -46,7 +47,7 @@ namespace GD.Features.Jump.View
 
         public void Destroy()
         {
-            foreach (var o in new Object[] { go, material, mesh }) { if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o); }
+            foreach (var o in new Object[] { go, material, mesh }) Scrap.Kill(o);
         }
 
         static Mesh Build(float way)

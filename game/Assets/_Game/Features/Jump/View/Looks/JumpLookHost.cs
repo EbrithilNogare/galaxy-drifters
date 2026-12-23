@@ -1,3 +1,4 @@
+using GD.Core.View;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -41,7 +42,7 @@ namespace GD.Features.Jump.View.Looks
             var width = JumpBuffer.WidthFor(Mathf.Max(1, root.FullWidth), Mathf.Max(1, root.FullHeight));
             if (buffer == null || buffer.W != width)
             {
-                if (buffer != null) Destroy(buffer.Texture);
+                if (buffer != null) Scrap.Kill(buffer.Texture);
                 buffer = new JumpBuffer(width); last = new Vector4(-1f, 0f, 0f, 0f);
                 image.texture = buffer.Texture;
             }
@@ -65,13 +66,8 @@ namespace GD.Features.Jump.View.Looks
 
         public void Dispose()
         {
-            if (buffer != null) Destroy(buffer.Texture);
+            if (buffer != null) Scrap.Kill(buffer.Texture);
             buffer = null;
-        }
-
-        static void Destroy(Object o)
-        {
-            if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o);
         }
     }
 }

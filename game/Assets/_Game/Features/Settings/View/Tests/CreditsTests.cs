@@ -21,7 +21,7 @@ namespace GD.Features.Settings.View.Tests
         {
             var works = CreditsText.Works(CreditsText.Load(CreditsText.Credits));
             var rows = 0;
-            foreach (var line in Source("../../docs/credits.md").Split('\n')) if (line.StartsWith("|")) rows++;
+            foreach (var line in Source("../../docs/credits.md").Split('\n')) if (line.StartsWith("|", System.StringComparison.Ordinal)) rows++;
             Assert.AreEqual(rows - 2, works.Count, "every row but the header and its rule");
             foreach (var w in works)
             {

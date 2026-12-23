@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GD.Core.View;
 using GD.Features.Lab.Sim;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -96,14 +97,13 @@ namespace GD.Features.Lab.View
                 if (go)
                 {
                     var r = go.GetComponent<MeshRenderer>();
-                    if (r && r.sharedMaterial) Kill(r.sharedMaterial);
+                    if (r && r.sharedMaterial) Scrap.Kill(r.sharedMaterial);
                     var f = go.GetComponent<MeshFilter>();
-                    if (f && f.sharedMesh) Kill(f.sharedMesh);
-                    Kill(go);
+                    if (f && f.sharedMesh) Scrap.Kill(f.sharedMesh);
+                    Scrap.Kill(go);
                 }
             made.Clear();
         }
 
-        static void Kill(UnityEngine.Object o) { if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
     }
 }

@@ -92,7 +92,7 @@ namespace GD.Features.Trade.View.Tests
             Assert.LessOrEqual(textEnd, -key.anchoredPosition.y - 16f, "the words end over the price and the keys");
             Assert.LessOrEqual(-key.anchoredPosition.y + key.sizeDelta.y, card.height);
             CollectionAssert.Contains(Words(scroll.Content), "NEEDS LEVEL 18");
-            Assert.IsTrue(Words(scroll.Content).Any(w => w.StartsWith("MISSING ")), "the missing ores are in it");
+            Assert.IsTrue(Words(scroll.Content).Any(w => w.StartsWith("MISSING ", System.StringComparison.Ordinal)), "the missing ores are in it");
             screen = OpenAt(hud, 1600, 1200, false, "Buy-Pick-0");
             Assert.IsNull(screen.PopupText, "where it fits it does not scroll");
             hud.Close();

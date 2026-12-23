@@ -64,9 +64,9 @@ namespace GD.Features.Fit.View
         /// <summary>Takes away every tile and model (the module in hand stays).</summary>
         public void Clear()
         {
-            foreach (var s in Spots) { if (s.EdgeR) Kill(s.EdgeR.gameObject); if (s.FillR) Kill(s.FillR.gameObject); }   // a scene thrown away (edit-mode tests) took them already
+            foreach (var s in Spots) { if (s.EdgeR) Scrap.OffAndKill(s.EdgeR.gameObject); if (s.FillR) Scrap.OffAndKill(s.FillR.gameObject); }   // a scene thrown away (edit-mode tests) took them already
             Spots.Clear();
-            foreach (var m in models) Kill(m);
+            foreach (var m in models) Scrap.OffAndKill(m);
             models.Clear();
             boxes.Clear();
         }
@@ -141,7 +141,7 @@ namespace GD.Features.Fit.View
         {
             if (id != heldId || !held)
             {
-                if (held) Kill(held);
+                if (held) Scrap.OffAndKill(held);
                 heldId = id;
                 held = id != null ? Make(id) : null;
             }
@@ -225,16 +225,12 @@ namespace GD.Features.Fit.View
             return true;
         }
 
-        /// <summary>Switched off first: Destroy ends the frame later, and the picture is drawn again in this frame (a gun of the hull stayed on a deck).</summary>
-        static void Kill(GameObject go) { if (!go) return; if (Application.isPlaying) { go.SetActive(false); Object.Destroy(go); } else Object.DestroyImmediate(go); }
-
         public void Dispose()
         {
             Clear();
-            if (held) Kill(held);
-            if (root) Kill(root.gameObject);
-            if (Application.isPlaying) { Object.Destroy(material); Object.Destroy(over); Object.Destroy(ring); Object.Destroy(quad); }
-            else { Object.DestroyImmediate(material); Object.DestroyImmediate(over); Object.DestroyImmediate(ring); Object.DestroyImmediate(quad); }
+            if (held) Scrap.OffAndKill(held);
+            if (root) Scrap.OffAndKill(root.gameObject);
+            Scrap.Kill(material); Scrap.Kill(over); Scrap.Kill(ring); Scrap.Kill(quad);
         }
     }
 }

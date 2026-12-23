@@ -25,7 +25,7 @@ namespace GD.Features.Settings.View
             var table = 0;   // the table's lines so far: the first is the header, the second the rule under it
             foreach (var line in markdown.Split('\n'))
             {
-                if (!line.StartsWith("|") || table++ < 2) continue;
+                if (!line.StartsWith("|", System.StringComparison.Ordinal) || table++ < 2) continue;
                 var cells = line.Trim().Trim('|').Split('|');
                 if (cells.Length >= 3) rows.Add(new Work(Plain(cells[0]), Plain(cells[1]), Plain(cells[2]).Split(',')[0]));
             }

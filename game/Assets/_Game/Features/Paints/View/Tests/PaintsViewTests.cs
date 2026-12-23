@@ -133,7 +133,7 @@ namespace GD.Features.Paints.View.Tests
             Assert.AreEqual(steel, PlayersMain(root), "buying does not paint");
             Do(root, PaintsFeature.SetOf("blue"));
             Assert.AreEqual(Hex(Ocean.Color), PlayersMain(root), "Ocean on the Nano");
-            Assert.IsTrue(others.All(m => !m.name.StartsWith("paint_") || !Of(m).Equals(Hex(Ocean.Color))), "no other ship took the paint");
+            Assert.IsTrue(others.All(m => !m.name.StartsWith("paint_", System.StringComparison.Ordinal) || !Of(m).Equals(Hex(Ocean.Color))), "no other ship took the paint");
             Do(root, PaintsFeature.SetOf("steel"));
             Assert.AreEqual(steel, PlayersMain(root), "steel puts the model back as it was built");
         }
@@ -176,7 +176,7 @@ namespace GD.Features.Paints.View.Tests
             string on = "nano";
             void Tap(string id) { rack.Pick(on, id, hud.FrameRoot.GetComponentsInChildren<MonoBehaviour>(true).First(b => b.GetType().Name == "GarageScreen").transform); root.Driver.Step(2); hud.Draw(); root.Draw(); root.Bodies.Draw(); }
             void Press() { rack.Deed(on); root.Driver.Step(2); hud.Draw(); root.Draw(); root.Bodies.Draw(); }
-            Color32? Dock() => GameObject.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.transform.root != root.Bodies.Of(1).root && !r.name.StartsWith("garage_"))
+            Color32? Dock() => GameObject.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.transform.root != root.Bodies.Of(1).root && !r.name.StartsWith("garage_", System.StringComparison.Ordinal))
                 .SelectMany(r => r.sharedMaterials).Where(m => m && m.name == "paint_1").Select(m => (Color32?)Of(m)).FirstOrDefault(c => c.Equals(Hex(Ocean.Color)));
             Assert.IsNull(Dock());
             Tap("blue");

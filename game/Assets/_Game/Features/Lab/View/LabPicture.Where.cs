@@ -1,3 +1,4 @@
+using GD.Core.View;
 using UnityEngine;
 
 namespace GD.Features.Lab.View
@@ -27,7 +28,7 @@ namespace GD.Features.Lab.View
         /// <summary>A fresh canvas on the display of a machine, <paramref name="units"/> wide; what is written there shows after <see cref="Layered"/>.</summary>
         public RectTransform Write(string id, float units)
         {
-            if (canvases.TryGetValue(id, out var old) && old) { if (Application.isPlaying) { old.SetActive(false); UnityEngine.Object.Destroy(old); } else UnityEngine.Object.DestroyImmediate(old); }
+            if (canvases.TryGetValue(id, out var old) && old) Scrap.OffAndKill(old);
             var rt = GD.Core.View.FaceCanvas.Make("Display " + id, picture.Copy.transform, Node("screen_" + id), picture.Camera, picture.Layer, units);
             canvases[id] = rt ? rt.gameObject : null;
             return rt;

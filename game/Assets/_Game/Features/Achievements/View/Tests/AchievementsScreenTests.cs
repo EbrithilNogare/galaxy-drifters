@@ -101,7 +101,7 @@ namespace GD.Features.Achievements.View.Tests
                 Assert.AreEqual(kind, screen.Chosen);
                 Assert.That(screen.Shown, Is.EqualTo(Of(kind)), kind + ": its rows, in the order of the data");
                 Assert.IsTrue(hud.FrameRoot.GetComponentsInChildren<UiButton>(true).Single(b => b.name == "Dial " + kind).On, kind + ": its dial is lit");
-                Assert.AreEqual(1, hud.FrameRoot.GetComponentsInChildren<UiButton>(true).Count(b => b.name.StartsWith("Dial ") && b.On), "only one dial is lit");
+                Assert.AreEqual(1, hud.FrameRoot.GetComponentsInChildren<UiButton>(true).Count(b => b.name.StartsWith("Dial ", System.StringComparison.Ordinal) && b.On), "only one dial is lit");
             }
         }
 

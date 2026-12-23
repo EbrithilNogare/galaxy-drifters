@@ -160,7 +160,7 @@ namespace GD.Core.View
         static void Drop(Line l)
         {
             if (!l.Rect) return;
-            if (Application.isPlaying) Destroy(l.Rect.gameObject); else DestroyImmediate(l.Rect.gameObject);
+            Scrap.Kill(l.Rect.gameObject);
             l.Rect = null;
         }
 

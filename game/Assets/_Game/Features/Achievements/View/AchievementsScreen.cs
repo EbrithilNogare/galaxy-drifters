@@ -107,7 +107,7 @@ namespace GD.Features.Achievements.View
             {
                 var child = root.GetChild(i).gameObject;
                 child.SetActive(false);   // Destroy waits for the end of the frame: it must not count in the panel's height
-                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+                Scrap.Kill(child);
             }
             Dials.Clear(); Shown.Clear();
             var now = Now;

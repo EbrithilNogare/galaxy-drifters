@@ -58,7 +58,7 @@ namespace GD.DebugMenu
             shown.Restore();
             var go = shown.gameObject;
             shown = null;
-            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
+            Scrap.Kill(go);
         }
 
         /// <summary>What the last settled run found, for a test or a picture: the factor it settled on, and null while it still searches.</summary>
@@ -94,7 +94,7 @@ namespace GD.DebugMenu
         {
             triangles.Dispose(); drawCalls.Dispose();
             Restore();
-            if (root) { if (Application.isPlaying) Destroy(root.gameObject); else DestroyImmediate(root.gameObject); }
+            if (root) Scrap.Kill(root.gameObject);
             if (shown == this) shown = null;
         }
 

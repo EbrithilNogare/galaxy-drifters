@@ -21,7 +21,7 @@ namespace GD.Features.Sound.Tests
         {
             FeatureList.Systems(Data);   // loads the features' assemblies
             var known = new HashSet<string>();
-            foreach (var a in AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name.StartsWith("GD.")))
+            foreach (var a in AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name.StartsWith("GD.", StringComparison.Ordinal)))
                 foreach (var t in a.GetTypes())
                     foreach (var c in t.GetFields(BindingFlags.Public | BindingFlags.Static))
                         if (c.IsLiteral && c.FieldType == typeof(string)) known.Add((string)c.GetRawConstantValue());

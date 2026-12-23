@@ -18,6 +18,8 @@ namespace GD.Core.View
         public const int NozzleWidth = 8;
         public const float Behind = 0.95f;
         public const int MaxLength = 10;
+        /// <summary>How fast the fire grows and shrinks, in thrust per second: the player's ship (from nothing to flat out in a quarter of a second) and every other ship (a third of a second).</summary>
+        public const float PlayerRate = 4f, NpcRate = 3f;
 
         static readonly Color32 Hot = new Color32(183, 238, 255, 255), Mid = new Color32(125, 227, 255, 255), Cool = new Color32(70, 216, 255, 170); // ramp(#46d8ff) 5, 4, 3
         static Mesh mesh;
@@ -37,6 +39,12 @@ namespace GD.Core.View
         public float Thrust { get; set; }
         /// <summary>No fire at all, whatever the thrust: the ship hides (<see cref="Veil"/>).</summary>
         public bool Off { get; set; }
+
+        /// <summary>How hard engines look to work at this speed, 0 to 1: the speed over the top speed, and no fire with no top speed.</summary>
+        public static float ThrustFor(float speed, float top) => top > 0f ? Mathf.Clamp01(speed / top) : 0f;
+
+        /// <summary>One frame of the fire growing or shrinking toward <paramref name="thrust"/> at <paramref name="rate"/> (<see cref="PlayerRate"/>, <see cref="NpcRate"/>).</summary>
+        public void Toward(float thrust, float rate) => Thrust = Mathf.MoveTowards(Thrust, thrust, rate * Time.deltaTime);
 
         /// <summary>A fire for every engine anchor ("engine_" + a number) of the body; call it after the thrusters are mounted (<see cref="ModelParts.Mount"/>),
         /// because a flame burns only where one of the thruster's renderers is drawn. Returns the component.</summary>

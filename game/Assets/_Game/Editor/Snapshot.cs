@@ -58,7 +58,7 @@ namespace GD.EditorTools
             foreach (var view in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {
                 var type = view.GetType();
-                if (type.Namespace == null || !type.Namespace.StartsWith("GD.Features")) continue;
+                if (type.Namespace == null || !type.Namespace.StartsWith("GD.Features", System.StringComparison.Ordinal)) continue;
                 type.GetMethod("Draw", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance, null, System.Type.EmptyTypes, null)?.Invoke(view, null);
             }
         }

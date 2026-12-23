@@ -47,7 +47,7 @@ namespace GD.Features.Fit.View
         {
             this.ship = ship; this.angle = angle;
             scale = ship.Copy.transform.lossyScale.y;
-            foreach (var anchor in AnchorsOf("laser_")) for (var i = anchor.childCount - 1; i >= 0; i--) Kill(anchor.GetChild(i).gameObject);   // the live ship's guns: the stage puts the fitted ones itself
+            foreach (var anchor in AnchorsOf("laser_")) for (var i = anchor.childCount - 1; i >= 0; i--) Scrap.Kill(anchor.GetChild(i).gameObject);   // the live ship's guns: the stage puts the fitted ones itself
             foreach (var r in ship.Copy.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // a roof cut away must not shade the deck
             foreach (Transform layer in ship.Copy.transform)
             {
@@ -209,7 +209,6 @@ namespace GD.Features.Fit.View
             return new Ray(cam.position, cam.TransformDirection(new Vector3((picture.x * 2f - 1f) * t * Aspect, (1f - picture.y * 2f) * t, 1f)).normalized);
         }
 
-        static void Kill(GameObject go) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
 
         /// <summary>The lamps of a deck (the tests read them); null for a deck the model lacks.</summary>
         public Lamps LampsOf(int deck) => deck >= 0 && deck < lamps.Length ? lamps[deck] : null;

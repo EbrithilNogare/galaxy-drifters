@@ -20,7 +20,7 @@ namespace GD.Features.Trade.View
         public void Plate(int slot, string title, string price, Color32 titleColour, Color32 priceColour)
         {
             if (slot < 0 || slot >= Slots) return;
-            if (plates[slot]) Kill(plates[slot]);
+            if (plates[slot]) Scrap.Kill(plates[slot]);
             plates[slot] = null;
             dirty = 2;
             if (title == null || !plateNodes[slot] || plateNodes[slot].GetComponentInChildren<MeshFilter>() is not { } mf || !mf.sharedMesh) return;

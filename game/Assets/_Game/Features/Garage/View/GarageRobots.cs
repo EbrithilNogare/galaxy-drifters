@@ -227,11 +227,10 @@ namespace GD.Features.Garage.View
 
         public void Dispose()
         {
-            foreach (var go in made) if (go) Kill(go);
+            foreach (var go in made) if (go) Scrap.Kill(go);
             made.Clear();
-            if (sparkMesh) Kill(sparkMesh);
+            if (sparkMesh) Scrap.Kill(sparkMesh);
         }
 
-        static void Kill(UnityEngine.Object o) { if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
     }
 }

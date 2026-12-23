@@ -97,7 +97,7 @@ namespace GD.Core.View
         }
 
         /// <summary>How far a ship reaches from its middle, in cells, at any heading: the farthest corner of the boxes of its drawn parts (height too), at least 2. A label's foot stands this far up the screen from the ship, so it clears the hull whichever way it turns.
-        /// The one place that says it: Combat's brackets and clicks use it too.</summary>
+        /// The one place that says it: Combat's labels and brackets use it too (clicks go by <see cref="ClickPick.RadiusOf"/>).</summary>
         public static float RadiusOf(Transform model)
         {
             var origin = model.position;

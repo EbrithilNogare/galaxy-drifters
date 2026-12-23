@@ -33,12 +33,12 @@ namespace GD.Features.Map.View.Tests
             sim.Send(new Command(Commands.MoveTo, 1, course.Value));
             sim.Step();
             screen.Pose(2f, "System");
-            Assert.AreEqual(2, Words(screen).Count(w => w.StartsWith("TO ")));
-            Assert.IsTrue(screen.GetComponentsInChildren<UiText>(true).Where(t => t.Text.StartsWith("TO ")).All(t => t.gameObject.activeSelf), "the name of where you fly stays");
+            Assert.AreEqual(2, Words(screen).Count(w => w.StartsWith("TO ", System.StringComparison.Ordinal)));
+            Assert.IsTrue(screen.GetComponentsInChildren<UiText>(true).Where(t => t.Text.StartsWith("TO ", System.StringComparison.Ordinal)).All(t => t.gameObject.activeSelf), "the name of where you fly stays");
             hud.Slots.JumpArcs = null;   // a game without jumps
             screen.Pose(3f, "System");
             Assert.AreEqual(0, screen.ArcsShown);
-            Assert.IsFalse(Words(screen).Any(w => w.StartsWith("TO ")));
+            Assert.IsFalse(Words(screen).Any(w => w.StartsWith("TO ", System.StringComparison.Ordinal)));
         }
 
         [Test]

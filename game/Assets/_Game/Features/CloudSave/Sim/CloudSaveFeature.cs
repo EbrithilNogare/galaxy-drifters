@@ -52,11 +52,11 @@ namespace GD.Features.CloudSave.Sim
 
         internal static bool ValidUrl(string url)
         {
-            if (string.IsNullOrEmpty(url) || url.Length > 200 || url.EndsWith("/")) return false;
+            if (string.IsNullOrEmpty(url) || url.Length > 200 || url.EndsWith("/", System.StringComparison.Ordinal)) return false;
             foreach (var c in url) if (c <= ' ' || c > '~') return false;
             string rest;
-            if (url.StartsWith("https://")) rest = url.Substring(8);
-            else if (url.StartsWith("http://localhost") || url.StartsWith("http://127.0.0.1")) rest = url.Substring(7);
+            if (url.StartsWith("https://", System.StringComparison.Ordinal)) rest = url.Substring(8);
+            else if (url.StartsWith("http://localhost", System.StringComparison.Ordinal) || url.StartsWith("http://127.0.0.1", System.StringComparison.Ordinal)) rest = url.Substring(7);
             else return false;
             return rest.Length > 0 && rest.IndexOf('/') < 0 && rest.IndexOf('@') < 0 && rest.IndexOf('?') < 0 && rest.IndexOf('#') < 0;
         }

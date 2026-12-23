@@ -97,7 +97,7 @@ namespace GD.App.Sim.Tests
             }
             var sim = NewGame.Create(1, Data, out var p, new SaveData { System = Id, Home = "narrows", X = s.Start.X, Y = s.Start.Y, Level = 40 }, 0);
             sim.Step(3);
-            var oolm = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId.StartsWith("oolm")).ToArray();
+            var oolm = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId.StartsWith("oolm", System.StringComparison.Ordinal)).ToArray();
             Assert.That(oolm, Has.Length.EqualTo(14));
             var fighters = sim.World.Find<Fighter>();
             for (var i = 0; i < 60 * Simulation.TickRate; i++)

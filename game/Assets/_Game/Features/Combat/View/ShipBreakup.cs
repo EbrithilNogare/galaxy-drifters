@@ -104,7 +104,7 @@ namespace GD.Features.Combat.View
         public void Destroy()
         {
             if (!root) return;
-            if (Application.isPlaying) Object.Destroy(root.gameObject); else Object.DestroyImmediate(root.gameObject);
+            Scrap.Kill(root.gameObject);
         }
     }
 }

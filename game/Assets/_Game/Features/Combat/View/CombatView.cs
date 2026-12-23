@@ -15,8 +15,6 @@ namespace GD.Features.Combat.View
     public sealed partial class CombatView : MonoBehaviour, IPointerClaim
     {
         public const string Models = "CombatModels";
-        /// <summary>A click this far (cells) outside a ship still focuses it.</summary>
-        const float ClickSlack = 1.5f;
         const float HullSlack = 0.35f;   // a click this close to the hull's boxes still counts
         const float TurretDegreesPerSecond = 540f;
 
@@ -169,7 +167,7 @@ namespace GD.Features.Combat.View
             if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
                 if (ship != null) Guns -= ship.Guns.Length;
-                ship = new Ship { Model = model, Radius = RadiusOf(model), Reach = ShipLabels.RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
+                ship = new Ship { Model = model, Radius = ClickPick.RadiusOf(model), Reach = ShipLabels.RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
                 ships[id] = ship;
             }
             Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
@@ -215,12 +213,6 @@ namespace GD.Features.Combat.View
             gun.rotation = Quaternion.RotateTowards(gun.rotation, want, step);
         }
 
-        static float RadiusOf(Transform model)
-        {
-            var e = ModelParts.BoundsOf(model.gameObject).extents;
-            return Mathf.Max(2f, Mathf.Max(e.x, e.z) * 1.1f);
-        }
-
         /// <summary>One beam from every gun of the shooter to where it lands, and what the beam does there: on the shield, the point of the shield's ball that faces the shooter;
         /// on the hull, the first point of the target's own meshes along the flat line from below the gun to the target's middle (<see cref="HullHit"/>).</summary>
         void Burn(int shooter, Ship ship, Transform target, int targetId, bool onShield, float now)
@@ -249,7 +241,7 @@ namespace GD.Features.Combat.View
 
         static Vector3 Flat(Vector3 p, float y) => new Vector3(p.x, y, p.z);
 
-        /// <summary>The fighter a click lands on, or 0: an NPC ship alive, the nearest whose edge is within <see cref="ClickSlack"/>.</summary>
+        /// <summary>The fighter a click lands on, or 0: an NPC ship alive, the nearest whose edge is within <see cref="ClickPick.Slack"/>.</summary>
         public int Hit(Vec2 plane)
         {
             var world = view.Driver.Sim.World;
@@ -259,8 +251,7 @@ namespace GD.Features.Combat.View
             for (int id = 1; fighters != null && id < world.NextId; id++)
             {
                 if (!fighters.Has(id) || !world.Npcs.Has(id) || !world.Bodies.Has(id) || !ships.TryGetValue(id, out var ship) || Cloaked.Is(world, id)) continue;
-                var d = (world.Bodies.Get(id).Pos - plane).Length - ship.Radius;
-                if (d > ClickSlack || d >= bestDistance) continue;   // far: the cheap circle test first
+                if (!ClickPick.Nearer(plane, world.Bodies.Get(id).Pos, ship.Radius, bestDistance, out var d)) continue;   // far: the cheap circle test first
                 if (ship.Hull != null && ship.Hull.Boxes > 0 && !ship.Hull.Over(new Vector3(plane.X, 0f, plane.Y), HullSlack)) continue;   // then the hull's own boxes
                 best = id; bestDistance = d;
             }

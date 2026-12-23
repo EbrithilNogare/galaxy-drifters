@@ -84,7 +84,7 @@ namespace GD.Features.Missions.View
             for (var i = root.Art.childCount - 1; i >= 0; i--)
             {
                 var child = root.Art.GetChild(i).gameObject;
-                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+                Scrap.Kill(child);
             }
             view.Speaking = say != null;
             if (say == null) return;

@@ -1,3 +1,4 @@
+using GD.Core.View;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -39,7 +40,7 @@ namespace GD.Features.Settings.View
         void Build()
         {
             foreach (var part in new[] { root.Full, root.Art })
-                for (var i = part.childCount - 1; i >= 0; i--) { var go = part.GetChild(i).gameObject; go.SetActive(false); if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
+                for (var i = part.childCount - 1; i >= 0; i--) Scrap.OffAndKill(part.GetChild(i).gameObject);
             var big = root.Big;
             const float z = 2f;
             int R(float v) => Mathf.RoundToInt(v * z);
@@ -74,7 +75,7 @@ namespace GD.Features.Settings.View
         {
             if (open == this) open = null;
             gameObject.SetActive(false);
-            if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
+            Scrap.Kill(gameObject);
         }
     }
 }

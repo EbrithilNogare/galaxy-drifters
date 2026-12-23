@@ -1,4 +1,5 @@
 using GD.Core.Sim;
+using GD.Core.View;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -125,9 +126,9 @@ namespace GD.Features.Trade.View
 
         void DisposeStage()
         {
-            if (padMesh) Kill(padMesh);
-            if (coverMesh) Kill(coverMesh);
-            if (padMaterial) Kill(padMaterial);
+            if (padMesh) Scrap.Kill(padMesh);
+            if (coverMesh) Scrap.Kill(coverMesh);
+            if (padMaterial) Scrap.Kill(padMaterial);
         }
     }
 }

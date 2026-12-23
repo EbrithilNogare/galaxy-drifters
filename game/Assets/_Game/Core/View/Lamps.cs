@@ -120,7 +120,7 @@ namespace GD.Core.View
         public void Dispose()
         {
             foreach (var (light, _, _) in made)
-                if (light) { if (Application.isPlaying) UnityEngine.Object.Destroy(light.gameObject); else UnityEngine.Object.DestroyImmediate(light.gameObject); }
+                if (light) Scrap.Kill(light.gameObject);
             made.Clear();
         }
     }

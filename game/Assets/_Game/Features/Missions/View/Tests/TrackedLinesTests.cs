@@ -37,7 +37,7 @@ namespace GD.Features.Missions.View.Tests
 
         ref Orders Mine() => ref root.Driver.Sim.World.Find<Orders>().Get(1);
 
-        List<string> Lines() => Enumerable.Range(0, hud.Slots.LineCount).Select(i => hud.Slots.ReadLine(i, root.Driver.Sim, 1) ?? "").Where(t => t.Length > 0 && !t.StartsWith("Salvage")).ToList();
+        List<string> Lines() => Enumerable.Range(0, hud.Slots.LineCount).Select(i => hud.Slots.ReadLine(i, root.Driver.Sim, 1) ?? "").Where(t => t.Length > 0 && !t.StartsWith("Salvage", System.StringComparison.Ordinal)).ToList();
 
         void Track(string mission, int progress)
         {

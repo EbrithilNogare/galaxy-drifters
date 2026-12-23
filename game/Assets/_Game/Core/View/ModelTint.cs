@@ -29,8 +29,7 @@ namespace GD.Core.View
         public static void Remove(Object o)
         {
             if (!o) return;
-            if (Application.isPlaying) Object.Destroy(o);
-            else Object.DestroyImmediate(o);
+            Scrap.Kill(o);
         }
 
         /// <summary>The glow colour of a glTFast material (its shader graph's <c>emissiveFactor</c>).</summary>

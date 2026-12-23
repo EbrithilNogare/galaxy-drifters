@@ -21,7 +21,7 @@ namespace GD.App.Sim.Tests
             sim.Step(3);
         }
 
-        int[] All(string pack) => Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId.StartsWith(pack)).ToArray();
+        int[] All(string pack) => Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId.StartsWith(pack, System.StringComparison.Ordinal)).ToArray();
         ref Fighter F(int id) => ref sim.World.Find<Fighter>().Get(id);
         Vec2 Pos(int id) => sim.World.Bodies.Get(id).Pos;
 

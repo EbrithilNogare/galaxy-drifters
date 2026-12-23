@@ -50,7 +50,7 @@ namespace GD.Features.Settings.View
 
         void Build()
         {
-            for (var i = root.childCount - 1; i >= 0; i--) Gone(root.GetChild(i).gameObject);
+            for (var i = root.childCount - 1; i >= 0; i--) Scrap.OffAndKill(root.GetChild(i).gameObject);
             ids.Clear();
             var titles = new List<string>();
             ids.Add(Graphics); titles.Add(Graphics);
@@ -81,7 +81,7 @@ namespace GD.Features.Settings.View
 
         void Fill()
         {
-            for (var i = page.childCount - 1; i >= 0; i--) Gone(page.GetChild(i).gameObject);
+            for (var i = page.childCount - 1; i >= 0; i--) Scrap.OffAndKill(page.GetChild(i).gameObject);
             int w = (int)page.sizeDelta.x, h = (int)page.sizeDelta.y;
             scroll = UiScroll.Make(page, 0, 0, w, h);
             pane = Kit.Rect("Section", scroll.Content, 0, 0, w, h);   // a section is built into all the room there is, like a screen; the panel follows what it uses, never the other way
@@ -106,12 +106,6 @@ namespace GD.Features.Settings.View
             var size = new Vector2(page.sizeDelta.x, Mathf.Max(0, high));
             if (page.sizeDelta != size) page.sizeDelta = scroll.Viewport.sizeDelta = size;
             scroll.FitContent(need);
-        }
-
-        static void Gone(GameObject go)
-        {
-            go.SetActive(false);   // Destroy waits for the end of the frame: it must not count in this frame's height
-            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
         }
 
         public void Refresh()
