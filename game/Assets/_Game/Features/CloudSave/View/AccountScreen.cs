@@ -42,8 +42,14 @@ namespace GD.Features.CloudSave.View
             }
         }
 
+        bool shownAdmin;
+
+        /// <summary>The account became or stopped being an admin while this page is open: Settings is made again, because its tabs changed.</summary>
+        void Update() { if (SessionStore.IsAdmin != shownAdmin) { shownAdmin = !shownAdmin; ScreenRemote.Open?.Invoke("Settings", -1f, Account.Screen); } }
+
         internal void Init(Account owner, ViewContext context, bool isBig)
         {
+            shownAdmin = SessionStore.IsAdmin;
             account = owner; view = context; tapMin = view.Hud.TapMin; big = isBig;
             root = (RectTransform)transform;
             Build();

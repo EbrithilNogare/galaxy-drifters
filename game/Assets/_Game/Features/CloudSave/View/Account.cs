@@ -50,6 +50,38 @@ namespace GD.Features.CloudSave.View
             var account = instance;
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AccountScreen>().Init(account, view, big));
             view.Hud.Section(Screen, Screen);   // a section of the Settings screen (the gear), not a button of its own
+            AdminMenu.Register(tuning);
+        }
+
+        /// <summary>Asks the server who is signed in (GET /auth/me), once a start of the game: an admin may have changed the nickname, and a sign-in kept by an older build has no role.
+        /// No answer leaves what this device knew; a dead token goes as everywhere (401).</summary>
+        public static void AskRole()
+        {
+            var token = SessionStore.Token;
+            if (roleAsked || token == null) return;
+            roleAsked = true;
+            instance.Client.Send("GET", "/auth/me", null, token, a =>
+            {
+                if (SessionStore.Token != token) return;   // signed out, or somebody else, since
+                if (AccountSavePlan.SignedOut(a.Status)) { Dropped(); return; }
+                if (a.Status != 200 || !AccountWire.TryParseMe(a.Body, out var user, out var nickname, out var role) || user != SessionStore.UserId) return;
+                TokenWorked();
+                SessionStore.Update(nickname, role);
+            });
+        }
+
+        static bool roleAsked;
+
+        /// <summary>The server said signed out (401) to a request outside the cloud save: the token goes, and this device's own game comes back.</summary>
+        public static void Dropped() { DroppedHere(); Restart(); }
+
+        /// <summary>The server said this account is no admin (403): the admin's menus go, and the account's page shows the server's words.</summary>
+        public static void RoleLost(string message)
+        {
+            SessionStore.Update(SessionStore.Nickname, AccountWire.Player);
+            if (instance == null) return;
+            instance.Show(AccountPage.Home);
+            instance.Say(message);
         }
 
         /// <summary>The server said signed out (401): the token is forgotten silently and the home page says so. The caller starts the cloud save again.</summary>
@@ -189,7 +221,7 @@ namespace GD.Features.CloudSave.View
                 var carried = AccountSavePlan.AfterAdoption(signedIn.Adopted, guest.device, guest.server);
                 if (carried != null) CloudMemory.Remember(signedIn.UserId, carried.Value.device, carried.Value.server); // the adopted copy is this device's own guest copy: the usual check
                 if (CloudSaveView.Current) LocalGameStore.SetAside(signedIn);   // right before the sign-in is kept: both reach the disk together
-                SessionStore.SignIn(signedIn.Token, signedIn.UserId, signedIn.Nickname, AccountRules.ExpiryAfterUse(0, NowMs()));   // by this device's clock only: never mixed with the server's
+                SessionStore.SignIn(signedIn.Token, signedIn.UserId, signedIn.Nickname, AccountRules.ExpiryAfterUse(0, NowMs()), signedIn.Role);   // by this device's clock only: never mixed with the server's
                 notice = null;
                 Debug.Log(created ? "account created" : "signed in");
                 TypedNickname = "";

@@ -16,9 +16,12 @@ namespace GD.Features.CloudSave.Sim
         /// <summary>The account has a save on the server (an adopted one too).</summary>
         public bool HasSave { get; }
 
-        public SignedIn(string token, long userId, string nickname, bool adopted, bool hasSave)
+        /// <summary>What the account may see (<see cref="AccountWire.RoleOf"/>); the server alone decides what it may do.</summary>
+        public string Role { get; }
+
+        public SignedIn(string token, long userId, string nickname, bool adopted, bool hasSave, string role = AccountWire.Player)
         {
-            Token = token; UserId = userId; Nickname = nickname; Adopted = adopted; HasSave = hasSave;
+            Role = role; Token = token; UserId = userId; Nickname = nickname; Adopted = adopted; HasSave = hasSave;
         }
     }
 
@@ -27,6 +30,9 @@ namespace GD.Features.CloudSave.Sim
     public static class AccountWire
     {
         const int MaxAnswer = 4096;
+
+        /// <summary>The roles the server has now (server/src/admin.ts).</summary>
+        public const string Player = "player", Admin = "admin";
 
         public const string NoAnswer = "No answer from the server. Check the connection and try again; your game keeps saving on this device.";
         public const string ServerTrouble = "The server has trouble right now. Try again later; your game keeps saving on this device.";
@@ -64,8 +70,27 @@ namespace GD.Features.CloudSave.Sim
             }
             else if (save != null && save.Kind != JsonKind.Null) return false;
             var adopted = o["adopted"];
-            signedIn = new SignedIn(token, userId.Value, nickname, adopted != null && adopted.Kind == JsonKind.Bool && adopted.AsBool(), save != null && save.Kind == JsonKind.Object);
+            signedIn = new SignedIn(token, userId.Value, nickname, adopted != null && adopted.Kind == JsonKind.Bool && adopted.AsBool(), save != null && save.Kind == JsonKind.Object, RoleOf(o));
             return true;
+        }
+
+        /// <summary>The "role" of an answer: a short word of small letters (also one this game does not know yet); anything else, or none, is a player.</summary>
+        internal static string RoleOf(Json o)
+        {
+            var role = Text(o, "role");
+            if (string.IsNullOrEmpty(role) || role.Length > 32) return Player;
+            foreach (var c in role) if ((c < 'a' || c > 'z') && c != '_') return Player;
+            return role;
+        }
+
+        /// <summary>The answer of GET /auth/me: who the token belongs to, as the server knows them now.</summary>
+        public static bool TryParseMe(string body, out long userId, out string nickname, out string role)
+        {
+            var o = Parse(body);
+            userId = (o == null ? null : Whole(o["userId"])) ?? 0;
+            nickname = Text(o, "nickname");
+            role = o == null ? Player : RoleOf(o);
+            return userId > 0 && AccountRules.NicknameProblem(nickname) == null;
         }
 
         /// <summary>The server's token: "s1." then 43 characters of A-Z a-z 0-9 - _ (server/src/session.ts).</summary>
@@ -113,25 +138,25 @@ namespace GD.Features.CloudSave.Sim
             return true;
         }
 
-        static Json Parse(string body)
+        internal static Json Parse(string body, int most = MaxAnswer)
         {
-            if (string.IsNullOrEmpty(body) || body.Length > MaxAnswer) return null;
+            if (string.IsNullOrEmpty(body) || body.Length > most) return null;
             try
             {
-                var o = Json.Parse(body, maxLength: MaxAnswer);
+                var o = Json.Parse(body, maxLength: most);
                 return o.Kind == JsonKind.Object ? o : null;
             }
             catch (FormatException) { return null; }
         }
 
-        static string Text(Json o, string key)
+        internal static string Text(Json o, string key)
         {
             var v = o?[key];
             return v != null && v.Kind == JsonKind.String ? v.AsString() : null;
         }
 
         /// <summary>A whole number of at most 15 digits (the server's numbers are JavaScript's safe whole numbers), 0 or more; null when it is not one.</summary>
-        static long? Whole(Json v)
+        internal static long? Whole(Json v)
         {
             if (v == null || v.Kind != JsonKind.Number) return null;
             var s = v.ToString();

@@ -249,7 +249,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-21 — Stations are drawn with the models' own materials on the model shader, like ships (as the debug Models tab shows them); the plate shader stays a row of the Materials tab only (replaces 2026-12-20). — User
 - 2026-12-13 — Earth (`planet_terran`) has the real continent shapes (Natural Earth, credited), Africa and Europe facing the camera, north up, about 1,900 triangles; other planets are detailed too (budget 2,000). Lasers are beams: no bolt models. — User
 - 2026-12-13 — Dust and rocks are chunked meshes fixed in the world, so only the camera moves them. — User
-- 2026-12-10 — The Debug model viewer keeps every model in public builds, aliens and the Hush included: everyone before the store release is a tester. — User
+- 2026-12-10 — The Debug model viewer keeps every model, aliens and the Hush included; in released web builds only an admin reaches it (2026-12-23). — User
 - 2026-12-15 — A class may have a second model to compare in the Debug model viewer (a variant: the class's plan, floors, grid and slots, the rest free). The first two are "Max Fighter Fable High" (`art/specs/max_fighter_fable_high.md`) and "Max Fable Medium" (`art/specs/max_fable_medium.md`, drawn from the blueprint alone: plan, grid, slots); the game still flies each class's own model. — User
 
 ## Light and effects
@@ -283,7 +283,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-10 — Unity runs on GitHub with GameCI and in AI sessions on the user's PC through `tools/unity.js`; cloud sessions never run Unity. Web build gzip only (2026-12-09) with Unity's decompression fallback (Pages sends no Content-Encoding); web, Android and iOS builds start by hand; GitHub compiles and tests on pushes touching `game/` or `data/`; each finished task is deployed to Pages (2026-12-10). Phone start at most 15 s the first time, 5 s cached. — User
 - 2026-12-10 — Speed is a goal from the start (fast deploy, small download, fast load, light game): managed stripping High, web IL2CPP OptimizeSize, release DiskSize and dev BuildTimes; every build-setting choice says what it does to time and size. — User; AI
 - 2026-12-13 — Web loader: our own WebGL template, no Unity splash, the canvas fills the window, an HTML fullscreen button; a strict CSP (2026-12-12); JSPI off and WebGL 2 only (2026-12-13, Chrome's JSPI broke touch). — User; AI
-- 2026-12-15 — The Debug menu (in Settings, 2026-12-12) ships in every build until the first store release: model viewer, test buttons that send Sim commands, a load test that doubles or halves the world around 60 fps (2026-12-15); the TestBridge stays dev-only. — User
+- 2026-12-23 — The Debug menu (in Settings: model viewer, test buttons that send Sim commands, a load test) is offered only to a signed-in admin in released web builds; the editor, development builds and tests keep it, and admins also manage players in Settings. The TestBridge stays dev-only. — User
 - 2026-12-10 — No Git LFS, ever: plain git only, a check fails on `filter=lfs` or a `.lfsconfig`. — User
 - 2026-12-09 — GitHub Actions are pinned to full commit hashes (check fails otherwise) and stay on v4 until Dependabot or GameCI work touches them; Android release is optional (`release` input, off by default). — User
 

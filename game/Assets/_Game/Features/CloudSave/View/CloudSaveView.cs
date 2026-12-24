@@ -58,6 +58,7 @@ namespace GD.Features.CloudSave.View
             DeviceSave.Changed += self.OnChanged;
             Current = self;
             self.Ask();
+            Account.AskRole();
             return self;
         }
 

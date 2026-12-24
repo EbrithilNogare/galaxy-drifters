@@ -60,7 +60,7 @@ namespace GD.Features.Settings.View
             if (!ids.Contains(chosen)) chosen = Graphics;
             int th = big ? tapMin : 24, gap = big ? 8 : 4;
             top = th + (big ? 12 : 8);
-            Kit.Tabs(root, 0, 0, th, titles.ToArray(), ids.IndexOf(chosen), i => Choose(ids[i]), big ? 1.6f : 1f, gap);
+            Kit.Tabs(root, 0, 0, th, titles.ToArray(), ids.IndexOf(chosen), i => Choose(ids[i]), big ? 1.6f : 1f, gap, big && ids.Count > 6 ? tapMin : 0);   // an admin has a seventh tab: on a small phone the row fits only with narrow keys
             Kit.Rule(root, 0, th + (big ? 6 : 4), (int)root.sizeDelta.x, .25f);
             page = Kit.Rect("Page", root, 0, top, (int)root.sizeDelta.x, Mathf.Max(0, room - top));
             Fill();

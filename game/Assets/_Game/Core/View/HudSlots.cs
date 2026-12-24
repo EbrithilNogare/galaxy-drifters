@@ -119,6 +119,8 @@ namespace GD.Core.View
             Plugins.RemoveAll(s => s.Id == id);
             Plugins.Add(new SettingsSection(id, title, fill));
         }
+
+        public static void Remove(string id) => Plugins.RemoveAll(s => s.Id == id);
     }
 
     /// <summary>The places on the in-flight GUI where a feature puts what it owns (docs/architecture.md → Features): Combat its HP, shield and who is angry, Mining the cargo, Sol the

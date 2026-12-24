@@ -9,7 +9,7 @@ namespace GD.DebugMenu
 {
     /// <summary>The Debug section of the Settings screen (the gear in the menu row): the model viewer and buttons that make testing quick (XP, lode, cargo, health, lab gas, the FPS counter). A plugin: it adds its
     /// section to <see cref="SettingsSections"/> when the first scene has loaded and nothing refers to it, so deleting this folder removes it (and the viewer scene from the build list, by ProjectSetup).
-    /// In every build until the store release (docs/decisions.md 2026-12-10). Built from the UI kit (GD.UI). It knows no feature: each button sends a Sim command by its name (the Sim side of each is tested in
+    /// A release build shows it to an admin only (<see cref="Shown"/>). Built from the UI kit (GD.UI). It knows no feature: each button sends a Sim command by its name (the Sim side of each is tested in
     /// App/Sim/Tests~/DebugCommandsTests.cs) to the player's ship.</summary>
     public static class DebugMenu
     {
@@ -57,7 +57,18 @@ namespace GD.DebugMenu
         };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        public static void Register() => SettingsSections.Add(Id, Id, Fill);
+        public static void Register()
+        {
+            SessionStore.RoleChanged -= Follow;
+            SessionStore.RoleChanged += Follow;
+            Follow();
+        }
+
+        static void Follow() { if (Shown) SettingsSections.Add(Id, Id, Fill); else SettingsSections.Remove(Id); }
+
+        /// <summary>Always in the editor and in development builds (tests, pictures and scenarios use it), else for a signed-in admin. This only hides the section and is NOT protection: the game runs on the player's
+        /// device, where a changed build can show it or send the same commands. Only the server protects data: it reads the role from its database on every admin request (docs/security.md → Admins).</summary>
+        static bool Shown => Application.isEditor || UnityEngine.Debug.isDebugBuild || SessionStore.IsAdmin;
 
         /// <summary>Sends a command for the player's ship to the Sim that runs now (nothing happens in the viewer scene, which has no game).</summary>
         internal static void Send(string type, Vec2 point = default)

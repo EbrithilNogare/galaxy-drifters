@@ -159,13 +159,13 @@ namespace GD.UI
 
         /// <summary>A row of tabs (the Missions style): keys as wide as their words, the chosen one lit. A press lights its key at once (the choice shows without the screen being made again), then calls
         /// <paramref name="pick"/>. Returns the keys, left to right.</summary>
-        public static List<UiButton> Tabs(Transform parent, float x, float y, int h, string[] names, int chosen, System.Action<int> pick, float size = 1, int gap = 4)
+        public static List<UiButton> Tabs(Transform parent, float x, float y, int h, string[] names, int chosen, System.Action<int> pick, float size = 1, int gap = 4, int least = 0)
         {
             var list = new List<UiButton>();
             for (var i = 0; i < names.Length; i++)
             {
                 var index = i;
-                var w = KeyWidth(names[i], size, h * 2);
+                var w = KeyWidth(names[i], size, least > 0 ? least : h * 2);   // least: the narrowest key, for a long row
                 var b = Button(parent, x, y, w, h, names[i], () =>
                 {
                     for (var j = 0; j < list.Count; j++) if (list[j]) list[j].SetOn(j == index);
