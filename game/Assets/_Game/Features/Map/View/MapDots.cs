@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>Many small round dots of any colour in GUI units from the top-left corner of its rect, one mesh: the stars of a galaxy (<see cref="MapStars"/>) and the rocks, ships and stations of the system chart. Each dot is a small ring of triangles, so there is one object
+    /// <summary>Many small round dots of any colour in GUI units from the top-left corner of its rect, one mesh: the rocks, ships and stations of the system chart. Each dot is a small ring of triangles, so there is one object
     /// however many dots, and a change is a new list (<see cref="Clear"/>, <see cref="Add"/>), never a resize of a hundred objects.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class MapDots : MaskableGraphic
@@ -27,14 +27,6 @@ namespace GD.Features.Map.View
         public void Add(float cx, float cy, float size, Color32 colour)
         {
             dots.Add((new Vector2(cx, cy), size, colour));
-            SetVerticesDirty();
-        }
-
-        /// <summary>A new colour for dot <paramref name="index"/> (the stars breathing); the mesh is made again once for every change of the frame.</summary>
-        public void Recolour(int index, Color32 colour)
-        {
-            var d = dots[index];
-            dots[index] = (d.at, d.size, colour);
             SetVerticesDirty();
         }
 

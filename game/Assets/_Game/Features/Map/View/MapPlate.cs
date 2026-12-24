@@ -32,9 +32,6 @@ namespace GD.Features.Map.View
 
         bool Charted(Galaxy g) => SeeAll || g.Charted;
 
-        /// <summary>The names of the stars drawn (and "You are here"), where they stand: the plate takes away those it would touch.</summary>
-        readonly List<(UiText text, Rect rect, int system)> starNames = new List<(UiText, Rect, int)>();
-
         /// <summary>The flags drawn, where they stand: the plate keeps off them where it can.</summary>
         readonly List<Rect> flagRects = new List<Rect>();
 

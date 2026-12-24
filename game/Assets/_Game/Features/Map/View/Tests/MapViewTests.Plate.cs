@@ -30,7 +30,7 @@ namespace GD.Features.Map.View.Tests
         static bool NameShown(MapScreen screen, string system)
         {
             var name = screen.GetComponentsInChildren<UiText>(true).FirstOrDefault(t => t.name == "Name " + system);
-            return name && name.gameObject.activeInHierarchy;
+            return name && Seen(name);
         }
 
         [Test]

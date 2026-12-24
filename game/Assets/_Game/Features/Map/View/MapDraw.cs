@@ -47,7 +47,7 @@ namespace GD.Features.Map.View
             var rt = ring.rectTransform;
             rt.pivot = new Vector2(.5f, .5f);
             rt.anchoredPosition += new Vector2(size / 2f, -size / 2f);
-            pulses.Add((rt, size));
+            pulses.Add(rt);
         }
 
         /// <summary>An invisible square that catches a press; at least <see cref="tapMin"/> units across on a phone.</summary>

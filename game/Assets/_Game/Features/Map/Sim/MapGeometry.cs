@@ -160,11 +160,13 @@ namespace GD.Features.Map.Sim
     }
 
     /// <summary>The Universe level: every galaxy on one canvas, each as large as it fits the stage's <see cref="Room"/> (on a low stage maptuning phoneGrow times bigger) and placed by data/galaxies.json `at` (maptuning universeSpread apart), so the words of one never reach another's.
-    /// The player's zoom makes the galaxies and the room between them larger or smaller, never the words: the level is laid out again for it. An "offset" is where its top-left corner lies on the stage, in whole units; the drag limit (<see cref="Limit"/>) keeps the middle of the stage on the canvas, which is the box round the middles of the galaxies (on a low stage nearly to the outermost stars).</summary>
+    /// The player's zoom makes the galaxies and the room between them larger or smaller, never the words: the places at one zoom are those of another times their ratio, from an origin of their own (<see cref="After"/>, <see cref="Before"/>). An "offset" is where its top-left corner lies on the stage, in whole units; the drag limit (<see cref="Limit"/>) keeps the middle of the stage on the canvas, which is the box round the middles of the galaxies (on a low stage nearly to the outermost stars).</summary>
     public sealed class UniverseMap
     {
         // how much further left than the middle of its room a picked star goes; the room of a galaxy's words round its picture: beside it, over it (its name) and under it
         const float PlateGap = 10f, Side = 40f, Above = 34f, Below = 16f, NameTop = 10f;
+        /// <summary>How far the top of a galaxy's name is over the top of its room, at every zoom.</summary>
+        public const float NameUp = Above - NameTop;
 
         /// <summary>The room a galaxy's picture fits, on the stage.</summary>
         public Box Room { get; }
@@ -192,7 +194,7 @@ namespace GD.Features.Map.Sim
             for (var g = 0; g < n; g++) { fits[g] = GalaxyFit.Of(plan, plan.Galaxies[g].Id, full); widest = Math.Max(widest, fits[g].Used.W); }
             float cellW = widest + 2f * Side, cellH = full.H + Above + Below;
             var mid = new (float x, float y)[n];
-            nameUp = full.H * zoom / 2f + Above - NameTop;
+            nameUp = full.H * zoom / 2f + NameUp;
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             void Take(float px, float py) { x0 = Math.Min(x0, px); y0 = Math.Min(y0, py); x1 = Math.Max(x1, px); y1 = Math.Max(y1, py); }
             x = new float[plan.Systems.Length]; y = new float[plan.Systems.Length];
@@ -259,6 +261,13 @@ namespace GD.Features.Map.Sim
         {
             var stretch = zoom / before.zoom;
             return Limit(ox - before.fromX * stretch + fromX, oy - before.fromY * stretch + fromY);
+        }
+
+        /// <summary>The other way round: where the canvas of <paramref name="before"/>, stretched to this zoom, lies when this one lies at (ox, oy).</summary>
+        public (float x, float y) Before(UniverseMap before, float ox, float oy)
+        {
+            var stretch = zoom / before.zoom;
+            return (ox - fromX + before.fromX * stretch, oy - fromY + before.fromY * stretch);
         }
 
         /// <summary>The offset nearest to (ox, oy) that the drag allows: the middle of the stage stays on the canvas; zoomed out so far that all galaxies fit the stage, they all stay on it.</summary>

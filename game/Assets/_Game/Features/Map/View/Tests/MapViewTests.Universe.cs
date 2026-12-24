@@ -107,11 +107,12 @@ namespace GD.Features.Map.View.Tests
                 screen.Pose(5f, "Universe");
                 var pan = screen.GetComponentInChildren<GD.UI.UiPan>();
                 Assert.IsNotNull(pan, "the universe lies on a canvas that drags");
-                return pan.Canvas.GetComponentsInChildren<RectTransform>(true).Where(t => t.name.StartsWith("Hit ", System.StringComparison.Ordinal) && !t.name.StartsWith("Hit flag", System.StringComparison.Ordinal)).Select(t => t.anchoredPosition).ToArray();
+                return pan.Canvas.GetComponentsInChildren<RectTransform>(true).Where(t => t.name.StartsWith("Star ", System.StringComparison.Ordinal)).Select(t => t.anchoredPosition).ToArray();
             }
             var desk = Places(1920, 1080, false);
             var wide = Places(3840, 2160, false);
-            Assert.AreEqual(31, desk.Length, "a press on each system of the four galaxies");
+            Assert.AreEqual(31, desk.Length, "each system of the four galaxies");
+            Assert.AreEqual(31, Open(hud, "Universe").GetComponentsInChildren<Image>(true).Count(i => i.name.StartsWith("Hit ", System.StringComparison.Ordinal) && !i.name.StartsWith("Hit flag", System.StringComparison.Ordinal)), "and a press on each");
             CollectionAssert.AreEqual(desk, wide, "nothing is laid out again for another screen");
             var map = Open(hud);
             map.Pose(5f, "Universe");
@@ -143,7 +144,7 @@ namespace GD.Features.Map.View.Tests
                     var at = plan.SystemsOf(g.Id).Select(i => screen.StarAt(plan.Systems[i].Id) - pan.Offset).ToArray();
                     return Rect.MinMaxRect(at.Min(p => p.x) - 1f, at.Min(p => p.y) - 1f, at.Max(p => p.x) + 1f, at.Max(p => p.y) + 1f);
                 }).ToArray();
-                var lines = pan.Canvas.GetComponentsInChildren<MapLines>(true).Where(l => l.name == "Links" || l.name == "Route").SelectMany(l => l.Ends).ToArray();
+                var lines = pan.Canvas.GetComponentsInChildren<MapLinks>(true).SelectMany(l => l.Ends).ToArray();
                 Assert.Greater(lines.Length, 20, tab + ": the links of the four galaxies");
                 foreach (var (a, b) in lines) Assert.IsTrue(galaxies.Any(g => g.Contains(a) && g.Contains(b)), tab + ": a line from " + a + " to " + b + " leaves its galaxy");
             }

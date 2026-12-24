@@ -17,9 +17,19 @@ namespace GD.Features.Map.View
         public static MapHexChase Make(Transform parent, float cx, float cy, float radius, float unit, Color32 light)
         {
             var chase = GD.UI.Kit.Rect("Hex chase", parent, cx - radius, cy - radius, 2f * radius, 2f * radius).gameObject.AddComponent<MapHexChase>();
-            chase.radius = radius; chase.unit = unit; chase.light = light;
+            chase.light = light;
+            chase.Fit(cx, cy, radius, unit);
             chase.raycastTarget = false;
             return chase;
+        }
+
+        /// <summary>Another size and place: the words inside it moved.</summary>
+        public void Fit(float cx, float cy, float radius, float unit)
+        {
+            this.radius = radius; this.unit = unit;
+            rectTransform.sizeDelta = new Vector2(2f * radius, 2f * radius);
+            rectTransform.anchoredPosition = new Vector2(cx - radius, radius - cy);
+            SetVerticesDirty();
         }
 
         /// <summary>Where the lit stretch is at <paramref name="time"/> on the map's clock.</summary>

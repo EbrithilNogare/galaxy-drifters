@@ -22,9 +22,9 @@ namespace GD.Features.Map.View
         MapState st;
         bool big, posed;
         int W, H, tapMin, here = -1;
-        float ts, clock, nextBreath;
+        float ts, clock;
         RectTransform root, clip, layer, chrome;
-        readonly List<(RectTransform ring, float size)> pulses = new List<(RectTransform, float)>();
+        readonly List<RectTransform> pulses = new List<RectTransform>();
         readonly List<MapStars> stars = new List<MapStars>();
 
         public int Level => st.Level;
@@ -77,7 +77,6 @@ namespace GD.Features.Map.View
             chrome = Kit.Rect("Keys", root, 0, 0, W, H);
             Rail();
             if (st.Level == MapState.Universe && st.SystemPicked >= 0) SystemPlate(st.SystemPicked);
-            Breathe(true);
         }
 
 
@@ -119,27 +118,17 @@ namespace GD.Features.Map.View
         public void Tick(float dt)
         {
             if (!posed) clock += dt;
+            glow?.At(clock / tune.TwinkleSeconds);
             TickZoom(dt);
             TickStretch();
             Live(dt);
-            Breathe(false);
             if (chase) chase.At(clock);
             var beat = 0.5f + 0.5f * Mathf.Sin(clock * 3.2f);
-            foreach (var (ring, size) in pulses)
-            {
-                if (!ring) continue;
-                var s = size * (1f + .22f * beat);
-                ring.sizeDelta = new Vector2(s, s);
-            }
+            var s = 1f + .22f * beat;
+            foreach (var ring in pulses) if (ring) ring.localScale = new Vector3(s, s, 1f);
         }
 
-        /// <summary>The stars breathe ten times a second (at once when <paramref name="now"/>).</summary>
-        void Breathe(bool now)
-        {
-            if (!now && clock < nextBreath && !posed) return;
-            nextBreath = clock + .1f;
-            foreach (var s in stars) s.Breathe(clock, now || posed);
-        }
+        void OnDestroy() => glow?.Drop();
 
         static readonly Dictionary<string, Speck[]> Specks = new Dictionary<string, Speck[]>();
 

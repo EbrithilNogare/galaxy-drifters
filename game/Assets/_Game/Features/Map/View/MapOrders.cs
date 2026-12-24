@@ -39,54 +39,67 @@ namespace GD.Features.Map.View
         {
             var route = RouteTo(st.SystemPicked);
             if (route == null || route.Length < 2) return;
-            var lines = Kit.Rect("Route", canvas, 0, 0, map.W, map.H).gameObject.AddComponent<MapLines>();
-            lines.raycastTarget = false;
-            for (var i = 1; i < route.Length; i++) lines.Dashed(canvasAt[route[i - 1]], canvasAt[route[i]], big ? 3.4f : 2.4f, Palette.Chosen, 7 * ts, 5 * ts);
+            var lines = MapLinks.Make(canvas, "Route", one.W, one.H, glow.Links);
+            for (var i = 1; i < route.Length; i++) lines.Add(canvasAt[route[i - 1]], canvasAt[route[i]], big ? 3.4f : 2.4f, Palette.Chosen, 7 * ts, 5 * ts);
         }
 
         int[] RouteTo(int system) => here >= 0 && system >= 0 && system != here && orderFlags.Exists(f => f.System == plan.Systems[system].Id) ? plan.Route(here, system) : null;
 
-        /// <summary>The flags, on top of the stars.</summary>
-        void Flags(Transform canvas)
-        {
-            foreach (var spot in spots) Flag(canvas, spot, canvasAt[spot.System]);
-        }
-
         /// <summary>The width of the "x3" of a flag with several orders, 0 for one.</summary>
         float FlagCountWidth(FlagSpot spot) => spot.Count > 1 ? UiFont.WidthUnits("x" + spot.Count, ts) : 0f;
 
-        /// <summary>One flag: a pole from the star and a glass tag in the kind's colour with its icon, and the count when several orders are there; its press picks the system (at least a finger wide on a phone). On a desktop the tag stands
-        /// over its star; on a low stage it takes a free spot round it, so it hides no other star or name (<see cref="MapLabels"/>).</summary>
-        void Flag(Transform parent, FlagSpot spot, Vector2 p)
+        /// <summary>The parts of a flag that move when the words are laid out for another zoom.</summary>
+        readonly List<(RectTransform tag, RectTransform pole)> flags = new List<(RectTransform, RectTransform)>();
+
+        /// <summary>One flag, on top of the stars: a pole from the star and a glass tag in the kind's colour with its icon, and the count when several orders are there; its press picks the system (at least a finger wide on a phone). On a desktop the tag stands
+        /// over its star; on a low stage it takes a free spot round it, so it hides no other star or name (<see cref="MapLabels"/>). Its place is given by <see cref="LayFlag"/>.</summary>
+        void Flag(Transform canvas, FlagSpot spot)
         {
+            var id = plan.Systems[spot.System].Id;
+            var pin = Pin(canvas, "Flag pin " + id, canvasAt[spot.System]);
             var colour = FlagColour(spot.Kind);
-            bool low = Low, picked = spot.System == st.SystemPicked;
-            var (w, h) = MapGeometry.FlagTag(low, big, tapMin, ts, FlagCountWidth(spot));
-            var ink = picked ? Palette.Chosen : Palette.A(colour, spot.Tracked ? 1f : .8f);
-            float x, y, pole = h + 8 * ts;
-            if (low)
-            {
-                var free = laidTags[spot.System].Value;
-                x = free.X; y = free.Y;
-                var line = Kit.Rect("Pole", parent, 0, 0, map.W, map.H).gameObject.AddComponent<MapLines>();
-                line.raycastTarget = false;
-                line.Add(p, new Vector2(Mathf.Clamp(p.x, free.X, free.Right), Mathf.Clamp(p.y, free.Y, free.Bottom)), 2f, ink);
-                flagRects.Add(new Rect(x - 2 + offset.x, y - 2 + offset.y, w + 4, h + 4));
-            }
-            else
-            {
-                var stick = Kit.Rect("Pole", parent, p.x - 1, p.y - pole, 2, pole - 6 * ts).gameObject.AddComponent<Image>();
-                stick.color = ink; stick.raycastTarget = false;
-                y = p.y - pole; x = LeftIsBetter(spot.System, p, w, h, y) ? p.x - w : p.x;
-                flagRects.Add(new Rect(x - 2 + offset.x, y - 2 + offset.y, w + 4, pole + 2));
-            }
-            if (spot.Tracked) Kit.Glow(parent, x, y, w, h, 5, Palette.A(colour, .55f), big ? 8 : 5);
-            var tag = Kit.Cut(parent, x, y, w, h, 5, spot.Tracked ? FrameStyle.Tint(colour, 1f, .55f) : FrameStyle.Tint(colour, picked ? 1f : .7f, .16f));
-            tag.name = "Flag " + plan.Systems[spot.System].Id;
+            var picked = spot.System == st.SystemPicked;
+            var (w, h) = MapGeometry.FlagTag(Low, big, tapMin, ts, FlagCountWidth(spot));
+            var pole = Kit.Rect("Pole", pin, 0, 0, 2, 1);
+            pole.pivot = new Vector2(.5f, 0f);
+            var stick = pole.gameObject.AddComponent<Image>();
+            stick.color = picked ? Palette.Chosen : Palette.A(colour, spot.Tracked ? 1f : .8f); stick.raycastTarget = false;
+            var parent = Kit.Rect("Tag", pin, 0, 0, w, h);
+            if (spot.Tracked) Kit.Glow(parent, 0, 0, w, h, 5, Palette.A(colour, .55f), big ? 8 : 5);
+            var tag = Kit.Cut(parent, 0, 0, w, h, 5, spot.Tracked ? FrameStyle.Tint(colour, 1f, .55f) : FrameStyle.Tint(colour, picked ? 1f : .7f, .16f));
+            tag.name = "Flag " + id;
             var icon = Kit.Icon(tag.transform, FlagIcon(spot.Kind), h / 2f + 1, h / 2f, (h - 8) / Icons.Size);
             icon.color = spot.Tracked ? Palette.White : colour;
             if (spot.Count > 1) Say(tag.transform, "x" + spot.Count, h + 2 * ts, (h - UiFont.Cap * ts) / 2f, spot.Tracked ? Palette.White : Palette.Ink);
-            Hit(parent, x + w / 2f, y + h / 2f, Mathf.Max(w, h), () => { st.SystemPicked = spot.System; Build(); }).name = "Hit flag " + plan.Systems[spot.System].Id;
+            Hit(parent, w / 2f, h / 2f, Mathf.Max(w, h), () => Pick(spot.System)).name = "Hit flag " + id;
+            flags.Add((parent, pole));
+        }
+
+        /// <summary>Puts flag <paramref name="i"/> beside its star for the zoom the level is laid out at: only transforms change.</summary>
+        void LayFlag(int i)
+        {
+            var spot = spots[i];
+            var (tag, pole) = flags[i];
+            var star = starWhere[spot.System];
+            float w = tag.sizeDelta.x, h = tag.sizeDelta.y, high = h + 8 * ts;
+            Vector2 at, from, to;   // from the star, y down: the tag's corner, the ends of the pole
+            if (Low)
+            {
+                var free = laidTags[spot.System].Value;
+                at = new Vector2(free.X, free.Y); from = Vector2.zero;
+                to = new Vector2(Mathf.Clamp(0f, free.X, free.Right), Mathf.Clamp(0f, free.Y, free.Bottom));
+            }
+            else
+            {
+                at = new Vector2(LeftIsBetter(spot.System, star, w, h, star.y - high) ? -w : 0f, -high);
+                from = new Vector2(0f, -6 * ts); to = new Vector2(0f, -high);
+            }
+            tag.anchoredPosition = new Vector2(at.x, -at.y);
+            var way = to - from;
+            pole.anchoredPosition = new Vector2(from.x, -from.y);
+            pole.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(-way.x, -way.y) * Mathf.Rad2Deg);
+            pole.localScale = new Vector3(1f, way.magnitude, 1f);
+            flagRects.Add(new Rect(star.x + at.x - 2, star.y + at.y - 2, w + 4, (Low ? h : high) + (Low ? 4 : 2)));
         }
 
         /// <summary>Whether the tag fits better to the left of its pole: fewer other stars and names of stars under it than to the right (ties go right).</summary>
@@ -97,9 +110,9 @@ namespace GD.Features.Map.View
             {
                 var tag = new Rect(x0, y, w, h);
                 var n = 0;
-                for (var s = 0; s < canvasAt.Length; s++)
+                for (var s = 0; s < starWhere.Length; s++)
                 {
-                    var q = canvasAt[s];
+                    var q = starWhere[s];
                     if (s == system) continue;
                     if (new Rect(tag.x - 6, tag.y - 6, tag.width + 12, tag.height + 12).Contains(q)) n += 3;   // a star
                     var name = UiFont.WidthUnits(plan.Systems[s].Name.ToUpperInvariant(), ts);

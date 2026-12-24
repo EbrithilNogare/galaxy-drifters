@@ -46,11 +46,12 @@ namespace GD.Features.Map.View
             Leader(star, off <= hexR / 2f ? half : 1.732f * (hexR - off), bestRight ? bestX : bestX + bw, bestY + head.H / 2f, bestRight);
             var root = Kit.Rect("Plate of " + plan.Systems[s].Id, tie, bestX, bestY, bw, bh);
             foreach (var p in list) p.Draw(root, p);
-            foreach (var (text, rect, system) in starNames)
+            foreach (var word in words)
             {
-                if (system == s) continue;   // its own name stays, inside the hexagon
+                if (word.System == s || !word.Shown) continue;   // its own name stays, inside the hexagon
+                var rect = word.Rect;
                 var r = new Rect(rect.x - 4, rect.y - 3, rect.width + 8, rect.height + 6);
-                foreach (var p in list) if (r.Overlaps(new Rect(bestX + p.X, bestY + p.Y, p.W, p.H))) { text.gameObject.SetActive(false); break; }
+                foreach (var p in list) if (r.Overlaps(new Rect(bestX + p.X, bestY + p.Y, p.W, p.H))) { word.Covered = true; word.Show(FarOut); break; }
             }
         }
 
@@ -108,7 +109,7 @@ namespace GD.Features.Map.View
                 for (var q = 0; q < starWhere.Length; q++)
                     if (q != s && wide.Contains(starWhere[q])) score += 250;
                 foreach (var f in flagRects) if (r.Overlaps(f)) score += 8;
-                foreach (var (_, name, system) in starNames) if (system != s && r.Overlaps(name)) score += 1.5f;
+                foreach (var word in words) if (word.System != s && word.Shown && r.Overlaps(word.Rect)) score += 1.5f;
             }
             return score;
         }

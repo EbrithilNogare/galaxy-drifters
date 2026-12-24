@@ -72,6 +72,7 @@ namespace GD.Features.Map.View
             var (a, b) = MapGeometry.Zoom(u, tune.ZoomDepth, zoomFocus.x, zoomFocus.y, zoomCentre.x, zoomCentre.y);
             Place(outer, a);
             Place(inner, b);
+            glow?.Zoom(shownZoom * a.Scale);
         }
 
         static void Place(RectTransform rt, in LayerPlace p)
@@ -93,6 +94,7 @@ namespace GD.Features.Map.View
             layer.localScale = Vector3.one;
             layer.anchoredPosition = Vector2.zero;
             layer.GetComponent<CanvasGroup>().alpha = 1f;
+            glow?.Zoom(shownZoom);
         }
 
         /// <summary>Forgets a zoom without finishing it (the whole screen is made again).</summary>
