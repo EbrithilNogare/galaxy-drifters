@@ -47,7 +47,7 @@ namespace GD.Features.Hud.View.Tests
         public void AScreenWithoutAWishKeepsTheFullPanel(int width, int height, bool big)
         {
             var hud = Game(width, height, big);
-            foreach (var id in new[] { "Lab", "Fit" })
+            foreach (var id in big ? new[] { "Lab", "Fit" } : new[] { "Fit" })   // a desktop's Lab is half (the next test)
             {
                 hud.Open(id);
                 Assert.AreEqual(Full(hud), Panel(hud), id);
@@ -55,6 +55,19 @@ namespace GD.Features.Hud.View.Tests
             }
             hud.Open("Missions");   // it wishes all of it: its Active tab takes the whole panel, its lists less (MissionsTableTests)
             Assert.AreEqual(Full(hud), Panel(hud), "Missions");
+        }
+
+        [Test]
+        public void TheLabIsHalfTheScreenOnADesktopAndStandsInItsMiddle()
+        {
+            var hud = Game(1920, 1080, false);
+            hud.Open("Lab");
+            var panel = Panel(hud);
+            var full = Full(hud);
+            Assert.Less(panel.width, full.width * .9f);
+            Assert.Less(panel.height, full.height * .9f);
+            Assert.AreEqual(full.center.x, panel.center.x, 1f);
+            Assert.AreEqual(full.center.y, panel.center.y, 1f);
         }
 
         [Test]

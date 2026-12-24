@@ -112,6 +112,14 @@ namespace GD.Features.Hud.View
                 y += Mathf.FloorToInt((room - Mathf.Min(wished.y, room)) / 2f);   // centred for the height it names; the top edge stays there
                 room = Root.Height - y - header - 2 * edge;
             }
+            if (wish == null && !big && slots.IsHalf(Open))
+            {
+                var smallest = UiScale.MenuLeast(false);
+                pw = Mathf.Min(pw, Mathf.Max(Root.Width / 2, smallest.w - 2 * inset));
+                var high = Mathf.Min(room, Mathf.Max(Root.Height / 2, smallest.h - 2 * edge) - header - 12);
+                y += (room - high) / 2;
+                room = high;
+            }
             int x = (Root.Width - pw) / 2, ph = header + room + 12;
             var dim = Kit.Dim(Root.Full, pw < full ? .3f : .6f);   // behind the whole screen, the panel keeps to the safe area; round a narrow panel the game stays visible
             dim.gameObject.AddComponent<OutsidePress>().Do = Outside;   // a press outside the panel closes it, or opens the menu key under it

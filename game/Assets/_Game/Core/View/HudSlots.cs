@@ -261,6 +261,11 @@ namespace GD.Core.View
         /// <summary>True while a screen is being filled because it was just opened, not because it is made again (a resize): a screen that starts fresh each time asks it.</summary>
         public bool Opening { get; set; }
 
+        readonly System.Collections.Generic.HashSet<string> halves = new System.Collections.Generic.HashSet<string>();
+        /// <summary>On a desktop this screen's window is half the screen (user, 2026-12-23), never smaller than what menus are laid out for: a larger UI scale makes it grow up to the whole screen. A phone keeps it whole.</summary>
+        public void Half(string id) => halves.Add(id);
+        public bool IsHalf(string id) => halves.Contains(id);
+
         /// <summary>The Settings screen lists this screen as one of its sections (Achievements, Account): <paramref name="screenId"/> is a screen made with <see cref="Screen"/>, <paramref name="title"/> its name in the list.</summary>
         public void Section(string screenId, string title) { if (!sections.Exists(s => s.Id == screenId)) sections.Add(new SettingsSection(screenId, title, null)); }
 
