@@ -2766,7 +2766,8 @@ window.GDD_DATA = {
    "arrive": 0.9,
    "arcDegrees": 60,
    "hitEvents": [
-    "ship.struck"
+    "ship.struck",
+    "laser.thrown"
    ],
    "shotEvents": [
     "laser.shot"

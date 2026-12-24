@@ -15,7 +15,9 @@ namespace GD.Features.Combat.Sim
             var world = sim.World;
             if (!world.Ships.Has(target) || !world.Stats.Has(target) || !fighters.Has(shooter)) return;
             var prism = world.Stats.Get(target).Prism;
-            if (prism > 0f) Hit(sim, shooter, target, damage * prism, back * -1f);
+            if (prism <= 0f) return;
+            Hit(sim, shooter, target, damage * prism, back * -1f);
+            sim.Emit(new Event(Combat.Thrown, shooter, target));
         }
 
         /// <summary>The enemy a split beam jumps to: the nearest to <paramref name="target"/> within <see cref="CombatTuning.ShardReach"/> that already fights this ship (a bystander is never hit), or 0.</summary>

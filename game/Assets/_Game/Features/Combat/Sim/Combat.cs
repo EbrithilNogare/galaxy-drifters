@@ -23,6 +23,8 @@ namespace GD.Features.Combat.Sim
         public const string OnShield = "laser.shield", OnHull = "laser.hull";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
+        /// <summary>A plate threw a share of the shooter's (<see cref="Event.Entity"/>) own beam back into it this tick: a hit like any other (the jump drive stops charging).</summary>
+        public const string Thrown = "laser.thrown";
         /// <summary>The player's ship destroyed an enemy (not a boss): entity = the player, other = the enemy's old id. data/xp.json pays it.</summary>
         public const string EnemyKilled = "enemy.killed";
         /// <summary>The player's ship destroyed a boss (a foe with "boss": true): same fields as <see cref="EnemyKilled"/>.</summary>

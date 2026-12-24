@@ -71,7 +71,7 @@ namespace GD.Features.Jump.Tests
         public void TheDataIsATenSecondChargeInTheOuterFifthArrivingAtNineTenthsWithSixtyDegreeArcs()
         {
             Assert.That((T.ChargeSeconds, T.ChargeTicks, T.RingStart, T.Arrive, T.ArcDegrees), Is.EqualTo((10f, 300, 0.8f, 0.9f, 60f)));
-            Assert.That(T.HitEvents, Is.EqualTo(new[] { ShipEvents.Struck }), "Core's hit that is no gun (the rim's rocks)");
+            Assert.That(T.HitEvents, Is.EqualTo(new[] { ShipEvents.Struck, "laser.thrown" }), "Core's hit that is no gun (rim rocks, mines, a shout) and a beam thrown back by a plate");
             Assert.That(T.ShotEvents, Has.Length.EqualTo(1), "the event of a beam that starts on a ship");
             Assert.That(T.Reason(JumpFeature.NoDrive), Is.EqualTo("No jump drive yet. Earth sends none."), "the Map's words for a pilot with no drive");
         }
