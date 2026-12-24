@@ -55,6 +55,16 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], video (a silent clip that loops while it is on the screen, its poster the same name .webp), audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
+ {id:'flames',title:'Engine flames',q:'Which fire should burn behind the thrusters? All are drawn at the new short length, recorded from the game engine, much closer than you see them in flight.',
+  now:['now-close.webp','Today'],
+  slots:[{id:'look',label:'Pick for the flame'}],
+  variants:[
+   {id:'a',name:'Shock diamonds',what:'A narrow blue jet with bright diamonds racing down it.',build:'One square per engine, drawn by a shader.',judge:'Reads as a real rocket engine; the calmest of the five. My pick.',pics:[['a-close.webp','Close up']]},
+   {id:'b',name:'Ion ribbons',what:'Three twisting threads, violet, cyan and white, round a hot core.',build:'One square per engine, drawn by a shader.',judge:'The most alien; the threads blur together at flight size.',pics:[['b-close.webp','Close up']]},
+   {id:'c',name:'Hex rings',what:'The nozzle sheds glowing hexagons that shrink behind the ship.',build:'One square per engine, drawn by a shader.',judge:'Ties the engine to the game\'s hexagons; widest and brightest.',pics:[['c-close.webp','Close up']]},
+   {id:'d',name:'Plasma torch',what:'A rough orange flame with a white heart.',build:'One square per engine with a little noise.',judge:'Warm and heavy, stands out from the cyan lights, but looks much like an explosion.',pics:[['d-close.webp','Close up']]},
+   {id:'e',name:'Pixel embers',what:'Square sparks streaming out, like the pixel art of the menus.',build:'One square per engine, drawn by a shader.',judge:'The most distinctive, but thin when the ship is small.',pics:[['e-close.webp','Close up']]}
+  ]}
 ];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};
