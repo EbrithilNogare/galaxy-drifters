@@ -13,7 +13,7 @@ namespace GD.Features.Fit.View
     sealed class FitPicture : System.IDisposable
     {
         /// <summary>The camera's field of view and how much of the picture the whole ship fills.</summary>
-        const float Fov = 26f, Fill = .9f;
+        const float Fov = 26f, Fill = .95f;
         /// <summary>The kit's engine row: its middle lies this far behind the grid's back edge (the old pixel plans, now art/plans.json: 5 px of a 16 px cell, then one cell).</summary>
         internal const float EngineRow = 5f / 16f + .5f;
         /// <summary>The deck's floor plate is this much under the floor (art/shipkit.py deck_core).</summary>
@@ -46,6 +46,7 @@ namespace GD.Features.Fit.View
         FitPicture(ShipPicture ship, float angle, DataSet data)
         {
             this.ship = ship; this.angle = angle;
+            ship.Copy.transform.rotation = SimSpace.Facing(Mathf.PI);   // nose to the left: a ship is longer than wide, so the wide picture holds it large (user, 2026-12-23)
             scale = ship.Copy.transform.lossyScale.y;
             foreach (var anchor in AnchorsOf("laser_")) for (var i = anchor.childCount - 1; i >= 0; i--) Scrap.Kill(anchor.GetChild(i).gameObject);   // the live ship's guns: the stage puts the fitted ones itself
             foreach (var r in ship.Copy.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // a roof cut away must not shade the deck
@@ -90,7 +91,7 @@ namespace GD.Features.Fit.View
             return b;
         }
 
-        /// <summary>The camera behind and above the ship, looking down at <see cref="angle"/> degrees above the horizon, as close as lets the whole model fill <see cref="Fill"/> of the picture, centred.</summary>
+        /// <summary>The camera behind and above the ship, looking down at <see cref="angle"/> degrees above the horizon, as close as lets the whole model fill <see cref="Fill"/> of the picture (its width, unless the height runs out first), centred.</summary>
         void Frame(Bounds b)
         {
             var cam = ship.Camera;

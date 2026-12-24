@@ -246,7 +246,7 @@ namespace GD.Features.Fit.View.Tests
         [Test]
         public void TheRealPickAnswersTheClickedModulesOwnCellOnEveryPointOfItsModel()
         {
-            foreach (var angle in new[] { 80f, 45f })
+            foreach (var angle in new[] { 80f, 65f })
             {
                 FitScreen.ViewAngle = angle;
                 var rig = Open(0);

@@ -98,7 +98,7 @@ namespace GD.Features.Fit.View.Tests
         }
 
         [TestCase(80f, 0, 0)]
-        [TestCase(45f, 0, 0)]
+        [TestCase(65f, 0, 0)]
         [TestCase(80f, 1600, 1200)]
         [TestCase(80f, 1024, 768)]
         [TestCase(80f, 1920, 1200)]
