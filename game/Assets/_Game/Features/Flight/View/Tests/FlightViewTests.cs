@@ -70,7 +70,7 @@ namespace GD.Features.Flight.View.Tests
                     {
                         var tip = fire.TipOf(i);
                         var at = anchors[i].position;
-                        Assert.Less(tip.z, at.z - Exhaust.Behind - 0.8f, $"{path}: flame {i} must run at least 0.8 cells south of the nozzle, straight back");
+                        Assert.Less(tip.z, at.z - Exhaust.Behind - 0.8f * Exhaust.Shorten, $"{path}: flame {i} must run south of the nozzle, straight back, a third of its old 0.8 cells at least");
                         Assert.That(Mathf.Abs(tip.x - at.x), Is.LessThan(0.05f), $"{path}: flame {i} leans sideways");
                         Assert.That(Mathf.Abs(tip.y - at.y), Is.LessThan(0.05f), $"{path}: flame {i} leaves the ship's plane");
                         Assert.Less(tip.z, half[i], $"{path}: flame {i} does not grow with thrust");
