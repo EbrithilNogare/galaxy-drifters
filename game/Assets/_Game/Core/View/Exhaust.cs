@@ -18,6 +18,8 @@ namespace GD.Core.View
         public const int NozzleWidth = 8;
         public const float Behind = 0.95f;
         public const int MaxLength = 10;
+        /// <summary>The share of <see cref="LengthPixels"/> a flame is drawn at (user, 2026-12-23: a third of the old length).</summary>
+        public const float Shorten = 1f / 3f;
         /// <summary>How fast the fire grows and shrinks, in thrust per second: the player's ship (from nothing to flat out in a quarter of a second) and every other ship (a third of a second).</summary>
         public const float PlayerRate = 4f, NpcRate = 3f;
 
@@ -92,7 +94,7 @@ namespace GD.Core.View
                 var length = Off ? 0 : LengthPixels(Thrust, flicker + f.Index);
                 var on = length > 0 && Drawn(f.Nozzle);
                 f.Fire.enabled = on;
-                if (on) f.Node.localScale = new Vector3(1f, 1f, length * Pixel);
+                if (on) f.Node.localScale = new Vector3(1f, 1f, length * Pixel * Shorten);
             }
         }
 
