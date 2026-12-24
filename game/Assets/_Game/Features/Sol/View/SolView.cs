@@ -213,8 +213,22 @@ namespace GD.Features.Sol.View
             if (ship) { ModelParts.Mount(body, models.parts, "engine_", "part:thruster"); Exhaust.Fit(body); }   // and the fire behind them, by speed (Draw)
             ModelParts.Show(body, Side.Outside);
             if (!ship && cells > 0f) body.transform.localScale = Vector3.one * (cells / Mathf.Max(0.01f, MaxSide(body)));   // the station is drawn as wide as data/systems.json says
+            if (!ship && cells > 0f) body = Centred(body);
             view.Bodies.Add(entity, body, ship ? heights.Npc : heights.Station);
             if (paint.HasValue) ShipPaint.Apply(body, paint);   // the same paint code as the player's ship: a swap of the channel materials, after the finish
+        }
+
+        /// <summary>The station under a root of its own, shifted so that the middle of its deck is seen under a ship that stands on the station's point. Ships fly above the deck and the camera looks down at a slant,
+        /// so without the shift the deck under the ship lies a few cells off.</summary>
+        GameObject Centred(GameObject station)
+        {
+            var deck = 0f;
+            foreach (var node in station.GetComponentsInChildren<Transform>(true))
+                if (node.name == "dock" || ModelParts.IsAnchor(node.name, "dock_")) { deck = node.position.y - station.transform.position.y; break; }
+            var root = new GameObject(station.name);
+            station.transform.SetParent(root.transform, false);
+            station.transform.localPosition = new Vector3(0f, 0f, CameraRig.Lift(heights.Player - heights.Station - deck));
+            return root;
         }
 
         static float MaxSide(GameObject model)
