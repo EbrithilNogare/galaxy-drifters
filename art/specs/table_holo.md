@@ -9,19 +9,19 @@ source: the user's pick "Holo table" for the Missions screen (Design choices, 20
 The table in the upper middle of the Missions screen: it projects the star system, and the chosen order's place, station and course stand on it. The game draws the hologram; the model is the machine under it, so it stays dark and quiet.
 
 ## Look in one line
-A heavy round projector table: a wide twelve-sided console rim of separate segments with small keys and cyan light lines, a sunken black well with a ring of lenses, four thick feet on a round grating floor, power cables, and a low arc of dark equipment racks behind it.
+A heavy round projector table: a wide twelve-sided console rim of separate segments with small keys and cyan light lines, a sunken black well with a ring of lenses, four thick feet on a round grating floor. Nothing stands behind it: the hologram has the dark to itself.
 
 ## Size
-Metres: the table 10 m across and 1.3 m high (six people stand round it), the floor 17 m, the racks 2.6 m high. In cells (x 1/7.27). Triangles: `art.budget` table.
+Metres: the table 10 m across and 1.3 m high (six people stand round it), the floor 17 m. In cells (x 1/7.27). Triangles: `art.budget` table.
 
 ## Objects
 | Object | What |
 |---|---|
-| `table_room` | floor, racks, cables |
+| `table_room` | the floor |
 | `table_body` | feet, rim, well, lenses |
 
 ## Anchors
-`holo` (the middle of the well at the rim's height: the hologram's disc, radius 4 m, lies here), `light_cool_0` (over the well), `light_hall_0`, `light_hall_1` (the racks).
+`holo` (the middle of the well at the rim's height: the hologram's disc, radius 4 m, lies here), `light_cool_0` (over the well), `light_hall_0`, `light_hall_1` (behind the table: they light the floor and say which side is the back).
 
 ## Never
 People, chairs, a lit screen with a picture, colours other than the dark metals, cyan lines and a little hazard yellow; nothing in front of the table that hides the disc.

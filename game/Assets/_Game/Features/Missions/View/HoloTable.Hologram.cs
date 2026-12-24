@@ -123,7 +123,7 @@ namespace GD.Features.Missions.View
             sceneRoot = new GameObject("Scene") { layer = picture.Layer }.transform;
             sceneRoot.SetParent(holo, false);
             made.Add(sceneRoot.gameObject);
-            if (next.Charted) Star(next);
+            if (next.Charted && next.Hole) Star(next);   // the hologram shows what the task needs: a star only when it is the black hole to cross
             for (var i = 0; i < next.Things.Count; i++) marks.Add(Make(next, i));
             Course(next);
             if (build) age = 0f;

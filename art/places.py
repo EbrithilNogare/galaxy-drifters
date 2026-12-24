@@ -487,22 +487,6 @@ def table_room(b):
         a = 2 * pi * k / 24; c, s = math.cos(a), math.sin(a)
         p = lambda r, w: (r * c - w * s, r * s + w * c, .012)
         quad(b, p(6.7, -.05), p(8.1, -.05), p(8.1, .05), p(6.7, .05), BLK, (0, 0, 1))
-    for n, a in enumerate((38, 64, 90, 116, 142)):                                              # the racks behind, one arc, not two alike
-        h = (2.1, 2.6, 2.3, 2.6, 2.0)[n]
-        with b.at((7.5 * math.cos(math.radians(a)), 7.5 * math.sin(math.radians(a)), 0), rz=math.radians(a - 90)):
-            with b.flat():
-                b.box(0, 0, 0, 2.7, 1.0, h, BLK, chamfer=.06)
-                b.box(0, -.52, .15, 2.4, .08, h - .4, BLK)
-                b.box(-.45, .05, h, 1.2, .6, .1, DARK); b.box(.75, .05, h, .5, .6, (.22, .1, .3, .1, .22)[n], MID if n % 2 else DARK)   # vents and a junction box on top
-                for j in range(4): b.box(-.9 + j * .3, .05, h + .1, .12, .5, .03, BLK)
-            for j in range(int((h - .5) / .42)):
-                z = .3 + j * .42
-                b.box(-.1, -.6, z, 1.9, .08, .3, (DARK, MID, DARK, DARK, MID)[(n + j) % 5])
-                if (n * 3 + j) % 4 != 1: b.box(1.0, -.6, z + .1, .12, .06, .1, ('lamp_g', 'lamp_y', 'light_blue')[(n + j) % 3])
-            quad(b, (-1.2, -.55, h - .16), (1.2, -.55, h - .16), (1.2, -.55, h - .1), (-1.2, -.55, h - .1), 'trim_glow', (0, -1, 0))
-    for sx in (-1, 1):                                                                         # power cables from the racks to the feet
-        b.cyl((sx * 2.2, 6.7, .12), (sx * 2.6, 4.6, .12), .1, .1, 6, BLK); b.cyl((sx * 2.6, 4.6, .12), (sx * 2.7, 2.9, .3), .1, .1, 6, BLK)
-        b.box(sx * 2.6, 4.6, 0, .5, .3, .22, YEL)
 
 def table_body(b):
     for k in range(4):                                                                         # four feet

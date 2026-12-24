@@ -109,7 +109,7 @@ namespace GD.Features.Missions.View
             var taken = new List<Rect>();
             var things = new List<Rect>();
             for (var i = 0; i < scene.Things.Count; i++) things.Add(ThingRect(i));
-            if (scene.Charted) things.Add(StarRect());   // a plate keeps off the star too
+            if (scene.Charted && scene.Hole) things.Add(StarRect());   // a plate keeps off the black hole too
             var lines = Kit.Rect("Plate lines", tableFrame, 0, 0, tableSize.x, tableSize.y);
             var size = new Vector2(tableSize.x, tableSize.y);
 
