@@ -33,7 +33,7 @@ How to work here, one short line each. Delete what no longer helps.
 
 ## Web
 - Chromium needs `--enable-gpu --ignore-gpu-blocklist`; after `gd.step` the clock stays stopped, so step again to see a GUI command; click as move, down, 120 ms, up.
-- `build-web` overwrites the dev build in `out/build/web`.
+- Test a `.jslib` with no build: serve the last `out/build/web` of the main checkout with the new template files and a script that shims `mergeInto`/`UTF8ToString`, block other hosts, drive it with Playwright (Unity takes `keypress` on the window in the capture phase). `build-web` overwrites that dev build.
 
 ## Checks
 - A new `Features/` folder needs its line in `design/gdd-data.js` `tech.features` (id = folder in lower case), else `check.js` fails.

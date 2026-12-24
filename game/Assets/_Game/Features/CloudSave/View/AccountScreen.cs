@@ -47,6 +47,8 @@ namespace GD.Features.CloudSave.View
         /// <summary>The account became or stopped being an admin while this page is open: Settings is made again, because its tabs changed.</summary>
         void Update() { if (SessionStore.IsAdmin != shownAdmin) { shownAdmin = !shownAdmin; ScreenRemote.Open?.Invoke("Settings", -1f, Account.Screen); } }
 
+        void OnDestroy() => page?.Close();
+
         internal void Init(Account owner, ViewContext context, bool isBig)
         {
             shownAdmin = SessionStore.IsAdmin;
@@ -67,6 +69,7 @@ namespace GD.Features.CloudSave.View
                 if (line != shownTime) time.Text = shownTime = line;
                 RefreshFacts();
             }
+            page?.Frame(account.Busy);
         }
 
         /// <summary>Pictures and scenarios: <paramref name="tab"/> names a page (Home, SignIn, NewAccount, ChangePassword, Delete); the screen has no animation.</summary>
@@ -79,6 +82,8 @@ namespace GD.Features.CloudSave.View
         void Build()
         {
             for (var i = root.childCount - 1; i >= 0; i--) Scrap.OffAndKill(root.GetChild(i).gameObject);
+            var before = page;
+            page = null;
             message.Clear(); actions.Clear(); inputs.Clear(); facts.Clear(); time = null; nicknameInput = null; messageChars = 0; note = null;
             z = big ? 2 : 1;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
@@ -94,6 +99,7 @@ namespace GD.Features.CloudSave.View
                 case AccountPage.Restore: RestoreForm(); break;
                 default: if (signedIn) SignedInHome(); else GuestHome(); break;
             }
+            before?.Close();   // unless this page's form took its HTML fields over
             ShowMessage();
             ShowBusy();
         }

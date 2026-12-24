@@ -1,4 +1,5 @@
 using System;
+using GD.Core.View;
 using GD.Features.CloudSave.Sim;
 using GD.UI;
 using UnityEngine;
@@ -12,24 +13,24 @@ namespace GD.Features.CloudSave.View
     {
         const string NoRecovery = "There is no email: a forgotten password cannot be recovered.";
         const string CannotUndo = "Deleting the account cannot be undone. Its nickname stays taken.";
-        const UiInputKind Nick = UiInputKind.Text;   // the one plain field of these forms: the nickname
 
         UiInput nicknameInput;
+        PageForm page;   // the web page's own fields over these; null elsewhere
 
         void SignInForm() => Form("Sign in", null, NoRecovery, "Sign in", f => account.SignIn(f[0], f[1]),
-            ("Nickname", Nick), ("Password", UiInputKind.Password));
+            AccountField.Nickname, AccountField.Password("Password"));
 
         void NewAccountForm() => Form("New account", null, NoRecovery, "Create account", f => account.Create(f[0], f[1], f[2]),
-            ("Nickname", Nick), ("Password", UiInputKind.Password), ("Password again", UiInputKind.Password));
+            AccountField.Nickname, AccountField.NewPassword("Password"), AccountField.Again("Password again"));
 
         void ChangeForm() => Form("Change password", null, null, "Change password", f => account.ChangePassword(f[0], f[1], f[2]),
-            ("Current password", UiInputKind.Password), ("New password", UiInputKind.Password), ("New again", UiInputKind.Password));
+            AccountField.Password("Current password"), AccountField.NewPassword("New password"), AccountField.Again("New again"));
 
         void DeleteForm() => Form("Delete account", CannotUndo, null, "Delete account", f => account.Delete(f[0]),
-            ("Password", UiInputKind.Password));
+            AccountField.Password("Password"));
 
         /// <summary>Lays a form out in a column in the middle, right under the top; the title only when there is room for it (a low screen leaves it out: the action button names the form).</summary>
-        void Form(string title, string warning, string pageNote, string action, Action<string[]> act, params (string label, UiInputKind kind)[] rows)
+        void Form(string title, string warning, string pageNote, string action, Action<string[]> act, params AccountField[] rows)
         {
             int labelW = UiFont.WidthUnits("CURRENT PASSWORD", z) + 8 * z, fieldW = big ? 440 : 220, gap = 8 * z;
             int total = labelW + gap + fieldW, x0 = (w - total) / 2, fx = x0 + labelW + gap, line = 11 * z, step = fh + 3 * z;
@@ -44,10 +45,9 @@ namespace GD.Features.CloudSave.View
             var fields = new UiInput[rows.Length];
             for (var i = 0; i < rows.Length; i++)
             {
-                Kit.Text(root, rows[i].label, x0, y + (fh - 7 * z) / 2f, Palette.Dim, z);
-                var nick = rows[i].kind == Nick;
-                var input = nick ? UiInput.Make(root, fx, y, fieldW, fh, z, UiInputKind.Text, AccountRules.NicknameMax, AccountRules.NicknameChar)
-                    : UiInput.Make(root, fx, y, fieldW, fh, z, UiInputKind.Password, 2 * AccountRules.PasswordMax);
+                Kit.Text(root, rows[i].Label, x0, y + (fh - 7 * z) / 2f, Palette.Dim, z);
+                var nick = !rows[i].Secret;
+                var input = UiInput.Make(root, fx, y, fieldW, fh, z, nick ? UiInputKind.Text : UiInputKind.Password, rows[i].Most, nick ? AccountRules.NicknameChar : null);
                 if (nick)
                 {
                     input.Text = account.TypedNickname;
@@ -66,14 +66,16 @@ namespace GD.Features.CloudSave.View
             {
                 if (account.Busy) return;
                 var values = new string[fields.Length];
-                for (var i = 0; i < fields.Length; i++) values[i] = fields[i].Text;
+                for (var i = 0; i < fields.Length; i++) values[i] = page != null ? page.Value(i) : fields[i].Text;
                 act(values);
                 foreach (var f in fields) if (f && f != nicknameInput) f.Text = "";   // a password is never kept on the screen, whatever the answer
             }
             foreach (var f in fields) f.Submitted += Submit;
             var bw = ButtonWidth(action);
-            Button(fx, y, bw, action, Submit);
+            var send = Button(fx, y, bw, action, () => { if (page != null) page.Send(); else Submit(); });
             Button(fx + bw + gap, y, ButtonWidth("Back"), "Back", () => account.Show(AccountPage.Home), false);
+            page = PageForm.Open(AccountFields.Page(title, action, nicknameInput ? null : SessionStore.Nickname, rows), fields, rows, send, z, !big, Submit);
+            if (page != null) return;
             if (!big && Application.isPlaying) foreach (var f in fields) if (f.Text.Length == 0) { f.Focus(); break; }   // the keyboard is there on a desktop; a phone opens its own keyboard only on a tap
         }
 

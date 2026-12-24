@@ -230,7 +230,8 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-13 — Settings are one level: section tabs on top (Graphics, Achievements, Account, Debug), each one scrolling list. Garage and its bottom list show the 3D ship; Garage is a hangar carousel with a requisition form. — User
 - 2026-12-12 — The GUI keeps one locked art pixel size (2 real pixels on Full HD, device pixels on phones), smaller on a desktop (UI scale: 2026-12-23); Settings → Graphics: anti-aliasing (Off, FXAA, MSAA 2x/4x), quality (Low, Medium, High), glow (Off, Low, High), and the presets Low, Medium, High, Ultra that set the last three together (a mix of your own is Custom; a desktop starts on High, a phone on Medium; 2026-12-20, kept on the device in PlayerPrefs, never in the account). Panels are 9-sliced so corners never stretch. — User
 - 2026-12-11 — Game text is TextMesh Pro; screens are built in C# from the UI kit. — User
-- 2026-12-12 — The Account screen lives in the game only (uGUI, no HTML): a home page (signed in or out) and four forms; the kit has a text field `UiInput`. — AI
+- 2026-12-24 — 1Password can fill the sign in: on the web, HTML fields lie over the account forms' own; apps follow with the store release. — User
+- 2026-12-12 — The Account screen is drawn by the game: a home page (signed in or out) and four forms; the kit has a text field `UiInput`. — AI
 
 ## Art and models
 - 2026-12-08 — World art: dark industrial low poly 3D (ships, insides, modules, rocks, stations, planets), live models that turn freely; Blender builds every model by code (kit in `art/`), PixelLab draws no game pictures. Code is the source (no hand-edited .blend); the game gets glTF binaries. — User

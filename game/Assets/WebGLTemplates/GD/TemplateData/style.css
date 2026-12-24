@@ -7,6 +7,17 @@ body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user
 [hidden] { display: none !important; }
 #game { position: fixed; inset: 0; background: var(--ink); }
 #unity-canvas { display: block; width: 100%; height: 100%; outline: none; }
+/* The account form's fields over the canvas (CloudSave's PageForm.jslib sets their places). See-through: the game draws the frames under them and lights the one with the keyboard. */
+#page-form { position: absolute; inset: 0; margin: 0; overflow: hidden; pointer-events: none; }
+#page-form input, #page-form button { position: absolute; box-sizing: border-box; margin: 0; padding-top: 0; padding-bottom: 0; border: 0; border-radius: 0; outline: none; background: transparent !important; box-shadow: none; appearance: none; }
+#page-form input { pointer-events: auto; touch-action: manipulation; -webkit-user-select: text; user-select: text; color: var(--text); caret-color: var(--accent);
+  font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; text-align: left; }
+#page-form input::selection { background: #5fe0ff5a; }
+#page-form input:read-only { opacity: .4; }
+#page-form input:-webkit-autofill { -webkit-text-fill-color: var(--text); transition: background-color 1s 999999s; } /* the browser paints a filled field pale: never, in effect */
+#page-form button { color: transparent; } /* the game's button shows and takes the press */
+#page-form button:focus-visible { outline: 2px solid var(--accent); }
+#page-form input.whose { left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: var(--ink); }
 #loader-name { font-size: clamp(18px, 4vw, 32px); letter-spacing: .25em; padding-left: .25em; }
 #loader-track { width: min(320px, 60vw); height: 2px; background: var(--track); }

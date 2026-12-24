@@ -40,6 +40,9 @@
   window.addEventListener('resize', insets);
   window.addEventListener('orientationchange', insets);
 
+  // Unity takes every keypress on the window before the page sees it, and a letter it takes is not written: those of the account form's fields (PageForm.jslib) are kept from it. Set before Unity's own listener.
+  window.addEventListener('keypress', e => { if (e.target.closest && e.target.closest('#page-form')) e.stopImmediatePropagation(); }, true);
+
   const config = JSON.parse($('unity-config').textContent);
   // The player sees one fixed line; the detail goes to the console (docs/security.md).
   const fail = detail => {

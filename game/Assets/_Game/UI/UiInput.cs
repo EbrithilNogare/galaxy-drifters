@@ -17,6 +17,8 @@ namespace GD.UI
 
         Image frame;
         const int Cut = 4;   // its cut corners, as a key's
+        /// <summary>The space left and right of the text, times the size.</summary>
+        public const int Side = 6;
         int cut;
 
         public TMP_InputField Field { get; private set; }
@@ -37,7 +39,7 @@ namespace GD.UI
             var img = go.AddComponent<Image>();
             var c = Kit.CutOf(parent, Cut, w, h);
             img.sprite = Frames.Cut(c, Idle); img.type = Image.Type.Sliced;
-            int side = 6 * size;
+            int side = Side * size;
             // the text area and the text are stretched over the field with their pivot in the middle, as TextMesh Pro's own input field is made: its caret and its scrolling measure the text
             // against the area in those terms (with the kit's top-left corners the caret was drawn above the field, cut off by the mask)
             var area = Stretch("Text Area", rt, side, 0);
@@ -102,6 +104,14 @@ namespace GD.UI
             Field.ActivateInputField();
         }
 
-        void Light(bool on) => frame.sprite = Frames.Cut(cut, on ? FrameStyle.Lit : Idle);
+        /// <summary>The web page lays its own field over this one (CloudSave's PageForm) and shows the text: this one keeps its frame and its text, but draws no letters and takes no press.</summary>
+        public void Cover()
+        {
+            Field.textComponent.color = Color.clear;
+            frame.raycastTarget = false;
+        }
+
+        /// <summary>Lights the frame, as while the field has the keyboard.</summary>
+        public void Light(bool on) => frame.sprite = Frames.Cut(cut, on ? FrameStyle.Lit : Idle);
     }
 }
