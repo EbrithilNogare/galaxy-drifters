@@ -11,10 +11,10 @@ namespace GD.Features.CloudSave.Tests
         static readonly string Fi = ((char)0xFB01).ToString();   // the "fi" ligature: one character, two after NFKC
         static readonly string Smile = char.ConvertFromUtf32(0x1F600);   // a pair of surrogates: one code point
 
-        [TestCase("a")] [TestCase("A_b-9")] [TestCase("abcdefghijklmnopqrstuvwxyz012345")] [TestCase("___")]
+        [TestCase("a")] [TestCase("A_b-9")] [TestCase("abcdefghijklmnopqrstuvwxyz012345")] [TestCase("dot.name")] [TestCase("___")]
         public void GoodNicknames(string n) => Assert.That(AccountRules.NicknameProblem(n), Is.Null);
 
-        [TestCase("abcdefghijklmnopqrstuvwxyz0123456")] [TestCase("a b")] [TestCase("anna!")] [TestCase("")] [TestCase(null)] [TestCase("ab.c")]
+        [TestCase("abcdefghijklmnopqrstuvwxyz0123456")] [TestCase("a b")] [TestCase("anna!")] [TestCase("")] [TestCase(null)] [TestCase("a/c")]
         public void BadNicknamesSayTheServersWords(string n) => Assert.That(AccountRules.NicknameProblem(n), Is.EqualTo(AccountRules.BadNickname));
 
         [Test] public void ANicknameWithALetterOutsideAsciiIsRefused() => Assert.That(AccountRules.NicknameProblem("ann" + (char)0xE9), Is.EqualTo(AccountRules.BadNickname));
@@ -79,7 +79,7 @@ namespace GD.Features.CloudSave.Tests
             var server = File.ReadAllText(Path.Combine(dir.FullName, "server", "src", "password.ts"));
             Assert.That(server, Does.Contain("'" + AccountRules.BadNickname + "'"));
             Assert.That(server, Does.Contain("'" + AccountRules.BadPassword + "'"));
-            Assert.That(server, Does.Contain("/^[A-Za-z0-9_-]{" + AccountRules.NicknameMin + "," + AccountRules.NicknameMax + "}$/"));
+            Assert.That(server, Does.Contain("/^[A-Za-z0-9_.-]{" + AccountRules.NicknameMin + "," + AccountRules.NicknameMax + "}$/"));
             Assert.That(server, Does.Contain("length < " + AccountRules.PasswordMin + " || length > " + AccountRules.PasswordMax));
             Assert.That(server, Does.Contain("normalize('NFKC')"));
             var session = File.ReadAllText(Path.Combine(dir.FullName, "server", "src", "session.ts"));

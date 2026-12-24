@@ -44,7 +44,7 @@ test('a nickname taken in another case is 409 nickname_taken', async () => {
 });
 
 test('bad nicknames, passwords and bodies are 400 (or 413) with a code', async () => {
-  for (const nickname of ['', 'a'.repeat(33), 'with space', 'pilotä', 'dot.name', 42, null])
+  for (const nickname of ['', 'a'.repeat(33), 'with space', 'pilotä', 'slash/name', 42, null])
     assert.equal(await errorOf(await s.register({ nickname })), 'bad_nickname', String(nickname));
   for (const password of ['abc', 'x'.repeat(65), '', 12345678901234, undefined])
     assert.equal(await errorOf(await s.register({ password })), 'bad_password', String(password).slice(0, 20));

@@ -6,7 +6,7 @@ import { ApiError } from './http';
 
 const COST = 5; // about 2.5 ms of CPU per hash or compare (docs/operations.md → CPU budget)
 const MIN_PEPPER = 32;
-const NICKNAME = /^[A-Za-z0-9_-]{1,32}$/;
+const NICKNAME = /^[A-Za-z0-9_.-]{1,32}$/;
 
 /* Compared against when the nickname is unknown, so that answer costs the same time as a wrong password. Not a secret: no password opens it. */
 const DUMMY_HASH = '$2b$05$a5eAjPYQ0Uf.nidiHXGdLe.itasrz3vbsutoPccqQ2SD2xiRmZptS';
@@ -29,7 +29,7 @@ export function text(body: Record<string, unknown>, field: string, code: string)
 }
 
 export function checkNickname(nickname: string): string {
-  if (!NICKNAME.test(nickname)) throw new ApiError(400, 'bad_nickname', 'A nickname has 1 to 32 characters: letters A-Z, digits, _ and -. Pick another.');
+  if (!NICKNAME.test(nickname)) throw new ApiError(400, 'bad_nickname', 'A nickname has 1 to 32 characters: letters A-Z, digits, _ - and . Pick another.');
   return nickname;
 }
 

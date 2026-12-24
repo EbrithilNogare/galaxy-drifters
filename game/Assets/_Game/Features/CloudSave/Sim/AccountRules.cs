@@ -9,13 +9,13 @@ namespace GD.Features.CloudSave.Sim
     {
         public const int NicknameMin = 1, NicknameMax = 32, PasswordMin = 4, PasswordMax = 64;
 
-        public const string BadNickname = "A nickname has 1 to 32 characters: letters A-Z, digits, _ and -. Pick another.";
+        public const string BadNickname = "A nickname has 1 to 32 characters: letters A-Z, digits, _ - and . Pick another.";
         public const string BadPassword = "A password has 4 to 64 characters; any letters, digits, spaces or symbols.";
         public const string NoPassword = "Type your password.";
         public const string Differ = "The two new passwords differ. Type the same one twice.";
 
-        /// <summary>A character a nickname may hold: A-Z a-z 0-9 _ -.</summary>
-        public static bool NicknameChar(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+        /// <summary>A character a nickname may hold: A-Z a-z 0-9 _ - .</summary>
+        public static bool NicknameChar(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.';
 
         public static string NicknameProblem(string nickname)
         {
