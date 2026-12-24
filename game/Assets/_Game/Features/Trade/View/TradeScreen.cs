@@ -18,10 +18,10 @@ namespace GD.Features.Trade.View
     }
 
     /// <summary>The inside of the Trade screen (decision 2026-12-12 "Settings layout": counter offer + sell, buy, cells tabs; card trade-3d: the Pedestal hall): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
-    /// three tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the pedestals, a press opens a pop-up with Buy (TradeShop.cs); Sell (the hold as a honeycomb and the ore on the desk, TradeSell.cs) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
+    /// two tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the pedestals, a press opens a pop-up with Buy (TradeShop.cs); Sell (the hold as a honeycomb and the ore on the desk, TradeSell.cs) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
     public sealed partial class TradeScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
-        public static readonly string[] TabNames = { "Sell", "Buy", "Cells" };
+        public static readonly string[] TabNames = { "Sell", "Buy" };
         /// <summary>Where the hall's models come from (a test swaps in a load that fails).</summary>
         public static Func<ModelSet> HallModels = () => Resources.Load<ModelSet>(TradeHall.Models);
         /// <summary>A failed load of the hall was already logged: once a run, not on every rebuild.</summary>
@@ -117,21 +117,18 @@ namespace GD.Features.Trade.View
             z = big ? 2 : 1; zf = big ? 1.6f : 1f; row = big ? view.Hud.TapMin + 8 : 26; bw = big ? 110 : 60;   // a row's key is row - 7 high: on a phone at least the tap height
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y; th = big ? view.Hud.TapMin : 22; top = th + 8 * z;
             EnsureHall();
-            var cellsHere = sim.World.Find<Cells>() is { } cs && cs.Has(view.Player);
-            var names = cellsHere ? TabNames : new[] { TabNames[0], TabNames[1] };
-            tab = Mathf.Clamp(tab, 0, names.Length - 1);
-            Kit.Tabs(root, 0, 0, th, names, tab, Show, zf, 4 * z);
+            tab = Mathf.Clamp(tab, 0, TabNames.Length - 1);
+            var tabs = Kit.Tabs(root, 0, 0, th, TabNames, tab, Show, zf, 4 * z);
             var shop = ShopHere(sim);
             var foreign = Foreign(sim, out var here);
             if (shop == null || foreign) picked = -1;   // undocked: no pop-up stays open
-            var counter = cellsHere && tab == 2;
-            hall?.ShowCounter(counter);
-            if (!counter) StockHall(sim, purse, shop);
+            StockHall(sim, purse, shop);
             Money(sim, purse);
             var message = purse.Message != null ? 16 * z : 0;
-            if (foreign && tab < 2) NoWords(sim, here);
+            CellKey = null;
+            if (tab == 1) CellBar(sim, purse, tabs[tabs.Count - 1]);   // the station sells cells to anyone, whatever it speaks
+            if (foreign) NoWords(sim, here);
             else if (tab == 1) Shop(sim, purse, shop, message);
-            else if (counter) Cells(sim, purse, message);
             else
             {
                 var panel = Kit.Card(root, 0, top, w, h - top - message, 5, FrameStyle.Screen).rectTransform;   // over the room, nearly solid: the words stay readable, the hall shows round it
@@ -171,7 +168,7 @@ namespace GD.Features.Trade.View
             if (lastOwner == null && lastHall != null) lastHall.Dispose();   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
             lastHall = null;
             var fit = Mathf.Min(scale, ShipPicture.MaxSide / (float)Mathf.Max(w, h));   // a texture's longest side is held to MaxSide: both sides shrink alike, or the picture is stretched
-            hall = TradeHall.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), (top + (big ? PhoneHead : 4f) * z) / Mathf.Max(1, h), (big ? PhoneFoot : 18f) * z / Mathf.Max(1, h), (top + 4f * z) / Mathf.Max(1, h), (KeyH + (big ? 44f : 40f) * z) / Mathf.Max(1, h), big ? w : 0f);
+            hall = TradeHall.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), (top + (big ? PhoneHead : 4f) * z) / Mathf.Max(1, h), (big ? PhoneFoot : 18f) * z / Mathf.Max(1, h), big ? w : 0f);
             if (hall == null) return;
             var image = Kit.Rect("Hall picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = hall.Texture;

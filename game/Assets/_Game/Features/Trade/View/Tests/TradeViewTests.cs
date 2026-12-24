@@ -91,11 +91,12 @@ namespace GD.Features.Trade.View.Tests
             Dock(hud, root);
             var docks = root.Driver.Sim.World.Docks;
             for (var id = 1; id < root.Driver.Sim.World.NextId; id++) if (docks.Has(id)) docks.Get(id).Race = "krett";
-            foreach (var tab in new[] { "Sell", "Buy-Pick-1", "Cells" })
+            foreach (var tab in new[] { "Sell", "Buy-Pick-1" })
             {
                 var screen = Open(hud, tab);
-                Assert.AreEqual(tab != "Cells", Words(screen.transform).Any(x => x.ToUpperInvariant().Contains("THEY SPEAK ONLY KRETT")), tab);
+                Assert.IsTrue(Words(screen.transform).Any(x => x.ToUpperInvariant().Contains("THEY SPEAK ONLY KRETT")), tab);
                 Assert.AreEqual(-1, screen.Picked, "nothing to pick");
+                Assert.AreEqual(tab != "Sell", screen.CellKey != null, "cells are sold whatever the station speaks");
             }
         }
 

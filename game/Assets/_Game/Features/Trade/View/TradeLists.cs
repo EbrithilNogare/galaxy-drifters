@@ -6,7 +6,7 @@ using TradeCommands = GD.Features.Trade.Sim.TradeFeature;
 
 namespace GD.Features.Trade.View
 {
-    /// <summary>What the Sell and Cells tabs of the Trade screen show: the spare modules under the cargo (TradeSell.cs); the fuel cells and the module parts held.</summary>
+    /// <summary>What the Sell tab of the Trade screen and the fuel cell key of Buy show: the spare modules under the cargo (TradeSell.cs); the fuel cells and the module parts held.</summary>
     public sealed partial class TradeScreen
     {
         // ---- parts every tab uses
@@ -59,35 +59,28 @@ namespace GD.Features.Trade.View
             return y;
         }
 
-        // ---- Cells: fuel cells and module parts, on two pedestals of the hall (TradeHall.Cells.cs)
+        // ---- fuel cells, on the Buy page
 
-        /// <summary>The height of the key under the rack.</summary>
-        float KeyH => big ? view.Hud.TapMin : 26f;
-
-        /// <summary>The key that buys a cell, null on the other tabs.</summary>
+        /// <summary>The key that buys a fuel cell, null on the Sell page or in a game without cells.</summary>
         public UiButton CellKey { get; private set; }
 
-        /// <summary>The Cells tab, only when Core's <see cref="Cells"/> store exists (the lab makes it; without the lab the station sells no cells): the rack and its card with what is stored and the price, the
-        /// key that buys one under it, and beside it the module parts, which nobody sells.</summary>
-        void Cells(Simulation sim, in Purse purse, int message)
+        /// <summary>Beside the tabs of the Buy page, only when Core's <see cref="Cells"/> store exists (the lab makes it; without the lab the station sells no cells): how many cells are stored and the key that buys one.</summary>
+        void CellBar(Simulation sim, in Purse purse, UiButton lastTab)
         {
-            CellKey = null;
-            if (hall == null) { Kit.Text(root, "The hall is dark. Its room did not load.", w / 2f, h / 2f, Palette.Dim, zf, .5f); return; }
-            var store = sim.World.Find<Cells>().Get(view.Player);
-            var held = sim.World.Find<ModuleParts>();
-            var parts = held != null && held.Has(view.Player) ? held.Get(view.Player) : default;
-            var price = Tuning.CellPrice;
-            var can = purse.Lode >= price;
-            hall.Counted(store.Count, store.Max, parts.Count);
-            hall.Plate(hall.CellSlot, "Fuel cells " + store.Count + "/" + store.Max, UiWords.Spaced(price) + UiWords.LD, Palette.White, can ? Palette.LodeText : Palette.Bad);
-            hall.Plate(hall.PartSlot, "Module parts", parts.Count + "/" + parts.Max, Palette.White, Palette.AntimatterText);
-            Rect left = hall.CardBox(hall.CellSlot), right = hall.CardBox(hall.PartSlot);
-            int kw = Mathf.RoundToInt(Mathf.Clamp(left.width * w, 90 * z, 180 * z)), kh = Mathf.RoundToInt(KeyH);
-            CellKey = Kit.Button(root, Mathf.Round(left.center.x * w - kw / 2f), Mathf.Round(left.yMax * h) + 4 * z, kw, kh, store.HasRoom ? "Buy" : "Full", () => Send(TradeCommands.Cell), 1.2f * zf);
+            if (!(sim.World.Find<Cells>() is { } cells && cells.Has(view.Player))) return;
+            var store = cells.Get(view.Player);
+            var can = purse.Lode >= Tuning.CellPrice;
+            var tabRect = (RectTransform)lastTab.transform;
+            var x = tabRect.anchoredPosition.x + tabRect.sizeDelta.x + 10 * z;
+            var words = "Fuel cells " + store.Count + "/" + store.Max;
+            var label = store.HasRoom ? "Buy " + UiWords.Spaced(Tuning.CellPrice) + UiWords.LD : "Full";
+            var wide = Mathf.CeilToInt(UiFont.Width(words, zf)) + 8 * z;
+            var key = Kit.KeyWidth(label, zf);
+            Kit.Card(root, x, 0, wide + key + 4 * z, th, 3, FrameStyle.Screen);
+            Kit.Text(root, words, x + 4 * z, (th - UiFont.Cap * zf) / 2f, can ? Palette.White : Palette.Dim, zf);
+            CellKey = Kit.Button(root, x + wide, 0, key, th, label, () => Send(TradeCommands.Cell), zf);
             CellKey.Interactable = can && store.HasRoom;
             CellKey.SetOn(can && store.HasRoom);
-            Kit.Text(root, "Made in the lab, for M3 and M4.", right.center.x * w, right.yMax * h + 4 * z + (kh - UiFont.Cap * zf) / 2f, Palette.Normal, zf, .5f);
-            if (message == 0) Kit.Text(root, "A jump to another system burns cells. The lab makes them too, slower.", w / 2f, h - 12 * z, Palette.Dim, .9f * zf, .5f);
         }
 
         /// <summary>The shop of the dock the ship is over (the Trade key is only shown there): its eight items; null when the station sells nothing.</summary>

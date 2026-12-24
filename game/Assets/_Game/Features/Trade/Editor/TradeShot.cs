@@ -23,18 +23,18 @@ namespace GD.Features.Trade.Editor
                 var sim = root.Driver.Sim;
                 sim.World.Find<Hold>().Get(1).Items.Add("iron", 210);
                 root.Driver.Step(2);
-                foreach (var tab in new[] { "Sell", "Buy", "Cells" })
+                foreach (var tab in new[] { "Sell", "Buy" })
                 {
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-" + tab.ToLowerInvariant(), h => Open(tab));
                     HudShot.Take(root, cam, hud, 2340, 1080, true, "trade-" + tab.ToLowerInvariant() + "-phone", h => Open(tab));
                 }
                 sim.World.Find<Cells>().Get(1).Count = 2;
                 sim.World.Find<ModuleParts>().Get(1).Count = 5;
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-cells-some", h => Open("Cells"));
-                HudShot.Take(root, cam, hud, 667, 375, true, "trade-cells-some-phone", h => Open("Cells"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-cells-some", h => Open("Buy"));
+                HudShot.Take(root, cam, hud, 667, 375, true, "trade-cells-some-phone", h => Open("Buy"));
                 sim.World.Find<Cells>().Get(1).Max = 50; sim.World.Find<Cells>().Get(1).Count = 50;
                 sim.World.Find<ModuleParts>().Get(1).Count = 23;
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-cells-full", h => Open("Cells"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-cells-full", h => Open("Buy"));
                 sim.World.Find<Cells>().Get(1).Max = 4; sim.World.Find<Cells>().Get(1).Count = 0;
                 sim.World.Find<ModuleParts>().Get(1).Count = 0;
                 HudShot.Take(root, cam, hud, 1600, 1200, false, "trade-buy-4x3", h => Open("Buy"));

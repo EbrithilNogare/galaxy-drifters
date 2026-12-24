@@ -27,10 +27,10 @@
     {"at":15,"snapshot":"lab-store","screen":"Lab","screenTab":"Pick-store","differs":"lab-desk"},
     {"at":16,"snapshot":"lab-closed","screen":""},
     {"at":17,"command":{"type":"move.to","entity":1,"point":[89,6]}},
-    {"at":699,"snapshot":"trade-cells","screen":"Trade","screenTab":"Cells"},
+    {"at":699,"snapshot":"trade-cells","screen":"Trade","screenTab":"Buy"},
     {"at":700,"command":{"type":"trade.cell","entity":1}},
     {"at":705,"expect":{"path":"entities[id=1].lode","value":450}},
     {"at":705,"expect":{"path":"entities[id=1].cells.count","value":2}},
-    {"at":706,"snapshot":"trade-cells-bought","screen":"Trade","screenTab":"Cells","differs":"lab-closed"}
+    {"at":706,"snapshot":"trade-cells-bought","screen":"Trade","screenTab":"Buy","differs":"lab-closed"}
   ]
 }

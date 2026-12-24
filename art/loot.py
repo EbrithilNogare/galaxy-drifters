@@ -125,15 +125,6 @@ def salvage(b):
     b.lathe((-.2, 0, 0), (.2, 0, 0), [(0, .08), (.08, .14), (.25, .15), (.4, .14), (.6, .14), (.75, .15), (.92, .14), (1, .08)], 6,
             ['metal_mid', 'salvage_glow', 'metal_mid', 'vein', 'metal_mid', 'salvage_glow', 'metal_mid'], phase=math.pi / 6)
 
-def module_part(b):
-    """A module part from the lab: a machined hexagon, so that ten of them pack like a honeycomb; three steel clamps hold a lilac core (spec art/specs/module_part.md)."""
-    with b.flat():
-        b.prism(hexagon(.2), 0, .05, 'metal_dark')
-        b.prism(hexagon(.18), .05, .15, 'mod_boost', inset=.025)
-        b.prism(hexagon(.085), .15, .2, 'mod_boost_glow')
-        for k in range(3):
-            with b.at(rz=math.pi / 6 + k * 2 * math.pi / 3): b.box(.12, 0, .14, .1, .07, .05, 'metal_light')
-
 def teeth(b):
     pts = [(-.12, -.18, 0), (-.06, -.02, .04), (.02, .12, .06), (.14, .2, .05)]
     rs = [.07, .06, .04, 0]
@@ -157,7 +148,6 @@ def glyphs(b):
 register('wreck_fresh', 'wreck', ship_wreck(True, 3))
 register('wreck_old', 'wreck', ship_wreck(False, 8))
 draw('salvage_crate', 'salvage', salvage)
-draw('module_part', 'modpart', module_part)
 for n, f in (('teeth', teeth), ('silk', silk), ('gel', gel), ('glyphs', glyphs)):
     draw('drop_' + n, 'drop', f)
 

@@ -27,7 +27,7 @@ namespace GD.Features.Trade.View
             var cam = picture.Camera.transform;
             var cell = room.lossyScale.x;
             var centre = mf.transform.TransformPoint(mf.sharedMesh.bounds.center);   // the bounds, not the vertices: an imported mesh is not readable in a build
-            var roomy = phoneUnits > 0f && !counter;
+            var roomy = phoneUnits > 0f;
             var pad = roomy ? PhonePad : Pad;
             var inner = roomy ? Mathf.Min(PhoneWords, RowRoom(slot) - 2f * PhonePad - PhoneGap) : CardW - 2f * Pad;
             var names = roomy ? Lines(title, PhoneName, inner) : new List<string> { title };
@@ -109,6 +109,16 @@ namespace GD.Features.Trade.View
             var top = 1f;
             foreach (var c in Corners(ModelParts.BoundsOf(item))) top = Mathf.Min(top, picture.Where(c).y);
             return top;
+        }
+
+        /// <summary>The box of a pedestal's card in the picture (0..1 from the top left), or a zero rect.</summary>
+        public Rect CardBox(int slot)
+        {
+            if (slot < 0 || slot >= Slots || !plates[slot]) return Rect.zero;
+            var c = new Vector3[4];
+            ((RectTransform)plates[slot].transform).GetWorldCorners(c);
+            Vector2 a = picture.Where(c[0]), b = picture.Where(c[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
         }
     }
 }
