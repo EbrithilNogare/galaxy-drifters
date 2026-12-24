@@ -87,6 +87,7 @@ namespace GD.App.Sim
                 : JumpFeature.Arrival(JumpTuning.Of(data), next.Middle, Chart.Radius(data, next), JumpFeature.Of(sim).Gates[(int)done.Value].Degrees);
             if (!far || back) { save.Back = ""; save.BackX = save.BackY = 0f; }   // used, or left behind by another jump
             save.System = next.Id; save.X = at.X; save.Y = at.Y;
+            if (!far && !crossing) save.Head = Heading.Of(done.Point);   // the nose stays the way of the jump; out of a black hole and to or from Earth it stays as it was
             return save;
         }
 

@@ -49,6 +49,7 @@ namespace GD.Core.Sim
             var at = Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System.Length > 0 ? d.System : rules.StartSystem, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
                 .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(Known(SaveText.Id(d.Flying, "ship flown"))));
             if (!string.IsNullOrEmpty(d.Home)) at.Add("home", Json.Of(SaveText.Id(d.Home, "home system id")));   // optional: an old save has none
+            if (d.Head != Heading.North) at.Add("head", Json.Of(SaveText.Finite(d.Head, "heading")));
             if (!string.IsNullOrEmpty(d.Back))
                 at.Add("back", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.Back, "system to go back to"))).Add("x", Json.Of(SaveText.Finite(d.BackX, "back x"))).Add("y", Json.Of(SaveText.Finite(d.BackY, "back y"))));
             var tree = Json.Obj()
@@ -109,6 +110,7 @@ namespace GD.Core.Sim
             d.Y = at.Need("y").AsFloat();
             d.Flying = SaveText.Id(at.Need("fly").AsString(), "ship flown");
             if (at.Has("home")) d.Home = SaveText.Id(at.Need("home").AsString(), "home system id");
+            if (at.Has("head")) d.Head = Heading.Wrap(at.Need("head").AsFloat());
             if (at.Has("back"))
             {
                 var back = at.Need("back");

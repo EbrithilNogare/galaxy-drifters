@@ -9,7 +9,7 @@ namespace GD.Features.Flight.Sim
     /// Core's Motion, which moves the bodies. Arcade-Newtonian (docs/design/05-energy-flight.md): the velocity eases toward the wanted one,
     /// the wanted speed is the ship's top speed until it gets close, then shrinks with the distance; with nowhere to go, light drag.
     /// Top speed = the ship's <see cref="ShipStats.Speed"/> (the fitted engines' thrust ÷ mass, when the fitting feature is on: 0 with no engine) or else the class's speed with a standard engine in every slot (<see cref="ShipSpeeds"/>). A ship with no speed cannot fly: a move order is refused (<see cref="Flying.Refused"/>) and a course it had ends. A destination is flown to wherever it is: the rim of a system is a soft border (Features/Rim), no wall.</summary>
-    public sealed class Steering : ISystem, IHasStores
+    public sealed class Steering : ISystem, IHasStores, ISaves
     {
         readonly ShipSpeeds speeds;
         readonly float steer, approach, drag, arrive, turn, turnFrom;
@@ -32,6 +32,13 @@ namespace GD.Features.Flight.Sim
             if (flying != null) throw new InvalidOperationException("this Steering already belongs to a Simulation: make one per Simulation (Flight.Systems)");
             flying = world.AddStore<Flying>(Flying.Hash, Flying.State);
         }
+
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (flying != null && flying.Has(player)) into.Head = flying.Get(player).Heading;
+        }
+
+        public void Load(Simulation sim, int player, SaveData from, long unixNow) => flying?.Set(player, new Flying { Heading = from.Head, PrevHeading = from.Head });
 
         public void Tick(Simulation sim)
         {

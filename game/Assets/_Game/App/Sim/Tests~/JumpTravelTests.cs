@@ -218,6 +218,10 @@ namespace GD.App.Sim.Tests
             var narrows = StarSystem.Find(data, "narrows");
             var arrival = narrows.Middle + JumpFeature.Direction(way + 180.0) * (0.9f * Chart.Radius(data, narrows));
             Assert.That((save.System, save.X, save.Y), Is.EqualTo(("narrows", arrival.X, arrival.Y)));
+            Assert.That(save.Head, Is.EqualTo(Heading.Of(done.Point)).Within(1e-4f), "the nose stays the way of the jump");
+            var there = NewGame.Create(1, data, out var arrived, Save.Read(Save.Write(save, GameSave.Rules(data)), GameSave.Rules(data)), 0);
+            there.Step(2);
+            Assert.That(GameSave.Capture(there, arrived, null, 0).Head, Is.EqualTo(save.Head).Within(1e-4f), "after the load, and saved again");
             Assert.That(save.Achievements.Counts.Single(c => c.Id == "jumps").N, Is.EqualTo(1), "data/achcounts.json counts the jump");
             var text = Save.Write(save, GameSave.Rules(data));
 

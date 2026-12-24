@@ -60,6 +60,8 @@ namespace GD.Core.Sim
         /// <summary>The star system the pilot is in, an id of data/systems.json; empty: not said, the start kit's (<see cref="StartKit.SystemId"/>). A running game always writes it.</summary>
         public string System = "";
         public float X, Y;
+        /// <summary>Which way the ship flown points (<see cref="Heading"/>). Optional in the file (key at.head); none: north.</summary>
+        public float Head = Heading.North;
         /// <summary>The star system whose station the pilot docked at last: a lost ship wakes there (docs/design/04-combat-death.md). Optional in the file (key at.home); empty: never docked, the start system's station.</summary>
         public string Home = "";
         /// <summary>Where the jump to Earth of the skill Earth and back began: the star system and the place in it. Optional in the file (key at.back); empty: no way back.</summary>
