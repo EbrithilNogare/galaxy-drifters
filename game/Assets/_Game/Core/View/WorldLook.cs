@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace GD.Core.View
 {
-    /// <summary>How much glow (bloom on what shines) the player wants: Settings → Graphics (data/graphics.json presets). Low is cheap (a quarter-size blur), High wider and smoother (half size, more steps).</summary>
+    /// <summary>How much glow (bloom on what shines) the player wants: Settings → Graphics (data/graphics.json presets). Low hugs what shines and is cheap, High spreads wider (more steps).</summary>
     public enum GlowLevel { Off, Low, High }
 
     /// <summary>How the world is lit, graded and finished, from data/light.json (<see cref="LightTuning"/>; docs/design/06-art-style.md → Camera and light). No shadow anywhere:
@@ -113,7 +113,7 @@ namespace GD.Core.View
             ShowGlow();
         }
 
-        /// <summary>The player's glow level (the Settings): bloom off, or on at the data's strength with a cheaper or a smoother blur. The filtering stays the plain one: switching it would need shader variants the build does not keep.</summary>
+        /// <summary>The player's glow level (the Settings): bloom off, or on at the data's strength Low blurs with the dual filter: the plain Gaussian spread faint square blocks over the dark sky.</summary>
         public static void SetGlow(GlowLevel level)
         {
             glow = level;
@@ -125,7 +125,8 @@ namespace GD.Core.View
             if (!profile || tuned == null || !profile.TryGet<Bloom>(out var bloom)) return;
             bloom.active = glow != GlowLevel.Off && tuned.Bloom > 0f;
             bloom.intensity.Override(tuned.Bloom); bloom.threshold.Override(tuned.BloomThreshold); bloom.highQualityFiltering.Override(false);
-            bloom.downscale.Override(glow == GlowLevel.High ? BloomDownscaleMode.Half : BloomDownscaleMode.Quarter);
+            bloom.filter.Override(glow == GlowLevel.High ? BloomFilterMode.Gaussian : BloomFilterMode.Dual);   // both are passes of the one bloom shader: the build keeps them
+            bloom.downscale.Override(BloomDownscaleMode.Half);
             bloom.maxIterations.Override(glow == GlowLevel.High ? 6 : 4);
         }
 
