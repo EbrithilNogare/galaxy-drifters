@@ -44,7 +44,7 @@ Security comes first, even before speed of development.
 Every token gets the fewest rights that work, and read-only where reading is enough. Production changes only through a commit and the deploy action.
 
 ## Accounts and passwords (built ✓, not deployed; Google planned)
-An account is a **nickname and a password**, or **Google** (planned, board card `google-signin`). No email: no email codes, no password reset. A forgotten password loses the server's copy; the save on the device stays.
+An account is a **nickname and a password**, or **Google** (planned, board card `google-signin`). No email: no email codes, no password reset. A forgotten password loses the account's game: a device keeps it only while it is signed in.
 1. `POST /auth/register` and `POST /auth/login` send the nickname and the password over HTTPS. The password is never stored or logged.
 2. The server stores **bcrypt, cost 5 (32 rounds, about 2.5 ms of CPU, `docs/operations.md`)** of HMAC-SHA-256(pepper, password) in base64. The pre-hash adds the pepper and
    keeps every password under bcrypt's 72-byte limit. bcrypt comes from `bcryptjs` (plain JavaScript, runs in a Worker). The pepper is a Worker secret,
@@ -63,6 +63,7 @@ and per account on password change and account delete; a faster try is `429 slow
 ## Sessions: bearer tokens (built ✓)
 - A successful sign-in returns a **token**: `s1.` + base64url of 32 random bytes from `crypto.getRandomValues`. The database keeps only its SHA-256, the user and the expiry. `/save` tells a token from a guest key by the `s1.` prefix ("." is outside the key alphabet).
 - The game keeps it only in `SessionStore` (`Core/View/SessionStore.cs`, with its expiry, user id and nickname) → PlayerPrefs → IndexedDB on web, behind the CSP (below); cleared on sign-out, on `401` and at expiry (by this device's clock only: 80 days after the sign-in and after each answer that accepted it, as the server renews it), never logged; the Keychain on iOS and the Keystore on Android when accounts reach the apps.
+  When the sign-in ends, the account's game leaves play on this device and the device's own game comes back (`docs/design/12-save.md` → Sync). Changes the server did not get stay in PlayerPrefs under the account's number, unencrypted, until its next sign-in there.
   It sends `Authorization: Bearer <token>`. Cookies cannot work: the game (github.io) and the server (workers.dev) are different sites.
 - 90 days; renewed to 90 on use only when fewer than 80 are left (at most one write per ~10 days per device); expired → `401 signed_out`. At most 20 per account: a sign-in deletes the oldest beyond 20.
   Sign out deletes it; "sign out everywhere" deletes all. Changing the password (ends every other session) and deleting the account ask for the password again (wrong: `403 wrong_password`).

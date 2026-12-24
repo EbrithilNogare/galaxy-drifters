@@ -13,7 +13,7 @@ namespace GD.Features.CloudSave.View
     /// Signed out it is the guest save (the device key); signed in (<see cref="SessionStore.Token"/>) the account save. Both have revisions (CloudSaveView.Account.cs). Only one browser tab syncs (<see cref="TabLock"/>). The Account screen is <see cref="AccountScreen"/>.
     /// All rules are in the Sim half (<see cref="SyncDecision"/>, <see cref="StartPlan"/>, <see cref="AccountSavePlan"/>, <see cref="UploadPlan"/>, <see cref="SaveWire"/>); this class moves bytes with one UnityWebRequest at a time, polled in Update.
     /// At start it asks the server (GET) while the game holds its device writes; the answer decides: take the server copy (the game starts again from it, once), upload, or nothing. Later it uploads by the schedule:
-    /// after a change, every few minutes, and at once when the page or app is left. A sign-in or sign-out starts it again with the other copy (<see cref="Switch"/>). The key or token goes only in the Authorization header,
+    /// after a change, every few minutes, and at once when the page or app is left. A sign-in or sign-out starts it again with the other copy (<see cref="Switch"/>), after the device save is the right one (<see cref="LocalGameStore"/>). The key or token goes only in the Authorization header,
     /// never in a log. Failures are quiet: one warning a reason a session. What was last the same on both sides is <see cref="CloudMemory"/>.</summary>
     [DefaultExecutionOrder(100)]
     public sealed partial class CloudSaveView : MonoBehaviour
@@ -68,11 +68,12 @@ namespace GD.Features.CloudSave.View
 
         void Ask()
         {
+            var token = SessionStore.Token;
+            if (LocalGameStore.Settle(SessionStore.UserId, rules)) { tookServerCopy = false; return; }   // the scene starts again from another game: the new view asks
             if (!holding) { DeviceSave.Hold(); holding = true; }
             var tab = TabLock.State;
             if (tab == TabState.Asking) return;   // Update asks again
             if (tab == TabState.Theirs) { StopHolding(); startDecided = true; return; }   // another tab keeps the cloud copy: this one plays and sends nothing
-            var token = SessionStore.Token;
             account = token != null;
             owner = account ? SessionStore.UserId : 0;
             auth = account ? token : deviceKey;
@@ -139,6 +140,7 @@ namespace GD.Features.CloudSave.View
         void TakeServer(string text, long updated)
         {
             tookServerCopy = true;
+            if (account) LocalGameStore.Taken();
             CloudMemory.CopyTaken();   // first: the pairs of every other copy now describe a save this device no longer holds
             CloudMemory.Remember(owner, updated, updated);
             Debug.Log("cloud save loaded");
@@ -163,6 +165,8 @@ namespace GD.Features.CloudSave.View
                 if (request.isDone || expired) Complete(expired);
                 return;
             }
+            if (DeviceSave.Reloading) return;   // this scene is over: the next one goes on
+            if (switching && uploaded == null) { SwitchNow(); return; }
             if (!startDecided && UploadPlan.ShouldRetryStart(Steady(), startDecided, startTries, false, blockedUntilMs)) { Ask(); return; }
             TryPut(false);
         }
@@ -173,11 +177,11 @@ namespace GD.Features.CloudSave.View
 
         void TryPut(bool hidden)
         {
-            if (!uploadsAllowed || !UploadPlan.ShouldUpload(Steady(), lastUploadMs, changed, lastChangeMs, request != null, blockedUntilMs, hidden, tuning)) return;
+            if (!uploadsAllowed || switching || !UploadPlan.ShouldUpload(Steady(), lastUploadMs, changed, lastChangeMs, request != null, blockedUntilMs, hidden, tuning)) return;
             Put();
         }
 
-        /// <summary>Sends the device save; false when nothing went (no save, too big, or the sign-in ended by its date: then the guest save takes over, unless a sign-out is uploading).</summary>
+        /// <summary>Sends the device save; false when nothing went (no save, too big, or the sign-in ended by its date: then this device's own game comes back, unless a sign-out is uploading).</summary>
         bool Put()
         {
             if (TokenEnded()) return false;
@@ -239,6 +243,7 @@ namespace GD.Features.CloudSave.View
             blockedUntilMs = 0;
             CloudMemory.LearnSkew(updated);
             CloudMemory.Remember(owner, putDeviceMs, updated);
+            if (account) LocalGameStore.Stored();
             changed = DeviceSave.WrittenMs != putDeviceMs; // the game may have written again while this went up
             Debug.Log("cloud save uploaded");
         }

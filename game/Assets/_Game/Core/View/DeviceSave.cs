@@ -35,6 +35,9 @@ namespace GD.Core.View
         /// <summary>True while a feature has asked the game not to write yet (<see cref="Hold"/>) or a replacing reload is under way: nothing is written then.</summary>
         public static bool Blocked => holds > 0 || reloading;
 
+        /// <summary>The device save was put in place and the scene is about to load afresh from it: nothing else may replace it now.</summary>
+        public static bool Reloading => reloading;
+
         /// <summary>A feature that must look at the saved text before the game starts writing over it (CloudSave asks the server first) holds the writes, then releases them: every Hold needs its Release.</summary>
         public static void Hold() => holds++;
 
@@ -59,8 +62,24 @@ namespace GD.Core.View
         {
             if (!Enabled || string.IsNullOrEmpty(newText)) return;
             Store(newText, newWrittenMs);
+            Reload();
+        }
+
+        static void Reload()
+        {
             reloading = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        /// <summary>Another player's game takes the device over (CloudSave: a sign-in or sign-out): the save, its time and its backup are replaced together, null = none, and the game starts again: from the save, or as a new game.
+        /// One PlayerPrefs.Save, so what the caller set just before is kept or lost with it.</summary>
+        public static void Swap(string newText, long newWrittenMs, string newBackup)
+        {
+            if (!Enabled) return;
+            if (string.IsNullOrEmpty(newBackup)) PlayerPrefs.DeleteKey(BackupKey); else PlayerPrefs.SetString(BackupKey, newBackup);
+            if (!string.IsNullOrEmpty(newText)) { Replace(newText, newWrittenMs); return; }
+            Forget();
+            Reload();
         }
 
         /// <summary>Puts a save that lost to a newer one under the backup key and leaves the device save as it is (CloudSave: the server's copy that the device's newer save goes over). Nothing is lost by the
@@ -91,10 +110,15 @@ namespace GD.Core.View
         {
             if (!Enabled || string.IsNullOrEmpty(unreadable)) return;
             Backup(unreadable);
+            Forget();
+        }
+
+        static void Forget()
+        {
             PlayerPrefs.DeleteKey(TextKey);
             PlayerPrefs.DeleteKey(WrittenKey);
             PlayerPrefs.Save();
-            text = null; writtenMs = null;
+            text = null; writtenMs = null; loaded = true;
         }
 
         static void Store(string newText, long ms)

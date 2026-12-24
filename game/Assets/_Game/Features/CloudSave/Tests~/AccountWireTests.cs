@@ -37,13 +37,14 @@ namespace GD.Features.CloudSave.Tests
         {
             Assert.That(AccountWire.TryParseSignedIn(Answer("{\"revision\":1800000000123,\"updated\":1800000000000}", adopted: "true"), out var s), Is.True);
             Assert.That((s.Token, s.UserId, s.Nickname, s.Adopted), Is.EqualTo((Tok, 7L, "Anna_1", true)));
+            Assert.That(s.HasSave, Is.True);
         }
 
         [Test]
         public void ASignInAnswerWithoutASave()
         {
             Assert.That(AccountWire.TryParseSignedIn(Answer("null"), out var s), Is.True);
-            Assert.That(s.Adopted, Is.False);
+            Assert.That((s.Adopted, s.HasSave), Is.EqualTo((false, false)));
         }
 
         [TestCase("s1.short")] [TestCase("s2.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ")] [TestCase("s1.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP+")] [TestCase("")]

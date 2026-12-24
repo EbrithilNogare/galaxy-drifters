@@ -10,13 +10,14 @@ namespace GD.Features.CloudSave.View
 
     /// <summary>The account (docs/architecture.md → Server → Accounts; docs/security.md → Accounts, Sessions): make one, sign in and out (here or everywhere), change the password, delete it. Optional: the game
     /// never suggests it, it lives only under the Account icon (docs/decisions.md 2026-12-07). The field checks and the wire are the Sim's (<see cref="AccountRules"/>, <see cref="AccountWire"/>); the token is kept by
-    /// <see cref="SessionStore"/>; after every sign-in or sign-out the cloud save starts again with the copy that now applies (<see cref="CloudSaveView.Switch"/>). One object for the whole run: the screen is made
+    /// <see cref="SessionStore"/>; after every sign-in or sign-out the cloud save starts again with the copy that now applies (<see cref="CloudSaveView.Switch"/>),
+    /// and a sign-out gives this device its own game back (<see cref="LocalGameStore"/>). One object for the whole run: the screen is made
     /// again on every resize and the game may start again from a server copy, but what the player is doing stays. Logs say what happened and the HTTP status, never the nickname, password, token or save.</summary>
     sealed class Account
     {
         public const string Screen = "Account";
         public const string SignedOutHere = "Signed out on this device.";
-        const string Deleted = "Account deleted. The game stays saved on this device.";
+        const string Deleted = "Account deleted. This device is back to its own game.";
         const string Changed = "Password changed. Your other devices are signed out.";
 
         static Account instance;
@@ -35,8 +36,8 @@ namespace GD.Features.CloudSave.View
         public string TypedNickname { get; set; } = "";
         public static string Notice => notice;
 
-        /// <summary>A request runs, or a sign-out waits for its last upload: the action buttons and fields are off.</summary>
-        public bool Busy => leaving || (client && client.Busy);
+        /// <summary>A request runs, a sign-out waits for its last upload, or the games are about to be swapped: the action buttons and fields are off.</summary>
+        public bool Busy => leaving || (client && client.Busy) || (CloudSaveView.Current && CloudSaveView.Current.Switching);
         AccountClient client;
         bool leaving;
 
@@ -87,7 +88,7 @@ namespace GD.Features.CloudSave.View
         }
 
         /// <summary>The account copy first gets what this device has (once, <see cref="CloudSaveView.UploadThen"/>), then the server's session ends (POST /auth/logout, queued after any
-        /// request; its answer does not matter), the token is forgotten here and the guest save takes over.</summary>
+        /// request; its answer does not matter), the token is forgotten here and this device's own game comes back.</summary>
         public void SignOut()
         {
             if (Busy) return;
@@ -145,6 +146,7 @@ namespace GD.Features.CloudSave.View
             WithToken("DELETE", "/account", AccountWire.DeleteBody(password), "delete", 204, () =>
             {
                 Debug.Log("account deleted");
+                LocalGameStore.AccountDeleted();
                 Forget(Deleted);
                 Show(AccountPage.Home);
                 Restart();
@@ -186,6 +188,7 @@ namespace GD.Features.CloudSave.View
                 var guest = CloudMemory.GuestPair;
                 var carried = AccountSavePlan.AfterAdoption(signedIn.Adopted, guest.device, guest.server);
                 if (carried != null) CloudMemory.Remember(signedIn.UserId, carried.Value.device, carried.Value.server); // the adopted copy is this device's own guest copy: the usual check
+                if (CloudSaveView.Current) LocalGameStore.SetAside(signedIn);   // right before the sign-in is kept: both reach the disk together
                 SessionStore.SignIn(signedIn.Token, signedIn.UserId, signedIn.Nickname, AccountRules.ExpiryAfterUse(0, NowMs()));   // by this device's clock only: never mixed with the server's
                 notice = null;
                 Debug.Log(created ? "account created" : "signed in");

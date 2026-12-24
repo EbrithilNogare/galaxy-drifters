@@ -7,7 +7,7 @@ using UnityEngine.Networking;
 namespace GD.Features.CloudSave.View
 {
     /// <summary>The revisions and the account's half of <see cref="CloudSaveView"/> (<see cref="AccountSavePlan"/>): each PUT, guest or account, names the revision last seen; a 409 brings the server copy
-    /// and the newest wins silently, with one PUT again. A 401 of an account, or the sign-in's end by its date, drops the token and goes back to the guest save. A sign-in or sign-out waits for the request in flight (a PUT is never
+    /// and the newest wins silently, with one PUT again. A 401 of an account, or the sign-in's end by its date, drops the token and gives this device its own game back. A sign-in or sign-out waits for the request in flight (a PUT is never
     /// cancelled) and then starts again with the other copy; a sign-out first sends the account what this device has, once (<see cref="UploadThen"/>).</summary>
     public sealed partial class CloudSaveView
     {
@@ -19,12 +19,12 @@ namespace GD.Features.CloudSave.View
 
         bool Settling => switching || uploaded != null;
 
-        /// <summary>A sign-in or sign-out happened: once the request in flight has answered (or passed its deadline), the start runs again with the copy that now applies (account or guest).</summary>
-        public void Switch()
-        {
-            switching = true;
-            if (request == null && uploaded == null) SwitchNow();
-        }
+        /// <summary>A sign-in or sign-out has happened and its game is not in place yet.</summary>
+        public bool Switching => switching;
+
+        /// <summary>A sign-in or sign-out happened: once the request in flight has answered (or passed its deadline), the start runs again with the copy that now applies (account or guest).
+        /// Always from Update, which runs after the game's own scripts: never in the frame in which a jump has already put its save in place.</summary>
+        public void Switch() => switching = true;
 
         /// <summary>Before a sign-out: when the device save changed since the last upload of the account copy, it is uploaded once (after the request in flight, each with its deadline),
         /// then <paramref name="done"/> runs, whatever the answer. Signed out already, or nothing new: at once.</summary>
@@ -46,7 +46,6 @@ namespace GD.Features.CloudSave.View
             var done = uploaded;
             uploaded = null;
             done();
-            if (switching && request == null) SwitchNow();
         }
 
         void SwitchNow()
@@ -68,8 +67,7 @@ namespace GD.Features.CloudSave.View
                 if (!account) Stored(SaveWire.ParseUpdated(body) ?? WallMs());
                 else if (AccountWire.TryParseStored(body, out var updated, out var revision)) { baseRevision = revision; Stored(updated); }
             }
-            if (uploaded != null) LastUpload();
-            else SwitchNow();
+            if (uploaded != null) LastUpload();   // else Update switches
         }
 
         void PutAnswered(long status, string body, string retryAfter)
@@ -122,6 +120,7 @@ namespace GD.Features.CloudSave.View
                 case ConflictStep.AlreadyThere:   // the answer of an upload that was stored got lost
                     baseRevision = next.BaseRevision;
                     CloudMemory.Remember(owner, DeviceSave.WrittenMs ?? 0, updated.Value);   // not Stored: that time is not now, it says nothing about the clocks
+                    if (account) LocalGameStore.Stored();
                     changed = false;
                     break;
                 case ConflictStep.SignedOut when account:
@@ -134,7 +133,7 @@ namespace GD.Features.CloudSave.View
             }
         }
 
-        /// <summary>The sign-in has ended by this device's clock (<see cref="SessionStore.Token"/> is the one source): the token is not sent again and the guest save takes over.
+        /// <summary>The sign-in has ended by this device's clock (<see cref="SessionStore.Token"/> is the one source): the token is not sent again and this device's own game comes back.
         /// During a sign-out's last upload nothing more is needed: the sign-out goes on.</summary>
         bool TokenEnded()
         {
@@ -146,7 +145,7 @@ namespace GD.Features.CloudSave.View
             return true;
         }
 
-        /// <summary>The server said signed out (401): the token is dead. It is dropped silently, the Account screen says so, and the guest save takes over.</summary>
+        /// <summary>The server said signed out (401): the token is dead. It is dropped silently, the Account screen says so, and this device's own game comes back.</summary>
         void TokenDied()
         {
             Debug.Log("signed out by the server: 401");

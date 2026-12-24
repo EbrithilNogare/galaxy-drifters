@@ -13,9 +13,12 @@ namespace GD.Features.CloudSave.Sim
         /// <summary>The device's guest save became the account's save (the deviceKey was sent and the account had none).</summary>
         public bool Adopted { get; }
 
-        public SignedIn(string token, long userId, string nickname, bool adopted)
+        /// <summary>The account has a save on the server (an adopted one too).</summary>
+        public bool HasSave { get; }
+
+        public SignedIn(string token, long userId, string nickname, bool adopted, bool hasSave)
         {
-            Token = token; UserId = userId; Nickname = nickname; Adopted = adopted;
+            Token = token; UserId = userId; Nickname = nickname; Adopted = adopted; HasSave = hasSave;
         }
     }
 
@@ -61,7 +64,7 @@ namespace GD.Features.CloudSave.Sim
             }
             else if (save != null && save.Kind != JsonKind.Null) return false;
             var adopted = o["adopted"];
-            signedIn = new SignedIn(token, userId.Value, nickname, adopted != null && adopted.Kind == JsonKind.Bool && adopted.AsBool());
+            signedIn = new SignedIn(token, userId.Value, nickname, adopted != null && adopted.Kind == JsonKind.Bool && adopted.AsBool(), save != null && save.Kind == JsonKind.Object);
             return true;
         }
 
