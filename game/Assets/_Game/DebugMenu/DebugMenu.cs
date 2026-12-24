@@ -92,6 +92,22 @@ namespace GD.DebugMenu
                 y += bh + 2 * gap;
                 Kit.Rule(pane, 0, y - gap - 1, width);
             }
+            if (DebugPlaces.Go != null)
+            {
+                Kit.Icon(pane, "Map", side / 2f, y + bh / 2f, icon);
+                Kit.Text(pane, "Jump to", side + 2 * gap, y + (bh - UiFont.Cap * z) / 2f, Palette.Label, z);
+                var x = left;
+                foreach (var (id, name) in DebugPlaces.All)
+                {
+                    var to = id;
+                    int w = Kit.KeyWidth(name, z);
+                    if (x > left && x + w > width) { x = left; y += bh + gap; }
+                    Kit.Button(pane, x, y, w, bh, name, () => DebugPlaces.Go(to), z);
+                    x += w + gap;
+                }
+                y += bh + 2 * gap;
+                Kit.Rule(pane, 0, y - gap - 1, width);
+            }
             y += 2 * gap;
             Kit.Text(pane, UiFont.Normalize(BuildInfo.Line), 0, y, Palette.Dim, z);
             Kit.Text(pane, UiFont.Normalize(DataOverlay.Line), 0, y + 10 * z, Palette.Dim, z);   // where the numbers came from: the build, or the server (RemoteConfig)

@@ -57,6 +57,17 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void TheDebugJumpPutsTheShipAtAnySystemsStartWithoutACell()
+        {
+            var data = AppSimTests.RepoData();
+            var sim = Far(data, new SaveData { System = "narrows" }, out var p);
+            var save = Travel.To(data, sim, p, null, "sol", 0);
+            Assert.That((save.System, save.X, save.Y), Is.EqualTo(("sol", StarSystem.Find(data, "sol").Start.X, StarSystem.Find(data, "sol").Start.Y)));
+            Assert.That(save.Lab.Cells, Is.EqualTo(GameSave.Capture(sim, p, null, 0).Lab.Cells), "no fuel cell spent");
+            Assert.That(Travel.To(data, sim, p, null, "nowhere", 0), Is.Null);
+        }
+
+        [Test]
         public void EarthAndBackGoesToTheStationAndReturnsToThePlaceItBegan()
         {
             var data = AppSimTests.RepoData();

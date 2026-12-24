@@ -91,6 +91,24 @@ namespace GD.App.Sim
             return save;
         }
 
+        /// <summary>Every system the data has, as the Debug menu lists them.</summary>
+        public static IReadOnlyList<(string Id, string Name)> Systems(DataSet data)
+        {
+            var all = new List<(string, string)>();
+            foreach (var system in data.Get(StarSystem.Topic())) all.Add((system.Id, system.Name));
+            return all;
+        }
+
+        /// <summary>The Debug menu's jump to any system: the game now, standing at that system's start point, no fuel cell spent; null for a system this data does not have.</summary>
+        public static SaveData To(DataSet data, Simulation sim, int player, SaveData basis, string system, long unixNow)
+        {
+            var next = StarSystem.Find(data, system);
+            if (next == null) return null;
+            var save = GameSave.Capture(sim, player, basis, unixNow);
+            save.System = next.Id; save.X = next.Start.X; save.Y = next.Start.Y; save.Back = ""; save.BackX = save.BackY = 0f;
+            return save;
+        }
+
         /// <summary>The trip of <see cref="Respawn"/> gave up: the ship stays where it woke.</summary>
         public static void StayHere(Simulation sim) => SolFeature.StayHere(sim);
 
