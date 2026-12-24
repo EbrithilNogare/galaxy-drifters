@@ -213,6 +213,7 @@ namespace GD.Features.Lab.View
                 dirty = 2;
             }
             ShowCells(room.Cells);
+            ShowJobs(room);
             for (var g = 0; g < gases.Length && g < room.Plan.Gases; g++)
             {
                 var shut = room.Level[g] <= 0;

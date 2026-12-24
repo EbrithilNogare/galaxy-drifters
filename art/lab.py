@@ -5,6 +5,7 @@
 # Drawn in metres inside `with b.at(scale=K)`, so the model is in cells like every model. Objects (the game finds them by name):
 #   lab_room (shell and decor); lab_<machine> for crafter, rack, store, desk (an empty 'alts') > lab_<machine>_<L> (L 1..5) > its meshes; lab_specimen;
 #   lab_store_<L> also holds a part:lab_cell per cell it takes (the game shows the first n, from the top left, n = the cells stored);
+#   lab_rack_<L> holds job_<L>_<k> empties, one per slot from the left, each with a part:lab_cell and a part:lab_board (the game shows what the waiting job makes);
 #   lab_collector_<gas> (an 'alts' empty at its slot) > lab_collector_<gas>_<L> (L 1..10) > part:lab_coll_<L>, part:lab_tank_<L>,
 #   part:lab_liquid_<L> (origin at the liquid's left end: the game scales it along x to the gas level);
 #   screen_<id> (the dark glass of the display of each machine, a flat face whose object leans toward the camera); flow_<gas>_<n> (the corners of the gas's floor pipe).
@@ -151,7 +152,14 @@ def part(name, draw):
         mats(b)
     return kit.part_def(name, fn)
 
+def board(b):
+    """Module parts, what the other recipe makes: a tray with a stack of boards and two chips, lit."""
+    b.box(0, 0, 0, .42, .5, .07, 'machine', top='machine_dk', chamfer=.02)
+    for k in range(2): b.box(0, 0, .07 + k * .07, .34, .4, .04, 'machine_hi', top='machine')
+    for x, y in ((-.08, .08), (.09, -.09)): b.box(x, y, .18, .12, .12, .06, 'machine_dk', top='cell')
+
 part('lab_cell', cell)
+part('lab_board', board)
 for _L in LEVELS:
     part('lab_coll_%d' % _L, lambda b, L=_L: collector(b, L))
     part('lab_tank_%d' % _L, lambda b, L=_L: tank(b, L))
@@ -262,11 +270,12 @@ def scanner(b, rnd, L):
     for e in (-1, 1): b.box(e * .72 * s, 0, 0, .13, .3, 1.6, 'machine_hi'); b.box(e * .72 * s, 0, 1.6, .2, .36, .1, 'machine_dk')
 
 def booth(b, rnd, L):
-    """The language booth: a glass cell with a seat, the glyphs of the races on its back wall."""
+    """The language booth: a glass cell with a listening post, the glyphs of the races on its back wall."""
     h = 1.75 if L < 4 else 2.1
     b.box(0, 0, 0, 1.8, 1.6, .12, 'machine_dk', top='fabric')
     for e in (-1, 1): b.box(e * .87, 0, .12, .05, 1.54, h, 'glass_tint'); b.box(e * .87, -.77, .12, .08, .08, h, 'machine_hi')
-    b.box(0, .77, .12, 1.76, .06, h, 'machine'); b.box(0, .46, h + .125, 1.84, .6, .07, 'machine_dk'); b.box(0, .15, .12, .66, .66, .42, 'fabric2', chamfer=.05); b.box(0, .44, .5, .66, .16, .7, 'fabric2', chamfer=.05)
+    b.box(0, .77, .12, 1.76, .06, h, 'machine'); b.box(0, .46, h + .125, 1.84, .6, .07, 'machine_dk')
+    b.cyl((0, .2, .12), (0, .2, 1.0), .07, .05, 6, 'machine_hi', cap1='machine_dk'); b.box(0, .2, 1.0, .5, .3, .09, 'machine_dk', top='black', chamfer=.02); dec(b, -.0, .045, 1.045, .34, .04, 'led_a')   # a listening post: a thin stand with a slate that shows one line
     for e in (-1, 1): b.box(e * .42, .4, .95, .1, .22, .3, 'black')
     for k in range(L + 1): x, z = -.62 + (k % 3) * .62, h - .2 - (k // 3) * .4; dec(b, x, .735, z, .24, .05, 'led_a'); dec(b, x + (-.07, .07, 0)[k % 3], .735, z, .05, .26, 'led_a')
 
@@ -380,6 +389,10 @@ def build(name='lab'):
             for n, (at, draw, first) in enumerate(parts):
                 if L < first: continue
                 _mesh('lab_%s_%d_%d' % (mname, L, n), lv, lambda b, d=draw: d(b, random.Random(2), L), (at[0] - base[0], at[1] - base[1]))
+            if mname == 'rack':                                         # a waiting job stands on each slot: both kinds lie there, the game shows the one it makes
+                for k in range(QUEUE + L - 1):
+                    job = _empty('job_%d_%d' % (L, k), lv, _cells((QX + (k + .5) * QP, 0, .47)))
+                    _copy('lab_cell', job, (0, 0, 0)); _copy('lab_board', job, (0, 0, 0))
             if mname == 'store':
                 for x, z in store_at(L)[0]: _copy('lab_cell', lv, _cells((x, -.54, z + .035)))
     _mesh('lab_specimen', root, lambda b: specimen(b, random.Random(2)), (4.2, 2.25))
@@ -408,7 +421,7 @@ def pose(root, levels=None, fills=None, mlevel=None):
             if L == mlevel: continue
             lv = next(o for o in root.children_recursive if o.name == 'lab_%s_%d' % (mname, L))
             for o in [lv] + list(lv.children_recursive): bpy.data.objects.remove(o, do_unlink=True)
-    cells = sorted((o for o in root.children_recursive if o.get('part') == 'lab_cell'), key=lambda o: (-round(o.location.z, 4), o.location.x))
+    cells = sorted((o for o in root.children_recursive if o.get('part') == 'lab_cell' and not (o.parent and o.parent.name.startswith('job_'))), key=lambda o: (-round(o.location.z, 4), o.location.x))
     for o in cells[round(len(cells) * float(os.environ.get('LAB_CELLS', '.6'))):]: bpy.data.objects.remove(o, do_unlink=True)      # the store part full, as the game shows it
     near = kit.snap_apart([g['color'] for g in GASES])                  # pictures draw a gas in its nearest palette colour (as gas_<id>); the game tints with the data colour
     cols = {g['id']: kit.PALETTE[near[g['color']]] for g in GASES}
