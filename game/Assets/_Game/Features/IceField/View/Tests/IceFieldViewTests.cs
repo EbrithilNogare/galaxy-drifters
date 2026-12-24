@@ -12,8 +12,8 @@ using UnityEngine;
 
 namespace GD.Features.IceField.View.Tests
 {
-    /// <summary>The ice field's View on the real game: the model list is current, Sol draws no ice, a game in the Narrows draws every rock of its lane where the data puts it, tinted pale (blue above red), and a game
-    /// built afresh in another system draws that system's ice (or none).</summary>
+    /// <summary>The ice field's View on the real game: the model list is current, Sol draws no ice, a game in the Narrows draws only the arcs of its ring that the camera sees, their rocks where the data puts them,
+    /// tinted pale (blue above red), and switches them off again when the camera leaves.</summary>
     public class IceFieldViewTests
     {
         [OneTimeSetUp]
@@ -54,15 +54,26 @@ namespace GD.Features.IceField.View.Tests
             Assert.AreEqual(0, view.Rocks);
         }
 
+        /// <summary>The camera looks at the ring's rock 0 (due east of the star) or away from the ring, and the ice is drawn.</summary>
+        static IceRing Look(GameRoot root, IceFieldView view, bool atTheRing)
+        {
+            var ring = IceFieldFeature.Of(root.Driver.Sim).Rings.Single();
+            Object.FindAnyObjectByType<GameCamera>().LookAt(SimSpace.ToWorld(atTheRing ? ring.Rocks[0].At : ring.Middle));
+            view.Draw();
+            return ring;
+        }
+
         [Test]
-        public void TheNarrowsDrawsEveryRockOfItsLaneWhereTheDataPutsItAndPaleBlue()
+        public void TheNarrowsDrawsTheArcsOfItsRingThatTheCameraSeesWhereTheDataPutsThemAndPaleBlue()
         {
             var root = Game("narrows", out var view);
-            var lane = IceFieldFeature.Of(root.Driver.Sim).Lanes.Single();
-            Assert.AreEqual(lane.Rocks.Length, view.Rocks);
-            var first = view.transform.GetChild(0);
-            Assert.That(first.position.x, Is.EqualTo(lane.Rocks[0].At.X).Within(1e-3f));
-            Assert.That(first.position.z, Is.EqualTo(lane.Rocks[0].At.Y).Within(1e-3f));
+            var ring = Look(root, view, true);
+            Assert.That(view.Arcs, Is.GreaterThan(20), "the ring is cut into arcs");
+            Assert.That(view.ArcsShown, Is.InRange(1, view.Arcs / 4), "only those near the camera are drawn");
+            Assert.That(view.Rocks, Is.InRange(1, ring.Count / 4));
+            var first = view.transform.GetChild(0).GetChild(0);   // the first arc holds rock 0
+            Assert.That(first.position.x, Is.EqualTo(ring.Rocks[0].At.X).Within(1e-3f));
+            Assert.That(first.position.z, Is.EqualTo(ring.Rocks[0].At.Y).Within(1e-3f));
             var mat = first.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials).First(m => m && m.HasProperty("baseColorFactor"));
             var c = mat.GetColor("baseColorFactor");
             Assert.That(c.b, Is.GreaterThan(c.r), "pale blue-white, not a brown stone");
@@ -70,13 +81,18 @@ namespace GD.Features.IceField.View.Tests
         }
 
         [Test]
-        public void ADrawnLaneIsNotDrawnAgainEveryFrame()
+        public void ADrawnArcIsKeptAndSwitchedOffWhileTheCameraIsAway()
         {
             var root = Game("narrows", out var view);
-            var made = view.transform.childCount;
+            Look(root, view, true);
+            int made = view.transform.childCount, shown = view.ArcsShown;
             for (int i = 0; i < 3; i++) view.Draw();
-            Assert.AreEqual(made, view.transform.childCount);
-            Assert.AreEqual(made, view.Rocks);
+            Assert.AreEqual(made, view.transform.childCount, "not made again every frame");
+            Look(root, view, false);
+            Assert.AreEqual(0, view.ArcsShown, "at the star the ring is far out of the picture");
+            Look(root, view, true);
+            Assert.AreEqual(shown, view.ArcsShown);
+            Assert.AreEqual(made, view.transform.childCount, "the same stones again");
         }
     }
 }

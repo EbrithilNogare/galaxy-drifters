@@ -6,14 +6,14 @@ using UnityEngine;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>The System level's sky: the star in the light of its own sun (a black hole as a dark disc with a lit rim), and the system's ice lanes as a pale band strewn with ice (Core's <see cref="LaneSketch"/>: the feature
+    /// <summary>The System level's sky: the star in the light of its own sun (a black hole as a dark disc with a lit rim), and the system's ice rings as a pale band strewn with ice (Core's <see cref="IceRingSketch"/>: the feature
     /// that lays them out tells them).</summary>
     public sealed partial class MapScreen
     {
-        /// <summary>The ice lanes drawn on the chart now.</summary>
-        public int LanesShown { get; private set; }
+        /// <summary>The ice rings drawn on the chart now.</summary>
+        public int IceRingsShown { get; private set; }
 
-        readonly List<(Vector2 at, float gap, Color32 colour)> laneNames = new List<(Vector2, float, Color32)>();
+        readonly List<(Vector2 at, float gap, Color32 colour)> iceNames = new List<(Vector2, float, Color32)>();
 
         void Star(SystemSketch sketch)
         {
@@ -29,42 +29,43 @@ namespace GD.Features.Map.View
             Dot(layer, mapX, mapY, 11 * ts, said ? sketch.StarCore : Palette.Hex("#fff2cc")).name = "Star";
         }
 
-        void Lanes(string system)
+        void IceRings(string system)
         {
-            LanesShown = 0;
-            laneNames.Clear();
+            IceRingsShown = 0;
+            iceNames.Clear();
             MapLines band = null;
             MapDots ice = null;
-            foreach (var lane in view.Hud.Lanes)
+            foreach (var ring in view.Hud.IceRings)
             {
-                if (lane.System != system) continue;
+                if (ring.System != system) continue;
                 if (!band)
                 {
-                    band = Kit.Rect("Ice lane", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>(); band.raycastTarget = false;
+                    band = Kit.Rect("Ice ring", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>(); band.raycastTarget = false;
                     ice = Kit.Rect("Ice", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapDots>(); ice.raycastTarget = false;
                 }
-                Vector2 a = Stage(lane.From), b = Stage(lane.To), along = b - a;
-                var wide = Mathf.Max(5f * ts, lane.Width * cellPx);
-                var across = new Vector2(-along.y, along.x).normalized;
-                band.Add(a, b, wide, Palette.A(lane.Color, .045f));
-                var count = Mathf.Clamp(Mathf.RoundToInt(along.magnitude / (2f * ts)), 8, 200);
+                var mid = Stage(ring.Middle);
+                float r = ring.Radius * cellPx, wide = Mathf.Max(5f * ts, ring.Width * cellPx);
+                Vector2 Out(float turn, float far) => mid + new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * far;
+                const int Sides = 120;
+                for (var i = 0; i < Sides; i++) band.Add(Out(i * Mathf.PI * 2f / Sides, r), Out((i + 1) * Mathf.PI * 2f / Sides, r), wide, Palette.A(ring.Color, .045f));
+                var count = Mathf.Clamp(Mathf.RoundToInt(Mathf.PI * 2f * r / (2f * ts)), 60, 900);
                 for (var i = 0; i < count; i++)   // the same scatter every time: each speck by its number alone
                 {
                     float side = Scatter(i * 3 + 1), size = Scatter(i * 3 + 2);
-                    var p = a + along * ((i + Scatter(i * 3)) / count) + across * ((side - .5f) * wide * 1.15f);
-                    ice.Add(p.x, p.y, ts * Mathf.Lerp(1f, 2.6f, size * size), Palette.A(lane.Color, .45f + .5f * size));
+                    var p = Out((i + Scatter(i * 3)) / count * Mathf.PI * 2f, r + (side - .5f) * wide * 1.15f);
+                    ice.Add(p.x, p.y, ts * Mathf.Lerp(1f, 2.6f, size * size), Palette.A(ring.Color, .45f + .5f * size));
                 }
-                laneNames.Add(((a.y < b.y ? a : b) + new Vector2(0f, 6f * ts), wide / 2f, lane.Color));   // by its northern end, clear of the star
-                LanesShown++;
+                iceNames.Add((Out(Mathf.PI / 4f, r), wide / 2f, ring.Color));   // south-east (the belt names itself north-west)
+                IceRingsShown++;
             }
         }
 
         static float Scatter(int n) { var v = Mathf.Sin(n * 12.9898f + 1f) * 43758.5453f; return v - Mathf.Floor(v); }
 
-        /// <summary>The lanes' names, once the marks are placed, so a name keeps off them.</summary>
-        void LaneNames()
+        /// <summary>The rings' names, once the marks are placed, so a name keeps off them.</summary>
+        void IceNames()
         {
-            foreach (var (at, gap, colour) in laneNames) Label("ICE LANE", at, gap, colour, false);
+            foreach (var (at, gap, colour) in iceNames) Label("ICE RING", at, gap, colour, false);
         }
     }
 }

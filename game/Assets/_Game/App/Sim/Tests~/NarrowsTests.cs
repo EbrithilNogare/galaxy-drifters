@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace GD.App.Sim.Tests
 {
     /// <summary>The Narrows (data/systems.json, icefields.json, orefield.json, rocks.json, shops.json, sun.json): the first system after Sol is data and one feature, the ice field. It loads and builds from the real data,
-    /// holds what the design decided (docs/decisions.md 2026-12-19: a red dwarf, two rocky planets and an ice giant with the Sunflower station, Copper and Cobalt, an ice lane, Earth traffic, two pilots, three lone Wakeful raiders and the kiter in the den),
+    /// holds what the design decided (docs/decisions.md 2026-12-19: a red dwarf, two rocky planets and an ice giant with the Sunflower station, Copper and Cobalt, an ice ring, Earth traffic, two pilots, three lone Wakeful raiders and the kiter in the den),
     /// is reached by a jump from Sol and back, and leaves Sol exactly as it was.</summary>
     public class NarrowsTests
     {
@@ -65,7 +65,7 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void AGameInTheNarrowsBuildsItsStationRocksCastAndIceLaneAndNothingOfSol()
+        public void AGameInTheNarrowsBuildsItsStationRocksCastAndIceRingAndNothingOfSol()
         {
             var data = Repo();
             var system = StarSystem.Find(data, Id);
@@ -83,17 +83,18 @@ namespace GD.App.Sim.Tests
             Assert.That(ids.Select(r => rocks.Get(r).Ore).Distinct().OrderBy(o => o), Is.EqualTo(new[] { "cobalt", "copper" }));
 
             var ice = IceFieldFeature.Of(sim);
-            Assert.That(ice.Lanes, Has.Count.EqualTo(1));
-            var lane = ice.Lanes[0];
+            Assert.That(ice.Rings, Has.Count.EqualTo(1));
+            var ring = ice.Rings[0];
+            Assert.That(ring.Middle, Is.EqualTo(system.Middle), "the ring lies round the star");
             var station = system.Stations[0];
-            Assert.That(lane.Rocks, Has.Length.GreaterThan(100));
-            foreach (var r in lane.Rocks)
+            var belt = data.Get(OreField.Topic()).Single(o => o.System == Id).BeltRadius;
+            foreach (var r in ring.Rocks)
             {
-                Assert.That((r.At - place.Middle).Length, Is.LessThan(place.Radius - 50f), "inside the system, away from the rim");
-                Assert.That((r.At - station.At).Length, Is.GreaterThan(station.Cells / 2f + 30f), "the station and its starter belt are clear of ice");
+                Assert.That((r.At - place.Middle).Length, Is.LessThan(place.Radius * 0.8f - 10f), "inside the jump ring");
+                Assert.That((r.At - station.At).Length, Is.GreaterThan(belt + 10f), "the station and its starter belt are clear of ice");
                 Assert.That((r.At - system.Start).Length, Is.GreaterThan(120f), "the start is clear of ice");
             }
-            foreach (var spot in data.Get(RockSpot.Topic()).Where(r => r.System == Id)) Assert.That(lane.DistanceTo(spot.At), Is.GreaterThan(lane.Width), "fixed ore rocks lie off the ice");
+            foreach (var spot in data.Get(RockSpot.Topic()).Where(r => r.System == Id)) Assert.That(ring.DistanceTo(spot.At), Is.GreaterThan(100f), "fixed ore rocks lie off the ice");
 
             var roster = sim.World.Find<Roster>();
             var rosterId = Having(sim, roster).Single();
@@ -104,52 +105,54 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void TheLaneLiesBetweenTheJumpArrivalAndTheStationSoTheWayInCrossesIt()
+        public void TheRingLiesBetweenEveryJumpArrivalAndTheStationSoEveryWayInCrossesItOnce()
         {
             var data = Repo();
             var system = StarSystem.Find(data, Id);
-            var lane = TheLane(data);
-            var back = Travel.Gates(data, Id).Single(g => g.Target == "sol");
-            var arrival = system.Middle + JumpFeature.Direction(back.Degrees) * (0.9f * Chart.Radius(data, system));
+            var ring = TheRing(data);
             var station = system.Stations[0].At;
-            Assert.That(lane.Touches(arrival), Is.False, "the jump does not land inside ice");
-            var crossings = 0;
-            for (int i = 0; i <= 2000; i++)
+            foreach (var gate in Travel.Gates(data, Id))
             {
-                var p = arrival + (station - arrival) * (i / 2000f);
-                if (lane.Touches(p)) crossings++;
+                var arrival = system.Middle + JumpFeature.Direction(gate.Degrees) * (0.9f * Chart.Radius(data, system));
+                Assert.That(ring.Touches(arrival), Is.False, "the jump does not land inside ice");
+                var way = station - arrival;
+                var ice = Enumerable.Range(0, 20001).Select(i => arrival + way * (i / 20000f)).Where(ring.Touches).ToList();
+                Assert.That(ice, Is.Not.Empty, $"the straight way from the arrival of {gate.Target} to the station runs through ice");
+                Assert.That((ice[^1] - ice[0]).Length, Is.LessThan(40f), "one short stretch");
             }
-            Assert.That(crossings, Is.GreaterThan(10), "the straight way from the arrival to the station runs through ice");
         }
 
-        static IceLane TheLane(DataSet data) => data.Get(IceLane.Topic()).Single(l => l.System == Id);
+        static IceRing TheRing(DataSet data) => data.Get(IceRing.Topic()).Single(l => l.System == Id);
 
-        [Test]
-        public void CrossingTheLaneTakesLongerThanTheSameTripWithoutIce()
+        [TestCase("nano", 1f, 4f)]
+        [TestCase("maxt", 2f, 7f)]
+        public void CrossingTheRingCostsAShortSlowdownFromEverySide(string ship, float least, float most)
         {
-            var withIce = TripTicks(Repo());
             var files = AppSimTests.RepoFiles();
             files["icefields"] = "[]";
-            var without = TripTicks(DataSet.Load(files, FeatureList.Topics()));
-            Assert.That(withIce, Is.GreaterThan(without + 60), "the lane costs the Nano more than two seconds");
-            Assert.That(withIce, Is.LessThan(without + 30 * 40), "but it is a nuisance, not a wall");
+            DataSet with = Repo(), without = DataSet.Load(files, FeatureList.Topics());
+            var lost = Enumerable.Range(0, 8).Select(k => (TripTicks(with, ship, k * 45) - TripTicks(without, ship, k * 45)) * Simulation.Dt).ToArray();
+            TestContext.Out.WriteLine($"{ship}: {string.Join(" ", lost.Select(s => s.ToString("0.0")))} s, {lost.Average():0.0} on average");
+            Assert.That(lost, Is.All.InRange(least, most), "seconds a straight crossing takes longer than without ice");
         }
 
-        /// <summary>Ticks a Nano needs to fly from west of the lane to east of it (nothing else is in the way).</summary>
-        static int TripTicks(DataSet data)
+        /// <summary>Ticks a ship with one standard engine in every engine slot needs to fly straight in over the ring, from 60 cells outside to 60 inside, at that angle (nothing else is in the way).</summary>
+        static int TripTicks(DataSet data, string ship, double degrees)
         {
-            var sim = NewGame.Create(1, data, out var player, new SaveData { System = Id, X = -330, Y = 0 }, 0);
+            Vec2 middle = StarSystem.Find(data, Id).Middle, way = JumpFeature.Direction(degrees), from = middle + way * 680f, goal = middle + way * 400f;
+            var shape = data.Get(Ships.Topic()).First(c => c.Id == ship).Shape;
+            var setup = new ShipSetup { Ship = ship };
+            for (var e = 0; e < shape.Engines; e++) setup.Fitting.Add(new Placed("thruster", 1, shape.Inner + e));
+            var save = new SaveData { System = Id, X = from.X, Y = from.Y, Level = 40, Flying = ship, Setups = { setup }, Stock = { new Stocked("thruster", 1, shape.Engines) } };
+            save.Ships.Clear();
+            save.Ships.Add(new OwnedShip { Id = ship, Hp = 100 });
+            var sim = NewGame.Create(1, data, out var player, save, 0);
             sim.Step(3);
-            var shape = data.Get(Ships.Topic()).First(c => c.Id == "nano").Shape;   // a save with no setup flies with no engine: one standard engine in every engine slot
-            Locker.Of(sim.World, player).Items.Add("thruster", 1, shape.Engines);
-            for (var e = 0; e < shape.Engines; e++) sim.Send(new Command("fit.place:thruster:1", player, new Vec2(shape.Inner + e, 0)));
-            sim.Step(2);
-            var goal = new Vec2(-40f, 0f);
             sim.Send(new Command(Commands.MoveTo, player, goal));
             for (int i = 0; i < 30 * 120; i++)
             {
                 sim.Step();
-                if ((sim.World.Bodies.Get(player).Pos - goal).Length < 8f) return i;
+                if ((sim.World.Bodies.Get(player).Pos - middle).Length < 560f) return i;
             }
             return int.MaxValue;
         }
@@ -158,7 +161,7 @@ namespace GD.App.Sim.Tests
         public void SolIsBitForBitTheSameWithAndWithoutTheNarrowsInTheData()
         {
             var with = Run(Repo(), null, out _, 600);
-            Assert.That(IceFieldFeature.Of(with).Lanes, Is.Empty, "Sol has no ice");
+            Assert.That(IceFieldFeature.Of(with).Rings, Is.Empty, "Sol has no ice");
             var files = AppSimTests.RepoFiles();
             files["systems"] = Regex.Replace(files["systems"], @",\s*\{\s*""id"": ""narrows""[\s\S]*\]\s*$", "\n]\n");
             foreach (var topic in new[] { "orefield", "rocks", "shops", "sun" })
@@ -171,13 +174,13 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void EveryIceLaneNamesASystemTheDataLays()
+        public void EveryIceRingNamesASystemTheDataLays()
         {
             var data = Repo();
             var systems = data.Get(StarSystem.Topic()).Select(s => s.Id).ToList();
-            Assert.That(data.Get(IceLane.Topic()).Select(l => l.System), Is.SubsetOf(systems));
-            Assert.That(data.Get(IceLane.Topic()).Select(l => l.Id), Is.Unique);
-            Assert.That(data.Get(IceLane.Topic()).Select(l => l.System), Does.Not.Contain("sol"), "Sol has no ice");
+            Assert.That(data.Get(IceRing.Topic()).Select(l => l.System), Is.SubsetOf(systems));
+            Assert.That(data.Get(IceRing.Topic()).Select(l => l.Id), Is.Unique);
+            Assert.That(data.Get(IceRing.Topic()).Select(l => l.System), Does.Not.Contain("sol"), "Sol has no ice");
         }
 
         [Test]

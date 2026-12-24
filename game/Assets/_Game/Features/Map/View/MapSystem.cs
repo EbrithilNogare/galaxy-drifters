@@ -77,7 +77,7 @@ namespace GD.Features.Map.View
             var disc = Centered("Space", layer, mapX, mapY, 2 * mapR, 2 * mapR).gameObject.AddComponent<Image>();
             disc.sprite = Frames.Disc(); disc.color = Palette.A(Palette.Hex("#050a14"), .55f); disc.raycastTarget = false;
             ArcLight();
-            Lanes(sketch.Id);
+            IceRings(sketch.Id);
             var lines = Kit.Rect("Orbits", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>();
             lines.raycastTarget = false;
             RingLine(lines, mapR, 1.5f * (big ? 1.4f : 1f), Palette.A(Palette.Holo, .7f), 0f);   // the rim: the end of the system
@@ -101,7 +101,7 @@ namespace GD.Features.Map.View
             Goals();
             Sights(press);
             PlaceArcNames();
-            LaneNames();
+            IceNames();
             foreach (var b in sketch.Bodies) if (b.Station) Planet(b);   // the station's planet is named first, after its station
             for (var i = sketch.Bodies.Length - 1; i >= 0; i--) if (sketch.Bodies[i].Kind != "belt" && !sketch.Bodies[i].Station) Planet(sketch.Bodies[i]);   // then the outer ones: where the inner ones crowd, their names give way
             rockColour = Palette.A(Palette.Hex("#8b8f95"), .9f);

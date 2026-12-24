@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View.Tests
 {
-    /// <summary>The System level's chart of where one can go and what the system is like: the jump arcs with their neighbours' names, the star in its sun's light and the ice lanes.</summary>
+    /// <summary>The System level's chart of where one can go and what the system is like: the jump arcs with their neighbours' names, the star in its sun's light and the ice rings.</summary>
     public partial class MapViewTests
     {
         [Test]
@@ -58,18 +58,18 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void AnIceLaneIsDrawnOnTheChartOfItsSystemOnly()
+        public void AnIceRingIsDrawnOnTheChartOfItsSystemOnly()
         {
             var hud = Game();
-            Assert.IsTrue(hud.Slots.Lanes.Any(l => l.System == "narrows"), "the ice field tells the Map its lanes (data/icefields.json)");
+            Assert.IsTrue(hud.Slots.IceRings.Any(l => l.System == "narrows"), "the ice field tells the Map its rings (data/icefields.json)");
             var screen = Open(hud);
             screen.Pose(1f, "System");
-            Assert.AreEqual(0, screen.LanesShown, "Sol has no ice");
+            Assert.AreEqual(0, screen.IceRingsShown, "Sol has no ice");
             var middle = hud.Slots.Here.Middle;
-            hud.Slots.Lane(new LaneSketch(hud.Slots.Here.Id, middle + new Vec2(-300f, -200f), middle + new Vec2(-200f, 300f), 36f, Palette.Hex("#bcd8ec")));
+            hud.Slots.IceRing(new IceRingSketch(hud.Slots.Here.Id, middle, 600f, 12f, Palette.Hex("#bcd8ec")));
             screen.Pose(2f, "System");
-            Assert.AreEqual(1, screen.LanesShown);
-            CollectionAssert.Contains(Words(screen), "ICE LANE");
+            Assert.AreEqual(1, screen.IceRingsShown);
+            CollectionAssert.Contains(Words(screen), "ICE RING");
         }
     }
 }

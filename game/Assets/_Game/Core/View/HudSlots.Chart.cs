@@ -15,15 +15,15 @@ namespace GD.Core.View
         public ArcSketch(string name, float degrees, float width, float from) { Name = name; Degrees = degrees; Width = width; From = from; }
     }
 
-    /// <summary>An ice lane as the Map draws it: its system (an id of data/starmap.json), its two ends on the play plane, how wide it is (cells) and its colour.</summary>
-    public readonly struct LaneSketch
+    /// <summary>An ice ring as the Map draws it: its system (an id of data/starmap.json), its middle on the play plane, its radius and how wide it is (cells) and its colour.</summary>
+    public readonly struct IceRingSketch
     {
         public readonly string System;
-        public readonly Vec2 From, To;
-        public readonly float Width;
+        public readonly Vec2 Middle;
+        public readonly float Radius, Width;
         public readonly Color32 Color;
 
-        public LaneSketch(string system, Vec2 from, Vec2 to, float width, Color32 color) { System = system; From = from; To = to; Width = width; Color = color; }
+        public IceRingSketch(string system, Vec2 middle, float radius, float width, Color32 color) { System = system; Middle = middle; Radius = radius; Width = width; Color = color; }
     }
 
     /// <summary>What features add to the Map's chart of a system.</summary>
@@ -32,11 +32,11 @@ namespace GD.Core.View
         /// <summary>The arcs of the jump ring of the system the Sim lays out (the feature that jumps puts it here; null: no such feature, the chart has no ring).</summary>
         public Func<Simulation, ArcSketch[]> JumpArcs { get; set; }
 
-        readonly List<LaneSketch> lanes = new List<LaneSketch>();
+        readonly List<IceRingSketch> iceRings = new List<IceRingSketch>();
 
-        /// <summary>The ice lanes of the game's systems (the feature that lays them out tells the GUI once).</summary>
-        public void Lane(LaneSketch lane) => lanes.Add(lane);
+        /// <summary>The ice rings of the game's systems (the feature that lays them out tells the GUI once).</summary>
+        public void IceRing(IceRingSketch ring) => iceRings.Add(ring);
 
-        public IReadOnlyList<LaneSketch> Lanes => lanes;
+        public IReadOnlyList<IceRingSketch> IceRings => iceRings;
     }
 }

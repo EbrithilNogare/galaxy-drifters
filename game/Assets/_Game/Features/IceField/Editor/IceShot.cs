@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace GD.Features.IceField.Editor
 {
-    /// <summary>The Narrows in pictures for <c>node tools/unity.js shot</c> (out/unity/narrows-*.png, desktop 1920 × 1080): the ship at the Sunflower station, in the ice lane, beside it (a run of the lane's rocks about to be touched), and the Map's system level.
+    /// <summary>The Narrows in pictures for <c>node tools/unity.js shot</c> (out/unity/narrows-*.png, desktop 1920 × 1080): the ship at the Sunflower station, in the ice ring, beside it (a run of the ring's rocks about to be touched), and the Map's system level.
     /// It runs last: the game is built afresh in the Narrows from a save (the Editor has no device save, so the save goes through GameRoot's private carry-over, which is what a jump uses), and the pictures before it are of Sol.</summary>
     public static class IceShot
     {
@@ -27,14 +27,14 @@ namespace GD.Features.IceField.Editor
             var hud = Object.FindAnyObjectByType<HudView>();
             var ice = Object.FindAnyObjectByType<IceFieldView>();
             var sim = root.Driver.Sim;
-            var lanes = IceFieldFeature.Of(sim)?.Lanes;
-            if (!hud || !ice || lanes == null || lanes.Count == 0) { Debug.LogError("Snapshot: the game in the Narrows has no HudView, IceFieldView or lane"); return; }
-            var lane = lanes[0];
+            var rings = IceFieldFeature.Of(sim)?.Rings;
+            if (!hud || !ice || rings == null || rings.Count == 0) { Debug.LogError("Snapshot: the game in the Narrows has no HudView, IceFieldView or ring"); return; }
+            var ring = rings[0];
             HudShot.Crisp(() =>
             {
                 Put(root, new Vec2(40f, 6f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "narrows-station");
-                var rock = lane.Rocks[lane.Rocks.Length * 55 / 100];
+                var rock = ring.Rocks[ring.Rocks.Length * 55 / 100];
                 Put(root, rock.At + new Vec2(-14f, 0f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "narrows-ice");
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "narrows-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));

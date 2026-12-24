@@ -113,7 +113,7 @@ namespace GD.Features.Map.Editor
             });
         }
 
-        /// <summary>Other systems' charts (out/unity/map-sky-*.png): the Narrows with its ice lane, red dwarf and the course to the arc home, and the Kilns under their blue giant; each on a desktop and on a phone.
+        /// <summary>Other systems' charts (out/unity/map-sky-*.png): the Narrows with its ice ring, red dwarf and the course to the arc home, and the Kilns under their blue giant; each on a desktop and on a phone.
         /// The game is built afresh there from a save.</summary>
         [SnapshotShot(211)]
         public static void Skies(GameRoot old, Camera oldCam)
