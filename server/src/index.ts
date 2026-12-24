@@ -1,6 +1,7 @@
 /* Galaxy Drifters server: accounts and cloud saves. Design: docs/architecture.md, docs/operations.md, docs/security.md.
-   Built: GET /health, GET /config (the balance numbers), the guest save and the account save (/save), accounts (/auth/…, /account) and the daily cleanup. */
+   Built: GET /health, GET /config (the balance numbers), the guest save and the account save (/save), accounts (/auth/…, /account), the admin routes (/admin/…) and the daily cleanup. */
 import { addressKey } from './address';
+import { disablePlayer, editPlayer, enablePlayer, listPlayers, setPlayerPassword } from './admin';
 import { deleteAccountSave, getAccountSave, putAccountSave } from './account-save';
 import { getConfig } from './config';
 import { changePassword, deleteAccount, login, logout, logoutAll, me, register } from './auth';
@@ -40,6 +41,11 @@ const ROUTES = new Map<string, Record<string, Handler>>([
   ['/auth/me', { GET: me }],
   ['/auth/password', { POST: changePassword }],
   ['/account', { DELETE: deleteAccount }],
+  ['/admin/players/list', { POST: listPlayers }],
+  ['/admin/players/edit', { POST: editPlayer }],
+  ['/admin/players/password', { POST: setPlayerPassword }],
+  ['/admin/players/disable', { POST: disablePlayer }],
+  ['/admin/players/enable', { POST: enablePlayer }],
 ]);
 
 async function route(request: Request, env: Env, pathname: string, logger: Logger): Promise<Done> {

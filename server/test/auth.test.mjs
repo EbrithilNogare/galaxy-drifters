@@ -30,7 +30,7 @@ test('register answers 201 with a token; login answers 200 with the same shape; 
   const again = await s.login(nickname.toUpperCase());
   assert.equal(again.status, 200, 'the nickname is found ignoring case');
   const second = await again.json();
-  assert.deepEqual(Object.keys(second).sort(), ['adopted', 'expires', 'nickname', 'save', 'token', 'userId']);
+  assert.deepEqual(Object.keys(second).sort(), ['adopted', 'expires', 'nickname', 'role', 'save', 'token', 'userId']);
   assert.equal(second.nickname, nickname);
   assert.notEqual(second.token, body.token);
 });

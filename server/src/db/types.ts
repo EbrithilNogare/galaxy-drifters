@@ -38,4 +38,6 @@ export interface UsersRow {
   password_hash: string;
   created: number;
   deactivated: number | null;
+  role: string;
+  disabled: number | null;
 }

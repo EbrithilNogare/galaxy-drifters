@@ -36,7 +36,7 @@ CREATE TABLE "users" (
   password_hash TEXT NOT NULL,       -- bcrypt cost 5 of base64(HMAC-SHA-256(pepper, NFKC password)); the pepper is a Worker secret, never here
   created INTEGER NOT NULL,          -- milliseconds since 1970 (the server's clock)
   deactivated INTEGER                -- null = active; else ms when DELETE /account deactivated it: tokens and sign-in stop, the nickname stays taken, no row is removed
-);
+, role TEXT NOT NULL DEFAULT 'player', disabled INTEGER);
 
 CREATE INDEX sessions_expires ON sessions (expires);
 

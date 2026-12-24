@@ -110,7 +110,7 @@ Every log line from every part ends in New Relic, so one query finds a problem f
 | `message` | short text | What happened, in plain words |
 | `sessionId` | random id | One per game start (not the sign-in token); the game sends it as `X-Session-Id` so server lines carry it |
 | `version`, `commit` | `0.1.6`, short hash | From `tools/version.js`, set by the build |
-| `userId` | account number | Only when signed in. Never the nickname, email, token or save |
+| `userId` | account number | Only when signed in; on an `admin: …` event line of the server it is the player the admin changed. Never the nickname, email, token or save |
 | `timestamp` | milliseconds | |
 Optional: `requestId`, `route`, `status`, `ms` (server); `stack` (server error lines only: the frames, never the message line, at most 2000 characters; the deploy uploads source maps, so Workers Logs show the TypeScript line); `screen`, `fps`, `device` (game). This table is the one home of the fields; the C# logger and the Worker's logger both follow it.
 

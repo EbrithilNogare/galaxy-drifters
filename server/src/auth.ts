@@ -9,7 +9,7 @@ import { newSession, signedIn, type Signed } from './session';
 import { accountSubject, addressSubject, giveBackNewAccount, nicknameSubject, takeNewAccount, takeTry } from './tries';
 import type { SavesRow, UsersRow } from './db/types';
 
-const slowDown = () => new ApiError(429, 'slow_down', 'Too many tries from this network. Wait a minute, then try again.', { 'retry-after': '60' });
+export const slowDown = () => new ApiError(429, 'slow_down', 'Too many tries from this network. Wait a minute, then try again.', { 'retry-after': '60' });
 const wrongLogin = () => new ApiError(401, 'wrong_login', 'The nickname or the password is wrong. Check both and try again.');
 const wrongPassword = () => new ApiError(403, 'wrong_password', 'The password is wrong. Type your current password again.');
 
@@ -23,7 +23,7 @@ async function refusedSignIn(logger: Logger, check: () => Promise<void>): Promis
   }
 }
 
-async function limitAuth(env: Env, ip: string): Promise<void> {
+export async function limitAuth(env: Env, ip: string): Promise<void> {
   if (!(await env.RL_AUTH.limit({ key: ip })).success) throw slowDown();
 }
 
@@ -51,7 +51,7 @@ function adoptStatements(env: Env, userId: number, keyHash: string, now: number)
 type SaveInfo = { revision: number; updated: number } | null;
 
 /* A new session (plus the adoption when asked) in one batch, and the answer register and login share. */
-async function signIn(env: Env, logger: Logger, user: Pick<UsersRow, 'id' | 'nickname'>, deviceKey: string | null, save: SaveInfo, status: number): Promise<Response> {
+async function signIn(env: Env, logger: Logger, user: Pick<UsersRow, 'id' | 'nickname' | 'role'>, deviceKey: string | null, save: SaveInfo, status: number): Promise<Response> {
   const now = Date.now();
   const session = await newSession(env, user.id, now);
   const adopt = deviceKey !== null && save === null ? adoptStatements(env, user.id, await hashKey(deviceKey), now) : [];
@@ -61,7 +61,7 @@ async function signIn(env: Env, logger: Logger, user: Pick<UsersRow, 'id' | 'nic
   const pruned = results[1]?.meta.changes ?? 0;
   if (pruned > 0) logger.event('info', 'oldest sessions removed', { count: pruned });
   const saveInfo = moved ? { revision: moved.revision, updated: moved.updated } : save;
-  return json({ token: session.token, userId: user.id, nickname: user.nickname, expires: session.expires, save: saveInfo, adopted: moved !== undefined }, status);
+  return json({ token: session.token, userId: user.id, nickname: user.nickname, role: user.role, expires: session.expires, save: saveInfo, adopted: moved !== undefined }, status);
 }
 
 export async function register(request: Request, env: Env, ip: string, logger: Logger): Promise<Done> {
@@ -79,15 +79,15 @@ export async function register(request: Request, env: Env, ip: string, logger: L
   const address = await addressSubject(ip);
   await takeNewAccount(env, address, Date.now()); // at most 8 new accounts per address a day, before the costly bcrypt
   const passwordHash = await hashPassword(pepper, password);
-  const row = await env.DB.prepare('INSERT INTO users (nickname, password_hash, created) VALUES (?1, ?2, ?3) ON CONFLICT (nickname) DO NOTHING RETURNING id')
+  const row = await env.DB.prepare('INSERT INTO users (nickname, password_hash, created) VALUES (?1, ?2, ?3) ON CONFLICT (nickname) DO NOTHING RETURNING id, role')
     .bind(nickname, passwordHash, Date.now())
-    .first<Pick<UsersRow, 'id'>>();
+    .first<Pick<UsersRow, 'id' | 'role'>>();
   if (!row) {
     await giveBackNewAccount(env, address); // another request took it a moment ago
     throw taken();
   }
   logger.setUser(row.id);
-  return { response: await signIn(env, logger, { id: row.id, nickname }, deviceKey, null, 201), message: 'account created' };
+  return { response: await signIn(env, logger, { id: row.id, nickname, role: row.role }, deviceKey, null, 201), message: 'account created' };
 }
 
 export async function login(request: Request, env: Env, ip: string, logger: Logger): Promise<Done> {
@@ -100,10 +100,10 @@ export async function login(request: Request, env: Env, ip: string, logger: Logg
   const subject = await nicknameSubject(nickname); // known or unknown nickname: the same check
   await refusedSignIn(logger, () => takeTry(env, subject, Date.now()));
   const user = await env.DB.prepare(
-    `SELECT u.id, u.nickname, u.password_hash, s.revision, s.updated FROM users u LEFT JOIN saves s ON s.user_id = u.id WHERE u.nickname = ?1 AND u.deactivated IS NULL`, // deactivated = unknown
+    `SELECT u.id, u.nickname, u.role, u.password_hash, s.revision, s.updated FROM users u LEFT JOIN saves s ON s.user_id = u.id WHERE u.nickname = ?1 AND u.deactivated IS NULL AND u.disabled IS NULL`, // deactivated or disabled = unknown
   )
     .bind(nickname)
-    .first<Pick<UsersRow, 'id' | 'nickname' | 'password_hash'> & { revision: number | null; updated: number | null }>();
+    .first<Pick<UsersRow, 'id' | 'nickname' | 'role' | 'password_hash'> & { revision: number | null; updated: number | null }>();
   if (!(await checkPassword(pepper, password, user?.password_hash ?? null))) {
     logger.event('warn', 'sign-in refused', { reason: 'wrong_login' });
     throw wrongLogin();
@@ -129,13 +129,13 @@ export async function logoutAll(request: Request, env: Env, _ip: string, logger:
 export async function me(request: Request, env: Env, _ip: string, logger: Logger): Promise<Done> {
   const { userId } = await signedIn(request, env, logger);
   const row = await env.DB.prepare(
-    'SELECT u.nickname, u.created, s.revision, s.updated, s.save_length FROM users u LEFT JOIN saves s ON s.user_id = u.id WHERE u.id = ?1',
+    'SELECT u.nickname, u.role, u.created, s.revision, s.updated, s.save_length FROM users u LEFT JOIN saves s ON s.user_id = u.id WHERE u.id = ?1',
   )
     .bind(userId)
-    .first<Pick<UsersRow, 'nickname' | 'created'> & { revision: number | null; updated: number | null; save_length: number | null }>();
+    .first<Pick<UsersRow, 'nickname' | 'role' | 'created'> & { revision: number | null; updated: number | null; save_length: number | null }>();
   if (!row) throw new ApiError(401, 'signed_out', 'You are signed out. Sign in again; your game keeps saving on this device.');
   const save = row.revision === null ? null : { revision: row.revision, updated: row.updated, bytes: row.save_length };
-  return { response: json({ userId, nickname: row.nickname, created: row.created, save }), message: 'account sent' };
+  return { response: json({ userId, nickname: row.nickname, role: row.role, created: row.created, save }), message: 'account sent' };
 }
 
 /* The routes that ask for the password again: one try per 2 seconds per account, then the compare. */

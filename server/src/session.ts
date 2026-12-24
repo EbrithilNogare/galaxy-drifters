@@ -49,6 +49,7 @@ export async function newSession(env: Env, userId: number, now: number): Promise
 
 export interface Signed {
   userId: number;
+  role: string;
   tokenHash: string;
 }
 
@@ -57,13 +58,13 @@ export async function signedIn(request: Request, env: Env, logger: Logger): Prom
   const token = tokenOf(request);
   if (token === null || !TOKEN_SHAPE.test(token)) throw signedOut();
   const tokenHash = await hashKey(token);
-  const row = await env.DB.prepare('SELECT s.user_id, s.expires FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?1 AND u.deactivated IS NULL') // a deactivated account is signed out everywhere
+  const row = await env.DB.prepare('SELECT s.user_id, s.expires, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?1 AND u.deactivated IS NULL AND u.disabled IS NULL') // a deactivated or disabled account is signed out everywhere
     .bind(tokenHash)
-    .first<Pick<SessionsRow, 'user_id' | 'expires'>>();
+    .first<Pick<SessionsRow, 'user_id' | 'expires'> & { role: string }>();
   const now = Date.now();
   if (!row || row.expires <= now) throw signedOut();
   logger.setUser(row.user_id);
   if (row.expires - now < RENEW_BELOW_DAYS * DAY)
     await env.DB.prepare('UPDATE sessions SET expires = ?2 WHERE token_hash = ?1').bind(tokenHash, now + TOKEN_DAYS * DAY).run();
-  return { userId: row.user_id, tokenHash };
+  return { userId: row.user_id, role: row.role, tokenHash };
 }
