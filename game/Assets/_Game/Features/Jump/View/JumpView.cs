@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace GD.Features.Jump.View
 {
     /// <summary>The jump drive's View (docs/design/05-energy-flight.md → Jumps between systems): while the player's ship is in an arc of the jump ring the panel (<see cref="JumpPanel"/>) shows the neighbour and the Jump key, which sends
-    /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop and the strip fills. A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
+    /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop, the strip fills and the seconds count down (JumpView.Charge.cs, with the rail in the world). A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
     /// as the other refusals do. When a jump is done the ship flies off (<see cref="JumpFlight"/>); the game is saved and built again in the next system by App, half way.
     /// Near a black hole, while the Sim asks (<see cref="JumpDrive.Asking"/>), the panel is the hole's question instead (<see cref="JumpAskPanel"/>): its keys send <see cref="JumpFeature.Confirm"/> and <see cref="JumpFeature.NotNow"/>.
     /// It tells the Map why a jump cannot be made, where to fly for it and where the ring's arcs are (<see cref="HudSlots.JumpNote"/>, <see cref="HudSlots.JumpCourse"/>, <see cref="HudSlots.JumpArcs"/>; JumpView.Hud.cs, with the keyboard's J). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
@@ -95,7 +95,7 @@ namespace GD.Features.Jump.View
         {
             var sim = view.Driver.Sim;
             var jumps = sim != null ? JumpFeature.Of(sim) : null;
-            if (jumps == null) { Show(0L, default); return; }
+            if (jumps == null) { Show(0L, default); charge?.Hide(); return; }
             var world = sim.World;
             var state = JumpFeature.StateOf(world, view.Player) ?? default;
             var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
@@ -113,7 +113,9 @@ namespace GD.Features.Jump.View
                 Show(1L + id + 8L * (cells + 1 + 20000L * (lit + 16L * left)), new JumpLook(name, degrees, cells, lit, left));
             }
             Notice(state);
-            if (!Look(state, jumps, dt < 0f ? Time.unscaledDeltaTime : dt)) Flash(state, jumps.Tuning.CrossTicks);
+            if (dt < 0f) dt = Time.unscaledDeltaTime;
+            CountDown(state, jumps, dt);
+            if (!Look(state, jumps, dt)) Flash(state, jumps.Tuning.CrossTicks);
         }
 
         /// <summary>The key of the question's panel among the panels' keys (the others are never negative).</summary>
@@ -126,7 +128,7 @@ namespace GD.Features.Jump.View
             if (key == shownKey) return;
             shownKey = key;
             Clear(panel);
-            Key = null; Card = null; Cross = null; NotNow = null; CrossOn = null;
+            Key = null; Card = null; count = null; Cross = null; NotNow = null; CrossOn = null;
             view.Hud.Bottom(Bottom, 0f);
             if (ask != null)
             {
@@ -138,9 +140,9 @@ namespace GD.Features.Jump.View
                 return;
             }
             if (look.Name == null) return;
-            var (k, card) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => Send(JumpFeature.Charge));
+            var (k, card, number) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => Send(JumpFeature.Charge));
             card.transform.SetParent(panel, false);
-            Key = k; Card = card.rectTransform;
+            Key = k; Card = card.rectTransform; count = number;
             view.Hud.Bottom(Bottom, root.Height + Card.anchoredPosition.y - lift);
         }
 
@@ -272,7 +274,7 @@ namespace GD.Features.Jump.View
             flash.enabled = t < 2f;
         }
 
-        void OnDestroy() => looks?.Dispose();
+        void OnDestroy() { looks?.Dispose(); charge?.Destroy(); }
 
         /// <summary>Draws the panel's canvas through a camera at this size (the editor's pictures).</summary>
         public void DrawThrough(Camera camera, int width, int height, bool big)

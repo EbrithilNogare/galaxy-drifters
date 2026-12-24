@@ -21,14 +21,16 @@ namespace GD.Features.Jump.View
 
     /// <summary>The jump panel at the bottom centre (docs/design-system.md): a glass card with corner brackets, the HUD's hexagon key on its left (an arrow in its middle turned toward the neighbour, north up like the world; lit while it charges,
     /// and then a stop mark), and beside it "Jump to" and the neighbour's name. Under the name either what a jump costs (one cell, and how many the store holds; red when it holds none) or, while charging, ten cells of light that fill
-    /// one by one like a capacitor, with the seconds left. Built for desktop and phone (larger parts, size-2 text, the key a finger high).</summary>
+    /// one by one like a capacitor; the card opens to the right then, for the seconds left as one big number (the key stays under the finger). Built for desktop and phone (larger parts, size-2 text, the key a finger high).</summary>
     public static class JumpPanel
     {
         /// <summary>How many lights the charge strip has.</summary>
         public const int Segments = 10;
+        /// <summary>The countdown's size: the one large thing of the card.</summary>
+        const float CountSize = 4f;
 
-        /// <summary>The panel in <paramref name="root"/>'s art area, <paramref name="lift"/> GUI units over its place (the panels under it at the bottom); returns the key (the press sends <paramref name="press"/>) and the card.</summary>
-        public static (UiButton key, Image card) Build(UiRoot root, JumpLook look, int tapMin, float lift, UnityAction press)
+        /// <summary>The panel in <paramref name="root"/>'s art area, <paramref name="lift"/> GUI units over its place (the panels under it at the bottom); returns the key (the press sends <paramref name="press"/>), the card and, while charging, the big number (its pivot is its middle: JumpView makes it beat).</summary>
+        public static (UiButton key, Image card, RectTransform count) Build(UiRoot root, JumpLook look, int tapMin, float lift, UnityAction press)
         {
             bool big = root.Big;
             float k = big ? 1.5f : 1f, ts = big ? 2f : 1f;
@@ -36,12 +38,11 @@ namespace GD.Features.Jump.View
             float nameSize = ts * 1.6f;
             int segW = R(9 * k), segH = R(7 * k), segGap = R(2 * k), strip = Segments * segW + (Segments - 1) * segGap;
             string cost = look.Cells == JumpLook.Free ? "Free jump" : look.Cells > 0 ? "1 cell  -  " + look.Cells + " in store" : "No fuel cell";
-            string left = look.SecondsLeft + " s";
-            int colW = Mathf.Max(Mathf.Max(UiFont.WidthUnits(look.Name, nameSize), UiFont.WidthUnits("Jump to", ts)), Mathf.Max(UiFont.WidthUnits(cost, ts * .9f), strip + R(8 * k) + UiFont.WidthUnits("10 s", ts)));
-            int w = pad + keyW + gap + colW + pad, h = pad + keyH + pad;
-            var card = Kit.Card(root.Art, Pixel.Round((root.Width - w) / 2f), root.Height - h - R(16 * k) - lift, w, h, 5, FrameStyle.Glass);
+            int colW = Mathf.Max(Mathf.Max(UiFont.WidthUnits(look.Name, nameSize), UiFont.WidthUnits("Jump to", ts)), Mathf.Max(UiFont.WidthUnits(cost, ts * .9f), strip));
+            int w = pad + keyW + gap + colW + pad, h = pad + keyH + pad, countW = look.Charging ? UiFont.WidthUnits("10", CountSize * k) : 0, wide = look.Charging ? w + gap + countW : w;
+            var card = Kit.Card(root.Art, Pixel.Round((root.Width - w) / 2f), root.Height - h - R(16 * k) - lift, wide, h, 5, FrameStyle.Glass);
             card.raycastTarget = true;   // a press on the panel is the panel's, not a flight order
-            Kit.CardBrackets(card.transform, w, h, R(8 * k), Palette.A(Palette.Holo, .8f));
+            Kit.CardBrackets(card.transform, wide, h, R(8 * k), Palette.A(Palette.Holo, .8f));
 
             var key = Kit.HexButton(card.transform, pad, pad, keyH, "", press, ts, look.Charging ? "Stop" : "Jump", 1.2f * k);
             key.SetOn(look.Charging);
@@ -63,7 +64,7 @@ namespace GD.Features.Jump.View
             if (!look.Charging)
             {
                 Kit.Text(card.transform, cost, x, lineY, look.Cells > 0 ? Palette.Dim : Palette.Bad, ts * .9f);
-                return (key, card);
+                return (key, card, null);
             }
             float segY = lineY + (cap * ts * .9f - segH) / 2f;
             for (int i = 0; i < Segments; i++)
@@ -73,8 +74,9 @@ namespace GD.Features.Jump.View
                 if (on) Kit.Glow(card.transform, sx, segY, segW, segH, 2, Palette.A(Palette.Holo, .6f), R(3 * k));
                 Kit.Track(card.transform, sx, segY, segW, segH, on ? Charged : FrameStyle.Row);
             }
-            Kit.Text(card.transform, left, x + strip + R(8 * k), lineY, Palette.Ink, ts * .9f);
-            return (key, card);
+            var count = Kit.Rect("Countdown", card.transform, w + countW / 2f, h / 2f, 0, 0);
+            Kit.Text(count, look.SecondsLeft.ToString(), 0f, -cap * CountSize * k / 2f, look.SecondsLeft <= JumpCharge.Last ? Palette.White : Palette.Holo, CountSize * k, .5f, TextLook.Glow);
+            return (key, card, count);
         }
 
         /// <summary>A light of the strip that is charged: filled with the hologram's light.</summary>
