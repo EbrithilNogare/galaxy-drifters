@@ -11599,7 +11599,7 @@ window.GDD_DATA = {
    "skyReach": 20,
    "hole": {
     "to": "swallow",
-    "radius": 15
+    "radius": 52.5
    },
    "backdrop": [
     {
@@ -11609,7 +11609,7 @@ window.GDD_DATA = {
      "x": 0,
      "y": 0,
      "depth": 6,
-     "size": 30,
+     "size": 105,
      "tint": "#ffffff",
      "mute": 0
     },
@@ -11718,7 +11718,7 @@ window.GDD_DATA = {
     }
    ],
    "backdropBodies": [],
-   "startX": 70,
+   "startX": 175,
    "startY": 0,
    "starX": 0,
    "starY": 0,
@@ -11729,7 +11729,7 @@ window.GDD_DATA = {
    "skyReach": 20,
    "hole": {
     "to": "drain",
-    "radius": 15,
+    "radius": 52.5,
     "free": true,
     "on": {
      "to": "leaving",
@@ -11744,7 +11744,7 @@ window.GDD_DATA = {
      "x": 0,
      "y": 0,
      "depth": 6,
-     "size": 30,
+     "size": 105,
      "tint": "#ffffff",
      "mute": 0
     },

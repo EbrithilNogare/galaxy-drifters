@@ -97,7 +97,7 @@ namespace GD.Features.Sol.Tests
         {
             var system = StarSystem.Find(Data, "drain");
             var b = system.Backdrop.Single(x => x.Model == "hole_black");
-            var old = new SkyPlace(b.At, 6f, 30f, 1f);
+            var old = new SkyPlace(b.At, 6f, 105f, 1f);
             var (_, hole) = Places(system, b);
             Assert.That(hole.Position(100f, -40f), Is.EqualTo((b.At.X, b.At.Y)), "a ship that flies away leaves it behind");
             foreach (var zoom in new[] { ZoomMax, 1f, 0.6f, NanoZoom })

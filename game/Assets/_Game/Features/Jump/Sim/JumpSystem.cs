@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Data;
 
@@ -7,7 +8,7 @@ namespace GD.Features.Jump.Sim
     /// <summary>Carries out <see cref="JumpFeature.Charge"/> and <see cref="JumpFeature.DebugGrant"/>, runs every charge and keeps the save's <c>pilot.jump</c>. It runs after the features that hit ships (Rim, Combat: their events of
     /// this tick cancel a charge) and the one that lays the system out (Sol: Core's <see cref="Place"/>), and before the lab, which takes the cell count back from Core's <see cref="Cells"/> at the start of its step: a cell spent here is
     /// gone from the lab in the same tick, so a save made right after <see cref="JumpFeature.Done"/> holds it. Nothing here reads a clock or a random number.</summary>
-    public sealed class JumpSystem : ISystem, IHasStores, ISaves
+    public sealed class JumpSystem : ISystem, IHasStores, ISaves, IFootprints
     {
         readonly JumpTuning tuning;
         readonly int chargeTicks;
@@ -66,6 +67,9 @@ namespace GD.Features.Jump.Sim
             Gates = gates ?? Array.Empty<JumpGate>();
             Uncharted = uncharted ?? Array.Empty<string>();
         }
+
+        /// <summary>The hole is a landmark: no ore rock is laid in its circle, where a ship that flies for it would cross.</summary>
+        public void Footprints(List<(Vec2 at, float radius)> into) { if (Hole.Exists) into.Add((Hole.Middle, Hole.Radius)); }
 
         /// <summary>Why the ship cannot jump to the neighbour <paramref name="system"/>: no drive yet, no arc of this system leads there, or no fuel cell; null: it can, from the arc.</summary>
         public string WhyNot(World world, int ship, string system)

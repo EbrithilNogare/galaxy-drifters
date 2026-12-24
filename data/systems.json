@@ -274,9 +274,9 @@
     "startX": 260, "startY": 40, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
-    "hole": { "to": "swallow", "radius": 15 },
+    "hole": { "to": "swallow", "radius": 52.5 },
     "backdrop": [
-      { "id": "hole",  "model": "hole_black",   "layer": "hole", "x": 0, "y": 0, "depth": 6, "size": 30, "tint": "#ffffff", "mute": 0.0 },
+      { "id": "hole",  "model": "hole_black",   "layer": "hole", "x": 0, "y": 0, "depth": 6, "size": 105, "tint": "#ffffff", "mute": 0.0 },
       { "id": "dregs", "body": "Dregs", "model": "planet_rocky", "layer": "planets", "x": -85, "y": -26,   "depth": 160, "size": 6, "tint": "#5f5650", "mute": 0.55 },
       { "id": "slag",  "body": "Slag",  "model": "planet_rocky", "layer": "planets", "x": 120,  "y": 150,  "depth": 140, "size": 8, "tint": "#6e5d52", "mute": 0.5 }
     ],
@@ -303,12 +303,12 @@
       { "name": "The Grit", "type": "belt",  "au": 1.0 }
     ],
     "backdropBodies": [],
-    "startX": 70, "startY": 0, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
+    "startX": 175, "startY": 0, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
-    "hole": { "to": "drain", "radius": 15, "free": true, "on": { "to": "leaving", "technology": "ember-map" } },
+    "hole": { "to": "drain", "radius": 52.5, "free": true, "on": { "to": "leaving", "technology": "ember-map" } },
     "backdrop": [
-      { "id": "hole",    "model": "hole_black", "layer": "hole", "x": 0, "y": 0, "depth": 6, "size": 30, "tint": "#ffffff", "mute": 0.0 },
+      { "id": "hole",    "model": "hole_black", "layer": "hole", "x": 0, "y": 0, "depth": 6, "size": 105, "tint": "#ffffff", "mute": 0.0 },
       { "id": "crop",    "body": "Crop",    "model": "planet_rocky", "layer": "planets", "x": 95,  "y": 30,   "depth": 160, "size": 8, "tint": "#8a4f3c", "mute": 0.45 },
       { "id": "gizzard", "body": "Gizzard", "model": "planet_rocky", "layer": "planets", "x": -62, "y": -34,  "depth": 140, "size": 6, "tint": "#4f7a80", "mute": 0.5 }
     ],

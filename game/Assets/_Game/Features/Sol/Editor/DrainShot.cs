@@ -29,7 +29,7 @@ namespace GD.Features.Sol.Editor
             {
                 Put(root, SolFeature.Of(sim).Start);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "drain-start");
-                Put(root, new Vec2(30f, 12f));
+                Put(root, new Vec2(68f, 24f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "drain-hole");
                 for (int id = 2; id < sim.World.NextId; id++)
                 {

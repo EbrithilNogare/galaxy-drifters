@@ -36,13 +36,27 @@ namespace GD.App.Sim.Tests
             Assert.That(s.Middle, Is.EqualTo(Vec2.Zero), "the hole is the middle of the circle");
             Assert.That(s.Bodies.Select(b => (b.Type, b.Name)), Is.EqualTo(new[] { ("rocky", "Dregs"), ("rocky", "Slag"), ("belt", "The Spill") }));
             var hole = s.Backdrop.Single(b => b.Model == "hole_black");
-            Assert.That((hole.At, hole.Size), Is.EqualTo((Vec2.Zero, 30f)), "the hole's picture sits on the middle, 30 cells across like its model");
+            Assert.That((hole.At, hole.Size), Is.EqualTo((Vec2.Zero, 105f)), "the hole's picture sits on the middle, as wide as a station");
             Assert.That(s.Backdrop.Any(b => b.Sun != null), Is.False, "no sun: the hole is the star");
             Assert.That(s.TrafficCount, Is.EqualTo(0));
             Assert.That(s.Cast.Count(c => c.Kind == CastKind.Pilot), Is.EqualTo(1), "one Earth pilot");
             Assert.That(s.Cast.Count(c => c.Kind == CastKind.Crew) + s.LoneCount, Is.EqualTo(6), "Wakeful about: a den of three, two alone and a hunter");
             Assert.That(s.Encounters.Select(e => e.FoeId), Does.Contain("bigs"));
             Assert.That((s.Start - s.Middle).Length, Is.GreaterThan(150f), "a new game starts well away from the hole");
+        }
+
+        [Test]
+        public void NoRockLiesInTheHoleAShipWouldCrossFor()
+        {
+            var data = Repo();
+            var radius = StarSystem.Find(data, Id).Hole.Radius;
+            for (var seed = 1; seed <= 20; seed++)
+            {
+                var sim = NewGame.Create((ulong)seed, data, out _, new SaveData { System = Id, X = 260, Y = 40 }, 0);
+                sim.Step(2);
+                foreach (var id in Having(sim, sim.World.Find<Rock>()))
+                    Assert.That(sim.World.Bodies.Get(id).Pos.Length, Is.GreaterThan(radius), $"seed {seed}");
+            }
         }
 
         [Test]
