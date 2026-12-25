@@ -1,6 +1,6 @@
 """Style study: the game's own models, packed into scenes for the WebGL viewer (design/two-looks.html).
 
-python3 art/styles/pack.py <out_dir>      writes scene_<name>.js (one per scene) and stars.js: what the page needs beside it
+python3 art/styles/pack.py <out_dir>      writes what the page needs beside it: the scenes and the stars' colours
 python3 art/styles/pack.py --sizes        prints what the extra line data would cost over every model (JSON)
 
 A model is read straight from its .glb, its "part:" nodes filled from the part libraries as the game does, and every
