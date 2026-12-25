@@ -60,11 +60,13 @@ jobs:
           customParameters: -buildCommit ${{ steps.v.outputs.commit }}
       - run: |
           sudo chown -R "$(id -u):$(id -g)" out
+          mv out/build/Android/*.apk "out/build/Android/galaxy-drifters-${{ steps.v.outputs.version }}.apk"
           echo "### Android ${{ steps.v.outputs.version }} (code ${{ steps.v.outputs.code }}): $(du -k out/build/Android/*.apk | cut -f1) KB" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-${{ steps.v.outputs.version }}
-          path: out/build/Android/*.apk
+          archive: false # the APK itself, not a zip: a phone installs it as it is; the artifact is called like the file
+          path: out/build/Android/galaxy-drifters-${{ steps.v.outputs.version }}.apk
+          if-no-files-found: error
   release:
     if: ${{ inputs.release }}
     needs: build
@@ -72,10 +74,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: android-${{ needs.build.outputs.version }}
+          name: galaxy-drifters-${{ needs.build.outputs.version }}.apk
           path: apk
+          skip-decompress: true # an APK is a zip inside: keep it whole
       - name: Create the release (once) and attach the APK
         env:
           GH_TOKEN: ${{ github.token }}
