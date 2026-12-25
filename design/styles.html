@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters: 3D style proposals</title>
+<meta name="claude:search" content="Galaxy Drifters 3D style proposals: twenty visual styles for a top-down space game, each rendered from the same test scene of ships, asteroids, a station and a planet. Compare them full screen, shortlist favourites and leave notes. Includes how each would be built in Unity for phone and web, and the research sources.">
+<style>
+:root{--bg:#090b11;--panel:#121622;--panel2:#181d2c;--line:#283046;--tx:#e8ebf4;--dim:#98a0b8;--ac:#ffb547;--ok:#54dca0;--no:#ff6b7a;color-scheme:dark}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:0 20px}
+header.top{padding:40px 20px 10px}
+h1{margin:0 0 8px;font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:-.01em}
+h2{font-size:21px;margin:42px 0 6px}
+.lede{color:var(--dim);max-width:78ch;margin:0}
+a{color:#8fc4ff}
+#say{min-height:1.4em;color:var(--ac);font-size:13px;margin-top:8px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:14px}
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pick img{width:100%;height:auto;display:block;cursor:zoom-in}
+.pick div{padding:12px 14px}
+.pick b{display:block;font-size:16px}
+.pick p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.pick em{font-style:normal;color:var(--ac);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none;counter-reset:w}
+.why li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--dim)}
+.why b{display:block;color:var(--tx);margin-bottom:3px}
+.bar{position:sticky;top:0;z-index:5;background:rgba(9,11,17,.95);border-bottom:1px solid var(--line);margin-top:26px;padding:10px 0;backdrop-filter:blur(8px)}
+.bar .wrap{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+button{font:inherit;color:var(--tx);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;min-height:36px}
+button:hover{border-color:#47557c}
+button[aria-pressed=true]{background:var(--tx);color:#0b0e16;border-color:var(--tx);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button.yes[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#03170e}
+button.no[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#23040a}
+.short{font-size:13px;color:var(--dim)}
+@media(max-width:720px){.bar .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.seg{flex-wrap:nowrap;flex:none}.seg button,.short{white-space:nowrap}}.short b{color:var(--ok);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(640px,1fr));gap:22px;padding:22px 0}
+.grid.phone{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+@media(max-width:720px){.grid,.grid.phone{grid-template-columns:1fr}}
+article{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;scroll-margin-top:80px}
+article.yes{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+article.no{opacity:.45}article.no:hover,article.no:focus-within{opacity:1}
+article h3{margin:0;padding:12px 16px 10px;display:flex;align-items:baseline;gap:10px;font-size:18px}
+article h3 i{font-style:normal;color:var(--ac);font-variant-numeric:tabular-nums}
+article h3 span{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--dim);text-transform:uppercase;letter-spacing:.09em}
+.shot{display:block;width:100%;padding:0;border:0;border-radius:0;background:#000;cursor:zoom-in;min-height:0}
+.shot img{display:block;width:100%;height:auto}
+.body{padding:12px 16px 16px}
+.look{margin:0 0 10px}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+dl div{background:var(--panel2);border-radius:8px;padding:7px 9px}
+dt{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+dd{margin:2px 0 0;font-size:13.5px;font-weight:600}
+dd.g{color:var(--ok)}dd.m{color:var(--ac)}dd.b{color:var(--no)}
+@media(max-width:520px){dl{grid-template-columns:1fr 1fr}}
+.more p{margin:0 0 6px;font-size:14px}.more p b{color:var(--dim);font-weight:600;margin-right:6px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+textarea{width:100%;margin-top:10px;background:#0c0f18;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:720px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--panel2);font-weight:600;cursor:pointer;white-space:nowrap}
+td a{color:var(--tx)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:8px;padding:12px 16px;margin-top:14px}
+.note li{margin:4px 0}
+.src{columns:2 420px;column-gap:34px;margin-top:8px}
+.src section{break-inside:avoid-column}
+.src h4{margin:16px 0 6px;font-size:14px;color:var(--ac);text-transform:uppercase;letter-spacing:.07em;break-after:avoid}
+.src ul{margin:0;padding:0;list-style:none}
+.src li{margin:0 0 7px;font-size:13.5px;break-inside:avoid;color:var(--dim)}
+.src li a{display:block;color:#a9d1ff}
+.read{display:inline-block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;background:#163a2b;color:var(--ok);border-radius:4px;padding:0 5px;margin-right:6px}
+footer{padding:30px 0 80px;color:var(--dim);font-size:13px}
+#box{position:fixed;inset:0;z-index:20;background:rgba(3,4,8,.97);display:none;flex-direction:column;touch-action:pan-y}
+#box.open{display:flex}
+#box .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+#box img{max-width:100%;max-height:100%;width:auto;height:auto}
+#box .ui{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+#box .name{min-width:14ch;text-align:center;font-weight:600}
+</style>
+</head>
+<body>
+<header class="top wrap">
+<h1>Twenty new looks for Galaxy Drifters</h1>
+<p class="lede">The same small battle, painted twenty ways: a new mining ship, a raider, a station, asteroids with ore and a planet, all made for this test and seen by the game's camera. Nothing from today's models or materials is used. Press a picture to see it full screen, then use the arrow keys or swipe to flip between looks.</p>
+<div id="say"></div>
+</header>
+
+<section class="wrap">
+<h2>Where I would start</h2>
+<p class="lede">My opinion as art director, weighing how professional it reads, how much work it is, what a phone can carry and what Claude can make by code.</p>
+<div class="picks" id="mine"></div>
+</section>
+
+<section class="wrap">
+<h2>What the research says makes a game look professional</h2>
+<ul class="why">
+<li><b>Lighting and colour matter more than polygon count.</b>Warm light, cool shadows that never turn black, and a rim of back light on the silhouette (Valve, Team Fortress 2).</li>
+<li><b>Detail in three sizes, with rest between.</b>Big shapes first, then panels, then a few small things gathered at points of interest (Warframe art guide).</li>
+<li><b>Paint the light into the model.</b>Darker crevices, lighter edges, a gradient from tail to nose. These are baked, so they cost almost nothing on a phone.</li>
+<li><b>One small palette, used everywhere.</b>Gradient and palette textures keep every object in the same family.</li>
+<li><b>The background is half the picture.</b>Rebel Galaxy hired a painter for its nebulae so that ships would read against them.</li>
+<li><b>Readability first.</b>Shape and colour must say friend or foe and what a ship does before any detail is seen.</li>
+</ul>
+</section>
+
+<div class="bar"><div class="wrap">
+<div class="seg" id="fam" role="group" aria-label="Filter looks"></div>
+<div class="seg" role="group" aria-label="Which picture"><button data-view="wide">Battle</button><button data-view="close">Ship close-up</button></div>
+<div class="seg" role="group" aria-label="Picture size"><button data-size="large">Large</button><button data-size="phone">Phone size</button></div>
+<div class="short" id="short"></div>
+</div></div>
+
+<main class="wrap">
+<div class="grid" id="grid"></div>
+<h2>Your notes on the whole set</h2>
+<p class="lede">Mixes are welcome, for example "the ships of 1 with the sky of 13".</p>
+<textarea id="general" rows="3" placeholder="What do you like, and what should the next round try?"></textarea>
+
+<h2>Side by side</h2>
+<p class="lede">All ratings are my estimates, not measurements. Press a column title to sort.</p>
+<div class="scroll"><table id="table"></table></div>
+
+<h2>What these pictures are, and are not</h2>
+<div class="note"><ul>
+<li>Blender renders the scene's shapes, depth, shadows and crevices. A script then paints each look from that data, the way a Unity shader and one full-screen pass would. <b>They are not Unity screenshots</b>, and no frame rate was measured on a phone.</li>
+<li>The test ship has about <b>25,000 triangles</b>. Today's budget is 2,600 for a small hull plus 6,000 of detail. Most of the jump in quality comes from this richer modelling, so any winner needs it: as real geometry on the player's ship, and baked into textures for everyone else. The low-poly versions used by 12, 14, 15 and 17 have about 3,200.</li>
+<li>The test does not yet show the inside of a ship on the Fit screen, the ten ore colours, the alien races or the game's menus. The winner or winners should be tried on these next.</li>
+<li>The background clouds are generated pictures. In the game each one would be a single image per star system.</li>
+</ul></div>
+
+<h2>Research sources</h2>
+<p class="lede" id="srccount"></p>
+<div class="src" id="src"></div>
+<footer>The scene and the looks are built by code: <code>art/styles/gbuffer.py</code> and <code>art/styles/looks.py</code> in the repository.</footer>
+</main>
+
+<div id="box" role="dialog" aria-modal="true" aria-label="Full screen picture">
+<div class="pic"><img id="bimg" alt=""></div>
+<div class="ui">
+<button id="bprev" aria-label="Previous look">&#9664;</button><span class="name" id="bname"></span><button id="bnext" aria-label="Next look">&#9654;</button>
+<button id="bview">Ship close-up</button><button class="yes" id="byes" aria-pressed="false">Shortlist</button><button id="bclose">Close</button>
+</div>
+</div>
+
+<script>
+/* id = picture name (pics/<id>_wide.webp and _close.webp). cost: phone cost, work: effort to get there, ai: how much Claude can make by code, read: how well it reads on a small screen. Values 1 to 3. */
+const S=[
+{id:'painted',n:'Painted hull',f:'Painted',cost:1,work:2,ai:3,read:3,
+ look:'Warm hand-painted miniature feel: brush strokes, lighter edges, violet shadows and a cool rim of light, over a soft painted nebula.',
+ build:'One custom shader: a painted light ramp, a rim term, and crevice and edge masks that Blender bakes into a small texture or the vertex colours. The sky is one image per system.',
+ risk:'Needs care in the palette of every new ship, or it turns muddy.',
+ ref:'The layered painting workflow of The Signal From Tölva; the hue rules of Team Fortress 2.'},
+{id:'paperback',n:'Paperback 1978',f:'Painted',cost:1,work:2,ai:3,read:3,
+ look:'The covers of old science fiction novels: cream hulls with yellow and red liveries, airbrushed light, a sunset-coloured sky and printed grain.',
+ build:'The same kind of shader as 1, with the liveries as paint masks, plus film grain in the final pass.',
+ risk:'A bright sky makes shots and pickups harder to see; danger zones would need darker skies.',
+ ref:'Chris Foss and Peter Elson, who inspired the artists of the first Homeworld.'},
+{id:'ligne',n:'Clear line comic',f:'Drawn',cost:2,work:1,ai:3,read:3,
+ look:'Flat muted colours, one shadow tone, thin dark lines and pen hatching, like a French comic album.',
+ build:'Flat shader with one shadow step, plus outlines from a depth and normal edge pass. Hatching is drawn in screen space.',
+ risk:'The outline pass is the main cost on an old phone. Thin lines shimmer unless they are smoothed.',
+ ref:'Sable and Moebius; the Moebius shader breakdown.'},
+{id:'anime',n:'Anime cel',f:'Drawn',cost:1,work:1,ai:3,read:3,
+ look:'Two clean tones, hard bright rims, glossy glass and saturated space. Sharp and energetic.',
+ build:'Two-tone shader with a painted threshold, and outlines by drawing each model a second time slightly larger.',
+ risk:'Common in mobile games, so it needs its own palette to be remembered.',
+ ref:'The vertex-colour shading of Guilty Gear Xrd.'},
+{id:'comic',n:'Ink and halftone',f:'Drawn',cost:2,work:2,ai:3,read:2,
+ look:'Heavy black lines, scratched paint, printed dot shadows and a red dotted nebula. Rough and grown-up.',
+ build:'Cel shader with wear painted into the textures, halftone dots in the shader and an edge pass of two widths.',
+ risk:'Busy on a small screen; dark hulls can sink into the sky.',
+ ref:'The Borderlands family of inked 3D.'},
+{id:'arcade',n:'Arcade gloss',f:'Lit 3D',cost:2,work:1,ai:3,read:3,
+ look:'Candy colours, glossy highlights, thick silhouettes and a bright blue sky. Reads like a top mobile game.',
+ build:'Gradient light, a small studio cube map for gloss, outlines on silhouettes only and bloom.',
+ risk:'Cheerful and young, which fights the story of a mining company in a dark universe.',
+ ref:'The clarity rules of competitive mobile games.'},
+{id:'diorama',n:'Model kit diorama',f:'Handmade',cost:3,work:2,ai:3,read:2,
+ look:'Photographed scale models: dark wash in the recesses, dry-brushed edges, paint chips, soot and a narrow focus.',
+ build:'Simple lit shader with baked crevices and painted wear, plus a two-strength blur at the top and bottom of the screen.',
+ risk:'The blur hides enemies near the edges and costs two full-screen passes.',
+ ref:'Miniature photography; Unity tilt-shift effects.'},
+{id:'clay',n:'Claymation',f:'Handmade',cost:2,work:3,ai:2,read:3,
+ look:'Everything looks squeezed from modelling clay, with thumb prints, soft shadows and clay stars.',
+ build:'Rounded, slightly lumpy models with a print pattern in the shader, and animation that steps at 12 frames a second.',
+ risk:'Every model and interior must be remade soft, and it reads as a children\'s game.',
+ ref:'Clay shader projects for Unity and Blender.'},
+{id:'steel',n:'Working steel',f:'Lit 3D',cost:2,work:3,ai:2,read:2,
+ look:'Real industrial machines: worn paint over bare metal, grime streaks, small lamps, a warm sun and a cold rim.',
+ build:'Physically based shader with shared trim textures made by code, baked crevices, one reflection cube map and bloom.',
+ risk:'Closest to what you have now, so it may not feel new. Needs the most modelling detail to work.',
+ ref:'Trim sheet workflows from Sunset Overdrive onward.'},
+{id:'nasa',n:'Space agency hardware',f:'Lit 3D',cost:2,work:3,ai:2,read:3,
+ look:'White thermal panels, safety orange, gold foil, stencils and hard sunlight on black space.',
+ build:'Same pipeline as 9 with a decal atlas and a crumpled-foil normal map.',
+ risk:'White ships are striking but the alien races need their own material language.',
+ ref:'Starfield\'s "NASA-punk" and Fractured Space\'s NASA-inspired fleet.'},
+{id:'eclipse',n:'Eclipse',f:'Lit 3D',cost:2,work:1,ai:3,read:2,
+ look:'Ships as dark shapes cut out by a burning star behind them, with long rays and glowing windows. Very cinematic.',
+ build:'Dark materials, a back-light edge found from the depth image and a baked ray texture.',
+ risk:'Dim in daylight on a phone, and ore colours get lost. Better as the look of a few special systems.',
+ ref:'The "one front light, one saturated back light" rule for space ships.'},
+{id:'gradient',n:'Gradient low poly',f:'Lit 3D',cost:1,work:1,ai:3,read:3,
+ look:'Low poly done carefully: every colour is a gradient, warm on top and violet below, with soft shadows and quiet space.',
+ build:'Colours as gradients in a tiny atlas, baked crevices, one sun and a rim. The cheapest of the set.',
+ risk:'Still reads as low poly, which you said does not feel professional enough.',
+ ref:'Gradient texturing workflows.'},
+{id:'cinematic',n:'Nebula cinema',f:'Lit 3D',cost:3,work:3,ai:2,read:2,
+ look:'A console space game on a phone: teal and magenta light spilling from the clouds onto metal, strong bloom and lens streaks.',
+ build:'Working steel plus a reflection cube map per system for coloured light, larger bloom and streak sprites.',
+ risk:'The most work and the heaviest. Without restraint it becomes noise.',
+ ref:'Everspace 2 and Rebel Galaxy\'s painted skies.'},
+{id:'holo',n:'Holo table',f:'Screen',cost:1,work:1,ai:3,read:3,
+ look:'The whole game as a tactical projection: glowing outlines and glass fills over a grid, red for enemies and amber for targets.',
+ build:'Unlit glass shader, edge lines and a grid plane. No textures.',
+ risk:'All things look alike and ten ore colours cannot be shown. Better for the map than for flight.',
+ ref:'The console glass of today\'s menus.'},
+{id:'neon',n:'Neon vector',f:'Screen',cost:2,work:1,ai:3,read:3,
+ look:'Black shapes drawn by coloured light over a synth grid. Loud and arcade-like.',
+ build:'Black surfaces with edge lines and a wide bloom.',
+ risk:'Tiring over long sessions, and it throws away the models\' surfaces.',
+ ref:'Vector arcade shooters.'},
+{id:'onebit',n:'One bit and amber',f:'Screen',cost:1,work:1,ai:3,read:2,
+ look:'Two inks and a dither pattern, with one amber accent for everything that glows. Like an old ship computer.',
+ build:'Render small in grey, then one dither pass.',
+ risk:'Ore and species colours disappear, which breaks a rule of the game. The dither must be tied to the world or it swims.',
+ ref:'Return of the Obra Dinn.'},
+{id:'retro',n:'Retro 3D',f:'Screen',cost:1,work:1,ai:3,read:1,
+ look:'The first 3D consoles: big pixels, rough textures and dithered colour.',
+ build:'Low-poly models, point-sampled textures and a small render target scaled up.',
+ risk:'Reads as nostalgia rather than quality, and small ships turn to mush. You already moved away from pixels.',
+ ref:'The retro 3D revival among indie games.'},
+{id:'inkwash',n:'Ink wash',f:'Drawn',cost:2,work:2,ai:2,read:2,
+ look:'Brush and ink on rice paper, with red for danger and gold for ore. Calm and unlike any space game I found.',
+ build:'Full-screen pass that turns light into ink tones, wobbles the edges and lays paper over it.',
+ risk:'Pale space breaks the dark mood and the menus would have to change with it.',
+ ref:'Sumi-e shaders and Okami.'},
+{id:'riso',n:'Risograph print',f:'Drawn',cost:2,work:2,ai:2,read:1,
+ look:'Three spot inks, coarse dot screens and slightly misaligned plates, like a screen-printed poster.',
+ build:'Models render into three ink masks; one pass prints them with dots and offsets.',
+ risk:'Small parts turn muddy on a phone and colour is limited to three inks. Lovely for posters and story pictures.',
+ ref:'Poster printing; no game reference found.'},
+{id:'papercut',n:'Paper cut-out',f:'Handmade',cost:2,work:2,ai:3,read:3,
+ look:'Layers of coloured paper seen from straight above, each casting a soft shadow on the next.',
+ build:'Flat colours with a paper grain and a drop shadow computed from each pixel\'s height.',
+ risk:'Gives up the tilted camera, so ships feel flat when they turn.',
+ ref:'Papercraft and diorama games such as Paper Cut Mansion.'}
+];
+const MINE=[
+{id:'painted',tag:'My first choice',why:'The best result for the work. It looks made by hand, reads clearly on a phone, is light to run and Claude can bake all of it by code.'},
+{id:'cinematic',tag:'If quality matters more than effort',why:'The most "expensive" picture of the set. A middle way: the ships of 1 with the sky and coloured light of 13.'},
+{id:'ligne',tag:'If you want to be remembered',why:'The strongest identity. A screenshot of it cannot be mistaken for another space game I came across.'}];
+
+/* [group, [[title, url, what it gave, read in full]]] */
+const SRC=[
+['How stylised 3D is shaded',[
+['Stylization with a Purpose: Team Fortress 2 (Valve, GDC 2008)','https://cdn.fastly.steamstatic.com/apps/valve/2008/GDC2008_StylizationWithAPurpose_TF2.pdf','Warm to cool hue shift, rim highlights, read order: team, class, weapon.',1],
+['Illustrative Rendering in Team Fortress 2 (paper)','https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf','Light ramp and rim lighting terms.'],
+['The same, SIGGRAPH course notes','https://www.advances.realtimerendering.com/s2007/Mitchell-IllustrativeRenderingInTF2(Siggraph07%20Course%20Notes).pdf','Half-Lambert and warped diffuse.'],
+['How Shedworks refined the art of Sable (GDC 2022)','https://gamedeveloper.com/gdc2022/how-shedworks-refined-the-art-of-sable-in-pursuit-of-readability','Flat colour needs fog, shadow and lines to read depth.',1],
+['Moebius-style post-processing','https://blog.maximeheckel.com/posts/moebius-style-post-processing','Edge filter, wobbly lines, hatching tiers.',1],
+['Lucas Pope on Obra Dinn\'s art style','https://blog.playstation.com/archive/2019/10/17/lucas-pope-on-return-of-the-obra-dinns-art-style','Dithering must be stable under camera movement.',1],
+['Obra Dinn and the "dither-punk" look','https://www.gamedeveloper.com/design/lucas-pope-and-the-rise-of-the-1-bit-dither-punk-aesthetic','Why one-bit became a style.'],
+['Guilty Gear Xrd art (Motomura, GDC slides)','https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf','Vertex normals and colours carry the shading.'],
+['Guilty Gear line control','https://www.docswell.com/s/ASW_Academy/5LVY67-GG-Toonline-Eng','Outlines by inverted hull with width per vertex.'],
+['Art spotlight: threshold painting','https://sketchfab.com/blogs/community/art-spotlight-here-at-last','Shadow threshold stored in a colour channel.'],
+['Painterly look in The Signal From Tölva','https://www.gamedeveloper.com/art/achieving-a-painterly-look-in-the-signal-from-t-lva','Form, edge and wear layers; 60/30/10 palette.',1],
+['Creating an Arcane-inspired cannon','https://80.lv/articles/creating-a-game-ready-cannon-in-an-arcane-inspired-style','Mixing PBR with hand-painted colour.'],
+['Painterly Arcane environment','https://80.lv/articles/recreating-a-painterly-arcane-environment-in-unreal-engine','Painted diffuse over a PBR base.'],
+['Valorant shaders and gameplay clarity','https://technology.riotgames.com/node/110','One light, gradient shading, clarity over realism.'],
+['Valorant art style interview','https://inverse.com/gaming/valorant-art-style-interview-moby-francke','Readable beats beautiful.'],
+['URP toon shader: outlines','https://github.com/Delt06/urp-toon-shader/wiki/Outline','Outline options in Unity URP.'],
+['Unity Toon Shader: MatCap','https://docs.unity3d.com/Packages/com.unity.toonshader@0.15/manual/MatCap.html','Fake reflections from a ball image.'],
+['World-space MatCap shading','https://medium.com/@kumokairo/world-space-matcap-shading-1d8f2a0ee296','Matcaps that stay put as the camera moves.'],
+['Sumi-e in a Unity shader','https://bentobaux.github.io/posts/forgotten-colors-capturing-sumi-e-in-3d','Noisy light into ink bands.'],
+['Real-time sumi-e rendering (dissertation)','https://publications.scss.tcd.ie/theses/diss/2020/TCD-SCSS-DISSERTATION-2020-056.pdf','Techniques behind ink wash.'],
+['A Unity clay shader (open source)','https://www.github.com/joebinns/clay','Finger prints as a normal pattern.'],
+['Simulating claymation in Blender','https://dawsonturska.itch.io/shopkeepers-tail/devlog/913535/devlog-2-how-we-used-blender-to-simulate-claymation','Stepped animation sells the look.']]],
+['Unity, the web and phones',[
+['Optimize the web platform for mobile (Unity 6.7)','https://docs.unity3d.com/Manual/web-optimization-mobile.html','ASTC textures, Brotli, small builds.',1],
+['Configure URP for better performance','https://docs.unity3d.com/Manual/urp/configure-for-better-performance.html','Depth and opaque textures, shadows and MSAA cost memory.',1],
+['Post-processing on mobile (Arm)','https://developer.arm.com/community/arm-community-blogs/b/mobile-graphics-and-gaming-blog/posts/post-processing-effects-on-mobile-optimization-and-alternatives','Bloom can take 3 ms of a 16 ms frame.',1],
+['Mobile optimization tips (Unity)','https://unity.com/how-to/mobile-game-optimization-tips-part-2','Full-screen effects are the first thing to watch.',1],
+['Rendering tips from Survival Kids','https://unity.com/blog/graphics-and-rendering-tips-from-survival-kids','Cheap bloom, colour correction, custom shadows.',1],
+['The state of Unity WebGL in 2026','https://www.simamdigital.com/blog-state-of-unity-webgl-2026.html','WebGL 2 is the default; test on a three-year-old phone.',1],
+['WebGPU browser support','https://webgpu.com/news/webgpu-hits-critical-mass-all-major-browsers/','Now shipping, but keep WebGL 2 as the floor.'],
+['Universal Render Pipeline','https://unity.com/features/srp/universal-render-pipeline','The pipeline for stylised games on every target.'],
+['Fantasy Kingdom demo','https://unity.com/en/demos/fantasy-kingdom','A stylised scene scaled down to phones.'],
+['Bloom in URP','https://docs.unity3d.com/Manual/urp/post-processing-bloom.html','Quarter-resolution start makes it cheaper.'],
+['Lighting for mobile games','https://developer.android.com/games/optimize/lighting-for-mobile-games-with-unity','Bake what does not move.'],
+['Baked Lit shader','https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@7.1/manual/baked-lit-shader.html','Lit look without real-time light.'],
+['Procedural skybox','https://docs.unity3d.com/ru/Manual/shader-skybox-procedural.html','A sky with no textures.'],
+['Sobel outline frame drop (Unity forum)','https://forum.unity.com/threads/bad-performance-in-specific-device-using-blit-and-sobel-filter-to-make-cel-shading.1009435/','A full-screen outline halved frame rate on one device.'],
+['URP atmosphere (open source)','https://www.github.com/sinnwrig/URP-Atmosphere','Planet rim approach, untested on phones.']]],
+['Workflows: detail, textures, palette',[
+['How to make low poly look good','https://gamedeveloper.com/design/how-to-make-low-poly-look-good','Silhouette, sun plus sky plus bounce, desaturated highlights.',1],
+['Gradient texturing in Blender (2026)','https://80.lv/articles/elevating-gradient-texturing-to-a-standard-workflow-in-blender','Light and colour from tiny gradient atlases.',1],
+['Gradient texturing on a spaceship','https://80.lv/articles/watch-the-magic-of-gradient-texturing-on-this-spaceship-in-blender','The same applied to a ship.'],
+['Warframe art guide','https://www.warframe.com/steamworkshop/basic-art-guide','Primary, secondary, tertiary detail; rest areas.',1],
+['The Ultimate Trim (Sunset Overdrive, GDC 2015)','https://gdcvault.com/play/1022323/The-Ultimate-Trim-Texturing-Techniques','One shared strip layout textures everything.'],
+['Trim sheets in Substance Painter','https://www.adobe.com/learn/substance-3d-painter/web/trim-sheets-with-substance-painter','How to plan a trim sheet.'],
+['Environment design with trim sheets','https://blendermarket.com/products/a-z-environment-design-using-trim-sheets/docs','Trim workflow in plain Blender.'],
+['Modeling a spaceship in Blender','https://80.lv/articles/001agt-modeling-a-spaceship-in-blender/','Hard-surface breakdown.'],
+['Stylised PBR dagger','https://80.lv/articles/001agt-crafting-a-stylized-pbr-dagger','Painted edge wear as roughness.'],
+['Building low poly visuals','https://80.lv/articles/building-low-poly-visuals/','Light carries the style.'],
+['Finding a visual style (Unity)','https://unity.com/blog/game-art-styles-guide','Choosing a style that fits the team.'],
+['Low poly style guide for small teams','https://bugnet.io/blog/low-poly-3d-a-style-guide-for-small-teams','Palette and consistency.'],
+['Art direction beats art budget','https://bugnet.io/blog/art-direction-beats-art-budget','Mixed styles look cheap whatever they cost.'],
+['Palette textures (Swatch Kit)','https://superhivemarket.com/products/swatch-kit','One material for a whole scene.'],
+['Reducing visual confusion','https://gamedeveloper.com/design/how-to-reduce-visual-confusion-in-your-game','Value contrast between ground and units.']]],
+['Space games and top-down art',[
+['The making of Rebel Galaxy','https://www.gamedeveloper.com/business/the-making-of-rebel-galaxy-part-3-of-3','A painter made the nebulae so ships would read.',1],
+['Supersolar top-down devlog','https://polycount.com/discussion/189716/devlog-supersolar-top-down-shooter','Fat bevels, big details and highlights for small units.',1],
+['Making Cosmoteer-style visuals','https://cosmoteer.wiki.gg/wiki/Making_Cosmoteer-style_visuals','Top-down ships with drawn roofs and normals.',1],
+['Kill Knight\'s visual identity','https://unity.com/blog/how-playside-studios-built-kill-knight-visual-identity','Set value ranges; test a style in the engine early.',1],
+['Everspace 2 art showcase','https://magazine.artstation.com/2023/12/rockfish-games-everspace-2-art-blast/','Ships, nebulae and effects of a polished space game.'],
+['Everspace 2 developer interview','https://www.unrealengine.com/developer-interviews/everspace-2-delivers-a-handcrafted-universe-brimming-with-space-combat','Colourful handmade star systems.'],
+['The art of Homeworld','https://kotaku.com/the-art-of-homeworld-enjoy-5887904','Paperback cover art as game direction.'],
+['Art of Homeworld: Deserts of Kharak','https://80.lv/articles/creating-the-art-of-homeworld-deserts-of-kharak/','A strong painted identity.'],
+['Designing ship sprites (Endless Sky)','https://endless-sky.github.io/2016/09/08/designing-ship-sprites.html','Shadows matter even from above; test at real size.'],
+['How to build a spaceship (Fractured Space)','https://www.pcgamesn.com/fractured-space/fractured-space-ship-design','Scale comes from believable parts.'],
+['Sword of the Stars II: maturing the style','https://pcgamer.com/sword-of-the-stars-ii-developer-diary-3-maturing-the-style','Refining a space strategy look.'],
+['Bringing spaceships to life with animation','https://80.lv/articles/bringing-spaceships-to-life-with-animation','Moving parts add quality.'],
+['Voidborne: the battlecruiser','https://forever-a-clam.itch.io/voidborne/devlog/455604/voidborne-art-the-battlecruiser','One ship from blockout to finish.'],
+['Stellaris diary: Aquatics ships','https://forum.paradoxplaza.com/forum/developer-diary/stellaris-dev-diary-230-the-art-of-aquatics-ships-the-drake.1495959/','Silhouette reads first at distance.'],
+['Cryptark\'s 2D sci-fi world','https://gamedeveloper.com/design/game-design-deep-dive-visualizing-i-cryptark-s-i-2d-sci-fi-world','Normal maps light top-down art.'],
+['Cosmoteer (PC Gamer)','https://pcgamer.com/this-starship-sim-looks-like-ftl-meets-rimworld-and-its-been-in-the-making-for-over-a-decade','Seeing inside the ship is the draw.'],
+['Starfield\'s NASA-punk style','https://www.pcgamer.com/starfield-aims-for-a-nasa-punk-visual-style','Grounded, relatable hardware.'],
+['NASApunk as an aesthetic','https://domusweb.it/en/news/2023/09/01/nasapunk-the-new-aesthetics-of-spacial-exploration.html','Where the look comes from.'],
+['Best looking mobile games','https://www.pocketgamer.com/android/best-looking-mobile-games','What players call good-looking on phones.'],
+['Best space mobile games','https://www.space.com/best-space-mobile-games','The neighbours this game is compared with.'],
+['Shmup design, part 2','https://www.slynyrd.com/blog/2021/2/15/pixelblog-32-shmup-design-part-2','Background must stay behind the action.']]],
+['Other styles',[
+['Deep dive: Paper Cut Mansion','https://gamedeveloper.com/art/deep-dive-how-paper-cut-mansion-was-made','Real paper art folded into 3D.'],
+['Blender Studio: papercraft woods','https://studio.blender.org/blog/devlog-papercraft-woods/','Paper look in Blender.'],
+['The paper world of Papetura','https://www.gamedeveloper.com/design/crafting-world-paper-papetura','Handmade paper as a whole identity.'],
+['Tilt-shift for Unity','https://assetstore.unity.com/packages/vfx/shaders/fullscreen-camera-effects/artistic-tilt-shift-265465','The miniature effect in URP.'],
+['PS1-style games','https://www.pcgamer.com/inside-the-next-indie-frontier-ps1-style-horror-games','Why rough can be deliberate.'],
+['The low-fi 3D revival','https://www.gamesradar.com/uk/exploring-the-resurgence-of-the-low-fi-3d-visual-style-of-the-ps1-era/','The same trend.'],
+['PSX shaders for URP','https://danielilett.itch.io/psx-shaders-pro-for-unity-urp','Vertex snapping and dithering.'],
+['Dithering, animated','https://hackaday.com/2022/07/04/dithering-makes-everything-cooler-now-even-animated','How dither patterns behave.'],
+['Pre-rendered sprites from Blender','https://github.com/RubielGames/BlenderSpriteGenerator','A route for 2.5D that phones like.']]],
+['AI and Blender',[
+['Claude with Blender: what it can and cannot do','https://www.mindstudio.ai/blog/claude-blender-mcp-real-world-performance','Good at built and hard-surface things, weak at organic shapes and judging looks.',1],
+['Blender MCP guide','https://vagon.io/blog/how-to-use-blender-mcp-with-anthropic-claude-ai','Simple assets are the sweet spot.'],
+['Can Claude generate 3D models?','https://www.harknessai.nz/articles/generate-3d-models-claude-blender','Clean topology does not come by itself.'],
+['AI 3D generators for games (2026)','https://wavect.io/blog/ai-3d-model-generators-game-development-2026/','Meshy, Tripo, Rodin: output needs cleanup.'],
+['Generative 3D tools compared','https://www.strayspark.studio/blog/generative-3d-tools-comparison-meshy-rodin-tripo-csm-2026','Hero ships still want hand control.']]]];
+
+const WORD={cost:['Light','Medium','Heavy'],work:['Small','Medium','Large'],ai:['Little','Most','All'],read:['Weak','Good','Strong']};
+const LABEL={cost:'Phone cost',work:'Work needed',ai:'Claude can make',read:'Reads on a phone'};
+const tone=(k,v)=>(k==='cost'||k==='work')?['g','m','b'][v-1]:['b','m','g'][v-1];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const num=s=>String(S.indexOf(s)+1).padStart(2,'0');
+const byId=id=>S.find(s=>s.id===id);
+const say=t=>{$('say').textContent=t;};
+const ui={fam:'All',view:'wide',size:'large'};
+const picks={};let db=null,shown=S.slice(),at=0,boxView='wide';
+
+function card(s){
+ const a=el('article');a.id='s-'+s.id;
+ const h=el('h3');h.append(el('i','',num(s)),document.createTextNode(s.n),el('span','',s.f));a.append(h);
+ const b=el('button','shot');b.type='button';const im=el('img');im.loading='lazy';im.width=1600;im.height=900;b.append(im);b.addEventListener('click',()=>open(s.id,ui.view));a.append(b);
+ const body=el('div','body');body.append(el('p','look',s.look));
+ const dl=el('dl');for(const k of ['cost','work','ai','read']){const d=el('div');d.append(el('dt','',LABEL[k]),el('dd',tone(k,s[k]),WORD[k][s[k]-1]));dl.append(d);}body.append(dl);
+ const more=el('div','more');for(const [k,v] of [['Built as',s.build],['Watch out',s.risk],['Seen in',s.ref]]){const p=el('p');p.append(el('b','',k),document.createTextNode(v));more.append(p);}body.append(more);
+ const row=el('div','row');
+ for(const [state,label] of [['yes','Shortlist'],['no','Not for us']]){const k=el('button',state,label);k.type='button';k.dataset.state=state;k.setAttribute('aria-pressed','false');k.addEventListener('click',()=>save(s.id,{state:(picks[s.id]||{}).state===state?'':state}));row.append(k);}
+ body.append(row);
+ const ta=el('textarea');ta.rows=2;ta.id='note-'+s.id;ta.placeholder='Note on '+s.n;ta.setAttribute('aria-label','Note on '+s.n);ta.addEventListener('input',()=>later(s.id,ta));body.append(ta);
+ a.append(body);return a;
+}
+const timers={};
+function later(id,ta){clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];save(id,{note:ta.value});},700);}
+
+function paint(){
+ for(const s of S){
+  const p=picks[s.id]||{},a=$('s-'+s.id);
+  a.classList.toggle('yes',p.state==='yes');a.classList.toggle('no',p.state==='no');
+  a.hidden=!(ui.fam==='All'||ui.fam===s.f||(ui.fam==='Shortlist'&&p.state==='yes'));
+  for(const k of a.querySelectorAll('.row button')){k.setAttribute('aria-pressed',String(p.state===k.dataset.state));k.disabled=!db;}
+  const im=a.querySelector('img'),src='pics/'+s.id+'_'+ui.view+'.webp';
+  if(im.getAttribute('src')!==src){im.src=src;im.height=900;im.width=ui.view==='wide'?1600:1200;im.alt=s.n+(ui.view==='wide'?', battle':', ship close-up');}
+  const ta=$('note-'+s.id);ta.disabled=!db;if(document.activeElement!==ta&&!timers[s.id])ta.value=p.note||'';
+ }
+ const g=$('general');g.disabled=!db;if(document.activeElement!==g&&!timers.general)g.value=(picks.general||{}).note||'';
+ $('grid').classList.toggle('phone',ui.size==='phone');
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===ui.view));
+ for(const b of document.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',String(b.dataset.size===ui.size));
+ for(const b of $('fam').children)b.setAttribute('aria-pressed',String(b.dataset.fam===ui.fam));
+ const yes=S.filter(s=>(picks[s.id]||{}).state==='yes'),box=$('short');box.textContent='';
+ if(yes.length){box.append('Shortlist: ');box.append(el('b','',yes.map(s=>num(s)+' '+s.n).join(', ')));}
+ else box.textContent=db?'Nothing shortlisted yet.':'';
+ if($('box').classList.contains('open'))drawBox();
+}
+async function save(id,patch){
+ if(!db)return;const old=picks[id]||{},next={...old,...patch,at:new Date().toISOString()};picks[id]=next;paint();
+ try{await db.doc('picks/'+id).set(next);say('');}catch(e){picks[id]=old;paint();say('Not saved: '+(e&&e.message||'try again'));}
+}
+
+function open(id,view){
+ shown=S.filter(s=>!$('s-'+s.id).hidden);if(!shown.some(s=>s.id===id))shown=S.slice();
+ at=shown.findIndex(s=>s.id===id);boxView=view;$('box').classList.add('open');document.body.style.overflow='hidden';drawBox();$('bclose').focus();
+}
+function close(){$('box').classList.remove('open');document.body.style.overflow='';}
+function step(d){at=(at+d+shown.length)%shown.length;drawBox();}
+function drawBox(){
+ const s=shown[at],im=$('bimg'),src='pics/'+s.id+'_'+boxView+'.webp';
+ if(im.getAttribute('src')!==src)im.src=src;im.alt=s.n;
+ $('bname').textContent=num(s)+'  '+s.n;$('bview').textContent=boxView==='wide'?'Ship close-up':'Battle';
+ const y=(picks[s.id]||{}).state==='yes';$('byes').setAttribute('aria-pressed',String(y));$('byes').textContent=y?'Shortlisted':'Shortlist';$('byes').disabled=!db;
+ for(const d of [1,-1]){const n=shown[(at+d+shown.length)%shown.length];new Image().src='pics/'+n.id+'_'+boxView+'.webp';}
+}
+$('bprev').onclick=()=>step(-1);$('bnext').onclick=()=>step(1);$('bclose').onclick=close;
+$('bview').onclick=()=>{boxView=boxView==='wide'?'close':'wide';drawBox();};
+$('byes').onclick=()=>{const s=shown[at];save(s.id,{state:(picks[s.id]||{}).state==='yes'?'':'yes'});};
+addEventListener('keydown',e=>{if(!$('box').classList.contains('open'))return;if(e.key==='Escape')close();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();$('bview').onclick();}});
+let sx=null;$('box').addEventListener('pointerdown',e=>{sx=e.target.closest('.pic')?e.clientX:null;});
+$('box').addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)step(e.clientX<sx?1:-1);sx=null;});
+
+for(const f of ['All','Shortlist','Painted','Drawn','Lit 3D','Handmade','Screen']){const b=el('button','',f);b.type='button';b.dataset.fam=f;b.onclick=()=>{ui.fam=f;paint();};$('fam').append(b);}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{ui.view=b.dataset.view;paint();};
+for(const b of document.querySelectorAll('[data-size]'))b.onclick=()=>{ui.size=b.dataset.size;paint();};
+for(const s of S)$('grid').append(card(s));
+for(const m of MINE){const s=byId(m.id),d=el('div','pick'),im=el('img');im.src='pics/'+s.id+'_wide.webp';im.alt=s.n;im.width=1600;im.height=900;im.onclick=()=>open(s.id,'wide');
+ const t=el('div');t.append(el('em','',m.tag),el('b','',num(s)+'  '+s.n),el('p','',m.why));d.append(im,t);$('mine').append(d);}
+$('general').addEventListener('input',e=>later('general',e.target));
+
+let sortKey=null,dir=1;
+function table(){
+ const t=$('table');t.textContent='';const head=el('tr');
+ for(const [k,l] of [['n','Look'],['f','Family'],['cost','Phone cost'],['work','Work needed'],['ai','Claude can make'],['read','Reads on a phone']]){const th=el('th','',l+(sortKey===k?(dir>0?' \u25B2':' \u25BC'):''));th.onclick=()=>{dir=sortKey===k?-dir:1;sortKey=k;table();};head.append(th);}
+ t.append(head);
+ const rows=S.slice();if(sortKey)rows.sort((a,b)=>(a[sortKey]>b[sortKey]?1:a[sortKey]<b[sortKey]?-1:0)*dir);
+ for(const s of rows){const tr=el('tr'),td=el('td'),a=el('a','',num(s)+' '+s.n);a.href='#s-'+s.id;a.onclick=()=>{ui.fam='All';paint();};td.append(a);tr.append(td,el('td','',s.f));for(const k of ['cost','work','ai','read'])tr.append(el('td','',WORD[k][s[k]-1]));t.append(tr);}
+}
+table();
+let total=0,full=0;
+for(const [g,list] of SRC){const sec=el('section'),ul=el('ul');sec.append(el('h4','',g),ul);
+ for(const [title,url,gave,r] of list){total++;if(r)full++;const li=el('li'),a=el('a','',title);a.href=url;a.target='_blank';a.rel='noopener';li.append(a);if(r)li.append(el('span','read','read'));li.append(document.createTextNode(gave));ul.append(li);}
+ $('src').append(sec);}
+$('srccount').textContent=total+' sources from about 40 web searches. '+full+' marked "read" were opened and read (a few only in part, such as the first page of a forum thread); the others I know only from the search result\'s title and summary.';
+
+function start(state){
+ Object.assign(ui,state.ui||{});paint();
+ window.claude?.hot?.snapshot(()=>({ui}));
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+say('Connecting\u2026');
+(async()=>{
+ db=window.claude?await claude.use('db'):null;
+ if(!db){say('Open this page on claude.ai, signed in, to save your shortlist and notes. The buttons are off here.');paint();return;}
+ const slow=setTimeout(()=>say('Still loading your saved picks\u2026'),10000);
+ db.collection('picks').onSnapshot(q=>{clearTimeout(slow);for(const d of q.docs)picks[d.id]=d.data();say('');paint();},e=>{clearTimeout(slow);say('Could not load picks: '+(e&&e.message||'error'));});
+ paint();
+})();
+</script>
+</body>
+</html>
