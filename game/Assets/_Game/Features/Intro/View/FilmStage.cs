@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Intro.Sim;
 using UnityEngine;
@@ -28,14 +29,14 @@ namespace GD.Features.Intro.View
         /// <summary>How many things stand on the stage now (copies counted each).</summary>
         public int Things => actors.Count;
 
-        FilmStage(ShipPicture picture, Func<string, GameObject> models, GameObject parts)
+        FilmStage(ShipPicture picture, NebulaTuning sky, Func<string, GameObject> models, GameObject parts)
         {
             this.picture = picture; this.models = models; this.parts = parts;
             var stars = Starfield.Create(null, 11, 2600);
             picture.Put(stars.gameObject);
             starMesh = stars.GetComponent<MeshFilter>().sharedMesh;
             starMaterial = stars.GetComponent<MeshRenderer>().sharedMaterial;
-            picture.Camera.backgroundColor = new Color32(4, 6, 11, 255);
+            picture.Put(Nebula.Create(null, sky).gameObject);
             picture.Camera.enabled = Application.isPlaying;   // while playing it draws itself every frame; an editor picture asks (Pose)
         }
 
@@ -44,7 +45,7 @@ namespace GD.Features.Intro.View
         {
             var k = Mathf.Min(1f, (float)longest / Mathf.Max(width, height));
             var picture = ShipPicture.Stage(view, "Intro film", Mathf.RoundToInt(width * k), Mathf.RoundToInt(height * k), longest);
-            return picture == null ? null : new FilmStage(picture, models, parts);
+            return picture == null ? null : new FilmStage(picture, LightTuning.Of(view.Data).Nebula, models, parts);
         }
 
         /// <summary>Takes the last shot down and builds this one, at its first moment.</summary>

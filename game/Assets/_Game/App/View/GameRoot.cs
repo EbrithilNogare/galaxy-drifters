@@ -59,6 +59,7 @@ namespace GD.App.View
             var look = LightTuning.Of(data);
             WorldLook.Apply(look);   // the key light without shadows, the ambient, the reflections (data/light.json)
             WorldLook.Grade(camera.Camera, look);
+            Nebula.Create(camera.transform, look.Nebula);
             var heights = HeightTuning.Of(data);
             foreach (var layer in data.Get(SpaceLayer.Topic()))
                 if (layer.IsDust) Dust.Create(camera, layer, camera.ZoomMax, -heights.Dust); // the grit and the scrap that show the flight (data/layers.json), standing still below the plane

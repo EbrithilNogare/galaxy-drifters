@@ -110,6 +110,7 @@ namespace GD.Core.Sim
         public Occlusion Ao { get; }
         /// <summary>The painted light of the models.</summary>
         public PaintTuning Paint { get; }
+        public NebulaTuning Nebula { get; }
 
         public LightTuning(Fields f)
         {
@@ -127,6 +128,7 @@ namespace GD.Core.Sim
             Smooth = f.Has("smooth") ? Unit(f, "smooth") : -1f;
             Ao = f.Object("ao", r => new Occlusion(r));
             Paint = f.Object("paint", r => new PaintTuning(r));
+            Nebula = f.Object("nebula", r => new NebulaTuning(r));
             Finishes = f.Records("finishes", r => new Finish(r));
         }
 

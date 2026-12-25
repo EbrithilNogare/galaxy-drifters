@@ -3559,12 +3559,6 @@ window.GDD_DATA = {
    "lightFar": 0.3
   },
   {
-   "id": "nebula",
-   "name": "Nebula",
-   "parallax": 0.25,
-   "holds": "Coloured gas clouds"
-  },
-  {
    "id": "planets",
    "name": "Planets & sun",
    "parallax": 0.01,
@@ -3711,6 +3705,26 @@ window.GDD_DATA = {
       "vein_hot"
      ]
     }
+   },
+   "nebula": {
+    "space": "#070a14",
+    "dust": 0.6,
+    "clouds": [
+     {
+      "colour": "#1d3b66",
+      "x": 0.78,
+      "y": 0.18,
+      "size": 0.6,
+      "strength": 0.85
+     },
+     {
+      "colour": "#3c2250",
+      "x": 0.14,
+      "y": 0.85,
+      "size": 0.55,
+      "strength": 0.6
+     }
+    ]
    },
    "finishes": [
     {

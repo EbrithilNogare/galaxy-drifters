@@ -2,7 +2,6 @@
   { "id": "play", "name": "Play plane", "parallax": 1.0, "holds": "Ship, NPCs, rocks, wrecks, stations" },
   { "id": "grit", "name": "Grit", "holds": "Specks, gives speed feel", "kind": "grit", "from": 14, "to": 220, "falloff": 4, "perScreen": 270, "sizeNear": 0.13, "sizeFar": 0.2, "colorNear": "#8b8f95", "colorFar": "#5c6068", "lightNear": 0.8, "lightFar": 0.3 },
   { "id": "debris", "name": "Debris", "holds": "Dark scrap, standing still", "kind": "debris", "from": 14, "to": 220, "falloff": 4, "perScreen": 64, "sizeNear": 0.8, "sizeFar": 0.6, "colorNear": "#2b2e33", "colorFar": "#2b2e33", "lightNear": 0.55, "lightFar": 0.3 },
-  { "id": "nebula", "name": "Nebula", "parallax": 0.25, "holds": "Coloured gas clouds" },
   { "id": "planets", "name": "Planets & sun", "parallax": 0.01, "push": 200, "nearest": 420, "holds": "Planets, star glow" },
   { "id": "hole", "name": "Black hole", "parallax": 1.0, "holds": "The hole of the Drain: it stands still in the world, as big as the crossing and on it" },
   { "id": "stars", "name": "Star field", "parallax": 0.01, "holds": "Distant stars" }

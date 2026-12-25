@@ -8,7 +8,7 @@ How the world looks and how every 3D model is made: rules, palette, the ship rec
 
 ## Built
 ### The idea
-Working machines in the dark, at real size: tools bought by companies, not toys. Sharp faceted hulls, big flat plates, dark glass windows, a few lamps that tell you how big they are. Space is near black, so shapes read by their lit tops and few lights. A part with no explainable job goes.
+Working machines in the dark, at real size: tools bought by companies, not toys. Sharp faceted hulls, big flat plates, dark glass windows, a few lamps that tell you how big they are. Space is near black with a faint nebula, so shapes read by their lit tops and few lights. A part with no explainable job goes.
 
 ### Rules
 - **Flat colours, shared pictures only.** Every face has one of the 32 palette colours. A picture may belong to a material and be shared by every model that has it, never one made for a model; no model uses one yet. Detail on a model is geometry or a flat decal face (window, seam).
@@ -54,6 +54,7 @@ Change order: spec → code → export → render. A new model starts with its s
 - **The painted light, no shadow pass:** every opaque model on `GD/Model` is lit in four soft steps (deep of the baked shade, shadow, middle, key from the upper left), with a rim, a brush grain, light edges and calmer lightness (`GDPaint.hlsl`; numbers: `data/light.json` → `paint`). Metal shines in its own colour. The brush is one picture made at start and sits on the model, so it turns with a ship.
 - **The star tints it:** the first star's corona (`data/sun.json`), or a black hole's inner disc, 20%, on every screen; shadows are not tinted. The colours in the data are under a white star.
 - **Grade:** a soft shoulder above 0.72 (the curve of URP's colour lookup, no pass of its own), saturation +6, a vignette, and the soft glow the player can turn off or widen (Settings).
+- **Nebula:** a navy cloud upper right and a violet one lower left with dark lanes through them, behind the stars in every system, the film and the model viewer (`data/light.json` → `nebula`). Painted once into a small picture when the game loads; it stands still like the stars.
 - **Still in the old light** (a warm key, a sky gradient, a studio sky on metal): the `GD/Mat/*` materials, wrecks and Blender's check pictures.
 - **Baked ambient occlusion** instead of shadows: each model carries AO in its vertex colours (glTF `COLOR_0`, baked in `kit.export` with Cycles, every corner the full `ao.samples`: hull with detail, each floor, each library part). `GD/Model` paints it as the deep step; glow is never dimmed by it.
 - **Edge marks:** the green, blue and alpha of the same colour say where the sharp edges are (`art/edges.py`, the last step of `kit.export`): 0 along an edge that sticks out, 1 at the corner opposite. See-through materials have none.
@@ -110,8 +111,6 @@ Lamps on the Fit and Lab screens are half as coloured as today.
 - Glass is dark blue to teal across the pane with one white glint.
 
 **Picture:** instead of neutral tone mapping with its exposure and contrast boost, a soft shoulder above 0.72, saturation 1.06, a vignette of 0.3 and the soft glow as today (Settings still switch it).
-
-**Sky:** a faint painted nebula behind the stars, made once when a system loads: space `#070a14`, a navy cloud `#1d3b66` upper right, a violet one `#3c2250` lower left, dark lanes through them.
 
 **Made ahead, so it costs little in play:**
 - The shade is the Blender AO bake, as today, in the red of the vertex colour.

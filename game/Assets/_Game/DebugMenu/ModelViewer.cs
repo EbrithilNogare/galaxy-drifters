@@ -77,6 +77,7 @@ namespace GD.DebugMenu
             var look = LightTuning.Of(DataSet.Load(new Dictionary<string, string> { [topic.Name] = files[topic.Name] }, new Topic[] { topic }));
             WorldLook.Apply(look);
             WorldLook.Grade(cam, look);
+            Nebula.Create(cam.transform, look.Nebula);
         }
 
         void Pick(int index)
