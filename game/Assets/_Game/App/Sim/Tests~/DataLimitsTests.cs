@@ -16,6 +16,8 @@ namespace GD.App.Sim.Tests
         /// <summary>Fields where -1 is a meaning of the data, not a mistake: refused only far below (-1e10) and above a maximum. One reason each.</summary>
         static readonly Dictionary<string, string> MinusOneIsValid = new Dictionary<string, string>
         {
+            ["light.paint.from[]"] = "a direction: right, up, north",
+            ["light.paint.rimFrom[]"] = "a direction: right, up, north",
             ["heights.rock"] = "a height may be below the plane (-50 to 50 cells)",
             ["heights.wreck"] = "a height may be below the plane (-50 to 50 cells)",
             ["heights.station"] = "a height may be below the plane (-50 to 50 cells)",

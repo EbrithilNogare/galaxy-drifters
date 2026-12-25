@@ -94,12 +94,17 @@ namespace GD.EditorTools
             var tone = Ensure<Tonemapping>(profile);
             var adjust = Ensure<ColorAdjustments>(profile);
             var bloom = Ensure<Bloom>(profile);
+            var curves = Ensure<ColorCurves>(profile);
+            var corners = Ensure<Vignette>(profile);
             var bloomOn = look.Bloom > 0f;
             var dirty = created || tone.mode.value != mode || tone.active != (mode != TonemappingMode.None) || !tone.mode.overrideState || !adjust.postExposure.overrideState
+                || !curves.master.overrideState || !corners.intensity.overrideState
                 || bloom.active != bloomOn || !bloom.intensity.overrideState || (bloom.intensity.value > 0f) != bloomOn;
             if (!dirty) return;
             tone.active = mode != TonemappingMode.None; tone.mode.Override(mode);
             adjust.active = true; adjust.postExposure.Override(0f); adjust.contrast.Override(0f); adjust.saturation.Override(0f);
+            curves.active = true; curves.master.overrideState = true;
+            corners.active = true; corners.intensity.Override(0.2f); corners.smoothness.Override(0.4f);
             bloom.active = bloomOn; bloom.intensity.Override(bloomOn ? 0.3f : 0f); bloom.threshold.Override(1.1f); bloom.highQualityFiltering.Override(false);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -175,7 +180,7 @@ namespace GD.EditorTools
         {
             if (a.shader != b.shader || a.renderQueue != b.renderQueue || !a.shaderKeywords.OrderBy(k => k).SequenceEqual(b.shaderKeywords.OrderBy(k => k))) return false;
             foreach (var name in new[] { "baseColorFactor", "emissiveFactor" }) if (a.HasProperty(name) && a.GetColor(name) != b.GetColor(name)) return false;
-            foreach (var name in new[] { "metallicFactor", "roughnessFactor", "alphaCutoff", "aoPower" }) if (a.HasProperty(name) && !Mathf.Approximately(a.GetFloat(name), b.GetFloat(name))) return false;
+            foreach (var name in new[] { "metallicFactor", "roughnessFactor", "alphaCutoff", "kind" }) if (a.HasProperty(name) && !Mathf.Approximately(a.GetFloat(name), b.GetFloat(name))) return false;
             return true;
         }
 

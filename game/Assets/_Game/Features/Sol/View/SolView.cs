@@ -55,6 +55,7 @@ namespace GD.Features.Sol.View
         void Lay()
         {
             if (system == null) return;
+            PaintLook.Star(FirstStar());
             var days = Sky.Days(At ?? System.DateTimeOffset.UtcNow.ToUnixTimeSeconds());   // once: then the planets stay still
             sky = Sky.Place(system, days, GameCamera.Height);
             radius = Chart.Radius(view.Data, system);
@@ -149,6 +150,16 @@ namespace GD.Features.Sol.View
                 if (sun != null && ColorUtility.TryParseHtmlString(sun.Core, out var core) && ColorUtility.TryParseHtmlString(sun.Corona, out var corona)) { sketch.StarCore = core; sketch.StarGlow = corona; }
                 hud.SystemHere(sketch);   // the Map's chart of the whole system (decisions 2026-12-15)
             }
+        }
+
+        /// <summary>The colour of the system's light: the glow of its first star, or a black hole's inner disc.</summary>
+        Color FirstStar()
+        {
+            foreach (var b in system.Backdrop)
+                if (b.Sun != null)
+                    foreach (var l in view.Data.Get(SunLook.Topic()))
+                        if (l.Id == b.Sun && ColorUtility.TryParseHtmlString(l.Corona, out var glow)) return glow;
+            return PaintLook.Hole(LightTuning.Of(view.Data).Paint);
         }
 
         /// <summary>The look of the biggest sun in the system's sky (of two, the one the eye takes for the system's), or null.</summary>

@@ -36,7 +36,7 @@ namespace GD.App.Sim.Tests
             Assert.That(text, Does.Contain("\"kind\": \"cool\""), "the test changes this field of data/lights.json");
             files["lights"] = text.Replace("\"kind\": \"cool\"", "\"kind\": \"warm\"");
             Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()));
-            files["lights"] = text.Replace("\"#cfe6ff\"", "\"blue\"");
+            files["lights"] = text.Replace("\"#d9e4f1\"", "\"blue\"");
             Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()));
             files["lights"] = text.Replace("\"kind\": \"cool\"", "\"kind\": \"cool_2\"");
             Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()));

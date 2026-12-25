@@ -115,7 +115,7 @@ namespace GD.EditorTools.Tests
                 var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
                 var seeThrough = m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT");
                 Assert.AreEqual(!seeThrough, m.shader.name == WorldLook.ModelShader, $"{m.name}: shader {m.shader.name}");
-                if (!seeThrough) Assert.AreEqual(LightTuning.Of(GameData.Load()).Ao.Power, m.GetFloat("aoPower"), $"{m.name}: shade power is not the data's: run ProjectSetup");
+                if (!seeThrough) Assert.AreEqual((float)LightTuning.Of(GameData.Load()).Paint.Of(m.name), m.GetFloat("kind"), $"{m.name}: its kind is not the data's: run ProjectSetup");
                 seen++;
             }
             Assert.Greater(seen, 100, "the finished materials");

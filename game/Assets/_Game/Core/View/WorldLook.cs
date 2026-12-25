@@ -20,7 +20,7 @@ namespace GD.Core.View
         public const string Profile = "WorldLook";
         /// <summary>The shader of every opaque model material (Art/Shaders/GDModel.shader). The other "GD/" shaders are effects (fire, beams, dust).</summary>
         public const string ModelShader = "GD/Model";
-        static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), AoPowerId = Shader.PropertyToID("aoPower");
+        static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), KindId = Shader.PropertyToID("kind");
 
         static Light sun;   // the key light
         static bool dimmed;
@@ -56,6 +56,7 @@ namespace GD.Core.View
             RenderSettings.customReflectionTexture = sky;
             RenderSettings.reflectionIntensity = t.Reflect;
             RenderSettings.skybox = null;
+            PaintLook.Apply(t.Paint);
             return key;
         }
 
@@ -68,6 +69,7 @@ namespace GD.Core.View
             RenderSettings.ambientProbe = probe * ambient;
             RenderSettings.reflectionIntensity = mirrored * reflect;
             if (sun) sun.intensity = shine * sunShare;
+            PaintLook.Dim(ambient, sunShare);
         }
 
         public static void Undim()
@@ -77,6 +79,7 @@ namespace GD.Core.View
             RenderSettings.ambientProbe = probe;
             RenderSettings.reflectionIntensity = mirrored;
             if (sun) sun.intensity = shine;
+            PaintLook.Dim(1f, 1f);
         }
 
         /// <summary>Grades what <paramref name="camera"/> draws: a global volume from Resources/WorldLook.asset with the data's numbers. False when the profile is missing.</summary>
@@ -109,8 +112,26 @@ namespace GD.Core.View
                 adjust.active = true;
                 adjust.postExposure.Override(t.Exposure); adjust.contrast.Override(t.Contrast); adjust.saturation.Override(t.Saturation);
             }
+            if (profile.TryGet<ColorCurves>(out var curves)) { curves.active = true; curves.master.Override(Shoulder(t)); }
+            if (profile.TryGet<Vignette>(out var corners)) { corners.active = t.Vignette > 0f; corners.intensity.Override(t.Vignette); corners.smoothness.Override(t.VignetteSmooth); }
             tuned = t;
             ShowGlow();
+        }
+
+        /// <summary>The picture's brightness as it is up to the data's shoulder, then softly toward white, as the curve of URP's colour lookup: no pass of its own. The lookup only reaches 1, so the data's exposure
+        /// first makes the picture darker by a stop or more and the curve is that much steeper.</summary>
+        static TextureCurve Shoulder(LightTuning t)
+        {
+            float reach = Mathf.Pow(2f, -t.Exposure), knee = t.Shoulder, room = 1f - knee;
+            var keys = new List<Keyframe> { new Keyframe(0f, 0f, reach, reach) };
+            const int steps = 12;
+            for (var i = 0; i <= steps; i++)
+            {
+                var x = Mathf.Lerp(knee, reach, i / (float)steps);
+                var left = Mathf.Exp((knee - x) / room);
+                keys.Add(new Keyframe(x / reach, knee + room * (1f - left), reach * left, reach * left));
+            }
+            return new TextureCurve(keys.ToArray(), 0f, false, new Vector2(0f, 1f));
         }
 
         /// <summary>The player's glow level (the Settings): bloom off, or on at the data's strength Low blurs with the dual filter: the plain Gaussian spread faint square blocks over the dark sky.</summary>
@@ -162,7 +183,7 @@ namespace GD.Core.View
             var smooth = f != null && f.Smooth >= 0f ? f.Smooth : t.Smooth;
             if (metal >= 0f && m.HasProperty(MetallicId)) m.SetFloat(MetallicId, metal);
             if (smooth >= 0f && m.HasProperty(RoughnessId)) m.SetFloat(RoughnessId, 1f - smooth);
-            if (m.HasProperty(AoPowerId)) m.SetFloat(AoPowerId, t.Ao.Power);   // GD/Model's baked shade power
+            if (m.HasProperty(KindId)) m.SetFloat(KindId, (float)t.Paint.Of(m.name));
             if (f == null) return;
             if (m.HasProperty(BaseId)) { var c = m.GetColor(BaseId); m.SetColor(BaseId, new Color(c.r * f.Shade, c.g * f.Shade, c.b * f.Shade, c.a)); }
             if (m.HasProperty(EmissiveId)) m.SetColor(EmissiveId, m.GetColor(EmissiveId) * f.Glow);

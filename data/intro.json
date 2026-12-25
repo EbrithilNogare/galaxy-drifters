@@ -40,7 +40,7 @@
     "blasts": [ { "at": [0, 0.5, 0], "time": 1.9, "size": 0.9, "color": "#7de3ff" } ] },
   { "id": "rest", "shows": "Dark hulls drift behind a rock; one turns", "line": "If a ship is resting, let it rest.", "seconds": 3.2,
     "camera": { "from": [-2.5, 3, -19], "to": [-0.5, 2.4, -17], "lookFrom": [0, 0.5, 4], "lookTo": [1.5, 0.5, 4], "fov": 30 },
-    "lights": [ { "at": [3.5, 0.6, 2], "color": "#ff3a24", "intensity": 40, "range": 12 }, { "at": [14, 6, 24], "color": "#3f6cff", "intensity": 300, "range": 40 } ],
+    "lights": [ { "at": [3.5, 0.6, 2], "color": "#ff3a24", "intensity": 40, "range": 12 }, { "at": [14, 6, 24], "color": "#3f6cff", "intensity": 100, "range": 40 } ],
     "things": [
       { "model": "stone_b", "at": [-4.6, -1, 0], "size": 9.5, "spin": 5, "tint": "#8a8f9c" },
       { "model": "maxf", "at": [4.6, 0, 9], "to": [4, 0, 8.4], "yaw": 80, "yawTo": 15, "turn": [1.1, 2.7], "thrust": 0.8, "thrustAt": 2.5, "tint": "#4c5464" },

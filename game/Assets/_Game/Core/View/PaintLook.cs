@@ -1,0 +1,105 @@
+using GD.Core.Sim;
+using UnityEngine;
+
+namespace GD.Core.View
+{
+    /// <summary>The painted light as the shaders read it (Art/Shaders/GDPaint.hlsl): <see cref="WorldLook"/> hands over data/light.json → paint once, this sets it as global shader numbers, so a frame costs nothing here.
+    /// The star of the system the player is in tints it (<see cref="Star"/>), on every screen. The brush is one small picture made when the game starts.</summary>
+    public static class PaintLook
+    {
+        const int BrushSize = 256;   // over 8 cells (GDBrushAt)
+        static readonly int BrushId = Shader.PropertyToID("_GDBrush"), DimId = Shader.PropertyToID("_GDDim");
+
+        static PaintTuning paint;
+        static Color star = Color.white;
+        static Texture2D brush;
+
+        public static void Apply(PaintTuning p)
+        {
+            paint = p;
+            Set("_GDKeyDir", Way(p.From)); Set("_GDRimDir", Way(p.RimFrom));
+            Set("_GDMid", Linear(p.Middle)); Set("_GDShadow", Linear(p.Shadow)); Set("_GDDeep", Linear(p.Deep));
+            Set("_GDAir", Linear(p.Air) * p.AirGain);
+            Set("_GDGrain", new Vector4(p.Brush, p.Drift, p.Chips, p.Height));
+            Set("_GDLine", new Vector4(p.EdgeWidth, p.EdgeGain, p.Calm, p.Glow));
+            Set("_GDGloss", new Vector4(p.ShinePaint, p.ShineMetal, p.ShineOwn));
+            if (!brush) brush = Brush();
+            Shader.SetGlobalTexture(BrushId, brush);
+            Dim(1f, 1f);
+            Star(star);
+        }
+
+        /// <summary>The system's star has this colour: the key light, the shine and the edges take a little of it, the rim a little more, at the same brightness; the shadows none.</summary>
+        public static void Star(Color colour)
+        {
+            star = colour;
+            if (paint == null) return;
+            var key = Tint(colour, paint.Star * paint.StarKey);
+            Set("_GDKey", Vector4.Scale(Linear(paint.Key) * paint.KeyGain, key));
+            Set("_GDSpec", Vector4.Scale(Linear(paint.Shine), key));
+            Set("_GDEdge", Vector4.Scale(Linear(paint.Edge), key));
+            Set("_GDRim", Vector4.Scale(Linear(paint.Rim) * paint.RimGain, Tint(colour, paint.Star * paint.StarRim)));
+        }
+
+        /// <summary>The colour of a black hole's light.</summary>
+        public static Color Hole(PaintTuning p) => ColorUtility.TryParseHtmlString(p.Hole, out var c) ? c : Color.white;
+
+        /// <summary>Shares of the ambient steps and of the key light: a room lit by its own lamps.</summary>
+        internal static void Dim(float ambient, float key) => Shader.SetGlobalVector(DimId, new Vector4(ambient, key));
+
+        /// <summary>White with <paramref name="share"/> of the star's colour in it, linear, about as bright as white.</summary>
+        public static Vector4 Tint(Color star, float share)
+        {
+            var top = Mathf.Max(star.r, star.g, star.b);
+            if (top <= 0f) return Vector4.one;
+            float Part(float v) => Mathf.GammaToLinearSpace(Mathf.Lerp(1f, v / top, share));
+            var c = new Vector4(Part(star.r), Part(star.g), Part(star.b));
+            return c / Mathf.Pow(c.x * .2126f + c.y * .7152f + c.z * .0722f, .85f);
+        }
+
+        static void Set(string name, Vector4 value) => Shader.SetGlobalVector(name, value);
+
+        static Vector4 Linear(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? (Vector4)c.linear : Vector4.one;
+
+        static Vector4 Way(float[] w) => new Vector3(w[0], w[1], w[2]).normalized;
+
+        /// <summary>Four noises that repeat at the picture's edges, one a channel: broad patches, long strokes, slow drift, fine grain.</summary>
+        static Texture2D Brush()
+        {
+            var made = new Texture2D(BrushSize, BrushSize, TextureFormat.RGBA32, true, true) { name = "Brush", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+            var pixels = new Color32[BrushSize * BrushSize];
+            for (var y = 0; y < BrushSize; y++)
+                for (var x = 0; x < BrushSize; x++)
+                {
+                    float u = (x + .5f) / BrushSize, v = (y + .5f) / BrushSize;
+                    pixels[y * BrushSize + x] = new Color32(Byte(Noise(u, v, 9, 9, 1) * .65f + Noise(u, v, 25, 25, 2) * .35f), Byte(Noise(u, v, 13, 60, 3)),
+                        Byte(Noise(u, v, 3, 3, 4)), Byte(Noise(u, v, 44, 44, 5) * .7f + Noise(u, v, 104, 104, 6) * .3f));
+                }
+            made.SetPixels32(pixels);
+            made.Apply(true, true);
+            return made;
+        }
+
+        static byte Byte(float v) => (byte)Mathf.RoundToInt(v * 255f);
+
+        static float Noise(float u, float v, int across, int up, int seed)
+        {
+            float x = u * across, y = v * up;
+            int i = (int)x, j = (int)y;
+            float fx = x - i, fy = y - j;
+            fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy);
+            int right = (i + 1) % across, above = (j + 1) % up;
+            return Mathf.Lerp(Mathf.Lerp(Hash(i, j, seed), Hash(right, j, seed), fx), Mathf.Lerp(Hash(i, above, seed), Hash(right, above, seed), fx), fy);
+        }
+
+        static float Hash(int x, int y, int seed)
+        {
+            unchecked
+            {
+                var h = (uint)(x * 374761393 + y * 668265263 + seed * 2147483629);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return ((h ^ (h >> 16)) & 0xffffff) / 16777215f;
+            }
+        }
+    }
+}

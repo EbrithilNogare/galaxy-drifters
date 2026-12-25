@@ -96,6 +96,11 @@ namespace GD.Core.Sim
         public float Exposure { get; }
         public float Contrast { get; }
         public float Saturation { get; }
+        /// <summary>Where the picture's brightness starts to bend softly toward white (0 to 1, of the screen's white).</summary>
+        public float Shoulder { get; }
+        /// <summary>How dark the corners get, and how softly (URP's vignette).</summary>
+        public float Vignette { get; }
+        public float VignetteSmooth { get; }
         public float Bloom { get; }
         public float BloomThreshold { get; }
         /// <summary>The finish of a material that no entry of <see cref="Finishes"/> names: metal and smoothness (below 0: as built).</summary>
@@ -103,6 +108,8 @@ namespace GD.Core.Sim
         public float Smooth { get; }
         public Finish[] Finishes { get; }
         public Occlusion Ao { get; }
+        /// <summary>The painted light of the models.</summary>
+        public PaintTuning Paint { get; }
 
         public LightTuning(Fields f)
         {
@@ -114,10 +121,12 @@ namespace GD.Core.Sim
             Tonemap = f.String("tonemap");
             if (Tonemap != "aces" && Tonemap != "neutral" && Tonemap != "none") throw f.Bad("tonemap", $"is \"{Tonemap}\", must be aces, neutral or none");
             Exposure = Range(f, "exposure", -3f, 3f); Contrast = Range(f, "contrast", -100f, 100f); Saturation = Range(f, "saturation", -100f, 100f);
+            Shoulder = Range(f, "shoulder", 0.1f, 0.95f); Vignette = Unit(f, "vignette"); VignetteSmooth = Range(f, "vignetteSmooth", 0.01f, 1f);
             Bloom = Range(f, "bloom", 0f, 4f); BloomThreshold = Range(f, "bloomThreshold", 0f, 8f);
             Metal = f.Has("metal") ? Unit(f, "metal") : -1f;
             Smooth = f.Has("smooth") ? Unit(f, "smooth") : -1f;
             Ao = f.Object("ao", r => new Occlusion(r));
+            Paint = f.Object("paint", r => new PaintTuning(r));
             Finishes = f.Records("finishes", r => new Finish(r));
         }
 
@@ -129,15 +138,15 @@ namespace GD.Core.Sim
             return null;
         }
 
-        static float Unit(Fields f, string name) => Range(f, name, 0f, 1f);
+        internal static float Unit(Fields f, string name) => Range(f, name, 0f, 1f);
 
-        static float Range(Fields f, string name, float min, float max)
+        internal static float Range(Fields f, string name, float min, float max)
         {
             var v = f.Float(name);
             return v >= min && v <= max ? v : throw f.Bad(name, $"is {v}, must be {min} to {max}");
         }
 
-        static string Colour(Fields f, string name)
+        internal static string Colour(Fields f, string name)
         {
             var c = f.String(name);
             if (c.Length != 7 || c[0] != '#') throw f.Bad(name, $"is \"{c}\", must be #rrggbb");

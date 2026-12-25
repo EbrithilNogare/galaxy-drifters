@@ -2450,7 +2450,7 @@ window.GDD_DATA = {
       24
      ],
      "color": "#3f6cff",
-     "intensity": 300,
+     "intensity": 100,
      "range": 40
     }
    ],
@@ -3614,10 +3614,13 @@ window.GDD_DATA = {
     "lampGain": 1
    },
    "reflect": 1.6,
-   "tonemap": "neutral",
-   "exposure": 0.25,
-   "contrast": 25,
-   "saturation": 25,
+   "tonemap": "none",
+   "exposure": -1,
+   "contrast": 0,
+   "saturation": 6,
+   "shoulder": 0.72,
+   "vignette": 0.19,
+   "vignetteSmooth": 0.4,
    "bloom": 0.5,
    "bloomThreshold": 1,
    "metal": 0.05,
@@ -3627,6 +3630,87 @@ window.GDD_DATA = {
     "min": 0.35,
     "samples": 512,
     "power": 3
+   },
+   "paint": {
+    "from": [
+     -0.5,
+     0.72,
+     0.48
+    ],
+    "key": "#f4f1eb",
+    "keyGain": 2,
+    "middle": "#696a71",
+    "shadow": "#2e2d37",
+    "deep": "#1e1b23",
+    "rimFrom": [
+     0.75,
+     0.25,
+     -0.6
+    ],
+    "rim": "#b1b1b1",
+    "rimGain": 0.65,
+    "shine": "#dfd5c9",
+    "shinePaint": 0.12,
+    "shineMetal": 0.65,
+    "shineOwn": 3,
+    "air": "#61c2eb",
+    "airGain": 0.7,
+    "star": 0.2,
+    "starKey": 0.45,
+    "starRim": 0.6,
+    "hole": "#ffcf86",
+    "brush": 0.25,
+    "drift": 0.085,
+    "chips": 0.148,
+    "height": 0.22,
+    "calm": 0.275,
+    "glow": 0.876,
+    "edge": "#f4f1ea",
+    "edgeGain": 0.284,
+    "edgeWidth": 0.085,
+    "kinds": {
+     "glass": [
+      "window_glass",
+      "glass",
+      "glass_dark"
+     ],
+     "rock": [
+      "rock",
+      "rock_dark",
+      "rock_light",
+      "rock_plain",
+      "rock_plain_dark",
+      "wreck"
+     ],
+     "planet": [
+      "ocean",
+      "ocean_deep",
+      "ocean_shallow",
+      "land",
+      "land_dark",
+      "land_dry",
+      "land_high",
+      "ice",
+      "moon_1",
+      "moon_2",
+      "moon_3",
+      "mars_1",
+      "mars_2",
+      "mars_3",
+      "sand_1",
+      "sand_2",
+      "sand_3",
+      "sand_4",
+      "ring_1",
+      "ring_2",
+      "ring_3"
+     ],
+     "vein": [
+      "vein",
+      "vein_dark",
+      "vein_hot"
+     ]
+    }
    },
    "finishes": [
     {
@@ -3737,37 +3821,37 @@ window.GDD_DATA = {
    "kinds": [
     {
      "kind": "warm",
-     "colour": "#ffcf9a",
+     "colour": "#ead2b8",
      "metres": 12
     },
     {
      "kind": "cool",
-     "colour": "#cfe6ff",
+     "colour": "#d9e4f1",
      "metres": 12
     },
     {
      "kind": "lab",
-     "colour": "#e8f6ff",
+     "colour": "#eef5f9",
      "metres": 10
     },
     {
      "kind": "red",
-     "colour": "#ff6a52",
+     "colour": "#c3796d",
      "metres": 10
     },
     {
      "kind": "teal",
-     "colour": "#62e3d2",
+     "colour": "#94d5cc",
      "metres": 10
     },
     {
      "kind": "lamp",
-     "colour": "#ffcf86",
+     "colour": "#e9d1ad",
      "metres": 3.5
     },
     {
      "kind": "hall",
-     "colour": "#e6eefc",
+     "colour": "#eaeef5",
      "metres": 60
     },
     {

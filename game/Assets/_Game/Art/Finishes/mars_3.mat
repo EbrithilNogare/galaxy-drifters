@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 0
-    - aoPower: 3
+    - kind: 3
     - metallicFactor: 0.05
     - roughnessFactor: 0.45
     m_Colors:

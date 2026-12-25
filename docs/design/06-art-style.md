@@ -51,10 +51,12 @@ Change order: spec → code → export → render. A new model starts with its s
 
 ### Camera and light
 - **Camera:** perspective above and a little behind the ship, about 24° from straight down, fixed height, north up, player zoom by wheel or pinch.
-- **No shadow pass.** One warm key light from the upper left gives 20% of the light; the rest is a sky gradient (light above, grey at the sides, nearly black below). Space black behind. Grade: neutral tone mapping, +0.25 exposure, contrast and saturation +25, a soft glow (bloom) on what shines that the player can turn off or widen (Settings). All numbers: `data/light.json`.
-- **Baked ambient occlusion** instead of shadows: each model carries AO in its vertex colours (glTF `COLOR_0`, baked in `kit.export` with Cycles, every corner the full `ao.samples`: hull with detail, each floor, each library part). The shader `GD/Model` multiplies the base colour by pow(AO, power); glow is added after.
-- **Edge marks:** the green, blue and alpha of the same colour say where the sharp edges are (`art/edges.py`, the last step of `kit.export`): 0 along an edge that sticks out, 1 at the corner opposite. See-through materials have none. Nothing draws them yet.
-- **Shiny metal:** metal and glass mirror a bright studio sky (`light.json` `studio`, one small cube map made once by `WorldLook`, no probes, no extra pass). Only high-metal materials mirror it; paint, rock and glow stay matte. Finishes per material name are in `light.json`.
+- **The painted light, no shadow pass:** every opaque model on `GD/Model` is lit in four soft steps (deep of the baked shade, shadow, middle, key from the upper left), with a rim, a brush grain, light edges and calmer lightness (`GDPaint.hlsl`; numbers: `data/light.json` → `paint`). Metal shines in its own colour. The brush is one picture made at start and sits on the model, so it turns with a ship.
+- **The star tints it:** the first star's corona (`data/sun.json`), or a black hole's inner disc, 20%, on every screen; shadows are not tinted. The colours in the data are under a white star.
+- **Grade:** a soft shoulder above 0.72 (the curve of URP's colour lookup, no pass of its own), saturation +6, a vignette, and the soft glow the player can turn off or widen (Settings).
+- **Still in the old light** (a warm key, a sky gradient, a studio sky on metal): the `GD/Mat/*` materials, wrecks and Blender's check pictures.
+- **Baked ambient occlusion** instead of shadows: each model carries AO in its vertex colours (glTF `COLOR_0`, baked in `kit.export` with Cycles, every corner the full `ao.samples`: hull with detail, each floor, each library part). `GD/Model` paints it as the deep step; glow is never dimmed by it.
+- **Edge marks:** the green, blue and alpha of the same colour say where the sharp edges are (`art/edges.py`, the last step of `kit.export`): 0 along an edge that sticks out, 1 at the corner opposite. See-through materials have none.
 - Every view that draws a model through `WorldLook.Finish` gets this: flight, Fit, Garage, Lab, the model viewer.
 
 ### Materials (the shader family `GD/Mat/*`)
