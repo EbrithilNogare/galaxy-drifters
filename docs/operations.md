@@ -34,7 +34,7 @@ Unity locks a project it has open: if the editor is open the tool says so, and t
 | `unity-check.yml` | push touching `game/` or `data/` | GameCI test runner: import, compile, all Unity tests, then fails if Unity rewrote a tracked file. No build |
 | `build-web.yml` | every push to `main` that touches `game/`; by hand | GameCI builder: release web build → GitHub Pages (each finished task is deployed, decision 2026-12-10). Input `dev`: dev build as an artifact only, never on Pages. Sizes in the run summary |
 | `nightly.yml` | every night; by hand (`node tools/ci.js start nightly.yml -f hours=24`) | The heavy end-to-end tests (`docs/testing.md` → Nightly) |
-| `build-android.yml` | **by hand, the user** | Android APK (debug signing) as an artifact, the file itself and not a zip; with `release` also as a public GitHub release; `versionCode` = commit count |
+| `build-android.yml` | **by hand, the user** | Android APK as an artifact, the file itself and not a zip, always signed with the same key so a phone can update the game; with `release` also as a public GitHub release; `versionCode` = commit count |
 | `build-ios.yml` | **by hand, the user** | GameCI makes the Xcode project on Ubuntu, `xcodebuild` without signing on GitHub's macOS machine (free for a public repository) |
 | `deploy-server.yml` | tag `vX.Y`; by hand | Deploys the server: migrations, Worker secrets from GitHub, deploy, smoke test (`tools/smoke.js`); the Worker then serves `data/` at `GET /config` |
 
@@ -59,7 +59,7 @@ GitHub keeps one `Library` cache per run (key: kind, Unity version, commit) and 
 | Worker | `galaxy-drifters` at https://galaxy-drifters.d-3fa.workers.dev (account subdomain `d-3fa`), free plan, Workers Logs on. Live: `GET /health` → `{"ok","version","commit"}`. Written, **not deployed yet** (the next tag `vX.Y` does it): the guest save, accounts and the account save (`docs/architecture.md`) |
 | Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Migrations up to 0006 are applied (deploy of 2026-12-25) |
 | Worker secrets | None yet. `NEW_RELIC_PUBLIC_KEY` is set by the deploy once the GitHub secret (or variable) of that name is there. `PEPPER` is not set yet: until it is, accounts answer `503 accounts_closed` |
-| GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`, `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` |
+| GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`, `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` (made once by `node tools/android-key.js`; never replaced, or installed games cannot update) |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later |
 | Local `.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`; `.env.example` lists the same names |
 | Web build | On Pages, from `build-web.yml` on every push to `main` that touches `game/`: the first slice (fly, mine, fight, trade, fit, levels, lab) |

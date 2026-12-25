@@ -1,4 +1,4 @@
-# Purpose: an Android APK (debug signing), started by hand when the game is in good shape. Upload to Google Play
+# Purpose: an Android APK, signed with the one key of the secrets ANDROID_KEYSTORE_* (tools/android-key.js) so a phone can update the game, started by hand when the game is in good shape. Upload to Google Play
 # joins at the first store release. versionCode = the number of commits.
 # "release" also makes a GitHub release `vX.Y.N` (a 3-part tag: version.js and deploy-server.yml ignore it) with the APK attached.
 name: Build Android
@@ -27,6 +27,14 @@ jobs:
           echo "version=$(node tools/version.js)" >> "$GITHUB_OUTPUT"
           echo "code=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
           echo "commit=$(node -p "require('./tools/version').version().commit")" >> "$GITHUB_OUTPUT"
+      - name: The signing key is present (names only, never values)
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASS" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASS is empty: the user runs node tools/android-key.js once"; exit 1
+          fi
       - name: Free disk space for the Unity image (the Android image is large)
         uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with:
@@ -57,11 +65,20 @@ jobs:
           versioning: Custom
           version: ${{ steps.v.outputs.version }}
           androidVersionCode: ${{ steps.v.outputs.code }}
+          androidKeystoreName: release.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: galaxy-drifters
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           customParameters: -buildCommit ${{ steps.v.outputs.commit }}
       - run: |
           sudo chown -R "$(id -u):$(id -g)" out
           mv out/build/Android/*.apk "out/build/Android/galaxy-drifters-${{ steps.v.outputs.version }}.apk"
           echo "### Android ${{ steps.v.outputs.version }} (code ${{ steps.v.outputs.code }}): $(du -k out/build/Android/*.apk | cut -f1) KB" >> "$GITHUB_STEP_SUMMARY"
+      - name: The APK carries our signature, not a debug one
+        run: |
+          apk=$(ls out/build/Android/*.apk)
+          grep -aq 'Galaxy Drifters Release Key' "$apk" && ! grep -aq 'Android Debug' "$apk" || { echo "::error::the APK is not signed with the release key"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           archive: false # the APK itself, not a zip: a phone installs it as it is; the artifact is called like the file
@@ -86,5 +103,5 @@ jobs:
         run: |
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${TAG#v}" \
-                 --notes "Android APK, debug signing, built by hand from ${GITHUB_SHA::7}."
+                 --notes "Android APK, built by hand from ${GITHUB_SHA::7}."
           gh release upload "$TAG" apk/*.apk --repo "$GITHUB_REPOSITORY" --clobber

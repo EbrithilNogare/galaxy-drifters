@@ -10,7 +10,7 @@ using UnityEngine;
 namespace GD.EditorTools
 {
     /// <summary>Build entry points for GameCI (buildMethod) and tools/unity.js. Arguments GameCI passes:
-    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -buildCommit (with -buildVersion, both go to the game: BuildInfo), -nrKey (the New Relic browser key, which also goes to BuildInfo; GitHub's build passes it here because unity-builder
+    /// -customBuildPath, -buildVersion, -androidVersionCode, -androidKeystore… (the key that signs the APK); ours: -buildCommit (with -buildVersion, both go to the game: BuildInfo), -nrKey (the New Relic browser key, which also goes to BuildInfo; GitHub's build passes it here because unity-builder
     /// hands only its own fixed list of environment variables to Unity; the variable NEW_RELIC_PUBLIC_KEY is the fallback for builds on a computer), -dev (a development build with DevTools: the GD_DEV define).
     /// The data bake runs first.
     /// Settings changed for one build are put back afterwards, so a build never changes tracked files.</summary>
@@ -24,8 +24,26 @@ namespace GD.EditorTools
             var code = PlayerSettings.Android.bundleVersionCode;
             if (int.TryParse(Arg("-androidVersionCode"), out var n)) PlayerSettings.Android.bundleVersionCode = n;
             EditorUserBuildSettings.buildAppBundle = false;
+            var keystore = Arg("-androidKeystoreName");
+            var signed = !string.IsNullOrEmpty(keystore) && !string.IsNullOrEmpty(Arg("-androidKeystorePass"));
+            if (signed)
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = keystore; PlayerSettings.Android.keystorePass = Arg("-androidKeystorePass");
+                PlayerSettings.Android.keyaliasName = Arg("-androidKeyaliasName"); PlayerSettings.Android.keyaliasPass = Arg("-androidKeyaliasPass");
+            }
+            else Debug.LogWarning("Build: no signing key, so this APK gets a key of this computer and cannot update an installed game");
             try { Player(BuildTarget.Android, Arg("-customBuildPath") ?? "../out/build/android/galaxy-drifters.apk"); }
-            finally { PlayerSettings.Android.bundleVersionCode = code; }
+            finally
+            {
+                PlayerSettings.Android.bundleVersionCode = code;
+                if (signed)
+                {
+                    PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = "";
+                    PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = "";
+                    PlayerSettings.Android.useCustomKeystore = false;
+                }
+            }
         }
 
         public static void IOS() => Player(BuildTarget.iOS, Arg("-customBuildPath") ?? "../out/build/ios");
