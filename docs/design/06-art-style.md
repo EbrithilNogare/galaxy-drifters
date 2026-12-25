@@ -11,7 +11,7 @@ How the world looks and how every 3D model is made: rules, palette, the ship rec
 Working machines in the dark, at real size: tools bought by companies, not toys. Sharp faceted hulls, big flat plates, dark glass windows, a few lamps that tell you how big they are. Space is near black, so shapes read by their lit tops and few lights. A part with no explainable job goes.
 
 ### Rules
-- **Flat colours, no textures.** Every face has one of the 32 palette colours. Detail is geometry or a flat decal face (window, seam), never a texture.
+- **Flat colours, shared pictures only.** Every face has one of the 32 palette colours. A picture may belong to a material and be shared by every model that has it, never one made for a model; no model uses one yet. Detail on a model is geometry or a flat decal face (window, seam).
 - **Faceted, shaded by angle.** Hulls are lofted from cross sections, no subdivision. Smooth by angle, one default (`art/kit.py` → `SMOOTH`, 40°): edges over 40° stay hard, flatter ones are smooth, so tubes and domes look round. Balls (planets, suns) use normals straight out; rocks stay flat.
 - **Few colours:** three paint channels plus gunmetal for the rest.
 - **Glow is rare outside:** only engines, lasers, ore veins, shields, lamps and station windows. Never a glowing hull or neon edges. At most about 5% glow per model.
@@ -57,8 +57,8 @@ Change order: spec → code → export → render. A new model starts with its s
 - Every view that draws a model through `WorldLook.Finish` gets this: flight, Fit, Garage, Lab, the model viewer.
 
 ### Materials (the shader family `GD/Mat/*`)
-- **No textures, ever:** each material is a hand-written shader whose pattern is arithmetic (`Art/Shaders/Materials`: `GDCommon.hlsl` the rules, noise, bump and the light of `GD/Model`; `GDPass.hlsl` the pass; ten shaders: Panel, Metal, Rock, Lava, Circuit, Weave, Crystal, Glass, Toon, Void). A material is one row of `Editor/MaterialSetup.cs` (shader + numbers, 30 rows); never edit a `.mat`.
-- **Works on WebGL 2, phones and Windows alike:** floats for pattern maths (half is 16 bit on phones), hashes without sin(), no sin() of a big number, no texture sampling, branches only on material properties, fixed unrolled loops, detail fades by its size on screen (`GDDetail`), `#pragma target 3.0`, no Shader Graph. An editmode test fails on a texture property, a shader error, or a shader no row uses. Cost: pattern shaders run 3 octaves of noise at most; check the FPS counter on a phone before a material goes on a big surface.
+- **Patterns by arithmetic:** each material is a hand-written shader whose pattern is arithmetic (`Art/Shaders/Materials`: `GDCommon.hlsl` the rules, noise, bump and the light of `GD/Model`; `GDPass.hlsl` the pass; ten shaders: Panel, Metal, Rock, Lava, Circuit, Weave, Crystal, Glass, Toon, Void). A material is one row of `Editor/MaterialSetup.cs` (shader + numbers, 30 rows); never edit a `.mat`.
+- **Works on WebGL 2, phones and Windows alike:** floats for pattern maths (half is 16 bit on phones), hashes without sin(), no sin() of a big number, no texture sampling yet (a picture, when one comes, is shared by materials), branches only on material properties, fixed unrolled loops, detail fades by its size on screen (`GDDetail`), `#pragma target 3.0`, no Shader Graph. An editmode test fails on a texture property, a shader error, or a shader no row uses. Cost: pattern shaders run 3 octaves of noise at most; check the FPS counter on a phone before a material goes on a big surface.
 - **Patterns are world-sized and turn with the object** (position times the object's scale, on the plane a face looks at), so the same plate size shows on a cube, a ship and a rock. Meshes need no UVs; the baked shade (vertex colour) still multiplies the colour.
 - **Look at one:** Settings → Debug → Model viewer → Materials tab: cube, sphere, torus, rock and a ship in the picked material under the game's light and grade; drag an object to turn it, drag empty space to turn all, Spin, Ship (next ship). Lamps and windows of the ship keep the game's finish. Pictures for the AI: `Unity.exe -batchmode -projectPath game -executeMethod GD.EditorTools.MaterialsShot.Run -quit` → `out/unity/materials-sheet.png`, one picture per material, `viewer-materials.png` (needs graphics, so not `tools/unity.js run`).
 - **Add one:** a row in `MaterialSetup.Table` (a new look of an existing shader needs no code), then `node tools/unity.js run GD.EditorTools.DebugMenuSetup.Run`. A new shader: copy a small one (`GDToon.shader`), follow the rules above.
@@ -76,6 +76,51 @@ Change order: spec → code → export → render. A new model starts with its s
 - PixelLab no longer draws game pictures.
 
 ## Planned
+### The painted look (chosen, not built)
+The game is redrawn as hand painted in its own colours, lit by the star of the system you are in. The pictures are the target. They come from a browser prototype (https://claude.ai/artifact/EK8aG4odtBCz4CXM9Qme8r): the exact formulas are the painted part of the pixel shader in `design/two-looks.js`, and the values below are the variant "Nearly white" at detail 50 and star colour 20%.
+
+![The painted look: a battle](../../design/renders/gdd/look-battle.webp)
+![The painted look: inside a ship](../../design/renders/gdd/look-inside.webp)
+![The painted look: ships, aliens and ores](../../design/renders/gdd/look-yard.webp)
+![The painted look under four stars](../../design/renders/gdd/look-stars.webp)
+
+**Stays as it is:** the models, the palette and paint channels, ore, lamp and effect colours (engine fire, beams and bolts in the pictures are the prototype's own and are not part of the look), the pixel art GUI and the stars.
+
+**Light**, from the upper left of the screen (toward the light: 0.50 left, 0.72 up, 0.48 to the screen's top). Four soft steps: the deep of the baked shade, shadow, middle, key. No shadow pass and no outlines.
+
+| Part | Colour | Strength |
+|---|---|---|
+| Key | `#f7f0e3` | 2.0 |
+| Middle / shadow / deep | `#696a71` / `#2e2d37` / `#1e1b23` | |
+| Rim, on sides facing the lower right | `#b4b0a8` | 0.65, times 0.7, on rocks times 0.25 |
+| Specular, small and soft | `#e2d4c2` | 0.12, metal 0.65, none on rocks |
+| Air round a planet | `#61c2eb` | 0.7 |
+
+Lamps on the Fit and Lab screens are half as coloured as today.
+
+**The star's tint:** a system's colour is the corona of its first star (`data/sun.json`), or the inner disc of its black hole. White is mixed toward that colour by the star colour share (20%) times 0.45 for the key light, specular and edge highlight and times 0.6 for the rim, keeping the brightness; the shadows are not tinted.
+
+**Paint:**
+- A brush grain of broad patches (0.25), strokes and a slow warm to cool drift (0.085), on the plane a face looks at, so it turns with the object. Higher parts are a little lighter (0.22). Rocks have an even grain, and planets keep the grain shown.
+- Edge highlights on sharp edges that stick out: strength 0.28, 0.085 cells wide and at least a pixel. A few paint chips beside them (0.15), none on rocks or glass.
+- Calm: each material's lightness moves 0.275 of the way to a middle grey and the baked shade is softened; planets and ore veins are left alone, and small lamps glow a little less.
+- Glass is dark blue to teal across the pane with one white glint.
+
+**Picture:** instead of neutral tone mapping with its exposure and contrast boost, a soft shoulder above 0.72, saturation 1.06, a vignette of 0.3 and the soft glow as today (Settings still switch it).
+
+**Sky:** a faint painted nebula behind the stars, made once when a system loads: space `#070a14`, a navy cloud `#1d3b66` upper right, a violet one `#3c2250` lower left, dark lanes through them.
+
+**Made ahead, so it costs little in play:**
+- The shade is the Blender AO bake, as today, in the red of the vertex colour.
+- Edges are marked at export in the green, blue and alpha of the same colour: a sharp edge takes a channel of its triangle, 0 along the edge and 1 at the corner opposite, and the shader turns that into a distance in pixels (`art/styles/pack.py` → `edge_marks`). Over all models it adds 0.7 MB to the download and 3.3 MB to memory.
+- The brush grain is one shared 256 × 256 picture of four noises over 8 cells, made when the game starts.
+- The light stays live, because ships turn.
+
+**Material pictures (allowed, not tried):** one tileable picture for each family (hull paint, bare metal, rock, deck, solar), shared by every model, holding tone and wear and never colour, so paint still recolours. The user sees it beside the plain grain before it goes in.
+
+**Cost in the prototype:** 1.2 ms a frame on a Mac at 1920 × 1080, the same as today's look; 8 to 23% longer a frame on a computer without a graphics chip. Not measured in Unity or on a phone.
+
+### Models and art
 - Models that exist in `art/` and the Art folder but are not placed in the game yet: aliens, the Hush, black hole, the three other station looks (`11-models.md`, `13-races.md`).
 - The six candidate races' models are not exported into the game (`export.py -- <dir> races` would).
 - `art/check_baseline.txt` shrinks to nothing as models are fixed.
