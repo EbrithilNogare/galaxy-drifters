@@ -3,295 +3,308 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galaxy Drifters: painted or clear line</title>
-<meta name="claude:search" content="Galaxy Drifters painted or clear line: the game's own ships, rocks, station and aliens drawn as today, hand painted and as a comic with ink lines, five variants of each. Drag a divider to compare, pick favourites, run the scene live and measure frame time on your phone, and read the measured cost in download size and memory.">
+<title>Galaxy Drifters: painted, lit by the star</title>
+<meta name="claude:search" content="Galaxy Drifters painted look in the game's own colours, calmer, with light tinted by each star system's star. Five variants drawn live on the game's models, sliders for detail and star colour, all 21 systems, picks, and a frame time test for the phone.">
 <style>
 :root{--bg:#090b11;--panel:#121622;--panel2:#181d2c;--line:#283046;--tx:#e8ebf4;--dim:#98a0b8;--ac:#ffb547;--ok:#54dca0;--no:#ff6b7a;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:1500px;margin:0 auto;padding:0 20px}
-header{padding-top:36px}
-h1{margin:0 0 8px;font-size:clamp(25px,4vw,38px);line-height:1.15;letter-spacing:-.01em}
-h2{font-size:21px;margin:44px 0 6px}
+header{padding-top:30px}
+h1{margin:0 0 8px;font-size:clamp(24px,4vw,36px);line-height:1.15;letter-spacing:-.01em}
+h2{font-size:21px;margin:40px 0 6px}
 .lede{color:var(--dim);max-width:80ch;margin:0 0 4px}
-a{color:#a9d1ff}
 #say{min-height:1.4em;color:var(--ac);font-size:13px}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-button{font:inherit;color:var(--tx);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;min-height:36px}
+button,select{font:inherit;color:var(--tx);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;min-height:36px}
 button:hover{border-color:#47557c}
 button[aria-pressed=true]{background:var(--tx);color:#0b0e16;border-color:var(--tx);font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 button.yes[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#03170e}
 button.no[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#23040a}
 button.go{background:var(--ac);border-color:var(--ac);color:#1c1200;font-weight:650}
-.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}
 .seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.seg span{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-right:4px}
+.seg>span,label>span{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-right:6px}
+label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+input[type=range]{width:min(220px,48vw);accent-color:var(--ac)}
+output{font-variant-numeric:tabular-nums;font-size:13px;min-width:3.5ch}
+#swatch{width:18px;height:18px;border-radius:50%;box-shadow:0 0 10px currentColor;background:currentColor}
 .view{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y;user-select:none}
-.view img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .view .cut{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #000;margin-left:-1px}
-.view .tag{position:absolute;top:10px;background:rgba(5,8,16,.8);border-radius:6px;padding:2px 9px;font-size:12.5px}
-.view .tl{left:10px}.view .tr{right:10px}
+.view .tag{position:absolute;top:10px;max-width:46%;background:rgba(5,8,16,.8);border-radius:6px;padding:2px 9px;font-size:12.5px}
+.view .tl{left:10px}.view .tr{right:10px;text-align:right}
 .view input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .view input:focus-visible{opacity:.25}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:14px}
 article{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+article.on{border-color:var(--ac)}
 article.yes{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
 article.no{opacity:.45}article.no:hover,article.no:focus-within{opacity:1}
-article .shot{padding:0;border:0;border-radius:0;min-height:0;background:#000;display:block;width:100%}
-article img{display:block;width:100%;height:auto}
+.shot{padding:0;border:0;border-radius:0;min-height:0;background:#000;display:block;width:100%}
+.shot canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
 article div.body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 article h3{margin:0;font-size:16.5px}article h3 i{font-style:normal;color:var(--ac);margin-right:8px}
-article p{margin:0;font-size:14px}article p b{color:var(--dim);font-weight:600;margin-right:6px}
+article p{margin:0;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 textarea{width:100%;background:#0c0f18;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical}
+.stars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.stars button{padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.stars button[aria-pressed=true]{background:var(--panel2);color:var(--tx);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.stars span{padding:6px 10px;font-size:12.5px;line-height:1.35}
+.stars b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:currentColor}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
-table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:600px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--panel2);font-weight:600}
 tr:last-child td{border-bottom:0}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .good{color:var(--ok)}.warn{color:var(--ac)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:12px}
-figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-figure img{display:block;width:100%;height:auto}
-figcaption{padding:8px 12px;font-size:13.5px;color:var(--dim)}
 .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:8px;padding:12px 16px;margin-top:12px}
-.note ul,ul.src{margin:0;padding-left:18px}.note li,ul.src li{margin:5px 0}
-ul.src{color:var(--dim);font-size:14px}
-#live{width:100%;aspect-ratio:16/9;display:block;background:#000;border:1px solid var(--line);border-radius:12px}
-#fps{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
+.note ul{margin:0;padding-left:18px}.note li{margin:5px 0}
+#fps{color:var(--dim);font-size:13px}
+#gl{display:none}
 footer{padding:36px 0 70px;color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
 <header class="wrap">
-<h1>Painted or clear line, on your own models</h1>
-<p class="lede">These are the game's real ships, rocks, station, planet and aliens, drawn by the same code three ways: as the game does today, hand painted, and as a comic with ink lines. No model was changed. Drag the white line to compare.</p>
+<h1>Painted in the game's colours, lit by the star</h1>
+<p class="lede">The look you picked, calmer: fewer bright edges, chips and dark seams, every light half as coloured, and the light tinted by the star of the system you are in. The game's real models, drawn live on your device. Drag the white line to compare.</p>
 <div id="say"></div>
 </header>
 
 <section class="wrap" aria-label="Compare">
 <div class="bar">
 <div class="seg" id="scenes"><span>Scene</span></div>
+<label><span>Star system</span><select id="system"></select><span id="swatch"></span></label>
 </div>
 <div class="bar">
-<div class="seg" id="painted"><span>Painted</span></div>
-<div class="seg" id="clear"><span>Clear line</span></div>
+<label><span>Detail</span><input id="detail" type="range" min="0" max="100" step="5"><output id="detailOut"></output></label>
+<label><span>Star colour</span><input id="strength" type="range" min="0" max="100" step="5"><output id="strengthOut"></output></label>
+<div class="seg" id="bases"><span>Compare with</span></div>
 </div>
 <div class="view" id="view">
-<img id="under" alt=""><img id="over" alt="">
+<canvas id="under"></canvas><canvas id="over"></canvas>
 <div class="cut" id="cut"></div>
-<div class="tag tl">Today</div><div class="tag tr" id="tag"></div>
-<input id="drag" type="range" min="0" max="100" value="35" aria-label="Divider between today and the chosen look">
+<div class="tag tl" id="tagLeft"></div><div class="tag tr" id="tag"></div>
+<input id="drag" type="range" min="0" max="100" value="35" aria-label="Divider between the two pictures">
+</div>
+<div class="bar">
+<button class="go" id="keep" disabled>Save these settings as my pick</button>
+<span id="kept" class="lede"></span>
 </div>
 </section>
 
 <section class="wrap">
-<h2>What I would pick</h2>
-<div class="note"><ul>
-<li><b>Painted, variant 5 "Night shift".</b> It keeps the dark mood of the story and the ships still stand out clearly from the sky.</li>
-<li><b>Clear line, variant 2 "Bold print",</b> if you want the comic: its thick lines and strong colours read best on a small screen.</li>
-<li><b>The colours and the sky do more than the shader.</b> Variants "Company colours" and "Company ink" keep today's palette, and they improve much less. Choosing a new palette is part of choosing either look.</li>
-</ul></div>
-</section>
-
-<section class="wrap">
-<h2>Five of each</h2>
-<p class="lede">Shortlist the ones you like. A press on a picture shows it in the viewer above.</p>
+<h2>Five ways to use the star's colour</h2>
+<p class="lede">A press on a picture shows it in the viewer above. Detail 0 is the calmest, 100 is how you saw it the first time.</p>
 <div class="cards" id="cards"></div>
-<p class="lede" style="margin-top:14px">Notes on the set, for example "colours of 5 with the lines of 2"</p>
+<p class="lede" style="margin-top:14px">Notes on the set</p>
 <textarea id="general" rows="3" aria-label="Notes on the set"></textarea>
 </section>
 
 <section class="wrap">
-<h2>Run it on your phone</h2>
-<p class="lede">This draws the scene live with the same shaders, using WebGL 2 as the game's web build does. It is not Unity, so treat the numbers as a fair comparison between the looks, not as the game's frame rate. "Measure" draws many frames as fast as the device can and saves the result on this page.</p>
-<div class="bar">
-<button class="go" id="start">Start the live view</button>
-<button id="measure" disabled>Measure frame time</button>
-<span id="fps"></span>
-</div>
-<canvas id="live" width="1280" height="720" aria-label="Live view of the chosen scene and look"></canvas>
+<h2>The same look under every star</h2>
+<p class="lede">The 21 systems have 11 different star colours, read from the game's data. A black hole lends the colour of its disc.</p>
+<div class="stars" id="stars"></div>
+<div class="note"><ul>
+<li><b>Watch the red systems.</b> Above about 50% star colour, the red raiders, your own ship and the rocks start to look alike.</li>
+<li><b>Ores keep their own colours</b> under every star, so a mineral is still told apart by its glow.</li>
+</ul></div>
+</section>
+
+<section class="wrap">
+<h2>What is prepared ahead, and what stays live</h2>
+<div class="scroll"><table>
+<tr><th>Part of the look</th><th>When it is made</th><th>Cost while playing</th></tr>
+<tr><td>Shade in corners and folds</td><td>Baked in Blender, as today</td><td class="good">none, as today</td></tr>
+<tr><td>Edge highlights and paint chips</td><td>Baked in Blender into the three colour channels the shade leaves free</td><td class="good">almost none</td></tr>
+<tr><td>Calmer colours</td><td>The material colours are changed once</td><td class="good">none</td></tr>
+<tr><td>Brush grain</td><td>One small picture (256 × 256, about 340 KB of memory) made when the game starts</td><td class="good">one read a pixel</td></tr>
+<tr><td>Sky</td><td>Painted once when you arrive in a system</td><td class="good">none</td></tr>
+<tr><td>Light and rim from the star</td><td class="warn">Stays live: ships turn, and baked light would turn with them</td><td>a few sums a pixel</td></tr>
+</table></div>
+
+<h2>What it costs</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Today</th><th>Detail 0</th><th>Detail above 0</th></tr>
+<tr><td>Download, all models</td><td class="n">5.3 MB</td><td class="n good">5.3 MB</td><td class="n warn">6.0 MB (+0.7 MB, about +4% of a 17 MB build)</td></tr>
+<tr><td>Memory, if every model were loaded at once</td><td class="n">18.6 MB</td><td class="n good">18.6 MB</td><td class="n warn">21.9 MB (+3.3 MB)</td></tr>
+<tr><td>Triangles and drawing passes</td><td class="n">331,497 triangles</td><td class="n good">the same</td><td class="n good">the same</td></tr>
+<tr><td>Picture files to download</td><td class="n">none</td><td class="n good">none</td><td class="n good">none</td></tr>
+<tr><td>Light per star system</td><td class="n">one for all</td><td colspan="2">A few colours worked out from the star when you arrive.</td></tr>
+</table></div>
+<p class="lede" style="margin-top:10px">On a test computer with no graphics chip, a frame of this version took 23% longer than today in a battle, 21% longer in the line-up of ships and 8% longer inside a ship. Working the brush out every frame instead took 27%, 38% and 11% longer. Your phone drew the first painted round in 6.9 ms a frame against 5.5 ms today, and 60 frames a second allows 16.7 ms. Measure this version there:</p>
+<div class="bar"><button class="go" id="measure" disabled>Measure frame time</button><span id="fps"></span></div>
 <div class="scroll" id="benchbox" hidden><table id="bench"></table></div>
 </section>
 
 <section class="wrap">
-<h2>What it costs</h2>
-<p class="lede">Sizes are the corner and triangle data of all 143 model files, compressed with gzip; Unity packs them a little differently. "Line data" is one new set of values on each model corner, the distance to the nearest sharp edge. Both looks use it: painted brightens those edges, clear line inks them.</p>
-<div class="scroll"><table>
-<tr><th></th><th>Today</th><th>Painted</th><th>Clear line</th></tr>
-<tr><td>Triangles</td><td class="n">331,497 in all models</td><td class="n good">the same</td><td class="n good">the same</td></tr>
-<tr><td>Download, if the line data ships in the build</td><td class="n">5.3 MB of model data</td><td class="n warn">8.1 MB (+2.8 MB, about +16% of a 17 MB build)</td><td class="n warn">8.1 MB (+2.8 MB)</td></tr>
-<tr><td>Download, if the device computes it when a model loads</td><td class="n">5.3 MB</td><td class="n good">+0 MB</td><td class="n good">+0 MB</td></tr>
-<tr><td>Time to find the edges in all models (JavaScript on my test computer; phones are slower, not measured)</td><td class="n">none</td><td class="n">about 0.4 s</td><td class="n">about 0.4 s</td></tr>
-<tr><td>Memory, if every model were loaded at once</td><td class="n">18.6 MB</td><td class="n warn">36.1 MB (+17.5 MB)</td><td class="n warn">36.1 MB (+17.5 MB)</td></tr>
-<tr><td>Textures</td><td class="n">none</td><td class="n good">none</td><td class="n good">none</td></tr>
-<tr><td>Skies for 21 star systems</td><td class="n">none</td><td>made on the device at start: +0 MB. Shipped as pictures it would be about 11 MB (estimate).</td><td>the same</td></tr>
-<tr><td>Extra drawing passes</td><td class="n">none</td><td class="n good">none</td><td>none needed. The optional thicker outline draws each ship and rock a second time and needs about 4 MB more memory.</td></tr>
-<tr><td>Frame time, battle (software renderer)</td><td class="n">123 ms = 100%</td><td class="n warn">154 ms = 125%</td><td class="n good">126 ms = 102%<br>123 ms with the outline</td></tr>
-<tr><td>Frame time, ships, aliens and ores (one run)</td><td class="n">113 ms = 100%</td><td class="n warn">158 ms = 140%</td><td class="n">125 ms = 111%</td></tr>
-<tr><td>Frame time, inside a ship (44 lamps)</td><td class="n">261 ms = 100%</td><td class="n warn">296 ms = 113%</td><td class="n good">202 ms = 77%<br>209 ms with the outline</td></tr>
-</table></div>
-<p class="lede">The frame times come from a computer with no graphics chip, at 1280 × 720 (the shipyard row at 1200 × 675). Only the percentages mean anything, and repeated rounds differed by about 10%. Painted probably costs more because of its brush noise, which could be read from a small noise picture instead (not tried). Clear line is faster inside a ship because it draws each of the 44 lamps as a flat pool of colour instead of lighting with it.</p>
-
-<h2>Two ways to draw the lines</h2>
-<p class="lede">The comic look needs ink lines. They can be found on the screen after drawing (the usual way), or stored in the model.</p>
-<div class="two">
-<figure><img src="pics/lines.webp" alt="The same ship with lines from the model on the left and lines found on screen on the right" loading="lazy"><figcaption>Left: lines from the model. Right: lines found on screen. The model's lines are even and clean; in my version the screen's are thin and speckled, and more tuning could improve them.</figcaption></figure>
-<div class="scroll"><table style="min-width:0">
-<tr><th></th><th>From the model</th><th>Found on screen</th></tr>
-<tr><td>Frame time, battle</td><td class="n good">102%</td><td class="n warn">134%</td></tr>
-<tr><td>How often the scene is drawn</td><td>once</td><td>twice, plus a full-screen pass</td></tr>
-<tr><td>Extra data</td><td>the line data</td><td>none</td></tr>
-<tr><td>Line where two parts cut through each other</td><td class="warn">no</td><td class="good">yes</td></tr>
-</table></div>
-</div>
-<p class="lede" style="margin-top:12px">I would store the lines in the model. It is cheaper, it looks better, and the painted look needs the same data anyway, so you could even offer both looks as a setting.</p>
-</section>
-
-<section class="wrap">
-<h2>What the further research added</h2>
-<ul class="src">
-<li><a href="https://zubin.dev/blog/outlines-without-an-outline-pass/" target="_blank" rel="noopener">Outlines without an outline pass</a>: store each corner's distance to the edge, hide edges flatter than 30°, draw the line in the model's own shader. This is the method used here.</li>
-<li><a href="https://ameye.dev/notes/rendering-outlines/" target="_blank" rel="noopener">Five ways to draw an outline in Unity</a>: pushed-out copies leave gaps at hard corners unless the corner directions are smoothed first; screen methods read 4 to 9 extra samples per pixel.</li>
-<li><a href="https://threadreaderapp.com/thread/1499494878908403712" target="_blank" rel="noopener">Mars First Logistics</a>, a flat comic game in Unity, finds its lines on screen and needed an extra number per surface to stop lines from breaking.</li>
-<li><a href="https://www.gamedeveloper.com/art/deep-dive-rollerdrome-art-direction-q-a" target="_blank" rel="noopener">Rollerdrome's art director</a>: one constant line width at any distance, flat colour, and detail that fades with distance.</li>
-<li><a href="https://github.com/Delt06/urp-toon-shader/wiki/Outline" target="_blank" rel="noopener">Outline by a pushed-out copy</a> costs one more draw for each outlined model.</li>
-<li><a href="https://cdn.fastly.steamstatic.com/apps/valve/2008/GDC2008_StylizationWithAPurpose_TF2.pdf" target="_blank" rel="noopener">Team Fortress 2</a>: shadows turn cool, not black, and a rim of light separates shapes from the background. The painted look follows this.</li>
-<li><a href="https://d34kmbgkaszffl.cloudfront.net/blog/recreating-a-painterly-shader-in-unity-urp" target="_blank" rel="noopener">A full painterly filter</a> needs two full-screen passes and its brush patches slide on moving things, so I did not use one.</li>
-<li><a href="https://sharktacos.github.io/BrushedShading/docs/BrushNormals.html" target="_blank" rel="noopener">Brushed normals</a>: bending the surface direction along brush strokes is a cheaper route to a brush look.</li>
-<li><a href="https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-full-screen-pass.html" target="_blank" rel="noopener">Unity's full-screen pass</a>: asking it for depth or normals adds passes. <a href="https://docs.unity3d.com/Manual/urp/urp-universal-renderer.html" target="_blank" rel="noopener">Copying depth at the wrong moment</a> costs memory bandwidth on phones.</li>
-<li>Seen only as search results: <a href="https://help.steampowered.com/faqs/view/0688-7692-4D5A-1935" target="_blank" rel="noopener">Valve's Dota 2 art guide</a> (darker below, lighter on top; no pure white or black) and <a href="https://gfx.cs.princeton.edu/proj/hatching/hatching.pdf" target="_blank" rel="noopener">real-time hatching</a> (stroke textures that stay stable when zooming).</li>
-</ul>
-
 <h2>What is not proven yet</h2>
 <div class="note"><ul>
-<li>Nothing has run in Unity. The shaders are written so they can be moved to the game's HLSL, but that port and its frame rate on a real phone are still to do.</li>
-<li>"Today" is my copy of the game's light and colour grade. It is close to the game's screenshots, but not pixel for pixel: it has no sun glow and no dust.</li>
-<li>The menus were not drawn over these looks. The pale sky of "Sand and paper" would need the menus changed.</li>
-<li>The ore rocks that the game draws with their own animated materials are simplified here.</li>
-<li>Explosions, shields and the Garage and Trade rooms are not covered.</li>
+<li>Nothing has run in Unity: these are browser shaders that still have to be moved into the game, and the edge baking still has to be added to the art kit. A test showed that Blender's export keeps the channels it needs.</li>
+<li>The menus, explosions, shields and the Garage and Trade rooms are not drawn over this look.</li>
+<li>Planets are shown in one scene only, so how each system's own planets take its light is not checked.</li>
 </ul></div>
-<footer>Built by <code>art/styles/pack.py</code> (packs the models) and <code>design/two-looks.js</code> (the three looks) in the repository.</footer>
+<footer>Built by <code>art/styles/pack.py</code> (packs the models and star colours) and <code>design/two-looks.js</code> (draws them) in the repository.</footer>
 </section>
 
+<canvas id="gl"></canvas>
+<script src="stars.js"></script>
 <script src="two-looks.js"></script>
 <script>
 const SCENES=[['battle','Battle'],['inside','Inside a ship'],['yard','Ships, aliens, ores']];
-const CARDS=[
-['p1','Workshop','A new warm palette, violet shadows, lit edges and a purple and teal sky.','All-round, the closest to the earlier test.','Warm sky competes a little with orange ships.'],
-['p2','Company colours','The painted light on today\'s exact colours.','Shows what you get by changing only the shader.','Ships stay dark and small details disappear.'],
-['p3','Battle worn','Chipped paint, grime streaks, amber light and a brown dust sky.','The mining company and the Wakeful raiders.','Ships, rocks and station share one colour family, so they blend.'],
-['p4','Gouache','Soft pale colours, broad strokes, a sunset sky.','A friendlier, book-illustration mood.','Bright sky hides shots; far from the dark story.'],
-['p5','Night shift','Deep blue space, a strong blue rim of light, warm hulls.','Keeps the dark tone and reads clearly. My pick.','Needs rim strength tuned per species.'],
-['l1','Moebius','Pale paper colours, thin dark lines, pen hatching in shadows.','A strong identity.','Hatching can shimmer when the camera moves.'],
-['l2','Bold print','Saturated flat colours, thick lines, no hatching.','Best reading on a phone.','Looks younger and louder.'],
-['l3','Company ink','Today\'s colours with ink lines on near black space.','The smallest change.','Dark lines vanish on dark hulls.'],
-['l4','Sand and paper','Space as warm paper, brown lines, soft colours.','The most unusual of all.','Menus, shots and the dark story would all need rework.'],
-['l5','Night ink','Dark fills drawn in pale blue lines, matching the menus.','A tactical, console feel.','Ships lose their colours and look alike.']];
+const BASES=[['before','The first painted round'],['today',"Today's game"]];
+const VARIANTS=[
+['c1','Star light','What you asked for: every light half as coloured, and the star colours the main light. My pick.'],
+['c2','Star edge','The main light stays near white; the star colours only the thin light along the sides.'],
+['c3','Warm against cool','The star colours the lit sides and its opposite colour fills the shadows.'],
+['c4','Star everywhere','Light, shadows and the sky all take the star’s colour, so every system feels like its own place.'],
+['c5','Nearly white','The star is only a hint, for the clearest reading.']];
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const say=t=>{$('say').textContent=t;};
-const num=id=>(id[0]==='p'?'Painted ':'Clear line ')+id[1];
-const name=id=>CARDS.find(c=>c[0]===id)[1];
-const ui={scene:'battle',look:'p5',cut:35};
+const ui={scene:'battle',system:'sol',variant:'c1',detail:35,strength:40,base:'before',cut:35,touched:false};
 const picks={},runs=[];let db=null;
+const star=id=>STARS.find(s=>s[0]===(id||ui.system))||STARS[0];
+const variantName=id=>(VARIANTS.find(v=>v[0]===id)||VARIANTS[0])[1];
 
-function viewer(){
- $('under').src='pics/'+ui.scene+'_'+ui.look+'.webp';$('under').alt=num(ui.look)+', '+name(ui.look);
- $('over').src='pics/'+ui.scene+'_today.webp';$('over').alt='Today';
- $('over').style.clipPath='inset(0 '+(100-ui.cut)+'% 0 0)';$('cut').style.left=ui.cut+'%';$('drag').value=ui.cut;
- $('tag').textContent=num(ui.look)+': '+name(ui.look);
- for(const b of document.querySelectorAll('[data-scene]'))b.setAttribute('aria-pressed',String(b.dataset.scene===ui.scene));
- for(const b of document.querySelectorAll('[data-look]'))b.setAttribute('aria-pressed',String(b.dataset.look===ui.look));
- if(live)draw();
+/* ---------------- drawing: one hidden WebGL canvas, copied into every picture on the page, one a frame */
+const loaded={};
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('could not load '+src));};document.head.append(s);});
+async function need(scene){
+ if(!loaded[scene])loaded[scene]=script('scene_'+scene+'.js').catch(e=>{delete loaded[scene];throw e;});
+ await loaded[scene];await Looks.load(scene);
 }
-for(const [id,l] of SCENES){const b=el('button','',l);b.type='button';b.dataset.scene=id;b.onclick=()=>{ui.scene=id;viewer();};$('scenes').append(b);}
-for(const [id,n] of CARDS){const b=el('button','',id[1]+' '+n);b.type='button';b.dataset.look=id;b.onclick=()=>{ui.look=id;viewer();};$(id[0]==='p'?'painted':'clear').append(b);}
-$('drag').addEventListener('input',e=>{ui.cut=+e.target.value;$('over').style.clipPath='inset(0 '+(100-ui.cut)+'% 0 0)';$('cut').style.left=ui.cut+'%';});
+let queue=[],drawing=false,broken=false,measuring=false;
+const lookId=(variant,system)=>Looks.combo(variant||ui.variant,star(system)[3],ui.strength/100,ui.detail/100);
+const starCanvases=[];
+function redraw(){
+ const scene=ui.scene,big=innerWidth>900?[1600,900]:[1280,720];
+ queue=[{to:$('under'),look:()=>lookId(),size:big},{to:$('over'),look:()=>ui.base==='today'?'today':'before',size:big},
+  ...VARIANTS.map(([id])=>({to:$('shot-'+id),look:()=>lookId(id),size:[800,450]})),
+  ...starCanvases.map(([to,system])=>({to,look:()=>lookId(null,system),size:[480,270]}))].map(j=>({...j,scene}));
+ pump();
+}
+async function pump(){
+ if(drawing||broken||measuring)return;drawing=true;
+ while(queue.length&&!measuring){
+  const job=queue.shift();
+  try{
+   await need(job.scene);
+   const gl=$('gl'),[w,h]=innerWidth>900?[1600,900]:[1280,720];if(gl.width!==w){gl.width=w;gl.height=h;}
+   Looks.frame({scene:job.scene,look:job.look(),width:w,height:h,samples:4});
+   const c=job.to;[c.width,c.height]=job.size;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(gl,0,0,c.width,c.height);
+  }catch(e){say('The pictures could not be drawn: '+e.message);queue=[];}
+  await new Promise(requestAnimationFrame);
+ }
+ drawing=false;
+}
 
+/* ---------------- controls */
+let pending;
+function show(){
+ const [,name,kind,colour]=star();
+ $('system').value=ui.system;$('swatch').style.color=colour;
+ $('detail').value=ui.detail;$('detailOut').textContent=ui.detail;$('strength').value=ui.strength;$('strengthOut').textContent=ui.strength+'%';
+ $('drag').value=ui.cut;cut();
+ $('tag').textContent=variantName(ui.variant)+', '+name+' ('+kind+')';$('tagLeft').textContent=BASES.find(b=>b[0]===ui.base)[1];
+ $('under').setAttribute('aria-label',$('tag').textContent);$('over').setAttribute('aria-label',$('tagLeft').textContent);
+ for(const b of document.querySelectorAll('[data-scene]'))b.setAttribute('aria-pressed',String(b.dataset.scene===ui.scene));
+ for(const b of document.querySelectorAll('[data-base]'))b.setAttribute('aria-pressed',String(b.dataset.base===ui.base));
+ for(const [id] of VARIANTS)$('c-'+id).classList.toggle('on',id===ui.variant);
+ for(const b of document.querySelectorAll('[data-colour]'))b.setAttribute('aria-pressed',String(b.dataset.colour===colour));
+ clearTimeout(pending);pending=setTimeout(redraw,120);
+}
+const change=patch=>{Object.assign(ui,patch,{touched:true});show();};
+function cut(){$('over').style.clipPath='inset(0 '+(100-ui.cut)+'% 0 0)';$('cut').style.left=ui.cut+'%';}
+function build(){
+ for(const [id,l] of SCENES){const b=el('button','',l);b.type='button';b.dataset.scene=id;b.onclick=()=>change({scene:id});$('scenes').append(b);}
+ for(const [id,l] of BASES){const b=el('button','',l);b.type='button';b.dataset.base=id;b.onclick=()=>change({base:id});$('bases').append(b);}
+ for(const [id,name,kind] of STARS){const o=el('option','',name+', '+kind);o.value=id;$('system').append(o);}
+ $('system').onchange=e=>change({system:e.target.value});
+ $('detail').oninput=e=>change({detail:+e.target.value});
+ $('strength').oninput=e=>change({strength:+e.target.value});
+ $('drag').oninput=e=>{ui.cut=+e.target.value;cut();};
+ VARIANTS.forEach(([id,n,what],i)=>{
+  const a=el('article');a.id='c-'+id;
+  const shot=el('button','shot');shot.type='button';shot.setAttribute('aria-label','Show '+n+' in the viewer');shot.onclick=()=>{change({variant:id});$('view').scrollIntoView({block:'center'});};
+  const c=el('canvas');c.id='shot-'+id;c.width=800;c.height=450;shot.append(c);
+  const body=el('div','body'),h=el('h3');h.append(el('i','',String(i+1)),document.createTextNode(n));body.append(h,el('p','',what));
+  const row=el('div','row');
+  for(const [state,label] of [['yes','Shortlist'],['no','Not for us']]){const k=el('button',state,label);k.type='button';k.dataset.state=state;k.disabled=true;k.setAttribute('aria-pressed','false');k.onclick=()=>save(id,{state:(picks[id]||{}).state===state?'':state});row.append(k);}
+  const ta=el('textarea');ta.rows=2;ta.id='note-'+id;ta.disabled=true;ta.placeholder='Note on '+n;ta.setAttribute('aria-label','Note on '+n);ta.addEventListener('input',()=>later(id,ta));
+  body.append(row,ta);a.append(shot,body);$('cards').append(a);
+ });
+ for(const colour of [...new Set(STARS.map(s=>s[3]))]){
+  const same=STARS.filter(s=>s[3]===colour),b=el('button');b.type='button';b.dataset.colour=colour;b.onclick=()=>{change({system:same[0][0]});$('view').scrollIntoView({block:'center'});};
+  const c=el('canvas');c.width=480;c.height=270;c.style.cssText='display:block;width:100%;height:auto';
+  const t=el('span'),dot=el('b');dot.style.color=colour;t.append(dot,document.createTextNode(same.map(s=>s[1]).join(', ')));
+  b.append(c,t);$('stars').append(b);starCanvases.push([c,same[0][0]]);
+ }
+ $('general').disabled=true;$('general').addEventListener('input',e=>later('general',e.target));
+}
+
+/* ---------------- picks */
 const timers={};
 function later(id,ta){clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];save(id,{note:ta.value});},700);}
-for(const [id,n,what,good,risk] of CARDS){
- const a=el('article');a.id='c-'+id;
- const shot=el('button','shot');shot.type='button';shot.onclick=()=>{ui.look=id;viewer();$('view').scrollIntoView({block:'center'});};
- const im=el('img');im.src='pics/battle_'+id+'.webp';im.loading='lazy';im.width=1600;im.height=900;im.alt=num(id)+', '+n;shot.append(im);
- const body=el('div','body'),h=el('h3');h.append(el('i','',num(id)),document.createTextNode(n));body.append(h,el('p','',what));
- for(const [k,v] of [['Good for',good],['Watch out',risk]]){const p=el('p');p.append(el('b','',k),document.createTextNode(v));body.append(p);}
- const row=el('div','row');
- for(const [state,label] of [['yes','Shortlist'],['no','Not for us']]){const k=el('button',state,label);k.type='button';k.dataset.state=state;k.disabled=true;k.setAttribute('aria-pressed','false');k.onclick=()=>save(id,{state:(picks[id]||{}).state===state?'':state});row.append(k);}
- const ta=el('textarea');ta.rows=2;ta.id='note-'+id;ta.disabled=true;ta.placeholder='Note on '+n;ta.setAttribute('aria-label','Note on '+n);ta.addEventListener('input',()=>later(id,ta));
- body.append(row,ta);a.append(shot,body);$('cards').append(a);
-}
-$('general').disabled=true;$('general').addEventListener('input',e=>later('general',e.target));
 function paint(){
- for(const [id] of CARDS){const p=picks[id]||{},a=$('c-'+id);a.classList.toggle('yes',p.state==='yes');a.classList.toggle('no',p.state==='no');
+ for(const [id] of VARIANTS){const p=picks[id]||{},a=$('c-'+id);a.classList.toggle('yes',p.state==='yes');a.classList.toggle('no',p.state==='no');
   for(const k of a.querySelectorAll('.row button')){k.setAttribute('aria-pressed',String(p.state===k.dataset.state));k.disabled=!db;}
   const ta=$('note-'+id);ta.disabled=!db;if(document.activeElement!==ta&&!timers[id])ta.value=p.note||'';}
  const g=$('general');g.disabled=!db;if(document.activeElement!==g&&!timers.general)g.value=(picks.general||{}).note||'';
+ $('keep').disabled=!db;
+ const s=picks.setting;$('kept').textContent=s?'Your saved pick: '+variantName(s.variant)+', detail '+s.detail+', star colour '+s.strength+'%, seen in '+star(s.system)[1]+'.':'';
 }
 async function save(id,patch){
- if(!db)return;const old=picks[id]||{},next={...old,...patch,at:new Date().toISOString()};picks[id]=next;paint();
- try{await db.doc('picks/'+id).set(next);say('');}catch(e){picks[id]=old;paint();say('Not saved: '+(e&&e.message||'try again'));}
+ if(!db)return;const old=picks[id],next={...old,...patch,at:new Date().toISOString()};picks[id]=next;paint();
+ try{await db.doc('picks/'+id).set(next);say('');}catch(e){if(old)picks[id]=old;else delete picks[id];paint();say('Not saved: '+(e&&e.message||'try again'));}
 }
+$('keep').onclick=()=>save('setting',{variant:ui.variant,system:ui.system,detail:ui.detail,strength:ui.strength});
 
-/* ---------------- live view and phone test */
-let live=false,loop=0,busy=false,visible=true,frames=0,since=0;
-const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('could not load '+src));document.head.append(s);});
-const loaded={};
-async function need(scene){if(!loaded[scene])loaded[scene]=script('scene_'+scene+'.js');await loaded[scene];await Looks.load(scene);}
-function size(){const c=$('live'),k=Math.min(devicePixelRatio||1,2)*.8,w=Math.min(1920,Math.max(640,Math.round(c.clientWidth*k)));if(c.width!==w){c.width=w;c.height=Math.round(w*9/16);}return c;}
-async function draw(t){
- if(!live||busy)return;const scene=ui.scene,look=ui.look;
- if(!Looks.scenes[scene]){busy=true;try{await need(scene);}finally{busy=false;}}
- const c=size();Looks.frame({scene,look,width:c.width,height:c.height,samples:2,toScreen:true,time:(t||performance.now())/1000});
-}
-function tick(t){
- loop=requestAnimationFrame(tick);if(!visible||busy)return;draw(t);frames++;
- if(t-since>1000){$('fps').textContent=Math.round(frames*1000/(t-since))+' frames a second at '+$('live').width+' × '+$('live').height+' (the screen caps this)';frames=0;since=t;}
-}
-new IntersectionObserver(l=>{visible=l[0].isIntersecting;}).observe($('live'));
-$('start').onclick=async()=>{
- if(live){live=false;cancelAnimationFrame(loop);$('start').textContent='Start the live view';$('fps').textContent='';return;}
- $('start').disabled=true;$('fps').textContent='Loading the models…';
- try{if(!Looks.gl)Looks.init($('live'));await need(ui.scene);live=true;$('start').textContent='Stop';$('measure').disabled=false;since=performance.now();frames=0;loop=requestAnimationFrame(tick);$('fps').textContent='';}
- catch(e){$('fps').textContent='The live view does not run here: '+e.message;}
- $('start').disabled=false;
-};
-const MODES=[['Today','today',false,null],['Painted','p5',false,null],['Clear line','l2',false,0],['Clear line with outline','l2',false,1],['Clear line, lines found on screen','l2',true,0]];
+/* ---------------- phone test */
+const MODES=[['Today','today'],['Painted baked','baked'],['Painted','live']];
+const MODE_NAMES={Today:'Today','Painted baked':'Painted, prepared ahead',Painted:'Painted, worked out every frame'};
 $('measure').onclick=async()=>{
- if(busy)return;const was=live;live=false;cancelAnimationFrame(loop);busy=true;$('measure').disabled=$('start').disabled=true;
- const c=$('live'),w=c.width=Math.min(1920,Math.max(960,Math.round(Math.max(screen.width,screen.height)*Math.min(devicePixelRatio||1,2)*.8))),h=c.height=Math.round(w*9/16);
- const keep=Looks.V.l2.hull,result={scene:ui.scene,width:w,height:h,device:(navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||'unknown',ms:{}};
+ measuring=true;$('measure').disabled=true;const gl=$('gl');
+ const w=Math.min(1920,Math.max(960,Math.round(Math.max(screen.width,screen.height)*Math.min(devicePixelRatio||1,2)*.8))),h=Math.round(w*9/16);
+ const result={scene:ui.scene,width:w,height:h,device:(navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||'unknown',detail:ui.detail,variant:ui.variant,ms:{}};
  try{
-  await need(ui.scene);
-  for(const [label,look,screenLines,hull] of MODES){$('fps').textContent='Measuring: '+label+'…';if(hull!==null)Looks.V.l2.hull=hull?keep:0;result.ms[label]=Math.round(await Looks.bench(ui.scene,look,screenLines,w,h)*10)/10;}
+  while(drawing)await new Promise(r=>setTimeout(r,50));
+  await need(ui.scene);gl.width=w;gl.height=h;
+  for(const [key,look] of MODES){$('fps').textContent='Measuring: '+MODE_NAMES[key]+'…';result.ms[key]=Math.round(await Looks.bench(ui.scene,look==='baked'?lookId():look==='live'?Looks.live(lookId()):look,w,h)*10)/10;}
   result.at=new Date().toISOString();runs.unshift(result);table();$('fps').textContent='Done.';
   if(db){try{await db.collection('bench').doc('run-'+Date.now()).set(result);}catch(e){say('The measurement was not saved: '+(e&&e.message||'try again'));}}
  }catch(e){$('fps').textContent='Could not measure: '+e.message;}
- Looks.V.l2.hull=keep;busy=false;$('measure').disabled=$('start').disabled=false;
- if(was){live=true;since=performance.now();frames=0;loop=requestAnimationFrame(tick);}
+ measuring=false;$('measure').disabled=false;redraw();
 };
 function table(){
  $('benchbox').hidden=!runs.length;const t=$('bench');t.textContent='';
  const head=el('tr');head.append(el('th','','Milliseconds a frame'));
- const list=runs.slice(0,4);for(const r of list)head.append(el('th','',(SCENES.find(s=>s[0]===r.scene)||['',r.scene])[1]+', '+r.width+' × '+r.height+', '+r.device.split(';')[0]));t.append(head);
- for(const [label] of MODES){const tr=el('tr');tr.append(el('td','',label));for(const r of list){const v=r.ms[label],base=r.ms.Today;tr.append(el('td','n',v==null?'':v+' ms ('+Math.round(v/base*100)+'%)'));}t.append(tr);}
- const tr=el('tr');tr.append(el('td','','60 frames a second needs'));for(let i=0;i<list.length;i++)tr.append(el('td','n','under 16.7 ms'));t.append(tr);
+ const list=runs.slice(0,4);for(const r of list)head.append(el('th','',(SCENES.find(s=>s[0]===r.scene)||['',r.scene])[1]+', '+r.width+' × '+r.height+', '+String(r.device).split(';')[0]));t.append(head);
+ for(const [key] of MODES){const tr=el('tr');tr.append(el('td','',MODE_NAMES[key]));for(const r of list){const v=r.ms[key],base=r.ms.Today;tr.append(el('td','n',v==null?'':v+' ms ('+Math.round(v/base*100)+'%)'));}t.append(tr);}
 }
 
-function start(state){Object.assign(ui,state.ui||{});viewer();window.claude?.hot?.snapshot(()=>({ui}));}
-if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-say('Connecting…');
-(async()=>{
+/* ---------------- start */
+function start(state){
+ Object.assign(ui,state.ui||{});
+ try{build();Looks.init($('gl'));$('measure').disabled=false;show();}catch(e){broken=true;say('This browser cannot draw the pictures: '+e.message);}
+ window.claude?.hot?.snapshot(()=>({ui}));connect();
+}
+async function connect(){
  db=window.claude?await claude.use('db'):null;
  if(!db){say('Open this page on claude.ai, signed in, to save your picks. The buttons are off here.');paint();return;}
  const slow=setTimeout(()=>say('Still loading your saved picks…'),10000);
- db.collection('picks').onSnapshot(q=>{clearTimeout(slow);for(const d of q.docs)picks[d.id]=d.data();say('');paint();},e=>{clearTimeout(slow);say('Could not load picks: '+(e&&e.message||'error'));});
+ let first=true;
+ db.collection('picks').onSnapshot(q=>{clearTimeout(slow);for(const d of q.docs)picks[d.id]=d.data();say('');paint();
+  const s=picks.setting;if(first&&s&&!ui.touched){Object.assign(ui,{variant:s.variant,system:s.system,detail:s.detail,strength:s.strength});show();}first=false;
+ },e=>{clearTimeout(slow);say('Could not load picks: '+(e&&e.message||'error'));});
  db.collection('bench').onSnapshot(q=>{const saved=q.docs.map(d=>d.data()).sort((a,b)=>String(b.at).localeCompare(String(a.at)));runs.length=0;runs.push(...saved);table();},()=>{});
  paint();
-})();
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 </script>
 </body>
 </html>
