@@ -23,6 +23,15 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void EverySystemHasItsOwnSkyAndNoSkyIsWithoutASystem()
+        {
+            var data = AppSimTests.RepoData();
+            var systems = System.Linq.Enumerable.Select(data.Get(GD.Features.Sol.Sim.StarSystem.Topic()), x => x.Id);
+            var skies = System.Linq.Enumerable.Select(data.Get(NebulaTuning.Topic()), x => x.Id);
+            Assert.That(skies, Is.EquivalentTo(systems), "data/skies.json has one entry for each system of data/systems.json");
+        }
+
+        [Test]
         public void AShadePowerOutOfRangeOrAMissingAoBlockIsRefused()
         {
             var files = AppSimTests.RepoFiles();

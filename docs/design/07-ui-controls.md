@@ -50,6 +50,4 @@ Flat dark glass with thin cyan light.
 - Signing in copies the save to the server for other devices; the newest copy wins, silently (`12-save.md`).
 
 ## Planned
-- **Intro film** (about 22 s, seven one-line shots; a tap, click, Space, Enter or Esc skips it) before the first flight of a new game, once per device (`09-world.md`, `data/intro.json`).
 - **Google sign-in** (board card `google-signin`).
-- Paints chosen in the Garage (`01-ship.md`).

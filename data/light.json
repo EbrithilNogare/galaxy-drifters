@@ -18,10 +18,6 @@
         "planet": ["ocean", "ocean_deep", "ocean_shallow", "land", "land_dark", "land_dry", "land_high", "ice", "moon_1", "moon_2", "moon_3", "mars_1", "mars_2", "mars_3", "sand_1", "sand_2", "sand_3", "sand_4", "ring_1", "ring_2", "ring_3"],
         "vein": ["vein", "vein_dark", "vein_hot"]
       } },
-    "nebula": { "space": "#070a14", "dust": 0.6, "clouds": [
-      { "colour": "#1d3b66", "x": 0.78, "y": 0.18, "size": 0.6, "strength": 0.85 },
-      { "colour": "#3c2250", "x": 0.14, "y": 0.85, "size": 0.55, "strength": 0.6 }
-    ] },
     "finishes": [
       { "materials": ["window_glass", "glass", "glass_dark", "solar", "solar_dark"], "metal": 0.9, "smooth": 0.96 },
       { "materials": ["metal", "metal_light", "metal_mid", "metal_dark", "metal_black", "lab_copper"], "metal": 0.9, "smooth": 0.82 },

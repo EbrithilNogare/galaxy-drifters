@@ -54,13 +54,11 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - **The Listener** (Umbra, south-east in Uloh; lair `listener`, 26 000 hull, 270 dps): the boss of the Umbra side story, beside the two named bosses of Shroud. Every 12 seconds of the fight he holds his fire and listens for 3.5 seconds, while rings of sound run toward him; then he shouts (`shout` in `lairs.json`, `LairHazards.Shout.cs`). A ship within 70 cells takes up to 1500, by how loud it is at that moment (Hearing, above); at 35 % or less, engines and guns off, he does not hear it and stands helpless for three seconds. A Max with level 3 modules that goes quiet wins in 40 to 90 seconds, one that fights on loses, a Big Speed loses either way (`ListenerTests`). His kill pays 14 000 Lode, 2 Antimatter, 5 Lenses, 4 Cores and 3 Relics, and he is back after an hour.
 
 ## Planned
-- **Enemies of the world:** the four species, the Hush, the other bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
+- **Enemies of the world:** the Tesk and the rest of the Hush with their own HP, shields and guns (`09-world.md`, `13-races.md`); the weapons of the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
 - **Species bosses** (life, damage and loot: `bosses` → `fight` in `design/gdd-data.js`; `tools/balance.js` checks that your ship of that hour loses if it never leaves, and wins with a few pauses in 45 to 65 s of shooting):
   - **The Auditor** (Tesk, Setik): the toughest hull and the longest guns of the four, and nothing to solve. His clerks, small Tesk scouts, swarm round you and draw your fire while he keeps shooting from afar; new ones come as long as he lives.
-- **System rules** on the four species and the Hush (today only the player's ship obeys them): `03-universe-zones.md`.
 - **Enemy behaviour** beyond the built states, sight and packs: the behaviours of `03-universe-zones.md` → Pilots and enemies.
-- **Kill XP and boss XP** (`data/xp.json` has the numbers, no event pays them yet) and the shared-kill rule.
+- **Shared kills:** XP by share of the damage (`03-universe-zones.md`); today the ship that destroys an enemy gets it all.
 - **Power** slowing lasers and shield recharge when the battery is empty (`01-ship.md` → Planned).
 - Alien salvage and drops; tier-5 salvage from bosses only.
-- **Respawn at the last station docked at** (`SaveData.Home`, the system whose station; a system with two stations wakes at its first; never docked: Earth Station, Sol); the cargo-loss and respawn rules stay as built.
 - No bolt models, ever: lasers are beams the game draws.

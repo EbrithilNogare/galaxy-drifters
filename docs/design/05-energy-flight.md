@@ -11,7 +11,7 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 - Ships are small (a Micro about 3 grid cells, ~10% of the screen height) so you see lots of space.
 - The background stays dim so rocks and ships stand out (`data/layers.json`):
   - grit (specks) and debris (dark low-poly scrap): real things standing still below the plane, so only the camera moves them. Each piece has its own depth, anywhere in the kind's `from` to `to` range, so there are no sheets; the deeper, the smaller, dimmer and slower (`sizeNear`/`sizeFar`, `lightNear`/`lightFar`); `falloff` says how fast they thin out with depth, `perScreen` how many are on a Full HD screen fully zoomed out;
-  - a faint painted nebula at the very back, standing still (`06-art-style.md`);
+  - a painted sky at the very back, another in every system, standing still (`06-art-style.md` → Skies);
   - planets and Sun (the sky, `03-universe-zones.md`), parallax ×0.01 as they look: 200 cells of flight or the whole zoom shift them about 10 pixels or less on a Full HD screen; the stars never move (one art pixel each, a few plus-shaped glints).
 
 ### Camera
@@ -43,4 +43,3 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 ## Planned
 - **Crossing a black hole** is a 10 s tunnel of warping space, never skippable (built: 10 s, its look as above).
 - **Fuel cells** are yours, not the ship's: they sit in the lab's cell store (4 at the start, 100 at the top level), bought at stations or crafted from gas (`10-lab.md`). Gas is everywhere, so you can never get stuck.
-- **System effects** on flight: Heat lowers top speed 30% (`03-universe-zones.md`).

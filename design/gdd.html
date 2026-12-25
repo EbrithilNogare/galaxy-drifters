@@ -223,6 +223,13 @@ td:first-child{min-width:7em}
     return '<section class="doc" id="stations-built"><header><p class="kick">data/systems.json</p><h2>Models: the ' + all.length + ' stations</h2><p>Every station that stands in the game, from above, as you fly over it.</p></header><div class="cards">' +
       all.map(x => '<div class="card">' + shot(x.model + '_top', x.name) + '<div><b>' + esc(x.name) + '</b><span>' + esc(x.at) + '</span></div></div>').join('') + '</div></section>';
   }
+  function skiesHtml() {
+    const sys = G.systems || [], all = (G.skies || []).filter(k => sys.some(s => s.id === k.id));
+    if (!all.length) return '';
+    const name = id => sys.find(s => s.id === id), pic = id => 'renders/gdd/sky-' + id + '.webp';
+    return '<section class="doc" id="skies"><header><p class="kick">data/skies.json</p><h2>Skies: the ' + all.length + ' systems</h2><p>Every system has its own painted sky, so you know where you are before you read the name. Drawn by the game.</p></header><div class="cards">' +
+      all.map(k => '<div class="card"><a href="' + esc(pic(k.id)) + '" target="_blank" rel="noopener"><img src="' + esc(pic(k.id)) + '" alt="' + esc('The sky of ' + name(k.id).name) + '" loading="lazy"></a><div><b>' + esc(name(k.id).name) + '</b><span>' + esc(name(k.id).star) + ' · ' + esc(k.look) + '</span></div></div>').join('') + '</div></section>';
+  }
   function shipsHtml() {
     const ships = G.ships || [];
     if (!ships.length) return '';
@@ -245,8 +252,8 @@ td:first-child{min-width:7em}
   const docsEl = document.getElementById('docs'), extra = document.getElementById('extra'), nav = document.getElementById('nav');
   if (!DOCS.length) { docsEl.innerHTML = '<p class="err">design/design.gen.js is missing or empty: run node tools/docs.js</p>'; return; }
   docsEl.innerHTML = DOCS.map(docHtml).join('');
-  extra.innerHTML = shipsHtml() + stationsHtml() + roadmapHtml() + questionsHtml();
-  const links = DOCS.map(d => [d.id, d.title]).concat([['classes', 'Ship classes'], ['stations-built', 'Stations'], ['roadmap', 'Roadmap'], ['questions', 'Open questions']]);
+  extra.innerHTML = skiesHtml() + shipsHtml() + stationsHtml() + roadmapHtml() + questionsHtml();
+  const links = DOCS.map(d => [d.id, d.title]).concat([['skies', 'Skies'], ['classes', 'Ship classes'], ['stations-built', 'Stations'], ['roadmap', 'Roadmap'], ['questions', 'Open questions']]);
   nav.innerHTML = '<p class="brand">Galaxy Drifters</p><p class="sub">Design document</p>' +
     links.map(([id, t], k) => (k === DOCS.length ? '<hr>' : '') + '<a href="#' + id + '" data-id="' + id + '">' + esc(t) + '</a>').join('');
   // a picture much wider than tall takes the whole row (the screens); the rest sit side by side

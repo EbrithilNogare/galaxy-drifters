@@ -54,7 +54,7 @@ Change order: spec → code → export → render. A new model starts with its s
 - **The painted light, no shadow pass:** every opaque model on `GD/Model` is lit in four soft steps (deep of the baked shade, shadow, middle, key from the upper left), with a rim, a brush grain, light edges and calmer lightness (`GDPaint.hlsl`; numbers: `data/light.json` → `paint`). Metal shines in its own colour. The brush is one picture made at start and sits on the model, so it turns with a ship.
 - **The star tints it:** the first star's corona (`data/sun.json`), or a black hole's inner disc, 20%, on every screen; shadows are not tinted. The colours in the data are under a white star.
 - **Grade:** a soft shoulder above 0.72 (the curve of URP's colour lookup, no pass of its own), saturation +6, a vignette, and the soft glow the player can turn off or widen (Settings).
-- **Nebula:** a navy cloud upper right and a violet one lower left with dark lanes through them, behind the stars in every system, the film and the model viewer (`data/light.json` → `nebula`). Painted once into a small picture when the game loads; it stands still like the stars.
+- **Skies:** every system has its own painted sky behind the stars, one entry of `data/skies.json` by the system's id (its `look` says what it shows): the colour of empty space and up to three clouds, each filled, a hollow shell, stretched into a river or drawn as threads, with dark lanes through them. Painted once into a small picture when the system loads (`Nebula`); it stands still like the stars. It tells the place (the Wenna spin silk, the Fence is too even to be natural) and stays dim, so ships, ores and enemies stand out. The film and the model viewer show Sol's. All of them: the section Skies of the design page.
 - **Still in the old light** (a warm key, a sky gradient, a studio sky on metal): the `GD/Mat/*` materials, wrecks and Blender's check pictures.
 - **Baked ambient occlusion** instead of shadows: each model carries AO in its vertex colours (glTF `COLOR_0`, baked in `kit.export` with Cycles, every corner the full `ao.samples`: hull with detail, each floor, each library part). `GD/Model` paints it as the deep step; glow is never dimmed by it.
 - **Edge marks:** the green, blue and alpha of the same colour say where the sharp edges are (`art/edges.py`, the last step of `kit.export`): 0 along an edge that sticks out, 1 at the corner opposite. See-through materials have none.
@@ -80,50 +80,16 @@ Change order: spec → code → export → render. A new model starts with its s
 - PixelLab no longer draws game pictures.
 
 ## Planned
-### The painted look (chosen, not built)
-The game is redrawn as hand painted in its own colours, lit by the star of the system you are in. The pictures are the target. They come from a browser prototype (https://claude.ai/artifact/EK8aG4odtBCz4CXM9Qme8r): the exact formulas are the painted part of the pixel shader in `design/two-looks.js`, and the values below are the variant "Nearly white" at detail 50 and star colour 20%.
+### The painted look: what is left
+The models are painted (Built → Camera and light). Still to do: the `GD/Mat/*` materials (ore rocks), wrecks and Blender's check pictures in the same light, and the frame time measured on a phone. The look was chosen on these pictures of a browser prototype (`design/two-looks.js`):
 
-![The painted look: a battle](../../design/renders/gdd/look-battle.webp)
-![The painted look: inside a ship](../../design/renders/gdd/look-inside.webp)
-![The painted look: ships, aliens and ores](../../design/renders/gdd/look-yard.webp)
-![The painted look under four stars](../../design/renders/gdd/look-stars.webp)
-
-**Stays as it is:** the models, the palette and paint channels, ore, lamp and effect colours (engine fire, beams and bolts in the pictures are the prototype's own and are not part of the look), the pixel art GUI and the stars.
-
-**Light**, from the upper left of the screen (toward the light: 0.50 left, 0.72 up, 0.48 to the screen's top). Four soft steps: the deep of the baked shade, shadow, middle, key. No shadow pass and no outlines.
-
-| Part | Colour | Strength |
-|---|---|---|
-| Key | `#f7f0e3` | 2.0 |
-| Middle / shadow / deep | `#696a71` / `#2e2d37` / `#1e1b23` | |
-| Rim, on sides facing the lower right | `#b4b0a8` | 0.65, times 0.7, on rocks times 0.25 |
-| Specular, small and soft | `#e2d4c2` | 0.12, metal 0.65, none on rocks |
-| Air round a planet | `#61c2eb` | 0.7 |
-
-Lamps on the Fit and Lab screens are half as coloured as today.
-
-**The star's tint:** a system's colour is the corona of its first star (`data/sun.json`), or the inner disc of its black hole. White is mixed toward that colour by the star colour share (20%) times 0.45 for the key light, specular and edge highlight and times 0.6 for the rim, keeping the brightness; the shadows are not tinted.
-
-**Paint:**
-- A brush grain of broad patches (0.25), strokes and a slow warm to cool drift (0.085), on the plane a face looks at, so it turns with the object. Higher parts are a little lighter (0.22). Rocks have an even grain, and planets keep the grain shown.
-- Edge highlights on sharp edges that stick out: strength 0.28, 0.085 cells wide and at least a pixel. A few paint chips beside them (0.15), none on rocks or glass.
-- Calm: each material's lightness moves 0.275 of the way to a middle grey and the baked shade is softened; planets and ore veins are left alone, and small lamps glow a little less.
-- Glass is dark blue to teal across the pane with one white glint.
-
-**Picture:** instead of neutral tone mapping with its exposure and contrast boost, a soft shoulder above 0.72, saturation 1.06, a vignette of 0.3 and the soft glow as today (Settings still switch it).
-
-**Made ahead, so it costs little in play:**
-- The shade is the Blender AO bake, as today, in the red of the vertex colour.
-- The edge marks are in the models (Built): the shader turns a mark into a distance in pixels.
-- The brush grain is one shared 256 × 256 picture of four noises over 8 cells, made when the game starts.
-- The light stays live, because ships turn.
+![The target: a battle](../../design/renders/gdd/look-battle.webp)
+![The target: ships, aliens and ores](../../design/renders/gdd/look-yard.webp)
 
 **Material pictures (allowed, not tried):** one tileable picture for each family (hull paint, bare metal, rock, deck, solar), shared by every model, holding tone and wear and never colour, so paint still recolours. The user sees it beside the plain grain before it goes in.
 
-**Cost in the prototype:** 1.2 ms a frame on a Mac at 1920 × 1080, the same as today's look; 8 to 23% longer a frame on a computer without a graphics chip. Not measured in Unity or on a phone.
-
 ### Models and art
-- Models that exist in `art/` and the Art folder but are not placed in the game yet: aliens, the Hush, black hole, the three other station looks (`11-models.md`, `13-races.md`).
+- Models that exist but are not placed in the game yet: the Tesk and most of the Hush (`11-models.md`, `13-races.md`).
 - The six candidate races' models are not exported into the game (`export.py -- <dir> races` would).
 - `art/check_baseline.txt` shrinks to nothing as models are fixed.
 - PixelLab may come back for music and for concept art that models are built from.

@@ -1,5 +1,5 @@
-// The painted nebula far behind the stars (Core.View Nebula). Pass "Paint" draws the clouds into a picture once, when the game loads; pass "Sky" lays that picture over the whole screen, first of all things, no depth.
-// Like the stars it stands still: the game camera never turns. The colours and places come from data/light.json → nebula.
+// The painted nebula far behind the stars (Core.View Nebula). Pass "Paint" draws the clouds into a picture once, when a system loads; pass "Sky" lays that picture over the whole screen, first of all things, no depth.
+// Like the stars it stands still: the game camera never turns. The colours and places come from data/skies.json.
 Shader "GD/Nebula"
 {
     Properties
@@ -50,8 +50,9 @@ Shader "GD/Nebula"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
-            float4 _Space, _Colour0, _Colour1, _Cloud0, _Cloud1;   // a cloud: its place from the left and the top (0 to 1), size, strength
-            float _Dust, _Aspect;
+            float4 _Space, _Colour0, _Colour1, _Colour2, _Cloud0, _Cloud1, _Cloud2;   // a cloud: its place from the left and the top (0 to 1), size, strength
+            float4 _Form0, _Form1, _Form2;   // how much longer than wide, turn, thickness of a hollow shell (0: filled), threads
+            float _Dust, _Aspect, _Seed, _Grain;
 
             Varyings vert(Attributes i) { Varyings o; o.pos = TransformObjectToHClip(i.pos.xyz); o.uv = i.uv; return o; }
 
@@ -77,19 +78,29 @@ Shader "GD/Nebula"
                 return sum * 0.93;
             }
 
-            float3 Cloud(float3 colour, float4 cloud, float seed, float2 uv, float2 p, float2 bend, float mist, float ridge)
+            float3 Cloud(float3 colour, float4 cloud, float4 form, float seed, float2 uv, float2 p, float2 bend, float mist, float ridge)
             {
-                float far = length(float2((uv.x - cloud.x) * _Aspect, 1.0 - uv.y - cloud.y)) / cloud.z;
+                float2 way = float2((uv.x - cloud.x) * _Aspect, 1.0 - uv.y - cloud.y);
+                float s, c;
+                sincos(form.y, s, c);
+                float far = length(float2((way.x * c + way.y * s) / form.x, way.y * c - way.x * s)) / cloud.z;
+                if (form.z > 0.0) far = (far - 1.0 + (mist - 0.5) * _Dust * 0.6) / form.z;   // a shell: strongest at its size, torn as much as the sky is dusty
                 float here = exp(-far * far), grain = Fbm(p * 1.3 + seed + bend);
-                return colour * cloud.w * here * (smoothstep(0.34, 0.82, mist * 0.6 + grain * 0.5) + pow(ridge, 6.0) * smoothstep(0.35, 0.7, grain) * 0.45);
+                float gas = smoothstep(0.34, 0.82, mist * 0.6 + grain * 0.5) + pow(ridge, 6.0) * smoothstep(0.35, 0.7, grain) * 0.45;
+                float thread = (pow(ridge, 14.0) + pow(1.0 - abs(grain * 2.0 - 1.0), 14.0) * 0.7) * 0.9 + gas * 0.18;
+                return colour * cloud.w * here * lerp(gas, thread, form.w);
             }
 
             float4 frag(Varyings i) : SV_Target
             {
-                float2 uv = i.uv, p = float2(uv.x * _Aspect, 1.0 - uv.y) * 3.0;
+                float turnS, turnC;
+                sincos(_Seed, turnS, turnC);   // each sky has its noise turned another way: its grid never lies along the screen
+                float2 uv = i.uv, p = float2(uv.x * _Aspect, 1.0 - uv.y) * 3.0 * _Grain;
+                p = float2(p.x * turnC + p.y * turnS, p.y * turnC - p.x * turnS) + _Seed;
                 float2 bend = float2(Fbm(p + float2(3.1, 1.7)), Fbm(p + float2(8.3, 2.8))) - 0.5;
                 float mist = Fbm(p + bend * 2.6), ridge = 1.0 - abs(Fbm(p * 1.7 + bend.yx * 3.0) * 2.0 - 1.0);
-                float3 sky = _Space.rgb + Cloud(_Colour0.rgb, _Cloud0, 0.0, uv, p, bend, mist, ridge) + Cloud(_Colour1.rgb, _Cloud1, 5.0, uv, p, bend, mist, ridge);
+                float3 sky = _Space.rgb + Cloud(_Colour0.rgb, _Cloud0, _Form0, 0.0, uv, p, bend, mist, ridge) + Cloud(_Colour1.rgb, _Cloud1, _Form1, 5.0, uv, p, bend, mist, ridge)
+                    + Cloud(_Colour2.rgb, _Cloud2, _Form2, 10.0, uv, p, bend, mist, ridge);
                 return float4(lerp(sky, _Space.rgb, smoothstep(0.5, 0.74, Fbm(p * 2.1 + bend * 2.0)) * _Dust), 1.0);   // dark lanes through the clouds
             }
             ENDHLSL

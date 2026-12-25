@@ -3706,26 +3706,6 @@ window.GDD_DATA = {
      ]
     }
    },
-   "nebula": {
-    "space": "#070a14",
-    "dust": 0.6,
-    "clouds": [
-     {
-      "colour": "#1d3b66",
-      "x": 0.78,
-      "y": 0.18,
-      "size": 0.6,
-      "strength": 0.85
-     },
-     {
-      "colour": "#3c2250",
-      "x": 0.14,
-      "y": 0.85,
-      "size": 0.55,
-      "strength": 0.6
-     }
-    ]
-   },
    "finishes": [
     {
      "materials": [
@@ -8126,6 +8106,596 @@ window.GDD_DATA = {
     {
      "module": "shield",
      "mark": 2
+    }
+   ]
+  }
+ ],
+ "skies": [
+  {
+   "id": "sol",
+   "look": "Navy upper right, violet lower left, dark lanes between them: home.",
+   "space": "#070a14",
+   "dust": 0.6,
+   "seed": 0,
+   "grain": 1,
+   "clouds": [
+    {
+     "colour": "#1d3b66",
+     "x": 0.78,
+     "y": 0.18,
+     "size": 0.6,
+     "strength": 0.85
+    },
+    {
+     "colour": "#3c2250",
+     "x": 0.14,
+     "y": 0.85,
+     "size": 0.55,
+     "strength": 0.6
+    }
+   ]
+  },
+  {
+   "id": "narrows",
+   "look": "One river of rust between two dark banks, from corner to corner.",
+   "space": "#080a12",
+   "dust": 0.55,
+   "seed": 23,
+   "grain": 1.1,
+   "clouds": [
+    {
+     "colour": "#5a2f26",
+     "x": 0.5,
+     "y": 0.5,
+     "size": 0.2,
+     "strength": 0.85,
+     "stretch": 5,
+     "turn": 28
+    },
+    {
+     "colour": "#22344e",
+     "x": 0.16,
+     "y": 0.2,
+     "size": 0.4,
+     "strength": 0.45
+    },
+    {
+     "colour": "#22344e",
+     "x": 0.86,
+     "y": 0.86,
+     "size": 0.36,
+     "strength": 0.4
+    }
+   ]
+  },
+  {
+   "id": "sieve",
+   "look": "Olive and amber dust full of holes, as if something had been pulled through it.",
+   "space": "#080a0c",
+   "dust": 1,
+   "seed": 37,
+   "grain": 1.9,
+   "clouds": [
+    {
+     "colour": "#45432a",
+     "x": 0.62,
+     "y": 0.42,
+     "size": 0.62,
+     "strength": 0.55,
+     "stretch": 1.5,
+     "turn": 150
+    },
+    {
+     "colour": "#5a3a1c",
+     "x": 0.24,
+     "y": 0.78,
+     "size": 0.36,
+     "strength": 0.45
+    }
+   ]
+  },
+  {
+   "id": "fence",
+   "look": "Two thin pale rings, too even to be natural, round an empty middle.",
+   "space": "#070a13",
+   "dust": 0,
+   "seed": 0,
+   "grain": 0.6,
+   "clouds": [
+    {
+     "colour": "#3a5580",
+     "x": 0.5,
+     "y": 0.5,
+     "size": 0.4,
+     "strength": 0.38,
+     "shell": 0.09
+    },
+    {
+     "colour": "#6a5c36",
+     "x": 0.5,
+     "y": 0.5,
+     "size": 0.68,
+     "strength": 0.28,
+     "shell": 0.06
+    }
+   ]
+  },
+  {
+   "id": "drain",
+   "look": "Blue-violet gas bent into one great curl round the hole.",
+   "space": "#05060d",
+   "dust": 0.7,
+   "seed": 51,
+   "grain": 1,
+   "clouds": [
+    {
+     "colour": "#2c2f72",
+     "x": 0.5,
+     "y": 0.46,
+     "size": 0.5,
+     "strength": 0.8,
+     "stretch": 1.35,
+     "turn": 155,
+     "shell": 0.3,
+     "threads": 0.35
+    },
+    {
+     "colour": "#4a2766",
+     "x": 0.24,
+     "y": 0.3,
+     "size": 0.4,
+     "strength": 0.55,
+     "stretch": 1.6,
+     "turn": 130,
+     "threads": 0.5
+    }
+   ]
+  },
+  {
+   "id": "swallow",
+   "look": "Copper and violet smoke wound into a throat.",
+   "space": "#0a0709",
+   "dust": 0.7,
+   "seed": 114,
+   "grain": 1.1,
+   "clouds": [
+    {
+     "colour": "#6a3a1e",
+     "x": 0.5,
+     "y": 0.5,
+     "size": 0.46,
+     "strength": 0.75,
+     "stretch": 1.3,
+     "turn": 20,
+     "shell": 0.28,
+     "threads": 0.3
+    },
+    {
+     "colour": "#46204e",
+     "x": 0.76,
+     "y": 0.24,
+     "size": 0.42,
+     "strength": 0.6,
+     "stretch": 1.5,
+     "turn": 40,
+     "threads": 0.4
+    }
+   ]
+  },
+  {
+   "id": "kilns",
+   "look": "Furnace orange from below, giant-star blue from above, and they do not mix.",
+   "space": "#090810",
+   "dust": 0.65,
+   "seed": 131,
+   "grain": 1.2,
+   "clouds": [
+    {
+     "colour": "#74381a",
+     "x": 0.3,
+     "y": 1,
+     "size": 0.42,
+     "strength": 0.62,
+     "stretch": 2.2
+    },
+    {
+     "colour": "#1e4a86",
+     "x": 0.76,
+     "y": 0.02,
+     "size": 0.44,
+     "strength": 0.6,
+     "stretch": 1.9
+    }
+   ]
+  },
+  {
+   "id": "trikk",
+   "look": "A wall of copper haze cut by black lanes: a hive in its own heat.",
+   "space": "#0c0706",
+   "dust": 1,
+   "seed": 150,
+   "grain": 1.5,
+   "clouds": [
+    {
+     "colour": "#643620",
+     "x": 0.72,
+     "y": 0.55,
+     "size": 0.66,
+     "strength": 0.5,
+     "stretch": 1.3,
+     "turn": 70
+    },
+    {
+     "colour": "#4a2a12",
+     "x": 0.16,
+     "y": 0.3,
+     "size": 0.4,
+     "strength": 0.45
+    }
+   ]
+  },
+  {
+   "id": "burn",
+   "look": "Magenta skin the star has thrown off, ripped by the fighting.",
+   "space": "#0b0610",
+   "dust": 0.9,
+   "seed": 199,
+   "grain": 1.4,
+   "clouds": [
+    {
+     "colour": "#6a2a5c",
+     "x": 0.52,
+     "y": 0.46,
+     "size": 0.5,
+     "strength": 0.6,
+     "stretch": 1.1,
+     "shell": 0.24,
+     "threads": 0.55
+    },
+    {
+     "colour": "#5c2a14",
+     "x": 0.18,
+     "y": 0.82,
+     "size": 0.4,
+     "strength": 0.65,
+     "stretch": 1.4,
+     "turn": 150
+    },
+    {
+     "colour": "#33206a",
+     "x": 0.9,
+     "y": 0.16,
+     "size": 0.36,
+     "strength": 0.55
+    }
+   ]
+  },
+  {
+   "id": "wehla",
+   "look": "Fine lilac threads hung across the whole sky, spun rather than blown.",
+   "space": "#09070f",
+   "dust": 0.2,
+   "seed": 211,
+   "grain": 0.8,
+   "clouds": [
+    {
+     "colour": "#5c4c80",
+     "x": 0.5,
+     "y": 0.42,
+     "size": 0.85,
+     "strength": 0.45,
+     "stretch": 1.4,
+     "turn": 160,
+     "threads": 1
+    },
+    {
+     "colour": "#3a2a5c",
+     "x": 0.2,
+     "y": 0.8,
+     "size": 0.42,
+     "strength": 0.5
+    }
+   ]
+  },
+  {
+   "id": "kett",
+   "look": "Two amber shells that cross each other, one for each star.",
+   "space": "#0b0806",
+   "dust": 0.45,
+   "seed": 167,
+   "grain": 1,
+   "clouds": [
+    {
+     "colour": "#6a4c22",
+     "x": 0.36,
+     "y": 0.5,
+     "size": 0.42,
+     "strength": 0.55,
+     "shell": 0.2,
+     "threads": 0.15
+    },
+    {
+     "colour": "#6e3a20",
+     "x": 0.66,
+     "y": 0.48,
+     "size": 0.38,
+     "strength": 0.55,
+     "shell": 0.2,
+     "threads": 0.15
+    }
+   ]
+  },
+  {
+   "id": "skarr",
+   "look": "Long dying streaks of dark red over nothing: where the Krett arm runs out.",
+   "space": "#0a0506",
+   "dust": 0.7,
+   "seed": 181,
+   "grain": 1.2,
+   "clouds": [
+    {
+     "colour": "#5a1c18",
+     "x": 0.4,
+     "y": 0.3,
+     "size": 0.22,
+     "strength": 0.65,
+     "stretch": 4.2,
+     "turn": 14,
+     "threads": 0.5
+    },
+    {
+     "colour": "#401410",
+     "x": 0.7,
+     "y": 0.72,
+     "size": 0.2,
+     "strength": 0.7,
+     "stretch": 4,
+     "turn": 14,
+     "threads": 0.4
+    }
+   ]
+  },
+  {
+   "id": "ulwen",
+   "look": "A cold web of ice blue, thin as frost on a window.",
+   "space": "#060b11",
+   "dust": 0.3,
+   "seed": 230,
+   "grain": 1.1,
+   "clouds": [
+    {
+     "colour": "#386878",
+     "x": 0.34,
+     "y": 0.36,
+     "size": 0.6,
+     "strength": 0.45,
+     "stretch": 1.2,
+     "turn": 30,
+     "threads": 1
+    },
+    {
+     "colour": "#1d3e58",
+     "x": 0.8,
+     "y": 0.76,
+     "size": 0.46,
+     "strength": 0.6
+    }
+   ]
+  },
+  {
+   "id": "senn",
+   "look": "One wide veil of pale rose and straw, almost peaceful.",
+   "space": "#0b090d",
+   "dust": 0.3,
+   "seed": 241,
+   "grain": 0.7,
+   "clouds": [
+    {
+     "colour": "#5e4450",
+     "x": 0.6,
+     "y": 0.34,
+     "size": 0.56,
+     "strength": 0.45,
+     "stretch": 2.4,
+     "turn": 165,
+     "threads": 0.25
+    },
+    {
+     "colour": "#5c5230",
+     "x": 0.26,
+     "y": 0.66,
+     "size": 0.4,
+     "strength": 0.45,
+     "stretch": 2,
+     "turn": 165
+    }
+   ]
+  },
+  {
+   "id": "leaving",
+   "look": "A broken ring of cold gold in a sky with nothing else in it.",
+   "space": "#040507",
+   "dust": 1,
+   "seed": 257,
+   "grain": 1,
+   "clouds": [
+    {
+     "colour": "#4a4128",
+     "x": 0.5,
+     "y": 0.5,
+     "size": 0.6,
+     "strength": 0.55,
+     "stretch": 1.5,
+     "turn": 160,
+     "shell": 0.12,
+     "threads": 0.4
+    }
+   ]
+  },
+  {
+   "id": "lohun",
+   "look": "Brown murk with a little sick green breathing in it.",
+   "space": "#070604",
+   "dust": 0.8,
+   "seed": 271,
+   "grain": 1.2,
+   "clouds": [
+    {
+     "colour": "#2e2114",
+     "x": 0.6,
+     "y": 0.7,
+     "size": 0.62,
+     "strength": 0.75,
+     "stretch": 1.5,
+     "turn": 170
+    },
+    {
+     "colour": "#1d3a22",
+     "x": 0.28,
+     "y": 0.34,
+     "size": 0.26,
+     "strength": 0.6
+    }
+   ]
+  },
+  {
+   "id": "uloh",
+   "look": "Faint wine-dark ripples going out from one side, like a sound that stopped.",
+   "space": "#060408",
+   "dust": 0.15,
+   "seed": 285,
+   "grain": 0.7,
+   "clouds": [
+    {
+     "colour": "#3e1830",
+     "x": 0.12,
+     "y": 0.6,
+     "size": 0.42,
+     "strength": 0.6,
+     "shell": 0.1
+    },
+    {
+     "colour": "#341630",
+     "x": 0.12,
+     "y": 0.6,
+     "size": 0.78,
+     "strength": 0.5,
+     "shell": 0.07
+    },
+    {
+     "colour": "#2a1430",
+     "x": 0.12,
+     "y": 0.6,
+     "size": 1.16,
+     "strength": 0.42,
+     "shell": 0.05
+    }
+   ]
+  },
+  {
+   "id": "shallows",
+   "look": "A shallow bank of teal mist along the bottom, still as water, nothing above it: the quiet end of the arm.",
+   "space": "#060b11",
+   "dust": 0.35,
+   "seed": 12,
+   "grain": 0.7,
+   "clouds": [
+    {
+     "colour": "#1b4a4d",
+     "x": 0.45,
+     "y": 1,
+     "size": 0.34,
+     "strength": 0.8,
+     "stretch": 3.2
+    },
+    {
+     "colour": "#2a3a52",
+     "x": 0.9,
+     "y": 0.72,
+     "size": 0.3,
+     "strength": 0.4,
+     "stretch": 2.2
+    }
+   ]
+  },
+  {
+   "id": "greyfield",
+   "look": "A flat field of ash, grey-green, thinning upward: old ground, long worked.",
+   "space": "#0a0c0e",
+   "dust": 0.5,
+   "seed": 67,
+   "grain": 1.4,
+   "clouds": [
+    {
+     "colour": "#3a4440",
+     "x": 0.35,
+     "y": 0.78,
+     "size": 0.4,
+     "strength": 0.75,
+     "stretch": 2.8,
+     "turn": 174
+    },
+    {
+     "colour": "#2c3338",
+     "x": 0.8,
+     "y": 0.3,
+     "size": 0.42,
+     "strength": 0.55,
+     "stretch": 1.8,
+     "turn": 168
+    }
+   ]
+  },
+  {
+   "id": "breakers",
+   "look": "Dark red smoke driven in from the left, torn into veins.",
+   "space": "#0b0709",
+   "dust": 0.8,
+   "seed": 84,
+   "grain": 1.3,
+   "clouds": [
+    {
+     "colour": "#4a221e",
+     "x": 0.02,
+     "y": 0.45,
+     "size": 0.62,
+     "strength": 0.5,
+     "stretch": 2.2,
+     "turn": 172,
+     "threads": 0.45
+    },
+    {
+     "colour": "#28283e",
+     "x": 0.88,
+     "y": 0.7,
+     "size": 0.5,
+     "strength": 0.5
+    }
+   ]
+  },
+  {
+   "id": "lastlight",
+   "look": "Almost nothing: a small warm glow, and round it a dark place left empty.",
+   "space": "#050609",
+   "dust": 0.6,
+   "seed": 97,
+   "grain": 0.8,
+   "clouds": [
+    {
+     "colour": "#5a3620",
+     "x": 0.5,
+     "y": 0.4,
+     "size": 0.16,
+     "strength": 0.7
+    },
+    {
+     "colour": "#1c2433",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 0.85,
+     "strength": 0.5,
+     "stretch": 1.2,
+     "shell": 0.22
     }
    ]
   }

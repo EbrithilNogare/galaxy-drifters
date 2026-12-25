@@ -56,6 +56,7 @@ namespace GD.Features.Sol.View
         {
             if (system == null) return;
             PaintLook.Star(FirstStar());
+            Nebula.Show(NebulaTuning.Of(view.Data, system.Id));
             var days = Sky.Days(At ?? System.DateTimeOffset.UtcNow.ToUnixTimeSeconds());   // once: then the planets stay still
             sky = Sky.Place(system, days, GameCamera.Height);
             radius = Chart.Radius(view.Data, system);

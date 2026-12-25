@@ -48,4 +48,3 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 - **Alien drops** (Krett Teeth, Wenna Silk, Oolm Gel, Tesk Glyphs), only from alien ships; what a drop is for is learnt in the lab. They are kept with the salvage; a Krett scout leaves 1 Krett Teeth, a warship 2. They pay for alien modules (`needs` in `modules.json`).
 - **Ambient wrecks:** 1 per 100 living ships, plus the ones you make.
 - Higher tiers lie nearer each galaxy's black hole and in later galaxies.
-- The mining robot keystone picks up nearby rocks by itself (`08-progress.md` → Skills): the one exception to "nothing is picked up automatically".

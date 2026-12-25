@@ -72,12 +72,15 @@ namespace GD.DebugMenu
         {
             var baked = Resources.Load<TextAsset>(DataOverlay.Resource);
             if (!baked) { Debug.LogError("ModelViewer: no baked data, so no light (run the data bake)"); return; }
-            var topic = LightTuning.Topic();
+            var topics = new Topic[] { LightTuning.Topic(), NebulaTuning.Topic() };
             var files = Bundle.Read(baked.text);
-            var look = LightTuning.Of(DataSet.Load(new Dictionary<string, string> { [topic.Name] = files[topic.Name] }, new Topic[] { topic }));
+            var own = new Dictionary<string, string>();
+            foreach (var t in topics) own[t.Name] = files[t.Name];
+            var data = DataSet.Load(own, topics);
+            var look = LightTuning.Of(data);
             WorldLook.Apply(look);
             WorldLook.Grade(cam, look);
-            Nebula.Create(cam.transform, look.Nebula);
+            Nebula.Create(cam.transform, data);
         }
 
         void Pick(int index)

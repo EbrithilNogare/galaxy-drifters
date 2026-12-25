@@ -65,6 +65,6 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 
 ## Planned
 - **Side-thread paints:** Wakeful red and Hush are in the data and shown locked; the last mission of their thread (`09-world.md`) will give them (Missions does not yet).
-- **More alien modules** (`09-world.md`): two each for the Wenna, Oolm and Tesk, bought at their home systems for Lode plus their drop.
+- **More alien modules** (`09-world.md`): two of the Tesk, a third each for the Oolm, Tesk and Umbra, bought at their home systems for Lode plus their drop.
 - Shops for M4, only at far stations.
 - The ship sizes of Nano to Mid Transporter and Max came from the user; the others and all prices from Mid up are first AI values, to be tuned with `node tools/balance.js`.

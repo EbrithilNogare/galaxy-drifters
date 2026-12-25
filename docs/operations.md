@@ -57,7 +57,7 @@ GitHub keeps one `Library` cache per run (key: kind, Unity version, commit) and 
 |---|---|
 | Repository | https://github.com/EbrithilNogare/galaxy-drifters, public, CC BY-NC-ND 4.0, commits straight to `main`, tag `v0.1` on the first commit |
 | Worker | `galaxy-drifters` at https://galaxy-drifters.d-3fa.workers.dev (account subdomain `d-3fa`), free plan, Workers Logs on. Live: `GET /health` → `{"ok","version","commit"}`. Written, **not deployed yet** (the next tag `vX.Y` does it): the guest save, accounts and the account save (`docs/architecture.md`) |
-| Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Empty: no tables, no applied migrations; `0001_guests.sql` and `0002_accounts.sql` are applied by the next deploy |
+| Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Migrations up to 0006 are applied (deploy of 2026-12-25) |
 | Worker secrets | None yet. `NEW_RELIC_PUBLIC_KEY` is set by the deploy once the GitHub secret (or variable) of that name is there. `PEPPER` is not set yet: until it is, accounts answer `503 accounts_closed` |
 | GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`, `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later |

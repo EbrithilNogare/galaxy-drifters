@@ -10,13 +10,13 @@ using UnityEngine;
 
 namespace GD.Features.Sol.Editor
 {
-    /// <summary>The stars of the Ember Reach in pictures (out/unity/star-*.png): each system seen from where you arrive, and the black hole close by.</summary>
+    /// <summary>Every system in pictures: seen from where you arrive (out/unity/star-*.png; the Swallow from close to its hole), and its painted sky alone with the stars (sky-*.png, the design document's).</summary>
     public static class StarsShot
     {
         [SnapshotShot(225)]
         public static void Take(GameRoot old, Camera oldCam)
         {
-            foreach (var id in new[] { "swallow", "kilns", "trikk", "kett", "skarr", "burn", "wehla", "ulwen", "senn" }) Show(id);
+            foreach (var s in GameData.Load().Get(StarSystem.Topic())) Show(s.Id);
         }
 
         static void Show(string id)
@@ -34,6 +34,9 @@ namespace GD.Features.Sol.Editor
                 Stay(root, id == "swallow" ? new Vec2(0f, 22f) : SolFeature.Of(root.Driver.Sim).Start, 3);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "star-" + id);
             });
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) r.enabled = r.GetComponent<Nebula>() || r.GetComponent<Starfield>();
+            foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) c.enabled = false;
+            Snapshot.Render(cam, 1280, 720, "sky-" + id);
         }
 
         /// <summary>Steps with the ship held in its place.</summary>
