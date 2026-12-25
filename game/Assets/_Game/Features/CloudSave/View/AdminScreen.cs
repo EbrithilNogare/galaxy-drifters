@@ -34,6 +34,7 @@ namespace GD.Features.CloudSave.View
         {
             menu = owner; big = isBig; root = (RectTransform)transform;
             z = big ? 2 : 1; w = (int)root.sizeDelta.x; kh = big ? SettingsSections.TapMin : 24; gap = 4 * z;
+            UiLift.On(root, () => AccountScreen.TypedIn(inputs));
             Build();
             if (Application.isPlaying && menu.List == null && !menu.Busy) menu.Search();   // the first look asks the server by itself; after a failure the Search key asks again
         }

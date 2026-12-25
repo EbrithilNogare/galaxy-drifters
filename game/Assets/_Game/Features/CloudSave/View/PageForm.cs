@@ -8,8 +8,8 @@ using System.Runtime.InteropServices;
 
 namespace GD.Features.CloudSave.View
 {
-    /// <summary>The web build's fields of an Account form: a real HTML form over the canvas (Plugins/PageForm.jslib), because a password manager cannot see fields drawn in the canvas.
-    /// The game's fields stay under it: they draw the frames, hold a copy of what is typed or filled and say where the HTML ones lie. Elsewhere than the web <see cref="Open"/> gives null and the game's fields do it all.
+    /// <summary>The real fields of an Account form, because a password manager cannot see fields drawn by the game: on the web an HTML form over the canvas (Plugins/PageForm.jslib), in the Android app
+    /// Android's own text fields over the game (Plugins/Android/PageForm.java). The game's fields stay under them: they draw the frames, hold a copy of what is typed or filled and say where the real ones lie. Elsewhere <see cref="Open"/> gives null and the game's fields do it all.
     /// A screen made again for the same form (a resize) takes the open HTML form over, with its text and its focus.</summary>
     sealed class PageForm
     {
@@ -76,6 +76,9 @@ namespace GD.Features.CloudSave.View
         /// <summary>The game's button was pressed: the page's form is sent, and <see cref="Frame"/> hands it over.</summary>
         public void Send() { if (current == this) GD_PageFormSend(); }
 
+        /// <summary>The field that has the keyboard, or null.</summary>
+        public RectTransform Typing => focus >= 0 && focus < fields.Length ? (RectTransform)fields[focus].transform : null;
+
         /// <summary>The words in a field now.</summary>
         public string Value(int i) => GD_PageFormValue(i) ?? "";
 
@@ -117,6 +120,18 @@ namespace GD.Features.CloudSave.View
         [DllImport("__Internal")] static extern void GD_PageFormSend();
         [DllImport("__Internal")] static extern void GD_PageFormBusy(int busy);
         [DllImport("__Internal")] static extern void GD_PageFormEmpty();
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        static readonly AndroidJavaClass Java = new AndroidJavaClass("gd.PageForm");
+        static int GD_PageFormOpen(string page) => Java.CallStatic<int>("open", page);
+        static void GD_PageFormClose() => Java.CallStatic("close");
+        static void GD_PageFormPlace(int index, float left, float top, float width, float height, float side, float letters) => Java.CallStatic("place", index, left, top, width, height, side, letters);
+        static int GD_PageFormLook() => Java.CallStatic<int>("look");
+        static string GD_PageFormValue(int index) => Java.CallStatic<string>("value", index);
+        static void GD_PageFormSet(int index, string text) => Java.CallStatic("set", index, text);
+        static void GD_PageFormFocus(int index) => Java.CallStatic("focus", index);
+        static void GD_PageFormSend() => Java.CallStatic("send");
+        static void GD_PageFormBusy(int busy) => Java.CallStatic("busy", busy != 0);
+        static void GD_PageFormEmpty() => Java.CallStatic("empty");
 #else
         static int GD_PageFormOpen(string page) => -1;
         static void GD_PageFormClose() { }

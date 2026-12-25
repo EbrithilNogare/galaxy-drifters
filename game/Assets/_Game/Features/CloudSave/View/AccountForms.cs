@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.Core.View;
 using GD.Features.CloudSave.Sim;
 using GD.UI;
@@ -15,7 +16,7 @@ namespace GD.Features.CloudSave.View
         const string CannotUndo = "Deleting the account cannot be undone. Its nickname stays taken.";
 
         UiInput nicknameInput;
-        PageForm page;   // the web page's own fields over these; null elsewhere
+        PageForm page;   // the web page's or Android's own fields over these; null elsewhere
 
         void SignInForm() => Form("Sign in", null, NoRecovery, "Sign in", f => account.SignIn(f[0], f[1]),
             AccountField.Nickname, AccountField.Password("Password"));
@@ -75,8 +76,16 @@ namespace GD.Features.CloudSave.View
             var send = Button(fx, y, bw, action, () => { if (page != null) page.Send(); else Submit(); });
             Button(fx + bw + gap, y, ButtonWidth("Back"), "Back", () => account.Show(AccountPage.Home), false);
             page = PageForm.Open(AccountFields.Page(title, action, nicknameInput ? null : SessionStore.Nickname, rows), fields, rows, send, z, !big, Submit);
+            UiLift.On(root, () => page != null ? page.Typing : TypedIn(fields), (RectTransform)send.transform);
             if (page != null) return;
             if (!big && Application.isPlaying) foreach (var f in fields) if (f.Text.Length == 0) { f.Focus(); break; }   // the keyboard is there on a desktop; a phone opens its own keyboard only on a tap
+        }
+
+        /// <summary>The field of these that has the keyboard, or null.</summary>
+        internal static RectTransform TypedIn(IReadOnlyList<UiInput> fields)
+        {
+            foreach (var f in fields) if (f && f.Field.isFocused) return (RectTransform)f.transform;
+            return null;
         }
 
         const string RestoreKey = "Restore older copy";
