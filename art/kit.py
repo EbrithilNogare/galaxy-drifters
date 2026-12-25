@@ -3,6 +3,7 @@
 import bpy, bmesh, math, random, os, json, subprocess
 from contextlib import contextmanager
 from mathutils import Vector, Matrix
+import edges
 
 MATS = {}
 
@@ -278,7 +279,7 @@ def bake_ao(groups, flat=False, shared=False, final=None):
 
 def export(objs, path, groups=None, flat=False):
     """Write these objects as one .glb with the shared glTF settings, after baking their AO (bake_ao: groups = lists of objects that
-    see each other, default all of objs together; flat = white, no bake)."""
+    see each other, default all of objs together; flat = white, no bake), and mark its sharp edges (edges.py)."""
     objs = list(objs)
     game = os.path.normcase(os.path.realpath(os.path.join(_HERE, '..', 'game')))
     dev = os.environ.get('GD_AO') == 'dev'   # export bakes final unless dev is asked for explicitly (AO_MODE's default dev is for pictures)
@@ -288,6 +289,7 @@ def export(objs, path, groups=None, flat=False):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(path), **GLTF)
+    edges.mark(path)                        # the sharp edges, in the colour channels the AO leaves free
     print('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
 
 # ---------------------------------------------------------------- the Unity look: every check picture is drawn the way the game draws it

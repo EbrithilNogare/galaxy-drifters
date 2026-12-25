@@ -53,6 +53,7 @@ Change order: spec → code → export → render. A new model starts with its s
 - **Camera:** perspective above and a little behind the ship, about 24° from straight down, fixed height, north up, player zoom by wheel or pinch.
 - **No shadow pass.** One warm key light from the upper left gives 20% of the light; the rest is a sky gradient (light above, grey at the sides, nearly black below). Space black behind. Grade: neutral tone mapping, +0.25 exposure, contrast and saturation +25, a soft glow (bloom) on what shines that the player can turn off or widen (Settings). All numbers: `data/light.json`.
 - **Baked ambient occlusion** instead of shadows: each model carries AO in its vertex colours (glTF `COLOR_0`, baked in `kit.export` with Cycles, every corner the full `ao.samples`: hull with detail, each floor, each library part). The shader `GD/Model` multiplies the base colour by pow(AO, power); glow is added after.
+- **Edge marks:** the green, blue and alpha of the same colour say where the sharp edges are (`art/edges.py`, the last step of `kit.export`): 0 along an edge that sticks out, 1 at the corner opposite. See-through materials have none. Nothing draws them yet.
 - **Shiny metal:** metal and glass mirror a bright studio sky (`light.json` `studio`, one small cube map made once by `WorldLook`, no probes, no extra pass). Only high-metal materials mirror it; paint, rock and glow stay matte. Finishes per material name are in `light.json`.
 - Every view that draws a model through `WorldLook.Finish` gets this: flight, Fit, Garage, Lab, the model viewer.
 
@@ -112,7 +113,7 @@ Lamps on the Fit and Lab screens are half as coloured as today.
 
 **Made ahead, so it costs little in play:**
 - The shade is the Blender AO bake, as today, in the red of the vertex colour.
-- Edges are marked at export in the green, blue and alpha of the same colour: a sharp edge takes a channel of its triangle, 0 along the edge and 1 at the corner opposite, and the shader turns that into a distance in pixels (`art/styles/pack.py` → `edge_marks`). Over all models it adds 0.7 MB to the download and 3.3 MB to memory.
+- The edge marks are in the models (Built): the shader turns a mark into a distance in pixels.
 - The brush grain is one shared 256 × 256 picture of four noises over 8 cells, made when the game starts.
 - The light stays live, because ships turn.
 

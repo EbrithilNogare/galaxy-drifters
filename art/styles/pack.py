@@ -10,8 +10,9 @@ import base64, gzip, json, math, struct, sys, glob, os
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+sys.path.insert(0, os.path.join(ROOT, 'art'))
+from edges import edge_marks
 MODELS = os.path.join(ROOT, 'game/Assets/_Game/Art/Models')
-CREASE = math.cos(math.radians(30))
 
 
 def data(name):
@@ -135,59 +136,6 @@ def mesh_arrays(glb, mesh_index):
     if not pos:
         return None
     return [np.concatenate(x) for x in (pos, nrm, ao, mat)]
-
-
-def sharp(pos):
-    """For every triangle: whether the edge opposite each of its corners is a sharp one that sticks out (folds inward are
-    left out: the baked AO already darkens them)."""
-    n = len(pos) // 3
-    tri = pos.reshape(n, 3, 3).astype(np.float64)
-    _, weld = np.unique(np.round(pos, 3), axis=0, return_inverse=True)
-    weld = weld.reshape(n, 3)
-    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-12)[:, None]
-    book = {}
-    for t in range(n):
-        for k in range(3):
-            a, b = weld[t, (k + 1) % 3], weld[t, (k + 2) % 3]
-            book.setdefault((min(a, b), max(a, b)), []).append((t, k))
-    out = np.zeros((n, 3), bool)
-    for t in range(n):
-        for k in range(3):
-            i = (k + 1) % 3
-            a, b = weld[t, i], weld[t, (k + 2) % 3]
-            others = [o for o in book[(min(a, b), max(a, b))] if o[0] != t]
-            if others:
-                u = max(others, key=lambda o: -float(fn[t] @ fn[o[0]]))
-                out[t, k] = float(fn[t] @ fn[u[0]]) < CREASE and float(fn[t] @ (tri[u[0], u[1]] - tri[t, i])) < 0
-    return out
-
-
-def edge_marks(pos, nrm, ao, mat):
-    """The three spare colour channels of every corner: a sharp edge takes one channel of its triangle, 0 along the edge
-    and 255 at the corner opposite; the shader turns that into a distance in pixels. Which channel an edge takes is chosen
-    so that as few vertices as possible have to be doubled."""
-    corners = np.zeros(len(pos), np.dtype([('p', '<f4', 3), ('n', '<f4', 3), ('a', '<f4'), ('m', '<i4')]))
-    corners['p'], corners['n'], corners['a'], corners['m'] = pos, nrm, ao, mat
-    _, vertex = np.unique(corners.view(f'V{corners.dtype.itemsize}'), return_inverse=True)
-    vertex = vertex.reshape(-1, 3).tolist()
-    edge = sharp(pos).tolist()
-    seen, out = set(), np.full((len(vertex), 3, 3), 255, np.uint8)
-    orders = [(0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0)]
-    for t, (ids, on) in enumerate(zip(vertex, edge)):
-        best = None
-        for order in orders if any(on) else orders[:1]:
-            values = [[255, 255, 255] for _ in range(3)]
-            for k in range(3):
-                if on[k]:
-                    values[(k + 1) % 3][order[k]] = values[(k + 2) % 3][order[k]] = 0
-            keys = [(ids[c], tuple(values[c])) for c in range(3)]
-            new = sum(key not in seen for key in keys)
-            if best is None or new < best[0]:
-                best = (new, keys, values)
-        seen.update(best[1])
-        out[t] = best[2]
-    return out.reshape(-1, 3)
 
 
 # ---------------------------------------------------------------- a scene

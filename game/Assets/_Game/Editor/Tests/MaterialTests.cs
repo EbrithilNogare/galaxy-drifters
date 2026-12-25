@@ -47,6 +47,23 @@ namespace GD.EditorTools.Tests
             }
         }
 
+        /// <summary>The edge marks (art/edges.py) come through the import: red is the baked shade, the other three channels are 0 along a sharp edge and 1 at the corner opposite.</summary>
+        [Test]
+        public void TheModelsKeepAllFourColourChannels()
+        {
+            foreach (var path in new[] { ModelSetups.Parts, AssetDatabase.GetAssetPath(ModelSetups.Load("nano")) })
+            {
+                var colours = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().SelectMany(m => m.colors).ToArray();
+                Assert.IsNotEmpty(colours, path + " has no vertex colours");
+                for (var channel = 1; channel < 4; channel++)
+                {
+                    Assert.IsTrue(colours.Any(c => c[channel] < .01f), $"{path}: channel {channel} marks no edge");
+                    Assert.IsTrue(colours.All(c => c[channel] < .01f || c[channel] > .99f), $"{path}: channel {channel} holds something else than marks");
+                }
+                Assert.IsTrue(colours.Any(c => c.r > .3f && c.r < .99f), path + ": red is not the baked shade");
+            }
+        }
+
         [Test]
         public void TheStageShapesFaceOutwardAndThePickFindsTheObjectUnderTheRay()
         {
