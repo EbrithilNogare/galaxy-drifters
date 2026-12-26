@@ -18,5 +18,8 @@
     "pieces": { "per": 1500, "heal": 1450, "fling": 24, "pace": 2.5 } },
   { "id": "listener", "system": "uloh", "x": 470, "y": -330, "radius": 14, "lode": 14000, "antimatter": 2, "backMinutes": 60,
     "boss": { "foe": "listener", "class": "max", "model": "umbra_boss" },
-    "shout": { "everySeconds": 12, "listenSeconds": 3.5, "lostSeconds": 3, "reach": 70, "damage": 1500, "quiet": 0.35 } }
+    "shout": { "everySeconds": 12, "listenSeconds": 3.5, "lostSeconds": 3, "reach": 70, "damage": 1500, "quiet": 0.35 } },
+  { "id": "auditor", "system": "setik", "x": -230, "y": 590, "radius": 14, "lode": 20000, "antimatter": 20, "backMinutes": 60,
+    "boss": { "foe": "auditor", "class": "max", "model": "tesk_boss" },
+    "drones": { "ship": { "foe": "tesk_clerk", "class": "micro", "model": "tesk_scout" }, "alive": 5, "stock": 12, "everySeconds": 3, "circle": 35 } }
 ]

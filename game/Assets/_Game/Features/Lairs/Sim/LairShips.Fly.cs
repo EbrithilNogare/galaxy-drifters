@@ -30,10 +30,12 @@ namespace GD.Features.Lairs.Sim
                 if (s.Role == LairRole.Boss && plan.Spires != null) Nest(l, plan, ref b, ref n, prey, top);
                 else
                 {
-                    want = Chase(Inside(n.Follow, prey.Pos) - b.Pos, n.Keep, top * (s.Role == LairRole.Drone ? t.DronePace : t.Chase));
+                    var pace = top * (s.Role == LairRole.Drone ? t.DronePace : t.Chase);
+                    want = s.Role == LairRole.Drone && plan.Drones.Circle > 0f ? Round(b.Pos, prey.Pos, n.Keep, s.Slot % 2 == 0 ? plan.Drones.Circle : -plan.Drones.Circle, pace) : Chase(Inside(n.Follow, prey.Pos) - b.Pos, n.Keep, pace);
                     b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
                     KeepApart(ref b, prey, n.Keep * t.Gap);
                 }
+                b.Pos = Inside(n.Follow, b.Pos);   // it never backs off out of the system
             }
             else
             {
@@ -87,6 +89,16 @@ namespace GD.Features.Lairs.Sim
             var d = to.Length;
             var dir = d < 1e-4f ? new Vec2(1f, 0f) : to * (1f / d);
             return dir * Math.Max(-top * t.BackOff, Math.Min(top, (d - keep) * t.Approach));
+        }
+
+        /// <summary>Round the prey at full speed: toward the place on the ring <paramref name="keep"/> cells round it that lies <paramref name="ahead"/> degrees further on than the ship itself.</summary>
+        static Vec2 Round(Vec2 pos, Vec2 prey, float keep, float ahead, float top)
+        {
+            var off = pos - prey;
+            var a = MathF.Atan2(off.Y, off.X) + ahead * (MathF.PI / 180f);
+            var to = prey + new Vec2(MathF.Cos(a), MathF.Sin(a)) * keep - pos;
+            var d = to.Length;
+            return d < 1e-4f ? Vec2.Zero : to * (top / d);
         }
 
         /// <summary>The place inside the system's circle: the hunt stops at the rim.</summary>

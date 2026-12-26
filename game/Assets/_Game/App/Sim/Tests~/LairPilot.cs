@@ -71,13 +71,18 @@ namespace GD.App.Sim.Tests
         /// <summary>It stops its engines and guns while the boss listens (the Listener).</summary>
         public bool Hushes;
         public float Range = 29f;
+        /// <summary>How far from the nearest of them it stops to rest: out of their guns.</summary>
+        public float Clear = 45f;
+        /// <summary>The side it comes from (degrees from east toward north) when no lane through mines says it: away from the rim, or its rests end in the rocks beyond it.</summary>
+        public float From = 90f;
 
-        public struct Result { public bool Won; public float Seconds, Left; public int Passes, Blown; }
+        /// <summary><c>Shooting</c>: the seconds its guns burned, with the short rests between the beams.</summary>
+        public struct Result { public bool Won; public float Seconds, Shooting, Left; public int Passes, Blown; }
 
         public Result Fight(DataSet data, LairKit kit, string lairId, ulong seed, float most = 600f)
         {
             var plan = data.Get(LairPlan.Topic()).Single(l => l.Id == lairId);
-            var gap = (plan.Mines?.GapDegrees ?? 90f) * MathF.PI / 180f;
+            var gap = (plan.Mines?.GapDegrees ?? From) * MathF.PI / 180f;
             var outward = new Vec2(MathF.Cos(gap), MathF.Sin(gap));
             var sim = kit.Game(data, seed, plan.At + outward * (plan.Reach + 110f), out var player, plan.System);
             sim.Step(4);
@@ -87,6 +92,7 @@ namespace GD.App.Sim.Tests
             int lair = Enumerable.Range(1, world.NextId - 1).First(id => lairs.Has(id) && lairs.Get(id).Id == lairId);
             var boss = lairs.Get(lair).Boss;
             var r = new Result();
+            var tuning = CombatTuning.Of(data);
             int from = -1, resting = 0;
             for (int tick = 0; tick < most * Simulation.TickRate; tick++)
             {
@@ -95,6 +101,7 @@ namespace GD.App.Sim.Tests
                 if (from < 0 && lairs.Get(lair).Alarmed) from = tick;
                 r.Seconds = from < 0 ? 0f : (tick - from) / (float)Simulation.TickRate;
                 r.Blown = lairs.Get(lair).Blown;
+                if (fighters.Get(player).Beaming) r.Shooting += (tuning.BeamOn + tuning.BeamOff) / tuning.BeamOn / Simulation.TickRate;
                 if (!world.Alive(boss))
                 {
                     r.Won = true;
@@ -119,7 +126,7 @@ namespace GD.App.Sim.Tests
                     var away = me - world.Bodies.Get(boss).Pos;
                     var d = away.Length;
                     var inStorm = lairs.Get(lair).Storm > 0f && (me - plan.At).Length < plan.Storm + 6f;
-                    if (inStorm || nearest < 45f) sim.Send(new Command(Commands.MoveTo, player, me + away * (30f / Math.Max(d, 0.1f))));
+                    if (inStorm || nearest < Clear) sim.Send(new Command(Commands.MoveTo, player, me + away * (30f / Math.Max(d, 0.1f))));
                     else sim.Send(new Command(Commands.MoveTo, player, me));
                     continue;
                 }

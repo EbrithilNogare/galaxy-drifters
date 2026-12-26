@@ -68,7 +68,7 @@ window.GDD = {
   // Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the floors, always under the bottom row.
   // level = needed to buy it (not to get a lost one back). outer = laser slots. mass = what the engines move: a ship's speed (px per second on Full HD) is its fitted thrust ÷ mass, so a class has no speed of its own and no engine means no flight (docs/design/01-ship.md → Engines).
 
-  // Paints for all your ships: data/paints.json (price = bought at a station, only = the one station that sells it, from = the side thread whose last mission gives it; GDD.paints).
+  // Paints for all your ships: data/paints.json (price = bought at a station, only = the one station, or the one galaxy, that sells it, from = the side thread whose last mission gives it; GDD.paints).
 
   // shipRules: hullRepair, laserRange, enemyForgets, shieldPause, combatSeconds (data/combat.json), loot.asteroid (data/mining.json perRock), corePower, coreEnergy, minPower (data/fit.json),
   // resourceValue, sellShare (data/trade.json), xp (data/levels.json perLevel + data/xp.json) and start (data/start.json) are merged in at the end of this file.
@@ -173,8 +173,7 @@ window.GDD = {
     { id: "krett", name: "Akkra",         of: "krett", ship: "krett_boss", at: "trikk", lair: "akkra" },
     { id: "wenna", name: "Lissa",         of: "wenna", ship: "wenna_boss", at: "wehla", lair: "lissa" },
     { id: "oolm",  name: "Ullo",          of: "oolm", ship: "oolm_boss", at: "lohun", lair: "ullo" },
-    { id: "tesk",  name: "The Auditor",   of: "tesk",                  at: "setik",
-      fight: { hull: 19000, own: 5000, dps: 200, helpers: [{ what: "clerk", count: 12, atOnce: 5, hull: 400, dps: 16 }], lode: 20000, antimatter: 20, loot: { glyphs: 10, relic: 5 } } },
+    { id: "tesk",  name: "The Auditor",   of: "tesk", ship: "tesk_boss", at: "setik", lair: "auditor" },
     { id: "hive",  name: "The Hive",      of: "hush",    ship: "hive", at: "hollow" },
     { id: "hush2", name: "",              of: "hush",                  at: "halo" },
   ],

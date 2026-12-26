@@ -6,6 +6,7 @@ using GD.Data;
 using GD.Features.Books.Sim;
 using GD.Features.Combat.Sim;
 using GD.Features.Jump.Sim;
+using GD.Features.Lairs.Sim;
 using GD.Features.Mining.Sim;
 using GD.Features.Missions.Sim;
 using GD.Features.Paints.Sim;
@@ -39,7 +40,8 @@ namespace GD.App.Sim.Tests
         Orders Now => sim.World.Find<Orders>().Get(player);
         string Next => MissionsFeature.Current(Data, Now)?.Id;
         int Pieces => BookPieces.Of(sim.World, player, "tesk").Have;
-        int[] Tesk() => Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id)).ToArray();
+        /// <summary>The Tesk of the packs: nobody of the Auditor's lair.</summary>
+        int[] Tesk() => Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && !sim.World.Find<LairShip>().Has(id)).ToArray();
 
         string Say(string command)
         {

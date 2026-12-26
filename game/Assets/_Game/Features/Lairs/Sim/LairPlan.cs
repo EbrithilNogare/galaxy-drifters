@@ -138,18 +138,21 @@ namespace GD.Features.Lairs.Sim
         public const float Clear = 8f;
     }
 
-    /// <summary>The drones a boss sends out while it fights: one every <see cref="EverySeconds"/>, at most <see cref="Alive"/> at once and <see cref="Stock"/> in all until the boss is back (so nobody farms them); one that comes home goes back into the stock.</summary>
+    /// <summary>The drones a boss sends out while it fights: one every <see cref="EverySeconds"/>, at most <see cref="Alive"/> at once and <see cref="Stock"/> in all until the boss is back (so nobody farms them); one that comes home goes back into the stock.
+    /// With <see cref="Circle"/> they do not stand before their prey but fly round it, half of them each way: every one aims that many degrees ahead of itself on the ring of its keep.</summary>
     public sealed class DroneBay
     {
         public LairMember Ship { get; }
         public int Alive { get; }
         public int Stock { get; }
         public float EverySeconds { get; }
+        public float Circle { get; }
 
         internal DroneBay(Fields f)
         {
             Ship = f.Object("ship", s => new LairMember(s));
             Alive = LairPlan.Whole(f, "alive", 1, 16); Stock = LairPlan.Whole(f, "stock", 1, 200); EverySeconds = LairPlan.Range(f, "everySeconds", 0.2f, 600f);
+            if (f.Has("circle")) Circle = LairPlan.Range(f, "circle", 1f, 90f);
         }
     }
 

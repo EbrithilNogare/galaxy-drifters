@@ -1981,6 +1981,42 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.7
+  },
+  {
+   "id": "auditor",
+   "class": "max",
+   "name": "The Auditor",
+   "color": "#a0c0ff",
+   "boss": true,
+   "hull": 19000,
+   "shield": 5000,
+   "dps": 210,
+   "reach": 940,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.9
+  },
+  {
+   "id": "tesk_clerk",
+   "class": "micro",
+   "name": "Tesk clerk",
+   "color": "#a0c0ff",
+   "hull": 400,
+   "shield": 0,
+   "dps": 16,
+   "reach": 320,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.6,
+   "pack": "clerk"
   }
  ],
  "galaxies": [
@@ -3681,6 +3717,32 @@ window.GDD_DATA = {
     "damage": 1500,
     "quiet": 0.35
    }
+  },
+  {
+   "id": "auditor",
+   "system": "setik",
+   "x": -230,
+   "y": 590,
+   "radius": 14,
+   "lode": 20000,
+   "antimatter": 20,
+   "backMinutes": 60,
+   "boss": {
+    "foe": "auditor",
+    "class": "max",
+    "model": "tesk_boss"
+   },
+   "drones": {
+    "ship": {
+     "foe": "tesk_clerk",
+     "class": "micro",
+     "model": "tesk_scout"
+    },
+    "alive": 5,
+    "stock": 12,
+    "everySeconds": 3,
+    "circle": 35
+   }
   }
  ],
  "lairtuning": [
@@ -4589,6 +4651,31 @@ window.GDD_DATA = {
      "max": 3
     }
    ]
+  },
+  {
+   "id": "auditor",
+   "drops": [
+    {
+     "resource": "glyphs",
+     "min": 10,
+     "max": 10
+    },
+    {
+     "resource": "relic",
+     "min": 5,
+     "max": 5
+    }
+   ]
+  },
+  {
+   "id": "tesk_clerk",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
   }
  ],
  "maptuning": [
@@ -4726,6 +4813,14 @@ window.GDD_DATA = {
     {
      "id": "listener",
      "text": "The Listener"
+    },
+    {
+     "id": "auditor",
+     "text": "The Auditor"
+    },
+    {
+     "id": "tesk_clerk",
+     "text": "Tesk clerk"
     },
     {
      "id": "wenna_spinner",
@@ -6544,7 +6639,11 @@ window.GDD_DATA = {
    "color": "#3a4a3c",
    "accent": "#a08236",
    "price": 50000,
-   "from": ""
+   "from": "",
+   "only": {
+    "galaxy": "ember",
+    "where": "Ember Reach"
+   }
   },
   {
    "id": "sand",
@@ -10317,6 +10416,10 @@ window.GDD_DATA = {
     {
      "id": "ullo",
      "event": "lair.beaten:ullo"
+    },
+    {
+     "id": "auditor",
+     "event": "lair.beaten:auditor"
     },
     {
      "id": "the-listener",
