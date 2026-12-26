@@ -17,8 +17,8 @@ namespace GD.Features.Trade.View
         public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
     }
 
-    /// <summary>The inside of the Trade screen (decision 2026-12-12 "Settings layout": counter offer + sell, buy, cells tabs; card trade-3d: the Pedestal hall): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
-    /// two tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the pedestals, a press opens a pop-up with Buy (TradeShop.cs); Sell (the hold as a honeycomb and the ore on the desk, TradeSell.cs) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
+    /// <summary>The inside of the Trade screen (decision 2026-12-12 "Settings layout": counter offer + sell, buy, cells tabs; card #441: the Crane line): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
+    /// two tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the crane's platforms, a press opens a pop-up with Buy (TradeShop.cs); Sell (the hold as a honeycomb and the ore on the desk, TradeSell.cs) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
     public sealed partial class TradeScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public static readonly string[] TabNames = { "Sell", "Buy" };
@@ -35,6 +35,7 @@ namespace GD.Features.Trade.View
         float zf;
         int z, row, bw, w, h, th, top;
         TradeHall hall;
+        bool still;   // a picture or a scenario holds the hall at a second
         Transform pictureFrame;
 
         internal void Init(ViewContext view, bool big)
@@ -50,9 +51,15 @@ namespace GD.Features.Trade.View
             if (Key() != shown) Build();
         }
 
-        void Update() => hall?.Draw();
+        void Update() => Tick(Time.unscaledDeltaTime);
 
-        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-Pick-&lt;n&gt;" (the pop-up of pedestal n) or "-Ore-&lt;id&gt;" (the ore on the desk), e.g. "Buy-Pick-3", "Sell-Ore-copper". Nothing moves: <paramref name="seconds"/> changes nothing.</summary>
+        /// <summary>One frame of the hall: it sways, turns and is drawn on Buy; on Sell, where a panel covers it, it stands still. Tests call it too (Unity runs no Update in edit mode).</summary>
+        public void Tick(float dt) => hall?.Frame(dt, tab == 1 && !still);
+
+        /// <summary>Whether the crane is taking a platform away or bringing it back.</summary>
+        public bool Fetching(int slot) => hall != null && hall.Moving(slot);
+
+        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-Pick-&lt;n&gt;" (the pop-up of platform n) or "-Ore-&lt;id&gt;" (the ore on the desk), e.g. "Buy-Pick-3", "Sell-Ore-copper". <paramref name="seconds"/>: the hall stands still at that second (negative: it goes on).</summary>
         public void Pose(float seconds, string tabName)
         {
             if (tabName == null) return;
@@ -60,12 +67,14 @@ namespace GD.Features.Trade.View
             var i = Array.IndexOf(TabNames, parts[0]);
             if (i < 0) return;
             tab = i; picked = -1;
+            still = seconds >= 0f;
             for (var k = 1; k < parts.Length; k++)
             {
                 if (parts[k] == "Pick" && k + 1 < parts.Length && int.TryParse(parts[k + 1], out var n)) picked = n;
                 if (parts[k] == "Ore" && k + 1 < parts.Length) ore = parts[k + 1];
             }
             Build();
+            if (still) hall?.Set(seconds);
             hall?.Draw(true);
         }
 
@@ -168,7 +177,7 @@ namespace GD.Features.Trade.View
             if (lastOwner == null && lastHall != null) lastHall.Dispose();   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
             lastHall = null;
             var fit = Mathf.Min(scale, ShipPicture.MaxSide / (float)Mathf.Max(w, h));   // a texture's longest side is held to MaxSide: both sides shrink alike, or the picture is stretched
-            hall = TradeHall.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), (top + (big ? PhoneHead : 4f) * z) / Mathf.Max(1, h), (big ? PhoneFoot : 18f) * z / Mathf.Max(1, h), big ? w : 0f);
+            hall = TradeHall.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), (top + (big ? PhoneHead : DeskHead)) / Mathf.Max(1, h), (big ? PhoneFoot : DeskFoot) / Mathf.Max(1, h), w, big);
             if (hall == null) return;
             var image = Kit.Rect("Hall picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = hall.Texture;
@@ -179,7 +188,7 @@ namespace GD.Features.Trade.View
             lastHall = hall; lastOwner = this;
         }
 
-        /// <summary>A press on the hall: on Buy the pedestal under it opens its pop-up; a press beside every pedestal closes it.</summary>
+        /// <summary>A press on the hall: on Buy the platform under it opens its pop-up; a press beside every platform closes it.</summary>
         void PressHall(PointerEventData e)
         {
             if (hall == null || tab != 1) return;

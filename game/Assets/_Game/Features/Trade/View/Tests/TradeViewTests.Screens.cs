@@ -20,14 +20,18 @@ namespace GD.Features.Trade.View.Tests
             return Open(hud, tab);
         }
 
-        /// <summary>Where the middle of what stands on a pedestal is drawn, 0..1 from the top left of the hall's picture.</summary>
+        /// <summary>Where the middle of what stands on a platform is drawn, 0..1 from the top left of the hall's picture.</summary>
         static Vector2 Drawn(int slot)
         {
-            var cam = GameObject.Find("Trade picture camera").GetComponent<Camera>();
             var renderers = ItemOn(Hall(), slot).GetComponentsInChildren<Renderer>();
             var box = renderers[0].bounds;
             foreach (var r in renderers) box.Encapsulate(r.bounds);
-            var v = cam.WorldToViewportPoint(box.center);
+            return InPicture(box.center);
+        }
+
+        static Vector2 InPicture(Vector3 world)
+        {
+            var v = GameObject.Find("Trade picture camera").GetComponent<Camera>().WorldToViewportPoint(world);
             return new Vector2(v.x, 1f - v.y);
         }
 
@@ -36,6 +40,8 @@ namespace GD.Features.Trade.View.Tests
         [TestCase(1920, 1200, false, "Earth Station")]
         [TestCase(1334, 750, true, "Skein Station")]
         [TestCase(844, 390, true, "Skein Station")]
+        [TestCase(844, 390, true, "Bloom Station")]
+        [TestCase(1024, 768, false, "Bloom Station")]
         [TestCase(2532, 1170, true, "Earth Station")]
         public void APressOnADrawnModuleOrItsCardOpensItAndNoCardsMeet(int width, int height, bool phone, string station)
         {
@@ -47,18 +53,18 @@ namespace GD.Features.Trade.View.Tests
             for (var slot = 0; slot < 8; slot++)
             {
                 var item = Drawn(slot);
-                Assert.AreEqual(slot, screen.HitAt(item.x, item.y), $"a press on the module of pedestal {slot}");
+                Assert.AreEqual(slot, screen.HitAt(item.x, item.y), $"a press on the module of platform {slot}");
                 var card = screen.CardRect(slot);
-                Assert.Greater(card.width, 0f, $"pedestal {slot} has a card");
+                Assert.Greater(card.width, 0f, $"platform {slot} has a card");
                 Assert.IsTrue(card.xMin >= 0f && card.yMin >= 0f && card.xMax <= size.x && card.yMax <= size.y, $"card {slot} {card} is whole on the screen {size}");
                 foreach (var at in new[] { card.center, new Vector2(card.center.x, card.yMin + 2f), new Vector2(card.center.x, card.yMax - 2f) })
-                    Assert.AreEqual(slot, screen.HitAt(at.x / size.x, at.y / size.y), $"a press on the card of pedestal {slot} at {at}");
+                    Assert.AreEqual(slot, screen.HitAt(at.x / size.x, at.y / size.y), $"a press on the card of platform {slot} at {at}");
                 for (var other = 0; other < 8; other++)
                 {
                     if (other == slot) continue;
                     if (other < slot) Assert.IsFalse(card.Overlaps(screen.CardRect(other)), $"cards {slot} {card} and {other} {screen.CardRect(other)} meet");
                     var m = Drawn(other);
-                    Assert.IsFalse(card.Contains(new Vector2(m.x * size.x, m.y * size.y)), $"card {slot} hides the module of pedestal {other}");
+                    Assert.IsFalse(card.Contains(new Vector2(m.x * size.x, m.y * size.y)), $"card {slot} hides the module of platform {other}");
                 }
                 if (!phone) continue;
                 var plate = Node(Hall(), "Plate " + slot);

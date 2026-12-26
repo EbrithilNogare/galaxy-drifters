@@ -3,7 +3,7 @@ How to work here, one short line each. Delete what no longer helps.
 
 ## Shell and hooks
 - Edit code with the Edit tool; bigger replacements with a scratch `.js` file that asserts each match. `node -e` and heredocs eat backslashes and break on apostrophes; `python -` hangs.
-- The hook refuses the whole call when its text holds a git write, the GitHub CLI's name, or a recursive grep (even `-r` in a string). Nothing in that call ran: check the files. Use the Grep tool.
+- The hook refuses the whole call when its text holds a git write, the GitHub CLI's name, or a recursive grep (even `-r` in a string). Nothing in that call ran: check the files. Use the Grep tool, or `git grep` when the session has none. The scratchpad may be the orchestrator's: keep your scripts and crops in `out/tmp<card>/` (an ignored folder).
 - A trailing `&` in a background run ends it at once.
 
 ## Unity
@@ -11,7 +11,7 @@ How to work here, one short line each. Delete what no longer helps.
 - Tests pass while nothing is drawn: take `node tools/unity.js shot` and open the picture.
 - `test` and `run` are `-nographics`: render tests and camera pictures need `shot` or the editor binary.
 - A failed compile leaves `game/Temp/UnityLockfile`: delete it only when no Unity process runs.
-- A new `.glb` or shader needs `ProjectSetup.Run` (WorldFinishes). Search for shader-name checks before adding a shader.
+- A new `.glb` or shader needs `ProjectSetup.Run` (WorldFinishes); it also rewrites a last digit in `toon_bands.mat`: put the file's HEAD content back. Search for shader-name checks before adding a shader.
 - Edit mode runs no LateUpdate, OnDestroy or unscaledTime: give Views a public `Draw()`, classes a `Frame(dt)` and `Stop()`; reset static screen state in TearDown.
 - Editor pictures: UiRoots show up to the HUD's sorting order; set `UiScale.Use(graphics.json desktopUi)` first; crop with `node_modules/sharp` and look at 1:1.
 - `HudShot.Take` moves every Canvas to its UI layer and renders the world BEFORE its callback: make (again) world-space canvases of a 3D picture in the callback; size and place world-space marks before `Take`.

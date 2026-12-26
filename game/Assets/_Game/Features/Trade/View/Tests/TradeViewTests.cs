@@ -16,9 +16,9 @@ using UnityEngine;
 
 namespace GD.Features.Trade.View.Tests
 {
-    /// <summary>The Trade screen's hall on the real game: the model list is current; Buy stands the station's eight items on the pedestals as the modules' models with a world-space plate each (name, mark, price in capitals);
+    /// <summary>The Trade screen's hall on the real game: the model list is current; Buy stands the station's eight items on the crane's platforms as the modules' models with a world-space plate each (name, mark, price in capitals);
     /// a mark above the pilot's level is dim with its level on the plate; a press opens the pop-up, whose Buy sends the Sim's command; a refusal shows under the screen; another tab or undocking closes it;
-    /// on a phone every pedestal is a finger wide and high and the pop-up fits.</summary>
+    /// on a phone every platform is a finger wide and high and the pop-up fits.</summary>
     public partial class TradeViewTests
     {
         [OneTimeSetUp]
@@ -67,7 +67,7 @@ namespace GD.Features.Trade.View.Tests
         /// <summary>The node of that name anywhere under the hall (an imported model may nest its nodes under a scene root), or null.</summary>
         static Transform Node(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
 
-        /// <summary>The model a pedestal holds, anywhere under the hall, or null.</summary>
+        /// <summary>The model a platform holds, anywhere under the hall, or null.</summary>
         static Transform ItemOn(Transform root, int slot) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("Item " + slot + " ", System.StringComparison.Ordinal));
 
         static List<string> Words(Transform t) => t.GetComponentsInChildren<UiText>(true).Select(x => x.Text).ToList();
@@ -101,11 +101,11 @@ namespace GD.Features.Trade.View.Tests
         }
 
         [Test]
-        public void BuyStandsTheShopOnThePedestalsWithAPlateEach()
+        public void BuyStandsTheShopOnThePlatformsWithAPlateEach()
         {
             var hud = Game(out var root);
             var station = Dock(hud, root);
-            var screen = OpenAt(hud, 1920, 1080, false, "Buy");   // the desktop's cards, at the plates; a phone's have their own test
+            var screen = OpenAt(hud, 1920, 1080, false, "Buy");
             var shop = TradeFeature.ShopAt(GameData.Load(), station);
             var hall = Hall();
             Assert.IsNotNull(hall, "the hall is its own model");
@@ -116,20 +116,20 @@ namespace GD.Features.Trade.View.Tests
                 Assert.AreEqual(id, screen.ModuleAt(slot));
                 Assert.AreEqual(1, screen.MarkAt(slot), "Earth sells M1 only");
                 var item = ItemOn(hall, slot);
-                Assert.IsNotNull(item, $"pedestal {slot}: the model of {id}");
+                Assert.IsNotNull(item, $"platform {slot}: the model of {id}");
                 var anchor = Node(hall, "item_" + slot);
                 Assert.IsNotNull(anchor, $"the anchor item_{slot}");
-                Assert.Less(Vector2.Distance(new Vector2(item.position.x, item.position.z), new Vector2(anchor.position.x, anchor.position.z)), 1.2f, $"pedestal {slot}: it stands on its pedestal (a model grown to 1.8 cells has its origin off its middle)");
+                Assert.Less(Vector2.Distance(new Vector2(item.position.x, item.position.z), new Vector2(anchor.position.x, anchor.position.z)), 1.2f, $"platform {slot}: it stands on its platform (a model grown to 1.8 cells has its origin off its middle)");
                 var plate = Node(hall, "Plate " + slot);
-                Assert.IsNotNull(plate, $"pedestal {slot}: a plate");
+                Assert.IsNotNull(plate, $"platform {slot}: a plate");
                 var face = Node(hall, "trade_plate_" + slot);
                 Assert.IsNotNull(face, $"the plate face trade_plate_{slot}");
-                Assert.Less(Vector3.Distance(plate.position, face.GetComponentInChildren<Renderer>().bounds.center), 2f * Node(hall, "trade_room").lossyScale.x, $"pedestal {slot}: the card hangs at the plate's face (a card is larger than the model's plate, turned to the camera and in front of it)");
+                Assert.IsTrue(screen.CardRect(slot).Contains(Vector2.Scale(InPicture(face.GetComponentInChildren<Renderer>().bounds.center), ((RectTransform)screen.transform).sizeDelta)), $"platform {slot}: the words are drawn over the model's plate");
                 Assert.AreEqual(RenderMode.WorldSpace, plate.GetComponent<Canvas>().renderMode, "the plate is in the world, not on the screen");
                 Assert.AreEqual(item.gameObject.layer, plate.gameObject.layer, "drawn by the hall's camera");
                 var name = ModuleKind.Find(GameData.Load(), id).Name.ToUpperInvariant();
-                StringAssert.Contains(name + " M1", string.Join(" ", Words(plate)), "its name and mark, on a phone's card perhaps on two lines");
-                Assert.IsTrue(Words(plate).Any(w => w.EndsWith(UiWords.LD, System.StringComparison.Ordinal)), $"pedestal {slot}: its price");
+                StringAssert.Contains(name + " M1", string.Join(" ", Words(plate)), "its name and mark, a long one on two lines");
+                Assert.IsTrue(Words(plate).Any(w => w.EndsWith(UiWords.LD, System.StringComparison.Ordinal)), $"platform {slot}: its price");
             }
         }
 
@@ -171,7 +171,7 @@ namespace GD.Features.Trade.View.Tests
         }
 
         [Test]
-        public void AMarkAboveThePilotsLevelIsStillOnItsPedestalDimWithItsLevelAndItsPopupSaysSo()
+        public void AMarkAboveThePilotsLevelIsStillOnItsPlatformDimWithItsLevelAndItsPopupSaysSo()
         {
             var hud = Game(out var root);
             Dock(hud, root);
@@ -184,7 +184,7 @@ namespace GD.Features.Trade.View.Tests
             Assert.IsNotNull(ItemOn(Hall(), slot), "it is shown: a goal");
             CollectionAssert.Contains(Words(plate), "LEVEL " + need);
             Assert.IsFalse(Words(plate).Any(w => w.EndsWith(UiWords.LD, System.StringComparison.Ordinal)), "no price while it is out of reach");
-            Assert.AreEqual((Color32)Palette.Dim, plate.GetComponentsInChildren<UiText>(true).First(x => x.Text == "LEVEL " + need).Color);
+            Assert.AreEqual(PlateInk.Dim, plate.GetComponentsInChildren<UiText>(true).First(x => x.Text == "LEVEL " + need).Color);
             var one = Enumerable.Range(0, 8).First(s => screen.MarkAt(s) == 1);
             Assert.IsTrue(Words(Node(Hall(), "Plate " + one)).Any(w => w.EndsWith(UiWords.LD, System.StringComparison.Ordinal)), "an M1 item has its price");
             screen.Pick(slot);
@@ -259,21 +259,21 @@ namespace GD.Features.Trade.View.Tests
             spare.Useful = new ModuleStock();   // nothing goes in a free place or improves on a fitted one
             PurseOf(root).Lode = 1000;
             screen.Pose(-1f, "Buy-Pick-" + slot);
-            Assert.AreEqual("repair", screen.ModuleAt(slot), "still on its pedestal");
+            Assert.AreEqual("repair", screen.ModuleAt(slot), "still on its platform");
             var title = Node(Hall(), "Plate " + slot).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("REPAIR", System.StringComparison.Ordinal));
-            Assert.AreEqual((Color32)Palette.ChosenText, title.Color, "the picked plate stays lit");
+            Assert.AreEqual(PlateInk.Text, title.Color, "the picked plate stays lit");
             CollectionAssert.Contains(Words(screen.transform), "NO USE ON YOUR SHIP NOW");
             Assert.IsTrue(screen.PopupBuy.Interactable, "it can still be bought");
             var other = Enumerable.Range(0, 8).First(s => s != slot && screen.ModuleAt(s) == "pickup");
             var otherTitle = Node(Hall(), "Plate " + other).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("PICKUP", System.StringComparison.Ordinal));
-            Assert.AreEqual((Color32)Palette.Dim, otherTitle.Color, "a plate of no use is dim");
+            Assert.AreEqual(PlateInk.Dim, otherTitle.Color, "a plate of no use is dim");
             spare.Useful.Add("repair", 1, 1);
             screen.Pose(-1f, "Buy-Pick-" + slot);
             CollectionAssert.DoesNotContain(Words(screen.transform), "NO USE ON YOUR SHIP NOW");
         }
 
         [Test]
-        public void OnAPhoneEveryPedestalIsAFingerWideAndThePopupFits()
+        public void OnAPhoneEveryPlatformIsAFingerWideAndThePopupFits()
         {
             var hud = Game(out var root);
             Dock(hud, root);
@@ -284,9 +284,9 @@ namespace GD.Features.Trade.View.Tests
             for (var slot = 0; slot < 8; slot++)
             {
                 var r = screen.SlotRect(slot);
-                Assert.GreaterOrEqual(r.width, min - .01f, $"pedestal {slot}");
-                Assert.GreaterOrEqual(r.height, min - .01f, $"pedestal {slot}");
-                Assert.AreEqual(slot, screen.HitAt(r.center.x / size.x, r.center.y / size.y), $"a press on pedestal {slot} opens it");
+                Assert.GreaterOrEqual(r.width, min - .01f, $"platform {slot}");
+                Assert.GreaterOrEqual(r.height, min - .01f, $"platform {slot}");
+                Assert.AreEqual(slot, screen.HitAt(r.center.x / size.x, r.center.y / size.y), $"a press on platform {slot} opens it");
             }
             screen.Pick(Enumerable.Range(0, 8).First(s => screen.ModuleAt(s) == "pickup"));
             var p = screen.PopupRect;

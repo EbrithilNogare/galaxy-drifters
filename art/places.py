@@ -1,11 +1,12 @@
 # The rooms of the station screens and their robots (specs art/specs/place_garage.md, place_trade.md, robot_arm.md, robot_drone.md) and the Missions screen's table (table_holo.md):
 #   place_garage  the Garage's Dry dock (the user's round-6 pick #1): dock, cradles, gantry crane, three huge monitors
-#   place_trade   the Trade's Pedestal hall (#10) with the Assay lab's ring scanner (#4)
+#   place_trade   the Trade's Crane line: platforms on the dock's crane in the open bay door, the planet below
 #   robot_arm     a repair arm, one object per joint;  robot_drone  a small hexagonal repair drone
 # Drawn in metres inside `with b.at(scale=K)`, so every model is in cells. Every object is a direct child of the model's root (the game finds
 # them by name; art/catalog.py counts direct children). A room faces -y (the camera): a back wall and two side walls turned 45 degrees back.
-import os, sys, math
+import os, sys, math, random
 import bpy
+from mathutils import Vector, noise
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, shipkit
 from kit import B
@@ -306,96 +307,153 @@ def build_garage(name='place_garage'):
     _empty('light_warm_0', root, (-GSX + 34, GSY + 30, 22))
     return root
 
-# ---------------------------------------------------------------- Trade: Pedestal hall with the ring scanner
-TW, TY, TH, TS = 75.0, 60.0, 45.0, 70.0
-TSX, TSY = TW + TS / math.sqrt(2), TY - TS / math.sqrt(2)
-PED_R, PED_H, STEP_H = 8.0, 2.5, 2.0
-PEDS = [(-48, -28, 0), (-16, -32, 0), (16, -32, 0), (48, -28, 0), (-54, 4, STEP_H), (-26, 2, STEP_H), (26, 2, STEP_H), (54, 4, STEP_H)]
-SCAN = (0, 30)                                            # the scanner platform's centre
-
 def hexpts(r, cx=0, cy=0, rot=pi / 6): return [(cx + r * math.cos(rot + k * pi / 3), cy + r * math.sin(rot + k * pi / 3)) for k in range(6)]
-
 def ring_pts(r, n, cx=0, cy=0): return [(cx + r * math.cos(2 * pi * k / n), cy + r * math.sin(2 * pi * k / n)) for k in range(n)]
 
-def trade_room(b):
-    floor = [(-TSX - 10, TSY), (-TW, TY), (TW, TY), (TSX + 10, TSY), (TSX + 10, -75), (-TSX - 10, -75)]
-    tiles(b, floor, 0, 'deck', BLK, 20.0, (-TSX - 10, -75, TSX + 10, TY))
-    with b.flat():                                                                             # the back row's step, its edge lit
-        b.prism([(-68, -12), (68, -12), (68, 16), (-68, 16)], 0, STEP_H, 'runway')
-    quad(b, (-68, -12.02, STEP_H - .4), (68, -12.02, STEP_H - .4), (68, -12.02, STEP_H - .15), (-68, -12.02, STEP_H - .15), 'trim_glow', (0, -1, 0))
-    wall(b, -TW, TY, TW, TY, TH, 2.0, 'hull_dark', rib_m=BLK, band=DARK)
-    wall(b, -TSX, TSY, -TW, TY, TH, 2.0, 'hull_dark', rib_m=BLK, band=DARK)
-    wall(b, TW, TY, TSX, TSY, TH, 2.0, 'hull_dark', rib_m=BLK, band=DARK)
-    for sx in (-1, 1): b.box(sx * TW, TY - 1, 0, 4, 4, TH + 2, BLK, chamfer=.4)
-    for (x, y, z) in PEDS:                                                                     # pedestals: hexagon body, rim line, floor ring, plate stand
-        with b.flat():
-            b.prism(hexpts(PED_R + 1, x, y), z, z + .4, BLK)
-            b.prism(hexpts(PED_R, x, y), z + .4, z + PED_H, MID, top='deck_plate')
-        b.ring(hexpts(PED_R + .05, x, y), hexpts(PED_R - .5, x, y), z + PED_H, z + PED_H + .08, 'trim_glow')
-        b.ring(ring_pts(PED_R + 3, 24, x, y), ring_pts(PED_R + 2.4, 24, x, y), z, z + .04, 'trim_glow')
-        b.box(x, y - PED_R - 1.6, z, 1.0, .8, 1.4, DARK)                                        # the plate's stand
-        b.box(x, y - PED_R - 1.8, z + 1.2, 7.2, .9, 3.4, BLK, chamfer=.15)                       # the plate's frame (face is its own object)
-    # scanner platform (round, raised), screens round it on stands
-    cx, cy = SCAN
-    with b.flat():
-        b.prism(ring_pts(20, 32, cx, cy), 0, STEP_H + 1.2, DARK, top=MID)
-    b.ring(ring_pts(20.05, 32, cx, cy), ring_pts(19.3, 32, cx, cy), STEP_H + 1.2, STEP_H + 1.3, 'light_orange')
-    for k, a in enumerate((-2.2, -1.6, 1.6, 2.2)):
-        x, y = cx + 24 * math.cos(a + pi / 2), cy + 24 * math.sin(a + pi / 2) * .55
-        b.box(x, y, STEP_H, 1, 1, 7, DARK)
-        b.box(x, y - .6, STEP_H + 7, 9, .8, 5.5, BLK, chamfer=.1)
-        quad(b, (x - 4, y - 1.02, STEP_H + 7.5), (x + 4, y - 1.02, STEP_H + 7.5), (x + 4, y - 1.02, STEP_H + 12), (x - 4, y - 1.02, STEP_H + 12), 'screen', (0, -1, 0))
-        for j in range(3): quad(b, (x - 3.4, y - 1.05, STEP_H + 8.2 + j * 1.3), (x + [1, 2.6, -.4][j], y - 1.05, STEP_H + 8.2 + j * 1.3), (x + [1, 2.6, -.4][j], y - 1.05, STEP_H + 8.8 + j * 1.3), (x - 3.4, y - 1.05, STEP_H + 8.8 + j * 1.3), ['lamp_y', 'light_blue', 'lamp_g'][j], (0, -1, 0))
-    # price board on the back wall
-    screen_frame(b, 0, TY - 2.2, 30, 56, 18)
-    # rope posts along the front, banners on the side walls
-    for k in range(-6, 7):
-        x = k * 14; b.cyl((x, -50, 0), (x, -50, 3), .4, .4, 8, LIGHT); b.cyl((x, -50, 3), (x, -50, 3.6), .7, .7, 8, 'lamp_y')
-        if k < 6: b.box(x + 7, -50, 2.4, 13, .3, .4, 'mod_laser')
-    for sx in (-1, 1):
-        ux, uy = ((TSX - TW) / TS, (TY - TSY) / TS) if sx < 0 else ((TSX - TW) / TS, (TSY - TY) / TS)
-        x0, y0 = (-TSX, TSY) if sx < 0 else (TW, TY)
-        for j in (.3, .65):
-            px, py = x0 + ux * TS * j, y0 + uy * TS * j
-            nx, ny = uy, -ux
-            with b.at((px + nx * 1.6, py + ny * 1.6, 10), rz=math.atan2(uy, ux)):
-                b.box(0, 0, 0, 9, .4, 26, 'trim_orange' if j < .5 else 'mod_defense')
-                b.box(0, 0, 26, 11, 1, 1, DARK)
+# ---------------------------------------------------------------- Trade: the Crane line
+# Eight platforms hang from the dock's crane in the open bay door, the planet far below. The floor of the front row is z = 0.
+PLAT_W, PLAT_D = 24.0, 18.0
+BACK_Y, BACK_Z = 9.0, 8.0
+PEDS = [(x, -28, 0) for x in (-48, -16, 16, 48)] + [(x, BACK_Y, BACK_Z) for x in (-48, -16, 16, 48)]
+CABLE_TOP = 78.0
+EYE = (0.0, -113.0, 78.0)                     # about where the game's camera stands: the planet keeps only what it can see
+PLANET, PLANET_R = (0.0, 160.0, -225.0), 165.0
 
-def scanner(b):
-    cx, cy = SCAN; z = STEP_H + 1.2
-    b.prism(ring_pts(6, 16, cx, cy), z, z + 1.6, DARK, top=STEEL)                              # the ore tray
-    b.prism(ring_pts(5, 16, cx, cy), z + 1.6, z + 1.7, 'light_blue')
-    for k in range(5):                                                                         # ore lumps on the tray
-        a = k * 1.3; b.box(cx + 2.4 * math.cos(a), cy + 2.4 * math.sin(a), z + 1.7, 1.6, 1.4, 1.2, 'rock', chamfer=.4)
-    for sx in (-1, 1):                                                                         # the ring's two posts
-        b.box(cx + sx * 15, cy, z, 2.4, 3, 19, DARK, chamfer=.3); b.box(cx + sx * 15, cy, z + 19, 3, 3.6, 1.4, YEL)
-    with b.at((cx, cy, z + 18), ry=0):                                                          # the ring itself, upright across x, facing the camera
-        outer = [(14 * math.cos(2 * pi * k / 28), 14 * math.sin(2 * pi * k / 28)) for k in range(28)]
-        inner = [(11.6 * math.cos(2 * pi * k / 28), 11.6 * math.sin(2 * pi * k / 28)) for k in range(28)]
-        with b.at(rx=pi / 2):
-            b.ring(outer, inner, -1.6, 1.6, MID, top=DARK)
-            ii = [(11.5 * math.cos(2 * pi * k / 28), 11.5 * math.sin(2 * pi * k / 28)) for k in range(28)]
-            i2 = [(11.0 * math.cos(2 * pi * k / 28), 11.0 * math.sin(2 * pi * k / 28)) for k in range(28)]
-            b.ring(ii, i2, -.6, .6, 'light_blue')
+def bay(b):
+    """The door's frame: two jambs, the lintel with its two light lines, the sill in front, and what stands beside the opening."""
+    for sx in (-1, 1):
+        x = sx * 78.0
+        with b.flat():
+            b.box(x + sx * 5, 24, -30, 10, 12, 92, 'hull_dark', chamfer=.8)                        # the jamb
+            b.box(x - sx * .2, 20, -30, 1.6, 4, 90, BLK)
+            for k in range(11):                                                                  # hazard blocks up the jamb's inner edge
+                b.box(x - sx * 1.2, 19, -26 + k * 8, .8, 5, 4, YEL)
+            b.box(x + sx * 6, 17.5, 4, 3, 1.2, 30, DARK, chamfer=.3)                               # a service hatch on its face
+        b.box(x + sx * 6, 16.8, 30, 1.6, .4, .8, 'lamp_g'); b.box(x + sx * 6, 16.8, 8, 1.6, .4, .8, 'lamp_y')
+        # the side gallery that runs from the jamb toward the camera: deck, rail, what the dockers left there
+        with b.flat():
+            b.box(sx * 83, -20, -8, 20, 76, 3, 'deck', top='deck_plate', chamfer=.4)
+            b.box(sx * 73.4, -20, -5.6, .8, 76, .8, YEL)
+            for k in range(8): b.box(sx * 73.4, -56 + k * 10, -5, .7, .7, 5, DARK)
+            b.box(sx * 73.4, -20, 0, 1.0, 76, .9, LIGHT)                                           # the hand rail
+        for k, (dy, w, h, m) in enumerate([(-30, 7, 7, 'runway'), (-22, 5, 5, DARK), (-2, 6, 9, MID)]):
+            with b.at((sx * (83 - k), dy, -5), rz=sx * (.18 - .14 * k)):
+                with b.flat():
+                    b.box(0, 0, 0, w, w, h, m, chamfer=.6)
+                    b.box(0, 0, h * .42, w + .25, w + .25, .7, YEL, chamfer=.6)
+    with b.flat():
+        b.box(0, 30, 58, 172, 9, 8, 'hull_dark', chamfer=1.0)                                       # the lintel
+        for x in range(-72, 73, 24): b.box(x, 25, 56.5, 3, 2, 11, BLK, chamfer=.3)
+    for x in range(-60, 61, 24):                                                                   # between the ribs
+        b.box(x, 25.25, 59.4, 20, .5, .5, 'trim_yellow'); b.box(x, 25.25, 63.6, 20, .5, .5, 'trim_yellow')
+    for sx in (-1, 1):                                                                            # two work lamps hanging under it
+        b.box(sx * 44, 25, 49, 1.0, 1.0, 9, DARK)
+        with b.flat(): b.box(sx * 44, 25, 45, 12, 6, 4.5, BLK, chamfer=1.0)
+        b.box(sx * 44, 22, 46.2, 8, .4, 1.6, 'lamp_y')
+    # the sill at the camera's feet
+    with b.flat():
+        b.box(0, -52, -16, 150, 9, 5, 'hull_dark', chamfer=.8)
+        for k in range(-9, 10): b.box(k * 8, -52, -11, 3.6, 9.2, .35, YEL if k % 2 else BLK)
+
+def gantry(b):
+    """The crane over the platforms: two rails across the opening, a trolley and three idle hooks between the lifts."""
+    with b.flat():
+        for y in (33.0, 40.0):
+            b.box(0, y, 34, 156, 1.6, 2.6, MID, chamfer=.3); b.box(0, y, 36.6, 156, 2.4, .7, DARK)
+            b.box(0, y - .9, 34.9, 156, .2, .8, YEL)
+        for x in range(-70, 71, 14): b.box(x, 36.5, 34.4, 1.2, 8.6, 1.0, DARK)
+        b.box(27, 36.5, 29.5, 11, 11, 4.5, YEL, chamfer=.9)                                        # the trolley's cab
+        b.box(27, 36.5, 34, 13, 12, 1.0, BLK)
+    b.box(27, 30.8, 30.8, 6, .3, 2.0, 'screen')
+    for x, z in ((-32.0, 22.0), (0.0, 26.0), (32.0, 18.0)):
+        b.cyl((x, 33, z + 3), (x, 33, 34), .28, .28, 5, LIGHT)
+        with b.flat():
+            b.box(x, 33, z, 4.2, 3.2, 3.6, YEL, chamfer=.7)
+            b.box(x, 33, z + 3.6, 2.4, 2.0, .7, BLK)
+        b.box(x, 33, z - 2.2, .7, .7, 2.2, LIGHT); b.box(x + .8, 33, z - 2.2, 2.2, .7, .7, LIGHT)
+
+def lift(x, y, z):
+    """One hanging platform, its top at z: the deck, four corner posts, the cables up to the crane, and the freight plate's frame below its front edge."""
+    def draw(b):
+        hw, hd = PLAT_W / 2, PLAT_D / 2
+        with b.flat():
+            b.box(x, y, z - 2.0, PLAT_W, PLAT_D, 1.4, BLK, chamfer=1.6)                            # the frame
+            b.box(x, y, z - .6, PLAT_W - 2.4, PLAT_D - 2.4, .6, 'deck_plate', top=MID, chamfer=1.2)
+            b.box(x, y, z - 2.9, PLAT_W - 6, PLAT_D - 6, .9, DARK, chamfer=1.0)                     # the belly
+        for sx in (-1, 1):                                                                         # corner brackets round where the goods sit
+            for sy in (-1, 1):
+                cx, cy = x + sx * 8.0, y + sy * 6.0
+                for ax, ay, lx, ly in ((cx - sx * 1.6, cy, 3.6, .5), (cx, cy - sy * 1.6, .5, 3.6)):
+                    quad(b, (ax - lx / 2, ay - ly / 2, z + .02), (ax + lx / 2, ay - ly / 2, z + .02), (ax + lx / 2, ay + ly / 2, z + .02), (ax - lx / 2, ay + ly / 2, z + .02), YEL, (0, 0, 1))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                px, py = x + sx * (hw - 1.1), y + sy * (hd - 1.1)
+                with b.flat():
+                    b.box(px, py, z - 1.0, 2.2, 2.2, 1.4, BLK, chamfer=.4)                          # the post's shoe
+                    b.box(px, py, z + .4, 1.1, 1.1, 5.4 if sy > 0 else 2.2, YEL, chamfer=.25)
+            px, py = x + sx * (hw - 1.1), y + hd - 1.1                                             # cables from the two back posts only: the goods stay clear
+            b.box(px, py, z + 5.8, 1.5, 1.5, .8, DARK)
+            b.cyl((px, py, z + 6.6), (px, py, CABLE_TOP), .22, .22, 4, LIGHT)
+        yf = y - hd - .2
+        for sx in (-1, 1): b.box(x + sx * 6.2, yf + .5, z - 2.6, .7, .7, 1.4, LIGHT)                # the plate's two straps
+        with b.flat():
+            b.box(x, yf + .4, z - 8.0, 17.0, .9, 5.8, BLK, chamfer=.2)
+        for sx in (-1, 1):
+            b.box(x + sx * 7.7, yf - .15, z - 5.5, .7, .25, .7, 'lamp_y' if sx > 0 else 'lamp_g')
+    return draw
 
 def plate_face(x, y, z):
     def draw(b):
-        yf = y - PED_R - 2.27
-        quad(b, (x - 3.2, yf, z + 1.6), (x + 3.2, yf, z + 1.6), (x + 3.2, yf, z + 4.2), (x - 3.2, yf, z + 4.2), 'window_glass', (0, -1, 0))
+        yf = y - PLAT_D / 2 - .3
+        quad(b, (x - 7.0, yf, z - 7.5), (x + 7.0, yf, z - 7.5), (x + 7.0, yf, z - 2.7), (x - 7.0, yf, z - 2.7), YEL, (0, -1, 0))
     return draw
+
+def planet(b):
+    """The world under the dock: only the cap the camera can see (the game turns it round the line to the camera, so no edge ever shows)."""
+    off, off2 = Vector((3.1, 8.2, 1.7)), Vector((9.4, .6, 4.4))
+    C, E = Vector(PLANET), Vector(EYE)
+    mid = (E - C).normalized(); limb = PLANET_R / (E - C).length
+    def face(c, n, i):
+        v = c.normalized()
+        if v.dot(mid) < limb - .12: return None
+        h = noise.noise(v * 4.2 + off) + .5 * noise.noise(v * 9.0 + off2) + .25 * noise.noise(v * 19.0 + off)
+        w = v + .12 * noise.noise_vector(v * 3.0 + off)                                            # swirls
+        cl = noise.noise(Vector((w.x * 3.2, w.y * 15.0, w.z * 3.2)) + off2) + .35 * noise.noise(w * 14.0 + off)
+        if cl > .62: return 'moon_3'                                                  # solid: 'cloud' is see-through and nothing lies under it
+        if cl > .48: return 'ocean_shallow'
+        if h > .52: return 'land_dry' if h > .74 else 'land'
+        if h > .42: return 'ocean_shallow'
+        return 'ocean' if h > .15 else 'ocean_deep'
+    with b.at(PLANET):
+        b.ico(5, PLANET_R, face, seed=3)
+        b.outward(centre=b.T.translation)
+    # the air: a thin bright arc where the ball meets space, as the camera sees it
+    foot = C + mid * PLANET_R * limb; r = PLANET_R * math.sqrt(1 - limb * limb)
+    u = mid.orthogonal().normalized(); w = mid.cross(u)
+    ring = lambda rad, k: foot + (u * math.cos(2 * pi * k / 96) + w * math.sin(2 * pi * k / 96)) * rad
+    for k in range(96):
+        if ring(r, k).z < C.z: continue
+        quad(b, ring(r * 1.004, k), ring(r * 1.004, k + 1), ring(r * 1.010, k + 1), ring(r * 1.010, k), 'light_blue', mid)
+
+def stars(b):
+    rnd = random.Random(12)
+    for k in range(110):
+        x, z = rnd.uniform(-300, 300), rnd.uniform(-190, 40)
+        s = rnd.choice((.7, .9, 1.1, 1.7))
+        quad(b, (x - s / 2, 330, z - s / 2), (x + s / 2, 330, z - s / 2), (x + s / 2, 330, z + s / 2), (x - s / 2, 330, z + s / 2), 'trim_glow' if k % 7 == 0 else 'sl_glow', (0, -1, 0))
 
 def build_trade(name='place_trade'):
     root = _root(name)
-    _mesh('trade_room', root, trade_room)
-    _mesh('trade_scanner', root, scanner, (SCAN[0], SCAN[1], STEP_H + 1.2))
+    _mesh('trade_room', root, bay)
+    _mesh('trade_crane', root, gantry, (0, 36.5, 34))
+    _mesh('trade_planet', root, planet, PLANET)
+    _mesh('trade_stars', root, stars, (0, 330, 0))
     for n, (x, y, z) in enumerate(PEDS):
-        _mesh('trade_plate_%d' % n, root, plate_face(x, y, z), (x, y - PED_R - 2.27, z + 2.9))
-        _empty('item_%d' % n, root, (x, y, z + PED_H + .08))
-        _empty('light_cool_%d' % n, root, (x, y - 2, z + PED_H + 10))
-    _mesh('trade_screen_main', root, screen_face(0, TY - 2.2, 30, 56, 18), (0, TY - 3.7, 30))
-    _empty('sell_ore', root, (SCAN[0], SCAN[1], STEP_H + 2.9))
-    for n, (x, y, z) in enumerate([(-45, TY - 4, TH - 5), (45, TY - 4, TH - 5), (0, TY - 4, TH - 5)]): _empty('light_hall_%d' % n, root, (x, y, z))
+        _mesh('trade_lift_%d' % n, root, lift(x, y, z), (x, y, z))
+        _mesh('trade_plate_%d' % n, root, plate_face(x, y, z), (x, y - PLAT_D / 2 - .3, z - 5.1))
+        _empty('item_%d' % n, root, (x, y, z + .05))
+        _empty('light_cool_%d' % n, root, (x, y - 2, z + 12))
+    for n, (x, y, z) in enumerate([(-44, 20, 44), (44, 20, 44), (0, 22, 52)]): _empty('light_hall_%d' % n, root, (x, y, z))
     return root
 
 # ---------------------------------------------------------------- robots

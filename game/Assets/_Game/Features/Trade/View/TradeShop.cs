@@ -8,18 +8,19 @@ using TradeCommands = GD.Features.Trade.Sim.TradeFeature;
 
 namespace GD.Features.Trade.View
 {
-    /// <summary>The Buy tab of the Trade screen: the hall itself. The station's shop (data/shops.json: eight different modules, each at the mark the station sells it) stands on the pedestals as the modules' real models,
-    /// each plate with its name, mark and price (the price red when the lode is short, the name dim when it cannot be bought or is of no use on the ship now; a mark above the pilot's level is dim with "LEVEL n" in the price's place). A press on a module,
-    /// its pedestal or its plate opens a pop-up: name, what it does, size, price, what is owned or missing, Buy (the same command the old Buy row sent; the Sim refuses and the refusal shows under the screen) and Close; a press beside it closes it.</summary>
+    /// <summary>The Buy tab of the Trade screen: the hall itself. The station's shop (data/shops.json: eight different modules, each at the mark the station sells it) stands on the crane's platforms as the modules' real models,
+    /// each freight plate with its name, mark and price (the price red when the lode is short, the name dim when it cannot be bought or is of no use on the ship now; a mark above the pilot's level is dim with "LEVEL n" in the price's place). A press on a module,
+    /// its platform or its plate opens a pop-up: name, what it does, size, price, what is owned or missing, Buy (the same command the old Buy row sent; the Sim refuses and the refusal shows under the screen) and Close; a press beside it closes it. A bought module's platform goes up with it and comes back as the shop has it.</summary>
     public sealed partial class TradeScreen
     {
         int picked = -1;
+        (int slot, string module, int mark, int had, int until) buying = (-1, null, 0, 0, 0);   // what Buy was pressed for: its platform goes up once the locker has one more
         Shop stocked;
         RectTransform popup;
         UiButton popupBuy;
         UiScroll popupText;
 
-        /// <summary>The pedestal whose pop-up is open (-1: none).</summary>
+        /// <summary>The platform whose pop-up is open (-1: none).</summary>
         public int Picked => picked;
         /// <summary>The pop-up's rect in the screen's units (x, y from the top left), or a zero rect; its Buy key (null without a pop-up). The tests read them.</summary>
         public Rect PopupRect => popup ? new Rect(popup.anchoredPosition.x, -popup.anchoredPosition.y, popup.sizeDelta.x, popup.sizeDelta.y) : Rect.zero;
@@ -27,21 +28,23 @@ namespace GD.Features.Trade.View
         /// <summary>The part of the pop-up that scrolls when its words are more than the screen holds (null: they all fit).</summary>
         public UiScroll PopupText => popup ? popupText : null;
 
-        /// <summary>The module on a pedestal now (null: no shop) and the mark it stands at (0: none).</summary>
+        /// <summary>The shop whose goods hang in the hall (null: none). A test or a picture may empty one of its places.</summary>
+        public Shop Sells => stocked;
+        /// <summary>The module on a platform now (null: no shop) and the mark it stands at (0: none).</summary>
         public string ModuleAt(int slot) => stocked != null && slot >= 0 && slot < stocked.Items.Length && slot < TradeHall.Slots ? stocked.Items[slot].Module : null;
         public int MarkAt(int slot) => ModuleAt(slot) != null ? stocked.Items[slot].Mark : 0;
 
-        /// <summary>Opens the pop-up of a pedestal with a module on it (-1 or an empty pedestal: closes it).</summary>
+        /// <summary>Opens the pop-up of a platform with a module on it (-1 or an empty platform: closes it).</summary>
         public void Pick(int slot)
         {
             picked = ModuleAt(slot) != null ? slot : -1;
             Build();
         }
 
-        /// <summary>Which pedestal a press at (x, y) of the hall's picture (0..1 from the top left) opens (-1: none); every target is at least <see cref="TapMinUnits"/> high and wide.</summary>
+        /// <summary>Which platform a press at (x, y) of the hall's picture (0..1 from the top left) opens (-1: none); every target is at least <see cref="TapMinUnits"/> high and wide.</summary>
         public int HitAt(float x, float y) => hall == null ? -1 : hall.Hit(x, y, TapMinUnits / Mathf.Max(1f, w), TapMinUnits / Mathf.Max(1f, h), s => ModuleAt(s) != null);
 
-        /// <summary>The area a press opens pedestal <paramref name="slot"/> in, in the screen's units (x, y from the top left), or a zero rect.</summary>
+        /// <summary>The area a press opens platform <paramref name="slot"/> in, in the screen's units (x, y from the top left), or a zero rect.</summary>
         public Rect SlotRect(int slot)
         {
             if (hall == null || ModuleAt(slot) == null) return Rect.zero;
@@ -49,7 +52,7 @@ namespace GD.Features.Trade.View
             return new Rect(r.x * w, r.y * h, r.width * w, r.height * h);
         }
 
-        /// <summary>Where the card of pedestal <paramref name="slot"/> is drawn, in the screen's units (x, y from the top left), or a zero rect.</summary>
+        /// <summary>Where the plate of platform <paramref name="slot"/> hangs, in the screen's units (x, y from the top left), or a zero rect.</summary>
         public Rect CardRect(int slot)
         {
             var r = hall == null ? Rect.zero : hall.CardBox(slot);
@@ -58,29 +61,51 @@ namespace GD.Features.Trade.View
 
         float TapMinUnits => big ? view.Hud.TapMin : 24f;
 
-        /// <summary>The room over and under the pedestals on a phone, in units before the phone's doubling: the back cards stand over their modules, the front ones hang below their pedestals.</summary>
-        const float PhoneHead = 20f, PhoneFoot = 30f;
+        /// <summary>The room over and under the platforms, in the GUI's units: over them the planet's edge and the crane's hooks, under them what a plate is longer than the model's.</summary>
+        const float DeskHead = 34f, DeskFoot = 16f, PhoneHead = 12f, PhoneFoot = 38f;
 
-        /// <summary>The model, plate and words of every pedestal (the room shows the shop behind every tab).</summary>
+        /// <summary>The model, plate and words of every platform (the room shows the shop behind every tab).</summary>
         void StockHall(Simulation sim, in Purse purse, Shop shop)
         {
             stocked = shop;
             if (hall == null) return;
+            Bought(sim);
+            hall.Mark(picked);
             for (var slot = 0; slot < TradeHall.Slots; slot++)
             {
                 var id = ModuleAt(slot);
-                if (id == null) { hall.Stock(slot, null); hall.Plate(slot, null, null, default, default); continue; }
+                var at = slot;
+                if (id == null) { hall.Restock(slot, hall.Has(slot, null, 0), () => { hall.Stock(at, null); hall.Plate(at, null, null, default, default); }); continue; }
                 var module = ModuleKind.Find(view.Data, id);
                 var m = GD.Core.Sim.Mark.Find(view.Data, MarkAt(slot));
                 var (sw, sh) = m.SizeFor(module);
-                hall.Stock(slot, module.ModelOf(sw, sh, m.Number), m.Number);
+                var model = module.ModelOf(sw, sh, m.Number);
                 var terms = ModuleCosts.Terms(view.Data, sim.World, view.Player, module, m.Number);
-                if (!terms.Reached) { hall.Plate(slot, module.Name + " M" + m.Number, "LEVEL " + m.Level, slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }
-                if (!terms.Known) { hall.Plate(slot, module.Name + " M" + m.Number, "LOCKED", slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }
-                var can = terms.Refusal(purse.Lode) == null && Useful(sim, id, m.Number);
-                hall.Plate(slot, module.Name + " M" + m.Number, UiWords.Spaced(terms.Price) + UiWords.LD, slot == picked ? Palette.ChosenText : can ? Palette.White : Palette.Dim,
-                    purse.Lode >= terms.Price ? Palette.LodeText : Palette.Bad);
+                var open = terms.Reached && terms.Known;
+                var useful = open && Useful(sim, id, m.Number);
+                var can = useful && terms.Refusal(purse.Lode) == null;
+                var price = !terms.Reached ? "LEVEL " + m.Level : !terms.Known ? "LOCKED" : UiWords.Spaced(terms.Price) + UiWords.LD;
+                var priceInk = !open ? PlateInk.Dim : purse.Lode >= terms.Price ? PlateInk.Text : PlateInk.Bad;
+                hall.Restock(slot, hall.Has(slot, model, m.Number), () => { hall.Stock(at, model, m.Number); hall.Plate(at, module.Name + " M" + m.Number, price, can || at == picked ? PlateInk.Text : PlateInk.Dim, priceInk, !useful, at == picked); });
             }
+        }
+
+        int Owned(Simulation sim, string id, int mark) => sim.World.Lockers.Has(view.Player) && sim.World.Lockers.Get(view.Player).Items is { } items ? items.Count(id, mark) : 0;
+
+        /// <summary>Buy was pressed: remembers it and sends the command.</summary>
+        void Buy(Simulation sim, int slot, string id, int mark)
+        {
+            buying = (slot, id, mark, Owned(sim, id, mark), sim.Tick + 2 * Simulation.TickRate);
+            Send(TradeCommands.BuyOf(id, mark));
+        }
+
+        /// <summary>The Sim sold it: the crane takes its platform away for the next one.</summary>
+        void Bought(Simulation sim)
+        {
+            if (buying.slot < 0) return;
+            if (Owned(sim, buying.module, buying.mark) > buying.had && sim.Tick <= buying.until) hall.Fetch(buying.slot);
+            else if (sim.Tick <= buying.until) return;
+            buying.slot = -1;
         }
 
         /// <summary>Whether a module at a mark goes in a free place or improves on a fitted one (Core's <see cref="Spare"/>; without the fitting feature every one is of use). One of no use is still sold, its name dim.</summary>
@@ -90,7 +115,7 @@ namespace GD.Features.Trade.View
             return spare.Useful == null || spare.Useful.Count(id, number) >= 1;
         }
 
-        /// <summary>The Buy tab: what is said when nothing is sold here, and the pop-up of the pedestal picked.</summary>
+        /// <summary>The Buy tab: what is said when nothing is sold here, and the pop-up of the platform picked.</summary>
         void Shop(Simulation sim, in Purse purse, Shop shop, int message)
         {
             popup = null; popupBuy = null; popupText = null;
@@ -152,7 +177,7 @@ namespace GD.Features.Trade.View
             if (pad + textH + foot > high) { pw = Mathf.RoundToInt(Mathf.Max(pw, w * .62f)); Wrap(); }
             var ph = Mathf.Min(Mathf.Ceil(pad + textH + foot), high);
             var at = hall.Box(slot).center.x;
-            var x = at < .5f ? w - pw - 8 * z : 8 * z;   // beside the pedestal, never over it
+            var x = at < .5f ? w - pw - 8 * z : 8 * z;   // beside the platform, never over it
             var y = top + Mathf.Max(0f, (high - ph) / 2f);
             var shade = Kit.Rect("Shade", root, 0, top, w, h - top);   // a press beside the pop-up closes it; the tabs stay free
             Kit.Dim(shade, .45f).gameObject.AddComponent<Button>().onClick.AddListener(() => Pick(-1));
@@ -181,7 +206,7 @@ namespace GD.Features.Trade.View
             else { About(); ty += 6 * zf; Facts(); }
             Kit.Text(popup, UiWords.Spaced(terms.Price) + UiWords.LD, pad, ph - foot + 6 * zf, purse.Lode >= terms.Price ? Palette.LodeText : Palette.Bad, 2f * zf, 0, TextLook.Glow);
             var kw = Mathf.RoundToInt((tw - 8 * zf) / 2f);
-            popupBuy = Kit.Button(popup, pad, ph - pad - bh, kw, bh, "Buy", () => Send(TradeCommands.BuyOf(id, m.Number)), 1.2f * zf);
+            popupBuy = Kit.Button(popup, pad, ph - pad - bh, kw, bh, "Buy", () => Buy(sim, slot, id, m.Number), 1.2f * zf);
             popupBuy.Interactable = can;
             popupBuy.SetOn(can);
             Kit.Button(popup, pw - pad - kw, ph - pad - bh, kw, bh, "Close", () => Pick(-1), 1.2f * zf);

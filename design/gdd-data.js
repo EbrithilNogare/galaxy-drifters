@@ -292,8 +292,8 @@ window.GDD = {
       // Humans outside the player's company (decisions 2026-12-13): Earth Mining's own ships, roles = cells long (the classes they fly in Sol).
       { id: "crew",     family: "crew",     kinds: ["miner", "hauler", "patrol"], roles: { miner: 10.5, hauler: 7, patrol: 8 },
         budgets: { miner: "crew", hauler: "crew", patrol: "crew" }, note: "the human tech language in the company's livery (crew_1 khaki, crew_2 hazard yellow), never the player's paint" },
-      // The rooms of the station screens and their robots (art/places.py): the Garage's Dry dock, the Trade's Pedestal hall.
-      { id: "place",    family: "places",   kinds: ["garage", "trade"],                    size: [25, 50],   budget: "place", note: "metres in the code, cells in the file; the room faces the camera" },
+      // The rooms of the station screens and their robots (art/places.py): the Garage's Dry dock, the Trade's Crane line.
+      { id: "place",    family: "places",   kinds: ["garage", "trade"],                    size: [25, 85],   budget: "place", note: "metres in the code, cells in the file; the room faces the camera; the Trade's stars reach far to the sides" },
       { id: "robot",    family: "places",   kinds: ["arm", "drone"],                       size: [0.5, 4],   budget: "robot", note: "the arm: one object per joint" },
       { id: "table",    family: "places",   kinds: ["holo"],                                size: [2, 3],     budget: "table", note: "metres in the code, cells in the file; the game draws the hologram over its anchor" },
       { id: "rstation", family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], size: [140, 160], budget: "station" },

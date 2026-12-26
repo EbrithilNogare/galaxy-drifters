@@ -113,7 +113,7 @@ namespace GD.Features.Trade.Sim
         public ShopItem(string module, int mark) { Module = module; Mark = mark; }
     }
 
-    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and exactly <see cref="Slots"/> different modules, each at one mark (the pedestals of the Trade hall, in order).</summary>
+    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and exactly <see cref="Slots"/> different modules, each at one mark (the platforms of the Trade hall, in order).</summary>
     public sealed class Shop : IEntry, ILinks
     {
         public const int Slots = 8;

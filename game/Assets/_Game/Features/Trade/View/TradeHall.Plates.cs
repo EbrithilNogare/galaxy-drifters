@@ -2,78 +2,106 @@ using System.Collections.Generic;
 using GD.Core.View;
 using GD.UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GD.Features.Trade.View
 {
-    /// <summary>The name card of a pedestal (card #337): a world-space canvas in the room, on the picture's layer, turned to the camera and over the model's small plate, larger than it: the name in the most the card is wide
-    /// (one line, never cut), the price under it bigger. The model's plate face is a few pixels wide on a screen; the words need room to be read. The font is a distance field, so the words are sharp at the size the card has.
-    /// On a phone a card of the shop has a size on the screen instead of in the room (card #335): its units are the GUI's, its words as large as the GUI's own, a long name on two lines, never wider than its place in the row. So that no two cards meet and none hides
-    /// behind the row in front, a back pedestal's card stands over its module and a front one's hangs from its plate.</summary>
+    /// <summary>The colours of a freight plate: stencil ink on yellow paint. <see cref="Dim"/>: a name that cannot be bought now; <see cref="Dull"/>: the paint of one of no use, or out of reach; <see cref="Bad"/>: a price the player cannot pay.</summary>
+    public static class PlateInk
+    {
+        public static readonly Color32 Text = Palette.Hex("#17120a"), Dim = Palette.Hex("#33270c"), Bad = Palette.Hex("#8a0008");
+        public static readonly Color32 Face = Palette.Hex("#e2a92c"), Dull = Palette.Hex("#ad8a45"), Picked = Palette.Hex("#ffd45c"), Frame = Palette.Hex("#0b0d11"), Edge = Palette.Hex("#2b2f38");
+    }
+
+    /// <summary>The freight plate of a platform with its words: a world-space canvas in the plane of the model's plate, over it and as large or larger, so that its words have the GUI's own sizes on every screen: a black board with
+    /// two lamps and a yellow face, the name on it (one line, or two when it is long; never cut) and the price under it, larger. The platforms' cables hang between the back row and the camera: the canvas is drawn at the same
+    /// place of the picture but nearer to the camera (<see cref="HoldCard"/>), so no cable crosses its words.</summary>
     sealed partial class TradeHall
     {
-        /// <summary>The card's width in cells and in its own units, its height in units follows the words; how far under the plate's middle and toward the camera it lies (cells).</summary>
-        const float CardCells = 2.5f, CardW = 120f, CardDrop = .3f, CardToward = 1.5f, Pad = 6f, NameMost = 1.2f, PriceMost = 1.9f;
-        /// <summary>A phone's card, in the GUI's units: the most its words are wide, their sizes, and how far over the plate's middle its top is.</summary>
-        const float PhoneWords = 110f, PhoneName = 1.5f, PhonePrice = 2f, PhoneLift = 14f, PhoneGap = 3f, PhonePad = 4f;
+        /// <summary>The model's plate in metres: its board's width, height, and how far its upper edge is over the middle of the yellow face.</summary>
+        const float BoardWide = 17f, BoardHigh = 5.8f, BoardTop = 2.9f;
+        /// <summary>The words' sizes on a desktop and a phone, and how far a long name may shrink before it takes a second line.</summary>
+        const float DeskName = 1.3f, DeskPrice = 1.9f, PhoneName = 1.5f, PhonePrice = 2f, Shrink = .88f;
+        /// <summary>The board in the GUI's units: its black sides with the lamps, its rim, the space round the words, and the least space between two plates of a row.</summary>
+        const float Side = 7f, Rim = 2f, Pad = 3f, Gap = 4f;
+        /// <summary>How near the camera a plate is drawn, as a share of its real distance: before the front row's cables.</summary>
+        const float FrontNear = .97f, BackNear = .72f;
 
-        /// <summary>The words on a pedestal's card: <paramref name="title"/> (null: no card) and the price, each in its colour.</summary>
-        public void Plate(int slot, string title, string price, Color32 titleColour, Color32 priceColour)
+        readonly Vector3[] cardAt = new Vector3[Slots];
+        readonly Quaternion[] cardTurn = new Quaternion[Slots];
+        readonly Vector3[] corners = new Vector3[4];
+
+        /// <summary>The words on a platform's plate: <paramref name="title"/> (null: none, a blank plate) and the price, each in its colour; <paramref name="dull"/>: on faded paint.</summary>
+        public void Plate(int slot, string title, string price, Color32 titleColour, Color32 priceColour, bool dull = false, bool picked = false)
         {
             if (slot < 0 || slot >= Slots) return;
             if (plates[slot]) Scrap.Kill(plates[slot]);
             plates[slot] = null;
             dirty = 2;
-            if (title == null || !plateNodes[slot] || plateNodes[slot].GetComponentInChildren<MeshFilter>() is not { } mf || !mf.sharedMesh) return;
-            var cam = picture.Camera.transform;
-            var cell = room.lossyScale.x;
-            var centre = mf.transform.TransformPoint(mf.sharedMesh.bounds.center);   // the bounds, not the vertices: an imported mesh is not readable in a build
-            var roomy = phoneUnits > 0f;
-            var pad = roomy ? PhonePad : Pad;
-            var inner = roomy ? Mathf.Min(PhoneWords, RowRoom(slot) - 2f * PhonePad - PhoneGap) : CardW - 2f * Pad;
-            var names = roomy ? Lines(title, PhoneName, inner) : new List<string> { title };
-            var wordsWide = 1f;
-            foreach (var l in names) wordsWide = Mathf.Max(wordsWide, UiFont.Width(l, 1f));
-            var nameSize = Mathf.Min(roomy ? PhoneName : NameMost, inner / wordsWide);
-            var priceSize = Mathf.Min(roomy ? PhonePrice : PriceMost, inner / Mathf.Max(1f, UiFont.Width(price, 1f)));
-            var line = UiFont.Cap * nameSize + 3f; var priceH = UiFont.Cap * priceSize;
-            var height = Mathf.Ceil(pad + names.Count * line + 2f + priceH + pad);
-            var width = roomy ? Mathf.Ceil(Mathf.Max(UiFont.Width(price, priceSize), wordsWide * nameSize) + 2f * pad) : CardW;
+            if (title == null || PlateFace(slot) is not { } face) return;
+            var back = Back();
+            var centre = face.bounds.center;
+            var top = centre + Vector3.up * (BoardTop * Metre) - back * (.15f * Metre);
+            float across = Units(top, Vector3.Cross(Vector3.up, back), true), up = Units(top, Vector3.up, false);   // the GUI's units a metre takes there
+            float name = big ? PhoneName : DeskName, most = big ? PhonePrice : DeskPrice;
+            var inner = Mathf.Min(PlatformWide * across, RowRoom(slot) - Gap) - 2f * (Side + Pad);
+            var names = Lines(title, name, inner);
+            var wide = 1f;
+            foreach (var l in names) wide = Mathf.Max(wide, UiFont.Width(l, 1f));
+            var nameSize = Mathf.Min(name, inner / wide);
+            var priceSize = Mathf.Min(most, inner / Mathf.Max(1f, UiFont.Width(price, 1f)));
+            float line = UiFont.Cap * nameSize + 3f, words = names.Count * line + 1f + UiFont.Cap * priceSize;
+            var width = Mathf.Ceil(Mathf.Max(BoardWide * across, Mathf.Max(wide * nameSize, UiFont.Width(price, priceSize)) + 2f * (Side + Pad)));
+            var height = Mathf.Ceil(Mathf.Max(BoardHigh * up, words + 2f * (Rim + Pad)));
+
             var go = new GameObject("Plate " + slot, typeof(RectTransform));
             go.transform.SetParent(room, false);
-            var canvas = go.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
+            go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)go.transform;
-            rt.pivot = new Vector2(.5f, .5f);
+            rt.pivot = new Vector2(.5f, 1f);
             rt.sizeDelta = new Vector2(width, height);
-            var at = centre - cam.up * (CardDrop * cell);
-            var ray = (at - cam.position).normalized;   // toward the camera along the line of sight: the card stays on the same pixels, in front of what stands before it (the rope)
-            var place = at - ray * (CardToward * cell);
-            var unit = CardCells / CardW;   // CardCells cells wide: a child's scale times the room's (one cell a unit)
-            if (roomy)
-            {
-                var units = Mathf.Max(1f, (picture.Where(place + cam.right * cell).x - picture.Where(place).x) * phoneUnits);   // the GUI's units one cell takes there
-                unit = 1f / units;
-                var from = centre - ray * (CardToward * cell);
-                var up = PhoneLift - height / 2f;   // how far over the plate's middle the card's middle is, in units
-                if (Behind(slot) && items[slot]) up = (picture.Where(from).y - TopOf(items[slot])) * phoneUnits / picture.Aspect + PhoneGap + height / 2f;
-                place = from + cam.up * (up * unit * cell);
-            }
-            go.transform.SetPositionAndRotation(place, cam.rotation);
-            go.transform.localScale = Vector3.one * unit;
-            Kit.Cut(rt, 0, 0, width, height, 7, new FrameStyle(Palette.Holo, Palette.Hex("#07131bf4"), Palette.Holo));
-            var y = pad;
+            var near = Near(slot);
+            go.transform.localScale = new Vector3(near / (across * CellMetres), near / (up * CellMetres), near / (up * CellMetres));   // a unit of the canvas is one of the GUI's in the picture, both ways
+            cardAt[slot] = pivots[slot].InverseTransformPoint(top);
+            cardTurn[slot] = Quaternion.Inverse(pivots[slot].rotation) * Quaternion.LookRotation(back, Vector3.up);
+            var paint = picked ? PlateInk.Picked : dull ? PlateInk.Dull : PlateInk.Face;
+            Kit.Cut(rt, 0, 0, width, height, 3, new FrameStyle(picked ? Palette.Holo : PlateInk.Edge, PlateInk.Frame));
+            Kit.Cut(rt, Side, Rim, width - 2f * Side, height - 2f * Rim, 2, new FrameStyle(paint, paint, paint));
+            Lamp(rt, Side / 2f, height / 2f, picked ? Palette.Holo : Palette.Good);
+            Lamp(rt, width - Side / 2f, height / 2f, picked ? Palette.Holo : Palette.Amber);
+            var y = (height - words) / 2f;
             foreach (var l in names) { Kit.Text(rt, l, width / 2f, y, titleColour, nameSize, .5f); y += line; }
-            Kit.Text(rt, price, width / 2f, y + 2f, priceColour, priceSize, .5f);
+            Kit.Text(rt, price, width / 2f, y + 1f, priceColour, priceSize, .5f);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
             plates[slot] = go;
+            HoldCard(slot);
         }
 
-        /// <summary>A name on one line when it is no wider than <paramref name="most"/>, else on two, split at the space that makes the wider line narrowest.</summary>
+        static void Lamp(RectTransform board, float x, float y, Color32 colour) => Kit.Rect("Lamp", board, x - 1.5f, y - 1.5f, 3f, 3f).gameObject.AddComponent<Image>().color = colour;
+
+        static float Near(int slot) => slot < Slots / 2 ? FrontNear : BackNear;
+
+        /// <summary>Puts a plate where its platform has it, then toward the camera along the line of sight and as much smaller: the picture is the same, but nothing hangs before it.</summary>
+        void HoldCard(int slot)
+        {
+            if (!plates[slot]) return;
+            var eye = picture.Camera.transform.position;
+            plates[slot].transform.SetPositionAndRotation(Vector3.LerpUnclamped(eye, pivots[slot].TransformPoint(cardAt[slot]), Near(slot)), pivots[slot].rotation * cardTurn[slot]);
+        }
+
+        /// <summary>How many of the GUI's units a metre along <paramref name="way"/> takes at a place, across or up the picture.</summary>
+        float Units(Vector3 at, Vector3 way, bool across)
+        {
+            var d = picture.Where(at + way.normalized * Metre) - picture.Where(at);
+            return Mathf.Max(.01f, across ? Mathf.Abs(d.x) * unitsWide : Mathf.Abs(d.y) * unitsWide / picture.Aspect);
+        }
+
+        /// <summary>A name on one line when it needs to shrink no more than <see cref="Shrink"/> for <paramref name="most"/>, else on two, split at the space that makes the wider line narrowest.</summary>
         static List<string> Lines(string title, float size, float most)
         {
             var best = new List<string> { title };
             var widest = UiFont.Width(title, size);
-            if (widest <= most) return best;
+            if (widest * Shrink <= most) return best;
             for (var i = title.IndexOf(' '); i > 0; i = title.IndexOf(' ', i + 1))
             {
                 string first = title.Substring(0, i), rest = title.Substring(i + 1);
@@ -85,40 +113,30 @@ namespace GD.Features.Trade.View
             return best;
         }
 
-        /// <summary>How far a pedestal's card is from the next one in its row on the screen, in the GUI's units: no card may be wider.</summary>
+        /// <summary>How far a platform is from the next one in its row in the picture, in the GUI's units: no plate may be wider.</summary>
         float RowRoom(int slot)
         {
-            var room = PhoneWords + 2f * PhonePad + PhoneGap;
+            var least = float.MaxValue;
             for (var i = 0; i < Slots; i++)
-                if (i != slot && anchors[i] && Behind(i) == Behind(slot))
-                    room = Mathf.Min(room, Mathf.Abs(picture.Where(anchors[i].position).x - picture.Where(anchors[slot].position).x) * phoneUnits);
-            return room;
+                if (i != slot && anchors[i] && i / (Slots / 2) == slot / (Slots / 2))
+                    least = Mathf.Min(least, Mathf.Abs(picture.Where(anchors[i].position).x - picture.Where(anchors[slot].position).x) * unitsWide);
+            return least;
         }
 
-        /// <summary>Whether a pedestal is in the back row.</summary>
-        bool Behind(int slot)
-        {
-            var middle = Vector3.zero;
-            foreach (var a in anchors) if (a) middle += a.position / Slots;
-            return anchors[slot] && Vector3.Dot(anchors[slot].position - middle, Back()) > 0f;
-        }
-
-        /// <summary>The highest point of a model in the picture (0..1 from the top).</summary>
-        float TopOf(GameObject item)
-        {
-            var top = 1f;
-            foreach (var c in Corners(ModelParts.BoundsOf(item))) top = Mathf.Min(top, picture.Where(c).y);
-            return top;
-        }
-
-        /// <summary>The box of a pedestal's card in the picture (0..1 from the top left), or a zero rect.</summary>
+        /// <summary>The box of a platform's plate in the picture while it rests (0..1 from the top left), or a zero rect.</summary>
         public Rect CardBox(int slot)
         {
+            Rest();
+            var r = CardNow(slot);
+            Place();
+            return r;
+        }
+
+        Rect CardNow(int slot)
+        {
             if (slot < 0 || slot >= Slots || !plates[slot]) return Rect.zero;
-            var c = new Vector3[4];
-            ((RectTransform)plates[slot].transform).GetWorldCorners(c);
-            Vector2 a = picture.Where(c[0]), b = picture.Where(c[2]);
-            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+            ((RectTransform)plates[slot].transform).GetWorldCorners(corners);
+            return InPicture(corners);
         }
     }
 }
