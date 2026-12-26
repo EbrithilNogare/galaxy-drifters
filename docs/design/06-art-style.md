@@ -85,10 +85,7 @@ Change order: spec → code → export → render. A new model starts with its s
 
 ## Planned
 ### The painted look: what is left
-Everything solid is painted (Built → Camera and light). Still to do: the see-through materials in the same light, and the frame time measured on a phone. The look was chosen on these pictures of a browser prototype (`design/two-looks.js`):
-
-![The target: a battle](../../design/renders/gdd/look-battle.webp)
-![The target: ships, aliens and ores](../../design/renders/gdd/look-yard.webp)
+Everything solid is painted (Built → Camera and light). Still to do: the see-through materials in the same light, and the frame time measured on a phone.
 
 ### Models and art
 - Models that exist but are not placed in the game yet: the Tesk and most of the Hush (`11-models.md`, `13-races.md`).

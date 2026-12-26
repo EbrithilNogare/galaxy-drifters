@@ -47,8 +47,8 @@ namespace GD.EditorTools.Gdd
             HudShot.Crisp(() =>
             {
                 Flight(root, cam, hud);
+                Garage(root, cam, hud);   // before Fit, whose guns stay on the picture's layer in the editor
                 Fit(root, cam, hud);
-                Garage(root, cam, hud);
                 Fight(root, cam, hud);
             });
             Existing(root, cam);
@@ -64,7 +64,7 @@ namespace GD.EditorTools.Gdd
             foreach (var name in new[] { "GD.Features.Trade.Editor.TradeShot", "GD.Features.Lab.Editor.LabShot", "GD.Features.Map.Editor.MapShot", "GD.Features.Missions.Editor.MissionsShot",
                                          "GD.Features.Settings.Editor.SettingsShot", "GD.Features.Achievements.Editor.AchievementsShot" })
             {
-                var m = TypeCache.GetMethodsWithAttribute<SnapshotShotAttribute>().FirstOrDefault(x => x.DeclaringType.FullName == name);
+                var m = TypeCache.GetMethodsWithAttribute<SnapshotShotAttribute>().FirstOrDefault(x => x.DeclaringType.FullName == name && (x.Name == "Take" || x.Name == "Shots"));   // not its other shots: they open systems of their own
                 if (m == null) { Debug.LogError("GddShots: no shot " + name); continue; }
                 FreePictures();
                 m.Invoke(null, new object[] { root, cam });
