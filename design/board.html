@@ -121,14 +121,15 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}label{displa
 <script>
 {
 /* DATA (Claude reads and writes the same, skill: work). tasks/<id> = {
-     title, note, status: idea|ready|doing|done (a finished task goes straight to done; the user says in chat what they dislike), type: design|art|story|balance|code|server|tools, or epic (a playable goal; one is doing),
+     title, note, status: idea|ready|doing|done (a finished task goes straight to done; the user says in chat what they dislike), type: design|art|story|balance|code|server|tools, or epic (a playable goal; one is doing), from: 'user' (a complaint or wish of the user),
      ticket: number (#N, next = highest + 1), model: sonnet|opus|haiku and effort: low|medium|high|xhigh (what a session should start with for this task; empty for done and epics),
      priority: 1 high|2 normal|3 low, size: S (one session)|M (a few)|L (many, split it), milestone: "M0".."M10",
      epic: id of its epic, steps: [{t, done}] (the checklist), blockedBy: [task ids], question, answer, order (tie-break, lower first),
      a question for the user also has context (what led to it) and options [strings, recommended first] }
-   AI takes next: a ready story of the epic that is doing, nothing in blockedBy unfinished, then lowest priority, lowest order. Everything else shows as backlog.
+   AI takes next: a ready complaint of the user (from: 'user', lowest order), else a ready story of an epic that is doing (lowest priority, then order), nothing in blockedBy unfinished.
+  Any other ready card, and any status that is not listed above, shows as backlog.
    Milestone names come from gdd-data.js (roadmap), published beside this page. */
-const COLS=[['idea','Backlog','Sorted between epics'],['ready','Ready','Stories of the active epic, in order'],['doing','Doing','The AI works on it'],['done','Done','Settled']];
+const COLS=[['idea','Backlog','Sorted between epics'],['ready','Ready','Your complaints first, then the active epics'],['doing','Doing','The AI works on it'],['done','Done','Settled']];
 const TYPES=[['design','Design'],['art','Art & sound'],['story','Story'],['balance','Balance'],['code','Game code'],['server','Server'],['tools','Tools & setup'],['epic','Epic']];
 const PRIO=[[1,'High'],[2,'Normal'],[3,'Low']],SIZES=[['S','S · one session'],['M','M · a few sessions'],['L','L · many, split it']];
 const ROAD=(window.GDD&&GDD.roadmap)||[],MS=ROAD.map(m=>m.id);
@@ -138,16 +139,18 @@ try{kinds=new Set(JSON.parse(localStorage.getItem('gd-kinds')||'[]'));col=localS
 const say=t=>{$('say').textContent=t;};
 const write=async f=>{if(!db)return say('You can only look at the board here.');try{await f();say('');return true;}catch(e){say('That was not saved. Please try again.');}};
 const change=(id,data)=>write(()=>db.doc('tasks/'+id).update(data));
-const byId=id=>tasks.find(t=>t.id===id),isEpic=t=>t.type==='epic',stories=()=>tasks.filter(t=>!isEpic(t)),nowEpic=()=>tasks.find(t=>isEpic(t)&&t.status==='doing');
-const colOf=t=>{const e=nowEpic();return t.status==='ready'&&!(e&&t.epic===e.id)?'idea':t.status;};
+const byId=id=>tasks.find(t=>t.id===id),isEpic=t=>t.type==='epic',stories=()=>tasks.filter(t=>!isEpic(t));
+const doing=()=>tasks.filter(t=>isEpic(t)&&t.status==='doing').sort((a,b)=>(a.order||0)-(b.order||0)),nowEpic=()=>doing()[0],mine=t=>t.from==='user';
+const colOf=t=>!COLS.some(c=>c[0]===t.status)||(t.status==='ready'&&!mine(t)&&!doing().some(e=>e.id===t.epic))?'idea':t.status;
 const typeName=t=>(TYPES.find(x=>x[0]===t)||[,'No kind'])[1],colName=s=>(COLS.find(c=>c[0]===s)||[,s])[1];
 const msName=id=>{const m=ROAD.find(r=>r.id===String(id||'').toUpperCase());return m?m.id+' · '+m.name:(id||'No milestone');};
 const prio=t=>t.priority||2,msi=t=>{const i=MS.indexOf(String(t.milestone||'').toUpperCase());return i<0?99:i;};
 const rank=(a,b)=>prio(a)-prio(b)||msi(a)-msi(b)||(a.order||0)-(b.order||0);
+const turnRank=(a,b)=>mine(b)-mine(a)||(mine(a)?0:prio(a)-prio(b))||(a.order||0)-(b.order||0);
 const waits=t=>(t.blockedBy||[]).map(byId).filter(x=>x&&x.status!=='done');
 const needed=t=>tasks.filter(x=>(x.blockedBy||[]).includes(t.id)&&x.status!=='done');
 const asks=t=>t.question&&!t.answer&&t.status!=='done';
-const next=()=>stories().filter(t=>colOf(t)==='ready'&&!waits(t).length).sort(rank)[0];
+const next=()=>stories().filter(t=>colOf(t)==='ready'&&!waits(t).length).sort(turnRank)[0];
 const last=s=>Math.max(0,...tasks.filter(t=>t.status===s).map(t=>t.order||0))+10;
 const first=s=>Math.min(0,...tasks.filter(t=>t.status===s).map(t=>t.order||0))-10;
 const nowMs=()=>ROAD.find(m=>tasks.some(t=>String(t.milestone).toUpperCase()===m.id&&t.status!=='done'&&t.status!=='idea'));
@@ -195,7 +198,7 @@ function bigCard(t,list,go){
   const why=el('div',{className:'why',hidden:true});
   const ask=(label,ph,okText,fn)=>{why.replaceChildren(el('label',{},label,el('textarea',{id:'why',placeholder:ph})),el('div',{className:'act'},B(okText,'main',async()=>{const v=$('why').value.trim();if(v&&await fn(v))after();}),B('Cancel','',()=>{why.hidden=true;})));why.hidden=false;$('why').focus();};
   const drop=B('Drop it','bad',async e=>{if(e.target.textContent==='Drop it'){e.target.textContent='Really drop? It is deleted';return;}if(await write(()=>db.doc('tasks/'+t.id).delete()))after();});
-  const back=v=>ch({status:'ready',priority:1,order:first('ready'),note:'You ('+today()+'): '+v+(t.note?'\n\n'+t.note:'')});
+  const back=v=>ch({status:'ready',from:'user',priority:1,order:first('ready'),note:'You ('+today()+'): '+v+(t.note?'\n\n'+t.note:'')});
   const ch=d=>change(t.id,d);
   let acts=[];
   const opts=isAsk&&Array.isArray(t.options)&&t.options.length?el('div',{className:'opts'},el('h3',{textContent:'Pick one'}),
@@ -230,7 +233,7 @@ const shown=t=>(!kinds.size||kinds.has(t.type))&&(!find||(t.title+' '+(t.note||'
 function drawTasks(){
   $('cols').replaceChildren(...COLS.map(([id,name,hint])=>{const b=el('button',{className:'chip',title:hint,textContent:name+' '+stories().filter(t=>colOf(t)===id).length});
     b.setAttribute('aria-pressed',col===id);b.onclick=()=>{col=id;pick=null;try{localStorage.setItem('gd-col',id);}catch(e){}draw();};return b;}));
-  const list=stories().filter(t=>colOf(t)===col&&shown(t)).sort(col==='done'?(a,b)=>(b.order||0)-(a.order||0):rank);
+  const list=stories().filter(t=>colOf(t)===col&&shown(t)).sort(col==='done'?(a,b)=>(b.order||0)-(a.order||0):col==='ready'?turnRank:rank);
   let t=byId(pick);if(!t||colOf(t)!==col||!list.includes(t))t=list[0];
   $('list').replaceChildren(...list.map(x=>row(x,()=>{pick=x.id;draw();if(innerWidth<860)$('tasks-card').scrollIntoView({behavior:'smooth'});},x===t)),
     ...(list.length?[]:[el('p',{className:'small',textContent:'No tasks here.'})]));
@@ -277,7 +280,7 @@ $('find').oninput=()=>{find=$('find').value.trim().toLowerCase();draw();};
 
 /* Copy as text: the whole board in plain lines, for pasting into a chat. */
 $('copy').onclick=async()=>{const line=t=>(t.ticket?'#'+t.ticket+' ':'')+'- ['+t.id+'] '+t.title+' · '+[t.type,t.model&&t.model+'/'+(t.effort||'?'),t.milestone,t.priority===1?'high':t.priority===3?'low':'',t.size].filter(Boolean).join(' · ')+(waits(t).length?' · waits for '+waits(t).map(x=>x.id).join(','):'')+(asks(t)?'\n  ❔ '+t.question:'');
-  const txt=COLS.map(([id,name])=>'## '+name+'\n'+stories().filter(t=>colOf(t)===id).sort(rank).map(line).join('\n')).join('\n\n');
+  const txt=COLS.map(([id,name])=>'## '+name+'\n'+stories().filter(t=>colOf(t)===id).sort(id==='ready'?turnRank:rank).map(line).join('\n')).join('\n\n');
   try{await navigator.clipboard.writeText(txt);say('Copied.');}catch(e){say('Copying is not allowed here.');}};
 addEventListener('claude:export',e=>e.detail.setRows('#list',tasks.map(t=>({Task:t.title,Column:colName(t.status),Kind:typeName(t.type),Milestone:t.milestone||'',Priority:prio(t),Notes:t.note||'',Question:t.question||'',Answer:t.answer||''}))));
 
