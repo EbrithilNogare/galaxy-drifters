@@ -5,8 +5,9 @@ namespace GD.Core.View
 {
     /// <summary>A warning line at the top of the screen (<see cref="Kit.Banner"/>), the one place where the features' lines are put (no engine, weapons locked, a refused jump, the rim). With no menu screen open it stands in its own
     /// row, <c>top</c> units down (<c>phoneTop</c> on a phone). While one is open it stands centred in the screen's header band (<see cref="HudSlots.HeaderBand"/>: between the title and the Close key), drawn above the screen, and is made smaller if it would
-    /// not fit; one too long for the band of a small panel stands in its own row instead, when that row is above the panel. The band holds one line: of those that show, the one of the highest <c>rank</c>. It follows a screen that opens or closes at once.</summary>
-    public sealed class TopLine
+    /// not fit; one too long for the band of a small panel stands in its own row instead, when that row is above the panel. The band holds one line: of those that show, the one of the highest <c>rank</c>. It follows a screen that opens or closes at once.
+    /// On a phone a line in its own row makes room for the HUD (TopLine.Room.cs).</summary>
+    public sealed partial class TopLine
     {
         /// <summary>The canvas order of a line in a header: above the menu screens (50) and under the popups (60).</summary>
         public const int OverScreens = 55;
@@ -38,6 +39,7 @@ namespace GD.Core.View
             Holder = Kit.Rect(name, root.Art, 0, 0, 0, 0);
             Holder.gameObject.SetActive(false);
             hud.HeaderChanged += Place;
+            hud.TopChanged += Place;
         }
 
         /// <summary>Whether the line is drawn now.</summary>
@@ -63,30 +65,48 @@ namespace GD.Core.View
             var open = hud.HeaderBand;
             var band = open;   // the header band the line goes in; null: its own row
             float size = root.Big ? 2 : 1;
+            if (text != null && text != measured) { measured = text; textWide = UiFont.Width(text, 1) + 14f; }   // the pill's width at size 1 (Kit.Banner); measured once per text
             if (text != null && band.HasValue)
             {
-                if (text != measured) { measured = text; textWide = UiFont.Width(text, 1) + 14f; }   // the pill's width at size 1 (Kit.Banner); measured once per text
                 if (textWide * size > band.Value.width - 4f)
                 {
-                    if (Top + Mathf.RoundToInt(UiFont.Cap * size + 8 * size) <= hud.HeaderClear) band = null;   // too long for the band and there is room above the panel: its own row, over no content
+                    if (Top + PillHigh(size) <= hud.HeaderClear) band = null;   // too long for the band and there is room above the panel: its own row, over no content
                     else size = Mathf.Max(.5f, (band.Value.width - 4f) / textWide);
                 }
             }
             hud.HeaderClaim(this, rank, text != null && band.HasValue);
             var on = text != null && (!band.HasValue || hud.HeaderHolds(this));
             if (Holder.gameObject.activeSelf != on) Holder.gameObject.SetActive(on);
-            if (!on) return;
-            Make(size);
+            if (!on)
+            {
+                if (text == null) heldY = -1f;
+                hud.TopClaim(this, null);
+                return;
+            }
             var offset = Vector2.zero;
+            Rect? stands = null;   // where it is in its own row on a phone, in the HUD's units
+            if (!open.HasValue && root.Big && hud.TopTaken.Count > 0)
+            {
+                var at = Room(textWide, size);
+                size = at.size > 0f ? at.size : size;
+                offset = new Vector2(Mathf.Round(at.x - root.Width / 2f), Top - at.y);
+                var k = root.Scale / hud.TopScale;
+                stands = new Rect((at.x - textWide * size / 2f) * k, at.y * k, textWide * size * k, PillHigh(size) * k);
+            }
+            Make(size);
             if (band.HasValue)
             {
                 var b = band.Value;
-                var high = Mathf.RoundToInt(UiFont.Cap * size + 8 * size);
+                var high = PillHigh(size);
                 offset = new Vector2(Mathf.Round(b.center.x - root.Width / 2f), Top - Mathf.Round(b.y + (b.height - high) / 2f));
             }
             if (Holder.anchoredPosition != offset) Holder.anchoredPosition = offset;
             Raise(open.HasValue);   // with a screen open it is over the screen's dim too
+            hud.TopClaim(this, stands);
         }
+
+        /// <summary>How high the pill is (Kit.Banner).</summary>
+        static int PillHigh(float size) => Mathf.RoundToInt(UiFont.Cap * size + 8 * size);
 
         void Make(float size)
         {

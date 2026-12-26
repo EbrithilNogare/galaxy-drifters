@@ -24,7 +24,9 @@ namespace GD.Features.Hud.View
         LevelBadge level;
         UiText lodeText, amText;
         Image cargoGlow;
-        float lodeX, rowsTop, rowStep;
+        float lodeX, rowsTop, rowStep, lineSize;
+        string[] measured;
+        float[] wide, tops;
         int shownMask = -1;
         string shownLode, shownAm;
         readonly StatusJuice juice = new StatusJuice(6);
@@ -87,10 +89,15 @@ namespace GD.Features.Hud.View
             self.juice.Add(AmStat, new StatusJuice.Rule(true, true, Palette.AntimatterText, Palette.Bad), null, root.Art, self.amX + 20 * zf, my, zf);
             self.amText = Kit.Text(root.Art, "0", self.amX, my + (ic - UiFont.Cap * zf) / 2f, Palette.AntimatterText, zf, 0, TextLook.Rim);
             var ly = my + ic + (big ? 9 : 12) * zf;
+            self.lineSize = zf;
+            self.measured = new string[slots.LineCount];
+            self.wide = new float[slots.LineCount];
+            self.tops = new float[slots.LineCount];
             for (var i = 0; i < slots.LineCount; i++)
             {
                 var detail = slots.IsDetail(i);
                 if (i > 0) ly += (detail ? 10 : 12) * zf;
+                self.tops[i] = ly;
                 self.lines.Add(Kit.Text(root.Art, "", X + 4, ly, detail ? Palette.Menu : Palette.Text, zf, 0, TextLook.Rim));   // with a rim: it sits over pale stations too
             }
             slots.LinesBottom = slots.LineCount > 0 ? ly + UiFont.Cap * zf : my + ic + 4 * zf;   // for a feature's card under the lines (Missions' Earth Control)
@@ -112,6 +119,20 @@ namespace GD.Features.Hud.View
             key.navigation = new Navigation { mode = Navigation.Mode.None };
             key.onClick.AddListener(click);
             return glow;
+        }
+
+        /// <summary>What the block and the lines under it cover, in the HUD's units: the panel with its currencies, and each line that says something, as long as its words.</summary>
+        public void Cover(HudSlots slots, List<Rect> into)
+        {
+            var top = Edge(true);
+            into.Add(new Rect(slots.StatusLeft, top, slots.StatusRight - slots.StatusLeft, slots.StatusBottom - top));
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var words = lines[i].Text;
+                if (string.IsNullOrEmpty(words)) continue;
+                if (words != measured[i]) { measured[i] = words; wide[i] = UiFont.Width(words, lineSize); }   // measured once per text: this runs every frame
+                into.Add(new Rect(slots.StatusLeft + 4, tops[i], wide[i], UiFont.Cap * lineSize));
+            }
         }
 
         public bool Flashing(int stat) => stat < Rows ? rows[stat].Flashing : juice.Flashing(stat);

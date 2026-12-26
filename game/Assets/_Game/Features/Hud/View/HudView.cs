@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Hud.Sim;
@@ -137,7 +138,28 @@ namespace GD.Features.Hud.View
             map.Draw(sim, view.Hud, view.Player, view.Camera);
             menu.Refresh(map.OverStation);
             menu.Badges(view.Hud, sim, view.Player);
+            Cover();
             if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenRefresh>()) screen.Refresh();   // an open screen follows the Sim
+        }
+
+        readonly List<Rect> covered = new List<Rect>();
+
+        /// <summary>Tells the warning lines what of a phone's top is taken (<see cref="HudSlots.Take"/>).</summary>
+        void Cover()
+        {
+            covered.Clear();
+            if (root.Big)
+            {
+                status.Cover(view.Hud, covered);
+                covered.Add(new Rect(MenuRow.MapX(root.Width, true), MenuRow.Margin, MenuRow.MapWidth(true), MenuRow.MapSize(true)));
+                var keys = MenuButtons;
+                if (keys > 0)
+                {
+                    var from = MenuRow.Slot(0, keys, root.Width, true).x;
+                    covered.Add(new Rect(from, MenuRow.Margin, MenuRow.MapX(root.Width, true) - MenuRow.Gap - from, MenuRow.KeyHeight(true)));
+                }
+            }
+            view.Hud.Take(covered, root.Scale);
         }
 
         /// <summary>Draws both canvases through a camera at this size (the editor's pictures: an overlay canvas is not in a camera's picture).</summary>
