@@ -22,34 +22,42 @@ namespace GD.Features.Combat.View
             return f.Angry || sim.World.Find<Place>() is { } places && places.Has(view.Player) && places.Get(view.Player).Hostile ? hostile : neutral;
         }
 
-        /// <summary>The ship a click marks (any other ship with a drawn body; a fighter is focused instead), or 0. Never your own: a tap on or under it flies there.</summary>
-        public int Pick(Vec2 plane)
+        /// <summary>The ship under a press at <paramref name="plane"/> (a point at the height the pilots fly at), or 0: the nearest to the camera whose <see cref="TapShape"/> the line of sight meets; when there is none, a
+        /// <paramref name="finger"/> takes the ship nearest to it whose widened shape it meets. Never your own (a tap on or under it flies there), nor a cloaked one.</summary>
+        public int Pick(Vec2 plane, bool finger = false)
         {
             var world = view.Driver.Sim.World;
-            int best = 0;
-            var bestDistance = float.MaxValue;
+            var camera = view.Camera.Camera;
+            var at = new Vector3(plane.X, HeightTuning.Of(view.Data).Npc, plane.Y);
+            var ray = new Ray(camera.transform.position, at - camera.transform.position);
+            int best = 0, close = 0;
+            float bestFar = float.MaxValue, closest = float.MaxValue;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (!world.Npcs.Has(id) || !world.Bodies.Has(id)) continue;
+                if (!world.Npcs.Has(id) || !world.Bodies.Has(id) || Cloaked.Is(world, id)) continue;
                 var model = view.Bodies.Of(id);
-                if (!model) continue;
-                if (ClickPick.Nearer(plane, world.Bodies.Get(id).Pos, Size(id, model), bestDistance, out var d)) { best = id; bestDistance = d; }
+                if (!model || TapOf(id, model) is not { } tap) continue;
+                if (tap.Meets(model, ray, 0f, out var far)) { if (far < bestFar) { best = id; bestFar = far; } continue; }
+                if (!finger || !tap.Meets(model, ray, ClickPick.Finger(camera, model.position, tap.Narrow * model.lossyScale.x), out _)) continue;
+                var off = (model.position - at).sqrMagnitude;
+                if (off < closest) { close = id; closest = off; }
             }
-            return best;
+            return best != 0 ? best : close;
         }
 
-        float Size(int id, Transform model)
-        {
-            if (ships.TryGetValue(id, out var ship) && ship.Model == model) return ship.Radius;
-            return Known(id, model).radius;
-        }
+        /// <summary>The ship a press focuses: <see cref="Pick"/>'s when it can be fought, else 0.</summary>
+        public int Hit(Vec2 plane, bool finger = false) => Pick(plane, finger) is var id && Fights(id) ? id : 0;
+
+        bool Fights(int id) => id != 0 && view.Driver.Sim.World.Find<Fighter>() is { } fighters && fighters.Has(id);
+
+        TapShape TapOf(int id, Transform model) => ships.TryGetValue(id, out var ship) && ship.Model == model ? ship.Tap : Known(id, model).tap;
 
         /// <summary>How far the ship reaches at any heading (its brackets stand round it).</summary>
         float Reach(int id, Transform model) => ships.TryGetValue(id, out var ship) && ship.Model == model ? ship.Reach : Known(id, model).reach;
 
-        (Transform model, float radius, float reach) Known(int id, Transform model)
+        (Transform model, float reach, TapShape tap) Known(int id, Transform model)
         {
-            if (!sizes.TryGetValue(id, out var known) || known.model != model) sizes[id] = known = (model, ClickPick.RadiusOf(model), ShipLabels.RadiusOf(model));
+            if (!sizes.TryGetValue(id, out var known) || known.model != model) sizes[id] = known = (model, ShipLabels.RadiusOf(model), TapShape.Of(model.gameObject));
             return known;
         }
     }

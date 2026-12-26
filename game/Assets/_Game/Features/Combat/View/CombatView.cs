@@ -15,7 +15,6 @@ namespace GD.Features.Combat.View
     public sealed partial class CombatView : MonoBehaviour, IPointerClaim
     {
         public const string Models = "CombatModels";
-        const float HullSlack = 0.35f;   // a click this close to the hull's boxes still counts
         const float TurretDegreesPerSecond = 540f;
 
         sealed class Ship
@@ -31,11 +30,13 @@ namespace GD.Features.Combat.View
             public Transform Model;
             /// <summary>The time (ticks) the burst now burning began; below 0: no beam.</summary>
             public float Since = -1f;
-            public float Radius, Reach;   // Radius: the shield and the clicks (the widest side); Reach: how far it reaches at any heading, for its label and brackets (ShipLabels.RadiusOf)
+            public float Radius, Reach;   // Radius: the shield (the widest side); Reach: how far it reaches at any heading, for its label and brackets (ShipLabels.RadiusOf)
             /// <summary>Height of the model's middle above its own origin: the flat line a beam is cast along (ships fly at different heights only for the picture).</summary>
             public float MidY;
             /// <summary>The boxes of the model's meshes, where a beam meets the hull.</summary>
             public HullHit Hull;
+            /// <summary>Where a press takes the ship.</summary>
+            public TapShape Tap;
         }
 
         ViewContext view;
@@ -59,7 +60,7 @@ namespace GD.Features.Combat.View
         int seenRefused;
         long lockedUntil;
         float alertHz, lockedTicks;
-        readonly Dictionary<int, (Transform model, float radius, float reach)> sizes = new Dictionary<int, (Transform, float, float)>();
+        readonly Dictionary<int, (Transform model, float reach, TapShape tap)> sizes = new Dictionary<int, (Transform, float, TapShape)>();
 
         public int Guns { get; private set; }
         public int Wrecks => wrecks.Count;
@@ -168,7 +169,7 @@ namespace GD.Features.Combat.View
             if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
                 if (ship != null) Guns -= ship.Guns.Length;
-                ship = new Ship { Model = model, Radius = ClickPick.RadiusOf(model), Reach = ShipLabels.RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
+                ship = new Ship { Model = model, Radius = ClickPick.RadiusOf(model), Reach = ShipLabels.RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject), Tap = TapShape.Of(model.gameObject) };   // the hull before a gun is on it
                 ships[id] = ship;
             }
             Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
@@ -243,34 +244,13 @@ namespace GD.Features.Combat.View
 
         static Vector3 Flat(Vector3 p, float y) => new Vector3(p.x, y, p.z);
 
-        /// <summary>The fighter a click lands on, or 0: an NPC ship alive, the nearest whose edge is within <see cref="ClickPick.Slack"/>.</summary>
-        public int Hit(Vec2 plane)
-        {
-            var world = view.Driver.Sim.World;
-            var fighters = world.Find<Fighter>();
-            int best = 0;
-            var bestDistance = float.MaxValue;
-            for (int id = 1; fighters != null && id < world.NextId; id++)
-            {
-                if (!fighters.Has(id) || !world.Npcs.Has(id) || !world.Bodies.Has(id) || !ships.TryGetValue(id, out var ship) || Cloaked.Is(world, id)) continue;
-                if (!ClickPick.Nearer(plane, world.Bodies.Get(id).Pos, ship.Radius, bestDistance, out var d)) continue;   // far: the cheap circle test first
-                if (ship.Hull != null && ship.Hull.Boxes > 0 && !ship.Hull.Over(new Vector3(plane.X, 0f, plane.Y), HullSlack)) continue;   // then the hull's own boxes
-                best = id; bestDistance = d;
-            }
-            return best;
-        }
-
         public bool Claim(Vector2 screen, Vec2 plane, int taps)
         {
             if (breakup != null) return Press();
             var sim = view.Driver.Sim;
-            var id = sim == null ? 0 : Hit(plane);
-            if (id == 0)
-            {
-                picked = sim == null ? 0 : Pick(plane);   // a ship that cannot be fought is marked, and the click is not a move
-                return picked != 0;
-            }
-            picked = 0;
+            var id = sim == null ? 0 : Pick(plane, view.Pointer && view.Pointer.Finger);
+            picked = id != 0 && !Fights(id) ? id : 0;   // a ship that cannot be fought is marked, and the click is not a move
+            if (id == 0 || picked != 0) return picked != 0;
             sim.Send(new Command(taps >= 2 ? Sim.Combat.Fire : Sim.Combat.Focus, id));
             return true;
         }

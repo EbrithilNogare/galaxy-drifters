@@ -31,6 +31,9 @@ namespace GD.Core.View
         /// <summary>The entity the pointer steers (0 = none).</summary>
         public int Entity { get; set; }
 
+        /// <summary>True when the last press was a finger's, not a mouse's or a pen's: small ships are easier to hit then (<see cref="ClickPick.Finger"/>).</summary>
+        public bool Finger { get; private set; }
+
         /// <summary>A feature's View asks to be offered presses first.</summary>
         public void AddClaim(IPointerClaim claim) => claims.Add(claim);
 
@@ -56,6 +59,7 @@ namespace GD.Core.View
             var press = pointer.press;
             var at = pointer.position.ReadValue();
             var fresh = press.wasPressedThisFrame;
+            if (fresh) Finger = pointer is Touchscreen;
             if (fresh) held = !OverGui(at) && !Claimed(at);
             if (!held) return;
             var up = press.wasReleasedThisFrame || !press.isPressed;

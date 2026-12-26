@@ -6,7 +6,7 @@ namespace GD.Features.Combat.View
 {
     /// <summary>Where a beam meets a ship's hull: the line from the gun toward the ship's middle is cast against the boxes of the model's own meshes (each mesh's bounds in its own
     /// frame, so a long hull turned on the plane is met at its real side, not at a circle round it). The web build has no physics, so no colliders: the boxes are read once when
-    /// the model is first fought, and a cast allocates nothing. Effect meshes (our own GD/ shaders: the engine fire; not the models' GD/Model) are left out.</summary>
+    /// the model is first fought, and a cast allocates nothing. The meshes: <see cref="ModelParts.Hull"/>.</summary>
     public sealed class HullHit
     {
         readonly Transform[] parts;
@@ -20,10 +20,8 @@ namespace GD.Features.Combat.View
         {
             var parts = new List<Transform>();
             var boxes = new List<Bounds>();
-            foreach (var f in model.GetComponentsInChildren<MeshFilter>(false))
+            foreach (var f in ModelParts.Hull(model))
             {
-                var r = f.GetComponent<MeshRenderer>();
-                if (!f.sharedMesh || !r || !r.enabled || (r.sharedMaterial && r.sharedMaterial.shader && r.sharedMaterial.shader.name.StartsWith("GD/", System.StringComparison.Ordinal) && r.sharedMaterial.shader.name != WorldLook.ModelShader)) continue;
                 parts.Add(f.transform);
                 boxes.Add(f.sharedMesh.bounds);
             }
@@ -44,17 +42,6 @@ namespace GD.Features.Combat.View
             }
             hit = best <= 1f ? from + (to - from) * best : to;
             return best <= 1f;
-        }
-
-        /// <summary>True when a click on the plane at <paramref name="at"/> (x, z) lands on the hull, or within <paramref name="slack"/> of it: straight lines down through the boxes, at the point and four points round it.</summary>
-        public bool Over(Vector3 at, float slack)
-        {
-            for (int k = 0; k < 5; k++)
-            {
-                var p = at + (k == 0 ? Vector3.zero : new Vector3(k == 1 ? slack : k == 2 ? -slack : 0f, 0f, k == 3 ? slack : k == 4 ? -slack : 0f));
-                if (Cast(p + Vector3.up * 50f, p - Vector3.up * 50f, out _)) return true;
-            }
-            return false;
         }
 
         /// <summary>Where a line <c>o + d·s</c> (s from 0 to 1) enters the box; false when it does not.</summary>

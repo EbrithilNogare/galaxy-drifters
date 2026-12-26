@@ -176,6 +176,21 @@ namespace GD.Core.View
             foreach (var r in layer.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
         }
 
+        /// <summary>The meshes of the hull as it is drawn now, the hull's own first: effect meshes (our own GD/ shaders: the engine fire; not the models' GD/Model) are left out.</summary>
+        public static List<MeshFilter> Hull(GameObject body)
+        {
+            var hull = new List<MeshFilter>();
+            foreach (var f in body.GetComponentsInChildren<MeshFilter>(false))
+            {
+                var r = f.GetComponent<MeshRenderer>();
+                if (!f.sharedMesh || !r || !r.enabled) continue;
+                var shader = r.sharedMaterial ? r.sharedMaterial.shader : null;
+                if (shader && shader.name.StartsWith("GD/", System.StringComparison.Ordinal) && shader.name != WorldLook.ModelShader) continue;
+                hull.Add(f);
+            }
+            return hull;
+        }
+
         /// <summary>Box round every renderer of the body that is drawn, in world space (empty when it has none).</summary>
         public static Bounds BoundsOf(GameObject body)
         {

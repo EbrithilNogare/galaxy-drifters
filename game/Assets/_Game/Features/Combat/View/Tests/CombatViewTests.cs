@@ -184,6 +184,7 @@ namespace GD.Features.Combat.View.Tests
             var sim = root.Driver.Sim;
             sim.World.Bodies.Get(5) = Body.At(new Vec2(-30, 20));
             root.Driver.Step(1);
+            root.Bodies.Draw();   // a click is tested against the ship as it is drawn
             view.Draw();
             Assert.AreEqual(0, view.Hit(new Vec2(-30f, 20f)), "own race: the click is not a fight");
             Assert.AreEqual(5, view.Pick(new Vec2(-30f, 20f)), "but every other ship can be clicked: it is marked");
