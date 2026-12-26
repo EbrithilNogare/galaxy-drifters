@@ -108,7 +108,7 @@ namespace GD.Core.View
         void Light(float mirrors)
         {
             before?.Invoke();
-            WorldLook.Dim(room.Ambient, 1f, stage.Reflect);
+            PaintLook.Dim(room.Ambient, 1f);
             PaintLook.Stage(stage, room, toLamp, toRim);
             Shader.SetGlobalTexture(MapId, map);
             Shader.SetGlobalTexture(MirrorId, mirrors > 0f ? glass : (Texture)Texture2D.blackTexture);
@@ -143,7 +143,7 @@ namespace GD.Core.View
             Shader.SetGlobalTexture(MapId, Texture2D.blackTexture);   // never bound while the lamp's or the floor's camera draws into it: WebGL drops such a drawing, though the shader does not read it
             Shader.SetGlobalTexture(MirrorId, Texture2D.blackTexture);
             PaintLook.Unstage();
-            WorldLook.Undim();
+            PaintLook.Dim(1f, 1f);
             after?.Invoke();
         }
 

@@ -53,7 +53,7 @@ namespace GD.Features.Missions.View
             this.view = view; this.picture = picture; this.set = set;
             tuning = HoloTuning.Of(view.Data);
             room = picture.Copy.transform;
-            room.rotation = Facing(LightTuning.Of(view.Data));
+            room.rotation = ShipPicture.RoomTurn;
             Transform anchor = null;
             var racks = Vector3.zero; var n = 0;
             foreach (var t in room.GetComponentsInChildren<Transform>(true))
@@ -75,14 +75,6 @@ namespace GD.Features.Missions.View
             lamps = Lamps.Of(view.Data, room, cell, picture.Layer);
             Frame();
             BuildBase();
-        }
-
-        /// <summary>A quarter turn of the room so the game's sun (data/light.json) shines from behind the camera, as the Lab's and the hall's are turned: facing into it the floor mirrors a broad glare.</summary>
-        static Quaternion Facing(LightTuning light)
-        {
-            var travel = Quaternion.Euler(light.SunPitch, light.SunYaw, 0f) * Vector3.forward;
-            var yaw = Mathf.Atan2(-travel.x, -travel.z) * Mathf.Rad2Deg;
-            return Quaternion.Euler(0f, Mathf.Round(yaw / 90f) * 90f, 0f);
         }
 
         /// <summary>The camera in front of the table, tilted down: the disc and what stands on it fill the picture but for room at the sides and on top for the plates; the table and the room run off its edges.</summary>

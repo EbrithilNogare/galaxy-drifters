@@ -63,7 +63,7 @@ namespace GD.Features.Garage.View
         {
             this.picture = picture;
             room = picture.Copy.transform;
-            room.rotation = Facing(GD.Core.Sim.LightTuning.Of(view.Data));
+            room.rotation = ShipPicture.RoomTurn;
             foreach (var t in room.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
             dockAnchor = Node("ship_dock");
             for (var i = 0; i < cradles.Length; i++)
@@ -79,14 +79,6 @@ namespace GD.Features.Garage.View
         Transform Node(string name) => nodes.TryGetValue(name, out var t) ? t : null;
 
         Vector3 Centre() => dockAnchor ? dockAnchor.position : room.position;
-
-        /// <summary>A quarter turn of the room so the game's sun (data/light.json) shines from behind the camera, as the Trade hall is turned: facing into it the floor mirrors a broad glare.</summary>
-        static Quaternion Facing(GD.Core.Sim.LightTuning light)
-        {
-            var travel = Quaternion.Euler(light.SunPitch, light.SunYaw, 0f) * Vector3.forward;
-            var yaw = Mathf.Atan2(-travel.x, -travel.z) * Mathf.Rad2Deg;
-            return Quaternion.Euler(0f, Mathf.Round(yaw / 90f) * 90f, 0f);
-        }
 
         /// <summary>From the dock toward the back wall (its main monitor), flat on the floor.</summary>
         Vector3 Back()

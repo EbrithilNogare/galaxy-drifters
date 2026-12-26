@@ -33,6 +33,7 @@ namespace GD.Features.Rim.View
             for (int i = pool.Length - 1; i >= 0; i--)
             {
                 var t = Object.Instantiate(models[i % models.Length], parent, false).transform;
+                WorldLook.Finish(t.gameObject);
                 width[i] = Width(t.gameObject);
                 t.gameObject.SetActive(false);
                 pool[i] = t;

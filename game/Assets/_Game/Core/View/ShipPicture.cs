@@ -19,6 +19,8 @@ namespace GD.Core.View
         /// <summary>Where the pictures' models stand (x and z, cells): one place per layer, <see cref="StageStep"/> apart. Every place is beyond where a ship can live (a system reaches about 1300 cells from the
         /// origin, and the rim kills soon after), and under 4096, where positions still round to 1/4096 cell (art/zfight.py).</summary>
         public const float StageX = 2200f, StageZ = 3000f, StageStep = 300f;
+        /// <summary>How a room is turned in its picture: half round, so the painted key light comes from behind the camera and the room's box stays square to the world (exact framing).</summary>
+        public static Quaternion RoomTurn => Quaternion.Euler(0f, 180f, 0f);
 
         static readonly ShipPicture[] Owners = new ShipPicture[LastLayer - FirstLayer + 1];
 

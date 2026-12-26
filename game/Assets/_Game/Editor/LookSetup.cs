@@ -148,22 +148,17 @@ namespace GD.EditorTools
             Debug.Log($"LookSetup: {made.Count} finished materials, {list.Length} pairs");
         }
 
-        /// <summary>The model shader (Art/Shaders/GDModel.shader: glTF's metal and roughness, the baked shade of COLOR_0 to a power) for every opaque material; the see-through ones keep glTFast's.</summary>
-        static Shader ModelShader() => Shader.Find(WorldLook.ModelShader) ?? throw new System.InvalidOperationException($"LookSetup: shader {WorldLook.ModelShader} (Art/Shaders) is missing");
+        /// <summary>The model shader (Art/Shaders/GDModel.shader: glTF's metal and roughness, the baked shade of COLOR_0 to a power) for every opaque material, and GDClear.shader for the see-through ones.</summary>
+        static Shader ShaderOf(string name) => Shader.Find(name) ?? throw new System.InvalidOperationException($"LookSetup: shader {name} (Art/Shaders) is missing");
 
         static bool Opaque(Material m) => !m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT") && (!m.HasProperty("_BUILTIN_Surface") || m.GetFloat("_BUILTIN_Surface") < 0.5f);
 
         static Material Bake(Material imported, LightTuning look)
         {
             var path = $"{FinishesFolder}/{imported.name}.mat";
-            Material want;
-            if (Opaque(imported))
-            {
-                want = new Material(ModelShader()) { name = imported.name };   // fresh: only the four glTF numbers and the side drawn come over
-                foreach (var c in new[] { "baseColorFactor", "emissiveFactor" }) if (imported.HasProperty(c)) want.SetColor(c, imported.GetColor(c));
-                foreach (var f in new[] { "metallicFactor", "roughnessFactor", "_Cull" }) if (imported.HasProperty(f)) want.SetFloat(f, imported.GetFloat(f));
-            }
-            else want = new Material(imported) { name = imported.name };
+            var want = new Material(ShaderOf(Opaque(imported) ? WorldLook.ModelShader : WorldLook.ClearShader)) { name = imported.name };   // fresh: only the four glTF numbers and the side drawn come over
+            foreach (var c in new[] { "baseColorFactor", "emissiveFactor" }) if (imported.HasProperty(c)) want.SetColor(c, imported.GetColor(c));
+            foreach (var f in new[] { "metallicFactor", "roughnessFactor", "_Cull" }) if (imported.HasProperty(f) && want.HasProperty(f)) want.SetFloat(f, imported.GetFloat(f));
             WorldLook.FinishInto(want, look);
             var have = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!have) { AssetDatabase.CreateAsset(want, path); return want; }

@@ -31,7 +31,6 @@ namespace GD.App.Sim.Tests
             ["skills.step"] = "minus is less: -50 to 50 percent",
             ["light.contrast"] = "a grade in -100 to 100",
             ["light.saturation"] = "a grade in -100 to 100",
-            ["light.sunYaw"] = "degrees from north, negative is west (-180 to 180)",
             ["icefields.x"] = "a place on the play plane: negative is left of or above the start",
             ["icefields.y"] = "a place on the play plane: negative is left of or above the start",
             ["books.places[].x"] = "a place on the play plane: negative is left of or above the start",

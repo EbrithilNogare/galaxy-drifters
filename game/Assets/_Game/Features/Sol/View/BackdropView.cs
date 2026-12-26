@@ -33,6 +33,7 @@ namespace GD.Features.Sol.View
             var extent = Mathf.Max(0.001f, MaxSide(model));
             model.transform.localScale = Vector3.one * (place.Size * squeeze / extent);
             if (data.Turn != 0f || data.Tilt != 0f) model.transform.localRotation = Quaternion.Euler(0f, data.Turn, 0f) * Quaternion.Euler(0f, 0f, data.Tilt) * model.transform.localRotation;
+            WorldLook.Finish(model);
             Dull(model, data.Tint, data.Mute);
             return new BackdropView(model.transform, place, squeeze);
         }
@@ -69,7 +70,6 @@ namespace GD.Features.Sol.View
                     if (!copies.TryGetValue(mats[i], out var copy))
                     {
                         copy = new Material(mats[i]);
-                        // glTFast's shader graph: baseColorFactor and emissiveFactor
                         if (copy.HasProperty("baseColorFactor")) copy.SetColor("baseColorFactor", Dulled(copy.GetColor("baseColorFactor"), by, mute));
                         if (copy.HasProperty("emissiveFactor")) copy.SetColor("emissiveFactor", Dulled(copy.GetColor("emissiveFactor"), by, mute));
                         copies[mats[i]] = copy;

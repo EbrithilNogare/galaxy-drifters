@@ -112,6 +112,7 @@ namespace GD.Features.Mining.View
             for (int i = 0; pieceModel && i < Pieces; i++)
             {
                 var piece = Object.Instantiate(pieceModel, root, false).transform;
+                WorldLook.Finish(piece.gameObject);
                 var own = ModelTint.Own(piece.gameObject, "vein");
                 if (own.TryGetValue("vein", out var m)) { ModelTint.Glow(m, glow); ModelTint.Surface(m, glow * 0.06f); }
                 piece.gameObject.SetActive(false);
@@ -124,6 +125,7 @@ namespace GD.Features.Mining.View
                 var model = stoneModels[i % stoneModels.Length];
                 if (!model) continue;
                 var stone = Object.Instantiate(model, root, false).transform;
+                WorldLook.Finish(stone.gameObject);
                 stone.gameObject.SetActive(false);
                 stones.Add(stone);
                 var a = (i + (float)rng.NextDouble() * 0.6f) / Stones * Mathf.PI * 2f;

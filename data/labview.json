@@ -1,6 +1,6 @@
 [
   { "id": "default", "tilt": 45, "fov": 40, "top": 0.01, "bottom": -0.15, "side": -0.2,
-    "slotMetres": 1.5, "liquidGlow": 0.5, "liquidBase": 0.6, "lampGlow": 1,
+    "slotMetres": 1.5, "liquidGlow": 0.9, "liquidBase": 0.9, "lampGlow": 1,
     "roomLamps": 0, "tankLamps": 1.8,
     "spots": [
       { "x": 0.1, "y": 0.3, "up": 3.2, "toX": 0.1, "toY": 0.3, "toUp": 0, "cone": 62, "colour": "#cfe9ff", "light": 1.5 },

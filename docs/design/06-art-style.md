@@ -58,7 +58,7 @@ Change order: spec → code → export → render. A new model starts with its s
 - **Grade:** a soft shoulder above 0.72 (the curve of URP's colour lookup, no pass of its own), saturation +6, a vignette, and the soft glow the player can turn off or widen (Settings).
 - **Skies:** every system has its own painted sky behind the stars, one entry of `data/skies.json` by the system's id (its `look` says what it shows): the colour of empty space and up to three clouds, each filled, a hollow shell, stretched into a river or drawn as threads, with dark lanes through them. Painted once into a small picture when the system loads (`Nebula`); it stands still like the stars. It tells the place (the Wenna spin silk, the Fence is too even to be natural) and stays dim, so ships, ores and enemies stand out. The film and the model viewer show Sol's. All of them: the section Skies of the design page.
 - **Wrecks** (`WreckHull.shader`) keep the look of their burn, their cooling glow and their ash; the light on them is the painted one. Soot and ash are not calmed and do not shine.
-- **Unity's own light** (`sun`, `sky`, `studio` and `reflect` in `data/light.json`) lights only the see-through materials on glTFast's shader: clouds, and the lab's glass, liquids and specimens.
+- **See-through materials** (`GD/Clear`: the lab's glass, liquids and specimen, a planet's clouds) are in the same painted light; the smoother one is, the more it shows at its rim and in its highlight. Unity's own sun, sky and reflections are not used anywhere; its lamps light only the menus' rooms.
 - **Baked ambient occlusion** instead of shadows in flight: each model carries AO in its vertex colours (glTF `COLOR_0`, baked in `kit.export` with Cycles, every corner the full `ao.samples`: hull with detail, each floor, each library part). The painted light shows it as the deep step; glow is never dimmed by it.
 - **Edge marks:** the green, blue and alpha of the same colour say where the sharp edges are (`art/edges.py`, the last step of `kit.export`): 0 along an edge that sticks out, 1 at the corner opposite. See-through materials have none.
 - Every view that draws a model through `WorldLook.Finish` gets this: flight, Fit, Garage, Lab, the model viewer.
@@ -85,7 +85,7 @@ Change order: spec → code → export → render. A new model starts with its s
 
 ## Planned
 ### The painted look: what is left
-Everything solid is painted (Built → Camera and light). Still to do: the see-through materials in the same light, and the frame time measured on a phone.
+Everything solid is painted (Built → Camera and light). Still to do: the frame time measured on a phone.
 
 ### Models and art
 - Models that exist but are not placed in the game yet: the Tesk and most of the Hush (`11-models.md`, `13-races.md`).

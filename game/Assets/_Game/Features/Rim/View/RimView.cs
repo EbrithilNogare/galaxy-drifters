@@ -67,6 +67,7 @@ namespace GD.Features.Rim.View
                 for (int i = 0; i < self.falling.Length; i++)
                 {
                     var t = Instantiate(stones[i % stones.Count], self.transform, false).transform;
+                    WorldLook.Finish(t.gameObject);
                     self.fallingWidth[i] = RimField.Width(t.gameObject);
                     t.localScale = Vector3.one * (look.RockSize / self.fallingWidth[i]);
                     t.gameObject.SetActive(false);

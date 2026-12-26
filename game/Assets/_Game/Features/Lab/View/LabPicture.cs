@@ -69,7 +69,7 @@ namespace GD.Features.Lab.View
         LabPicture(ShipPicture picture, LabPlan plan, Func<string, Color32> colour, LabLook look, LightTuning light, DataSet data)
         {
             this.picture = picture;
-            picture.Copy.transform.rotation = Facing(light);
+            picture.Copy.transform.rotation = ShipPicture.RoomTurn;
             lamps = Lamps.Of(data, picture.Copy.transform, picture.Copy.transform.lossyScale.x, picture.Layer);   // the model is built in cells
             foreach (var t in picture.Copy.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
             gases = plan.GasId;
@@ -99,15 +99,6 @@ namespace GD.Features.Lab.View
             Metre = slot0 && slot1 ? Vector3.Distance(slot0.position, slot1.position) / look.SlotMetres : 0f;
             Frame(look);
             Hang(light);
-        }
-
-        /// <summary>How the room is turned in the world the picture shares with the game: by a quarter turn, so the game's sun (data/light.json, the one key light) shines from behind the camera. Facing into it, the camera
-        /// sees the sun mirrored in the floors, a broad warm glare that turned the gas bay's dark grating tan. A quarter turn keeps the room's box square to the world (exact framing).</summary>
-        static Quaternion Facing(LightTuning light)
-        {
-            var travel = Quaternion.Euler(light.SunPitch, light.SunYaw, 0f) * Vector3.forward;   // where the sunlight goes
-            var yaw = Mathf.Atan2(-travel.x, -travel.z) * Mathf.Rad2Deg;   // the turn that points the room's back wall (-z as built) along it
-            return Quaternion.Euler(0f, Mathf.Round(yaw / 90f) * 90f, 0f);
         }
 
         Transform Node(string name) => nodes.TryGetValue(name, out var t) ? t : null;

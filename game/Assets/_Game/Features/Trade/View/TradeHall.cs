@@ -57,7 +57,7 @@ namespace GD.Features.Trade.View
         {
             this.picture = picture; this.set = set; this.unitsWide = unitsWide; this.big = big;
             room = picture.Copy.transform;
-            room.rotation = Facing(LightTuning.Of(view.Data));
+            room.rotation = ShipPicture.RoomTurn;
             foreach (var t in room.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
             for (var i = 0; i < Slots; i++) { anchors[i] = Node("item_" + i); plateNodes[i] = Node("trade_plate_" + i); }
             lamps = Lamps.Of(view.Data, room, room.lossyScale.x, picture.Layer);
@@ -73,14 +73,6 @@ namespace GD.Features.Trade.View
         float Metre => room.lossyScale.x / CellMetres;
 
         Transform Node(string name) => nodes.TryGetValue(name, out var t) ? t : null;
-
-        /// <summary>A quarter turn of the hall so the game's sun (data/light.json) shines from behind the camera, as the Lab's room is turned: facing into it the floors mirror a broad glare.</summary>
-        static Quaternion Facing(LightTuning light)
-        {
-            var travel = Quaternion.Euler(light.SunPitch, light.SunYaw, 0f) * Vector3.forward;
-            var yaw = Mathf.Atan2(-travel.x, -travel.z) * Mathf.Rad2Deg;
-            return Quaternion.Euler(0f, Mathf.Round(yaw / 90f) * 90f, 0f);
-        }
 
         /// <summary>Which way the back row is from the front row (platforms 4 to 7 behind 0 to 3), flat.</summary>
         Vector3 Back()

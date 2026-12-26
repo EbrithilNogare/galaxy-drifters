@@ -1,8 +1,5 @@
 [
   { "id": "default",
-    "sun": "#ffe2b0", "sunShare": 0.2, "brightness": 3.4, "sunPitch": 55, "sunYaw": -35,
-    "sky": "#cfd9f0", "equator": "#6c7384", "ground": "#1c2028",
-    "studio": { "low": "#0d0f1a", "high": "#5980e6", "band": "#fff0d0", "bandGain": 1.0, "bandAt": 0.15, "bandWidth": 0.12, "lamp": "#ffffff", "lampGain": 1.0 }, "reflect": 1.6,
     "tonemap": "none", "exposure": -1, "contrast": 0, "saturation": 6, "shoulder": 0.72, "vignette": 0.19, "vignetteSmooth": 0.4, "bloom": 0.5, "bloomThreshold": 1.0,
     "metal": 0.05, "smooth": 0.55,
     "ao": { "distance": 1.0, "min": 0.35, "samples": 512, "power": 3.0 },
@@ -14,7 +11,7 @@
       "edge": "#f4f1ea", "edgeGain": 0.284, "edgeWidth": 0.085,
       "stage": {
         "from": [-0.35, 1, 0.25], "key": "#fff1dc", "rimFrom": [0.45, 0.45, -1], "rim": "#59c8ff", "rimGain": 0.8,
-        "reflect": 0.5, "lamps": 0.25, "blur": 0.012, "least": 0.12, "mirror": 1, "mirrorBlur": 0.011, "floor": 0.5,
+        "lamps": 0.25, "blur": 0.012, "least": 0.12, "mirror": 1, "mirrorBlur": 0.011, "floor": 0.5,
         "rooms": [
           { "id": "garage", "keyGain": 1.3, "ambient": 0.5, "pool": 1.2, "poolSoft": 1, "outside": 0.6,
             "tubes": { "colour": "#dcecff", "gain": 0.8, "streak": 0.9, "across": [-0.291, -0.097, 0.097, 0.291], "up": 0.206, "from": -0.069, "to": 0.188, "reach": 0.106 } },

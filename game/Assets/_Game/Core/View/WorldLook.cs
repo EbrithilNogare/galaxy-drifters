@@ -10,25 +10,20 @@ namespace GD.Core.View
     public enum GlowLevel { Off, Low, High }
 
     /// <summary>How the world is lit, graded and finished, from data/light.json (<see cref="LightTuning"/>; docs/design/06-art-style.md → Camera and light). No shadow in flight (the menus' rooms: <see cref="Showroom"/>):
-    /// the render pipeline has its shadow maps switched off (Editor/ProjectSetup). Everything solid is lit by the painted light (<see cref="PaintLook"/>); Unity's own key light, gradient ambient and small
-    /// studio sky, made here too, light only the see-through materials on glTFast's shader. The camera grades the picture (exposure, contrast, saturation, tone mapping, a soft bloom on the glows) through a volume
+    /// the render pipeline has its shadow maps switched off (Editor/ProjectSetup). Everything is lit by the painted light
+    /// (<see cref="PaintLook"/>); Unity's own lights are only the lamps of the menus' rooms. The camera grades the picture (exposure, contrast, saturation, tone mapping, a soft bloom on the glows) through a volume
     /// whose profile is Resources/WorldLook.asset (an asset so the build keeps those post-processing shaders; its numbers are set from the data). The models' materials
     /// get their finish by name (metal, smoothness, glow, shade) when the project is set up (Editor/LookSetup bakes <see cref="FinishInto"/> into Art/Finishes/*.mat and lists them in
     /// Resources/WorldFinishes.asset); at run time <see cref="Finish"/> only swaps a model's imported materials for their finished ones, so every view of a model (space, Fit, Garage) matches.</summary>
     public static class WorldLook
     {
         public const string Profile = "WorldLook";
-        /// <summary>The shader of every opaque model material (Art/Shaders/GDModel.shader). The other "GD/" shaders are effects (fire, beams, dust).</summary>
-        public const string ModelShader = "GD/Model";
+        /// <summary>The shaders of every opaque and of every see-through model material (Art/Shaders/GDModel.shader, GDClear.shader). The other "GD/" shaders are effects (fire, beams, dust).</summary>
+        public const string ModelShader = "GD/Model", ClearShader = "GD/Clear";
         static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), KindId = Shader.PropertyToID("kind"), PictureId = Shader.PropertyToID("picture");
 
-        static Light sun;   // the key light
-        static bool dimmed;
-        static SphericalHarmonicsL2 probe;   // the world's light while it is dimmed
-        static float mirrored, shine;
         static LightTuning tuned;
         static GlowLevel glow = GlowLevel.Low;
-        static Cubemap sky;
         static VolumeProfile profile;
         static WorldFinishes finishes;
         static readonly List<Material> shared = new List<Material>();
@@ -36,50 +31,11 @@ namespace GD.Core.View
         /// <summary>True when the camera grades the picture (post-processing must be on: the Settings' anti-aliasing choice keeps it on).</summary>
         public static bool Grades { get; private set; }
 
-        /// <summary>The key light, the ambient and the reflections, from the data. Returns the key light.</summary>
-        public static Light Apply(LightTuning t, Light key = null)
+        /// <summary>Lights the world, from the data.</summary>
+        public static void Apply(LightTuning t)
         {
-            if (!key) key = new GameObject("Sun").AddComponent<Light>();
-            key.type = LightType.Directional;
-            key.transform.rotation = Quaternion.Euler(t.SunPitch, t.SunYaw, 0f);
-            key.color = Hex(t.Sun);
-            key.intensity = t.Brightness * t.SunShare;
-            key.shadows = LightShadows.None;
-            sun = key;
-            var fill = t.Brightness * (1f - t.SunShare);
-            RenderSettings.ambientMode = AmbientMode.Custom;   // the probe is made here: the engine's own gradient is only baked by the lighting window
-            RenderSettings.ambientProbe = Gradient(Hex(t.Sky) * fill, Hex(t.Equator) * fill, Hex(t.Ground) * fill);
-            RenderSettings.ambientIntensity = 1f;
-            if (sky) Object.DestroyImmediate(sky);
-            sky = Studio(t.Studio);
-            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-            RenderSettings.customReflectionTexture = sky;
-            RenderSettings.reflectionIntensity = t.Reflect;
             RenderSettings.skybox = null;
             PaintLook.Apply(t.Paint);
-            return key;
-        }
-
-        /// <summary>Less of the world's light (shares of the ambient, the sun and the reflections) for a room lit by its own lamps, until <see cref="Undim"/>: around one camera's drawing (<see cref="PictureStudio.Around"/>).</summary>
-        public static void Dim(float ambient, float sunShare, float reflect)
-        {
-            if (dimmed) return;
-            dimmed = true;
-            (probe, mirrored, shine) = (RenderSettings.ambientProbe, RenderSettings.reflectionIntensity, sun ? sun.intensity : 0f);
-            RenderSettings.ambientProbe = probe * ambient;
-            RenderSettings.reflectionIntensity = mirrored * reflect;
-            if (sun) sun.intensity = shine * sunShare;
-            PaintLook.Dim(ambient, sunShare);
-        }
-
-        public static void Undim()
-        {
-            if (!dimmed) return;
-            dimmed = false;
-            RenderSettings.ambientProbe = probe;
-            RenderSettings.reflectionIntensity = mirrored;
-            if (sun) sun.intensity = shine;
-            PaintLook.Dim(1f, 1f);
         }
 
         /// <summary>Grades what <paramref name="camera"/> draws: a global volume from Resources/WorldLook.asset with the data's numbers. False when the profile is missing.</summary>
@@ -189,65 +145,5 @@ namespace GD.Core.View
             if (m.HasProperty(BaseId)) { var c = m.GetColor(BaseId); m.SetColor(BaseId, new Color(c.r * f.Shade, c.g * f.Shade, c.b * f.Shade, c.a)); }
             if (m.HasProperty(EmissiveId)) m.SetColor(EmissiveId, m.GetColor(EmissiveId) * f.Glow);
         }
-
-        /// <summary>The ambient light of a sky that is <paramref name="sky"/> straight up, <paramref name="equator"/> at the sides and <paramref name="ground"/> below, as the light probe
-        /// every surface reads: the sphere sampled in 256 directions, each added as a small directional light, then scaled so that a sky of one flat colour gives that colour back.</summary>
-        static SphericalHarmonicsL2 Gradient(Color sky, Color equator, Color ground)
-        {
-            const int n = 256;
-            var sh = new SphericalHarmonicsL2();
-            var white = new SphericalHarmonicsL2();
-            var golden = Mathf.PI * (3f - Mathf.Sqrt(5f));
-            for (int i = 0; i < n; i++)
-            {
-                var y = 1f - (i + 0.5f) * 2f / n;
-                var r = Mathf.Sqrt(1f - y * y);
-                var d = new Vector3(Mathf.Cos(golden * i) * r, y, Mathf.Sin(golden * i) * r);
-                var c = y >= 0f ? Color.Lerp(equator, sky, y) : Color.Lerp(equator, ground, -y);
-                sh.AddDirectionalLight(d, c, 1f / n);
-                white.AddDirectionalLight(d, Color.white, 1f / n);
-            }
-            var one = new Color[1];
-            white.Evaluate(new[] { Vector3.up }, one);
-            return sh * (1f / Mathf.Max(1e-4f, one[0].r));
-        }
-
-        /// <summary>The studio sky the see-through materials mirror (<see cref="LightTuning.StudioSky"/>): dark below, blue above, a bright band round the horizon and a lamp overhead on the sun's side
-        /// (+x, the key light's side). One small cube map (32 px a face, half floats so the band and lamp keep their brightness, with mips for the rough surfaces) made once: the only reflection source, so reflections cost no extra pass.</summary>
-        static Cubemap Studio(LightTuning.StudioSky s)
-        {
-            const int size = 32;
-            Color low = Hex(s.Low), high = Hex(s.High), band = Hex(s.Band) * s.BandGain, lamp = Hex(s.Lamp) * s.LampGain;
-            var cube = new Cubemap(size, TextureFormat.RGBAHalf, true) { name = "World studio sky" };   // half floats: the band and the lamp may be brighter than 1
-            var pixels = new Color[size * size];
-            for (int face = 0; face < 6; face++)
-            {
-                for (int y = 0; y < size; y++)
-                    for (int x = 0; x < size; x++)
-                    {
-                        float u = (x + 0.5f) / size * 2f - 1f, v = (y + 0.5f) / size * 2f - 1f;
-                        var d = Direction((CubemapFace)face, u, -v).normalized;
-                        var along = (d.y - s.BandAt) / s.BandWidth;
-                        var above = (d.y - 0.9f) / 0.06f;
-                        var c = Color.Lerp(low, high, Mathf.Clamp01(d.y)) + band * Mathf.Exp(-along * along) + lamp * (Mathf.Exp(-above * above) * Mathf.Clamp01(0.5f + d.x));
-                        pixels[y * size + x] = new Color(c.r, c.g, c.b, 1f);
-                    }
-                cube.SetPixels(pixels, (CubemapFace)face);
-            }
-            cube.Apply(true, true);
-            return cube;
-        }
-
-        static Vector3 Direction(CubemapFace face, float u, float v) => face switch
-        {
-            CubemapFace.PositiveX => new Vector3(1f, v, -u),
-            CubemapFace.NegativeX => new Vector3(-1f, v, u),
-            CubemapFace.PositiveY => new Vector3(u, 1f, -v),
-            CubemapFace.NegativeY => new Vector3(u, -1f, v),
-            CubemapFace.PositiveZ => new Vector3(u, v, 1f),
-            _ => new Vector3(-u, v, -1f),
-        };
-
-        static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
     }
 }

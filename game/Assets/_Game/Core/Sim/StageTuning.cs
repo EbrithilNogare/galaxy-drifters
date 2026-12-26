@@ -12,8 +12,7 @@ namespace GD.Core.Sim
         public string Key { get; }
         public string Rim { get; }
         public float RimGain { get; }
-        /// <summary>What is left of what the see-through things mirror, and of the room's own small lamps.</summary>
-        public float Reflect { get; }
+        /// <summary>What is left of the room's own small lamps.</summary>
         public float Lamps { get; }
         /// <summary>The shadow's soft rim, and how much of the lamp still reaches into a shadow.</summary>
         public float Blur { get; }
@@ -30,7 +29,7 @@ namespace GD.Core.Sim
             From = PaintTuning.Way(f, "from"); RimFrom = PaintTuning.Way(f, "rimFrom");
             Key = LightTuning.Colour(f, "key");
             Rim = LightTuning.Colour(f, "rim"); RimGain = LightTuning.Range(f, "rimGain", 0f, 4f);
-            Reflect = LightTuning.Unit(f, "reflect"); Lamps = LightTuning.Unit(f, "lamps");
+            Lamps = LightTuning.Unit(f, "lamps");
             Blur = LightTuning.Range(f, "blur", 0f, 0.1f); Least = LightTuning.Unit(f, "least");
             Mirror = LightTuning.Unit(f, "mirror"); MirrorBlur = LightTuning.Range(f, "mirrorBlur", 0f, 0.1f); Floor = LightTuning.Unit(f, "floor");
             Rooms = f.Records("rooms", r => new StageRoom(r));

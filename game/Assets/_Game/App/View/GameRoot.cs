@@ -57,7 +57,7 @@ namespace GD.App.View
             lengths.Clear();
             foreach (var c in data.Get(Ships.Topic())) lengths[c.Id] = c.Length;
             var look = LightTuning.Of(data);
-            WorldLook.Apply(look);   // the key light without shadows, the ambient, the reflections (data/light.json)
+            WorldLook.Apply(look);   // the painted light (data/light.json)
             WorldLook.Grade(camera.Camera, look);
             Nebula.Create(camera.transform, data);
             var heights = HeightTuning.Of(data);

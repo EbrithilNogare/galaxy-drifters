@@ -124,6 +124,7 @@ namespace GD.Features.Combat.View
             for (int i = 0; pieceModel && i < shown; i++)
             {
                 var piece = Object.Instantiate(pieceModel, root, false).transform;
+                WorldLook.Finish(piece.gameObject);
                 var own = ModelTint.Own(piece.gameObject, "vein");
                 if (own.TryGetValue("vein", out var m)) { var band = bands[i * bands.Count / shown]; ModelTint.Glow(m, band); ModelTint.Surface(m, band * 0.1f); }
                 piece.gameObject.SetActive(false);

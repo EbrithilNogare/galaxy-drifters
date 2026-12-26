@@ -99,8 +99,8 @@ namespace GD.Features.Lab.View.Tests
             Assert.AreEqual(400f / 500f, screen.LiquidShare(0), .01f);
             Assert.AreEqual(190f / 300f, screen.LiquidShare(1), .01f);
             Assert.AreEqual(0f, screen.LiquidShare(2), "a shut collector has no liquid");
-            var tint = screen.LiquidTint(1);
-            Assert.That(new[] { tint.r, tint.g, tint.b }, Is.EqualTo(new[] { .6f, .6f * 210 / 255f, .6f * 74 / 255f }).Within(.02f), "helium's liquid in helium's data colour (dimmed, so the grade keeps its hue)");
+            var tint = screen.LiquidTint(1); var full = LabLook.Of(GameData.Load()).LiquidBase;
+            Assert.That(new[] { tint.r, tint.g, tint.b }, Is.EqualTo(new[] { full, full * 210 / 255f, full * 74 / 255f }).Within(.02f), "helium's liquid in helium's data colour (dimmed, so the grade keeps its hue)");
             room.Level[0] = 5; room.Level[1] = 3; room.Version++;   // another level shows another stack (the model and the data have ten)
             screen.Tick(0f, true);
             Assert.That((screen.StackLevel(0), screen.StackShown(0, 5), screen.StackShown(0, 1), screen.StackLevel(1)), Is.EqualTo((5, true, false, 3)));
@@ -129,8 +129,8 @@ namespace GD.Features.Lab.View.Tests
         public void TheLampsOverTheMachinesShineOnlyInThePictureAndTheWorldKeepsItsLight()
         {
             var hud = Game(out _);
-            var before = RenderSettings.ambientProbe; var spots = Open(hud).Spots;
-            Assert.That((spots.Count > 0, spots.Any(s => s.enabled), RenderSettings.ambientProbe == before), Is.EqualTo((true, false, true)), "off outside the picture");
+            var before = Shader.GetGlobalVector("_GDDim"); var spots = Open(hud).Spots;
+            Assert.That((spots.Count > 0, spots.Any(s => s.enabled), Shader.GetGlobalVector("_GDDim") == before), Is.EqualTo((true, false, true)), "off outside the picture");
         }
 
         [Test]
