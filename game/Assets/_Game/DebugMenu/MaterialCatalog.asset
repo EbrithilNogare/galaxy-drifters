@@ -158,6 +158,14 @@ MonoBehaviour:
     note: 'Voidglass: black glass with stars in it'
     material: {fileID: 2100000, guid: 65189715303ddff43bc83ce95a422a2c, type: 2}
   - group: Ore
+    name: Rose Quartz
+    note: pink crystal leaves, every facet its own depth
+    material: {fileID: 2100000, guid: 7ed9124bdb9c94297ab33772e30e8bb0, type: 2}
+  - group: Ore
+    name: Rutile
+    note: 'Titanium: bright pale metal blades'
+    material: {fileID: 2100000, guid: 830eec533fdcb45d4a0ebea773610f33, type: 2}
+  - group: Ore
     name: Nexium Core
     note: the light that holds a Nexium rock together
     material: {fileID: 2100000, guid: 8356c5ef0e7fede4fa49b9bf188d3ad1, type: 2}

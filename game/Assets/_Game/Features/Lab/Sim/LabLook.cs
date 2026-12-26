@@ -23,18 +23,15 @@ namespace GD.Features.Lab.Sim
         public float LiquidBase { get; }
         public float LampGlow { get; }
 
-        /// <summary>The room's own light (decisions 2026-12-22, Night shift): the share of the world's ambient, sun and reflections it gets, how much stronger the room's and the tanks' lamps shine than elsewhere,
+        /// <summary>The room's own light (decisions 2026-12-22, Night shift) under the big lamp of Core.View's Showroom: how much stronger the room's and the tanks' lamps shine than elsewhere,
         /// and the lamps over the machines.</summary>
-        public float Ambient { get; }
-        public float Sun { get; }
-        public float Reflect { get; }
         public float RoomLamps { get; }
         public float TankLamps { get; }
         public LabSpot[] Spots { get; }
 
         public LabLook(Fields f)
         {
-            Ambient = Share(f, "ambient", 1f); Sun = Share(f, "sun", 1f); Reflect = Share(f, "reflect", 1f); RoomLamps = Share(f, "roomLamps", 5f); TankLamps = Share(f, "tankLamps", 5f);
+            RoomLamps = Share(f, "roomLamps", 5f); TankLamps = Share(f, "tankLamps", 5f);
             Spots = f.Records("spots", s => new LabSpot(s));
             if (Spots.Length > 16) throw f.Bad("spots", $"has {Spots.Length} lamps, at most 16: with the room's own and the tanks' a camera draws 32");
             Id = f.String("id"); Tilt = f.Float("tilt"); Fov = f.Float("fov"); Top = f.Float("top"); Bottom = f.Float("bottom"); Side = f.Float("side");

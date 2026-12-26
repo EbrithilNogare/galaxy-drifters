@@ -16,7 +16,7 @@ kit.AO_MODE = 'final'                            # the game's AO, not the dev lo
 sc = kit.scene()
 kit.studio((shots[0]['size'][0], shots[0]['size'][1]))
 res = {r['id']: r['color'] for r in kit.gdd('resources')}
-kit.vein(res['cobalt'])                       # ore_cubic is Cobalt's rock
+kit.vein(res['cobalt'])                       # ore_nodule is Cobalt's rock
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 B = lambda v: Vector((v[0], v[2], v[1]))         # Unity (model turned to face north) -> Blender
 made = []

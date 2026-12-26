@@ -9,7 +9,7 @@ namespace GD.Core.View
     /// <summary>How much glow (bloom on what shines) the player wants: Settings → Graphics (data/graphics.json presets). Low hugs what shines and is cheap, High spreads wider (more steps).</summary>
     public enum GlowLevel { Off, Low, High }
 
-    /// <summary>How the world is lit, graded and finished, from data/light.json (<see cref="LightTuning"/>; docs/design/06-art-style.md → Camera and light). No shadow anywhere:
+    /// <summary>How the world is lit, graded and finished, from data/light.json (<see cref="LightTuning"/>; docs/design/06-art-style.md → Camera and light). No shadow in flight (the menus' rooms: <see cref="Showroom"/>):
     /// the render pipeline has its shadow maps switched off (Editor/ProjectSetup). Everything solid is lit by the painted light (<see cref="PaintLook"/>); Unity's own key light, gradient ambient and small
     /// studio sky, made here too, light only the see-through materials on glTFast's shader. The camera grades the picture (exposure, contrast, saturation, tone mapping, a soft bloom on the glows) through a volume
     /// whose profile is Resources/WorldLook.asset (an asset so the build keeps those post-processing shaders; its numbers are set from the data). The models' materials

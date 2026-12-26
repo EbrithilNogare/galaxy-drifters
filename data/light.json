@@ -12,6 +12,10 @@
       "star": 0.2, "starKey": 0.45, "starRim": 0.6, "hole": "#ffcf86",
       "brush": 0.25, "drift": 0.085, "chips": 0.148, "height": 0.22, "calm": 0.275, "glow": 0.876,
       "edge": "#f4f1ea", "edgeGain": 0.284, "edgeWidth": 0.085,
+      "stage": {
+        "from": [-0.35, 1, 0.25], "key": "#fff1dc", "keyGain": 2.6, "rimFrom": [0.45, 0.45, -1], "rim": "#59c8ff", "rimGain": 0.8,
+        "ambient": 0.6, "reflect": 0.5, "lamps": 0.25, "blur": 0.012, "least": 0.12, "pool": 0.68, "poolSoft": 0.6, "outside": 0.42,
+        "mirror": 1, "mirrorBlur": 0.011, "floor": 0.5 },
       "pictures": [
         { "id": "paint", "tile": 4.8, "gain": 1.3, "shine": 1.5, "materials": ["paint_1", "paint_1_dark", "paint_2", "paint_2_dark", "paint_base", "paint_base_dark", "crew_1", "crew_1_dark", "crew_2", "station_white", "station_grey", "station_hull"] },
         { "id": "metal", "tile": 2.8, "gain": 1.2, "shine": 3.0, "materials": ["metal", "metal_light", "metal_mid", "metal_dark", "metal_black"] },

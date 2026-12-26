@@ -41,8 +41,10 @@ Only the player's ship keeps its decks in memory; NPC ships are drawn from outsi
   - Iron **Molten boulder** (`ore_boulder_*`): a black crust over red-hot metal that slowly moves, smaller lumps melted into its side;
   - Pyrax **Black glass knives** (`ore_knives_*`): long blades of volcanic glass with green sparks round a hot heart;
   - Voidglass **The held eye** (`ore_eye_*`): a smooth ball of black glass with a sky of its own, held by stone claws;
+  - Cobalt **Split nodule** (`ore_nodule_*`): a plain round stone cracked in two, a comb of crystals standing in the crack;
+  - Rose Quartz **Quartz rose** (`ore_rose_*`): curved crystal leaves in rings round a bright heart, no stone;
+  - Titanium **Rutile star** (`ore_star_*`): six bundles of bright metal blades in a six-pointed star, no stone;
   - Nexium **Held together by light** (`ore_burst_*`): shells of a broken stone round a ball of light.
-- Still by tier, until the user picks theirs (`art/rocks.py`): Cobalt **Cubic** (`ore_cubic_*`: intergrown blocks, every third one ore), Rose Quartz and Titanium **Crack nodes** (`ore_nodes_*`: thin ore cracks, crystals where they meet).
 - A model's material named like a row of `Editor/MaterialSetup.cs` (`basalt`, `ore_*`) becomes that shader material (`LookSetup.Materials`), shared by all rocks; after a new row run `MaterialSetup.Run`, then `LookSetup.Materials`.
 - Three plain stones (`stone_a/b/c`) are what a picked-up rock breaks into.
 - Ore piece: a crystal shard (0.3 cell) that flies to the ship.

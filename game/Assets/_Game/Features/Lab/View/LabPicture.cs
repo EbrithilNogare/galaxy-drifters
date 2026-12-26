@@ -98,7 +98,7 @@ namespace GD.Features.Lab.View
             var slot0 = Node("lab_collector_" + gases[0]); var slot1 = n > 1 ? Node("lab_collector_" + gases[1]) : null;
             Metre = slot0 && slot1 ? Vector3.Distance(slot0.position, slot1.position) / look.SlotMetres : 0f;
             Frame(look);
-            Hang();
+            Hang(light);
         }
 
         /// <summary>How the room is turned in the world the picture shares with the game: by a quarter turn, so the game's sun (data/light.json, the one key light) shines from behind the camera. Facing into it, the camera
@@ -278,11 +278,11 @@ namespace GD.Features.Lab.View
             if (dirty <= 0 && !force) return;
             dirty = Mathf.Max(0, dirty - 1);
             Canvas.ForceUpdateCanvases();
-            if (ShipPicture.CanDraw) picture.Camera.Render();
+            if (ShipPicture.CanDraw) { if (show != null) show.Draw(); else picture.Camera.Render(); }
         }
 
         /// <summary>The room's lamps (the tests read them).</summary>
         public Lamps Lamps => lamps;
-        public void Dispose() { lamps.Dispose(); picture.Dispose(); }
+        public void Dispose() { lamps.Dispose(); show?.Dispose(); picture.Dispose(); }
     }
 }

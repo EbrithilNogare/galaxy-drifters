@@ -1,7 +1,8 @@
 # Ore rocks drawn for their ore (the user's stars of #358): ore_<look>_<cells>, 2 / 3 / 4 cells across, a richer rock has more of everything.
-# boulder = Iron, tree = Copper, comb = Aurelite, ice = Cryonite, knives = Pyrax, eye = Voidglass, burst = Nexium (data/resources.json `look`). 1 unit = 1 grid cell.
+# boulder = Iron, nodule = Cobalt, tree = Copper, rose = Rose Quartz, star = Titanium, comb = Aurelite, ice = Cryonite, knives = Pyrax, eye = Voidglass, burst = Nexium (data/resources.json `look`). 1 unit = 1 grid cell.
 # Slots vein / vein_hot / vein_dark glow in the ore's colour (the game's tint) and go dark at a pickup; basalt and ore_* are shader materials of the game (Editor/MaterialSetup.cs).
 import math, random
+import bmesh
 from mathutils import Vector as V, Matrix
 from catalog import draw
 from rocks import add_bm, dome
@@ -87,6 +88,56 @@ def burst(b, r, size):
         old = b.T; b.T = old @ frame(d, (d.x * 1.26, d.y * 1.2, .15 + d.z * .95)) @ Matrix.Rotation(r.uniform(0, 6), 4, 'Z')
         b.ico(1, s, lambda c, nn, i: 'vein' if nn.z < -.75 else 'basalt', jitter=.2, scale=(1.05, 1.05, .6), seed=k + 5, center=(0, 0, 0)); b.T = old
 
+def nodule(b, r, size):
+    """A round plain stone cracked in two, its cut faces lined with ore, a comb of ore crystals standing in the gap."""
+    g = {2: .15, 3: .17, 4: .19}[size]; old = b.T; b.T = old @ Matrix.Rotation(.35, 4, 'Z')
+    for s, sd in ((-1, 91), (1, 94)):
+        p = dome(1.3, (.95, 1.08, .8), .11, sd, sub=2, fine=0, cut=-.4); n = V((s, .12 * s, -.3 if s < 0 else -.16)).normalized(); o = V((s * .06, 0, 0))
+        bmesh.ops.bisect_plane(p, geom=p.verts[:] + p.edges[:] + p.faces[:], dist=1e-5, plane_co=o, plane_no=n, clear_inner=True)
+        bmesh.ops.holes_fill(p, edges=[e for e in p.edges if e.is_boundary], sides=0)
+        here = b.T; b.T = here @ Matrix.Translation((s * g, 0, 0)); add_bm(b, p, lambda c, m, i: 'vein_dark' if m.dot(n) < -.98 else 'basalt'); b.T = here
+    b.box(0, 0, -.42, .7, 2.0, .3, 'vein_dark')                              # the bed the comb stands on: no sky through the crack
+    for k in range({2: 6, 3: 8, 4: 10}[size]):                              # the comb: along the crack, tall in the middle
+        n = {2: 6, 3: 8, 4: 10}[size]; t = (k + .5) / n * 2 - 1; h = .95 * math.sqrt(1 - .72 * t * t) * r.uniform(.86, 1.12)
+        spike(b, V((r.uniform(-.08, .08), t * 1.12, -.3)), V((r.uniform(-.3, .3), t * .35, 1)), .3 + h, r.uniform(.17, .24) * math.sqrt(8 / n), 'vein_hot' if k % 3 == 1 else 'vein', 5)
+    if size > 2:                                                            # a richer stone has burst open elsewhere too
+        for a, q in ((.5, 1.42), (3.6, 1.4), (2.6, 1.42))[:size - 2 + (size > 3)]:
+            for k in range(3): spike(b, V((math.cos(a + k * .16) * q, math.sin(a + k * .16) * q * .95, -.05)), V((math.cos(a) * .9, math.sin(a) * .9, .8 + .3 * k)), .5, .12, 'vein', 4)
+    b.T = old
+
+def spike(b, p, d, ln, w, m, n=5, neck=.68, tip=None):
+    """A crystal: n sides from p along d, straight to `neck` of its length, then to a point."""
+    F = frame(d, p); R = [[b.vert(F @ V((q * math.cos(2 * pi * k / n), q * math.sin(2 * pi * k / n), z))) for k in range(n)] for q, z in ((w * .8, 0), (w, ln * neck))]; top = b.vert(F @ V((0, 0, ln)))
+    for k in range(n): j = (k + 1) % n; b.face((R[0][k], R[0][j], R[1][j], R[1][k]), m); b.face((R[1][k], R[1][j], top), tip or m)
+
+def rose(b, r, size):
+    """A desert rose of crystal: curved leaves, ring in ring, the outer ones lying open, the inner ones closed round a glowing heart."""
+    rings = {2: ((5, 1.0, .08, .95), (5, .74, .5, .8), (3, .5, .95, .62)), 3: ((6, 1.05, .04, .95), (6, .84, .38, .82), (5, .62, .75, .66), (3, .42, 1.1, .5)), 4: ((7, 1.1, 0, .92), (7, .94, .28, .82), (6, .76, .58, .7), (5, .56, .88, .56), (3, .4, 1.15, .42))}[size]
+    for q, (n, ln, lift, w) in enumerate(rings):
+        for k in range(n):
+            a = 2 * pi * (k + .5 * (q % 2)) / n + r.uniform(-.1, .1); c = V((math.cos(a), math.sin(a), 0)); s = V((-c.y, c.x, 0)); L = ln * r.uniform(.92, 1.1); P = []; p = c * (.12 + .05 * (len(rings) - q)) + V((0, 0, .06 * q + r.uniform(-.03, .03))); up = lift + r.uniform(-.13, .13)
+            for t, wide in ((0, .4), (.45, .92), (.8, 1), (1, .5)):           # a leaf: it opens outward, its rim curls up
+                d = c * math.cos(up) + V((0, 0, math.sin(up))); e = p + d * L * t; o = V((0, 0, 1)) * math.cos(up) - c * math.sin(up); h = w * wide * .5; thick = .05 * (1.2 - t)
+                P.append([b.vert(e - s * h + o * h * .35), b.vert(e + o * thick), b.vert(e + s * h + o * h * .35), b.vert(e - o * thick)]); up += .16
+            for i in range(3):
+                for m in range(4): j = (m + 1) % 4; b.face((P[i][m], P[i][j], P[i + 1][j], P[i + 1][m]), 'vein' if i == 2 and m < 2 and (k + q) % 4 == 0 else 'ore_quartz')
+            b.face(P[3], 'vein_hot')
+    b.ico(1, .34, lambda c, n, i: 'ore_quartz', jitter=.1, seed=6, center=(0, 0, .02))   # what the leaves grow from: no sky through the heart
+    b.ico(1, {2: .15, 3: .14, 4: .12}[size], lambda c, n, i: 'vein_hot', seed=5, center=(0, 0, .3 + .06 * size))
+
+def star(b, r, size):
+    """Rutile: six bundles of bright metal blades grown out of one heart, no stone; a richer one has a second star turned between the first, and needles up."""
+    b.lathe((0, 0, -.2), (0, 0, .3), [(0, .16), (.35, .27), (.8, .24), (1, .15)], 6, 'ore_rutile', cap1='vein_hot')
+    def bundle(a, ln, w, rise, n):
+        c = V((math.cos(a), math.sin(a), 0)); s = V((-c.y, c.x, 0))
+        for k in range(n):
+            t = (k + .5) / n * 2 - 1 if n > 1 else 0; L = ln * (1 - .42 * abs(t)) * r.uniform(.93, 1.05)
+            spike(b, c * .16 + s * (t * w * .7) + V((0, 0, .05 - .05 * abs(t))), c + s * (t * .17) + V((0, 0, rise + r.uniform(-.03, .03))), L, w * .5, 'ore_rutile' if k % 2 == 0 or n < 3 else 'vein', 4, .8, 'vein_hot')
+    for k in range(6): bundle(pi / 3 * k + r.uniform(-.05, .05), 1.35, .22, .1 if k % 2 else -.02, 5 if size > 2 else 3)
+    if size > 2:
+        for k in range(6): bundle(pi / 3 * (k + .5) + r.uniform(-.06, .06), .72 if size == 3 else .9, .15, .5, 1 if size == 3 else 3)
+    for k in range(size): a = 2.4 * k; spike(b, V((math.cos(a) * .08, math.sin(a) * .08, .2)), V((math.cos(a) * .35, math.sin(a) * .35, 1)), .4 + .07 * size, .075, 'ore_rutile', 4, .8, 'vein_hot')
+
 def fitted(shape, size, seed):
     """The shape drawn, then scaled and moved so it is `size` cells across round the origin, `pickup` over its middle."""
     def f(b):
@@ -96,5 +147,5 @@ def fitted(shape, size, seed):
         b.anchor('pickup', (0, 0, max(v[2] for v in b.v[first:])))
     return f
 
-for look, seed in (('boulder', 81), ('eye', 111), ('tree', 31), ('comb', 73), ('ice', 80), ('knives', 101), ('burst', 122)):
-    for size in (2, 3, 4): draw('ore_%s_%d' % (look, size), 'rock', fitted(globals()[look], size, seed + size), allow_clip=True)
+for look, seed in (('boulder', 81), ('eye', 111), ('tree', 31), ('comb', 73), ('ice', 80), ('knives', 101), ('burst', 122), ('nodule', 41), ('rose', 52), ('star', 63)):
+    for size in (2, 3, 4): draw('ore_%s_%d' % (look, size), 'ore', fitted(globals()[look], size, seed + size), allow_clip=True)

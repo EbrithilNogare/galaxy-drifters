@@ -3136,9 +3136,6 @@ window.GDD_DATA = {
    "liquidGlow": 0.5,
    "liquidBase": 0.6,
    "lampGlow": 1,
-   "ambient": 0.18,
-   "sun": 0.15,
-   "reflect": 0.43,
    "roomLamps": 0,
    "tankLamps": 1.8,
    "spots": [
@@ -3662,6 +3659,33 @@ window.GDD_DATA = {
     "edge": "#f4f1ea",
     "edgeGain": 0.284,
     "edgeWidth": 0.085,
+    "stage": {
+     "from": [
+      -0.35,
+      1,
+      0.25
+     ],
+     "key": "#fff1dc",
+     "keyGain": 2.6,
+     "rimFrom": [
+      0.45,
+      0.45,
+      -1
+     ],
+     "rim": "#59c8ff",
+     "rimGain": 0.8,
+     "ambient": 0.6,
+     "reflect": 0.5,
+     "lamps": 0.25,
+     "blur": 0.012,
+     "least": 0.12,
+     "pool": 0.68,
+     "poolSoft": 0.6,
+     "outside": 0.42,
+     "mirror": 1,
+     "mirrorBlur": 0.011,
+     "floor": 0.5
+    },
     "pictures": [
      {
       "id": "paint",
@@ -6327,7 +6351,7 @@ window.GDD_DATA = {
    "tier": 1,
    "real": true,
    "color": "#0a22e8",
-   "look": "cubic"
+   "look": "nodule"
   },
   {
    "id": "copper",
@@ -6345,7 +6369,7 @@ window.GDD_DATA = {
    "tier": 2,
    "real": true,
    "color": "#ff6dca",
-   "look": "nodes"
+   "look": "rose"
   },
   {
    "id": "titanium",
@@ -6354,7 +6378,7 @@ window.GDD_DATA = {
    "tier": 2,
    "real": true,
    "color": "#e6eaee",
-   "look": "nodes"
+   "look": "star"
   },
   {
    "id": "aurelite",

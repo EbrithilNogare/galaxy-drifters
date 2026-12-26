@@ -104,6 +104,8 @@ namespace GD.EditorTools
             D("ore_ice", "Blue Ice", "Ore", "Cryonite: frosted ice, every facet its own depth", "Crystal", "_Light=#53acfb;_Deep=#034075;_Glint=0.483 0.979 1.559;_Facets=2;_Frost=0.75"),
             D("ore_glass", "Fire Glass", "Ore", "Pyrax: black volcanic glass with green sparks in it", "Void", "_Body=#080c06;_Star=0.996 2.379 0.355;_Nebula=0.115 0.694 0.000;_Rim=0.196 1.190 0.000;_Density=0.25;_Speed=1"),
             D("ore_void", "Void Glass", "Ore", "Voidglass: black glass with stars in it", "Void", "_Body=#0a0612;_Star=1.549 0.554 2.379;_Nebula=0.359 0.004 0.885;_Rim=0.599 0.007 1.474;_Density=0.25;_Speed=1"),
+            D("ore_quartz", "Rose Quartz", "Ore", "pink crystal leaves, every facet its own depth", "Crystal", "_Light=#ff9bd8;_Deep=#a02a72;_Glint=1.559 0.640 1.200;_Facets=1.4;_Frost=0.6"),
+            D("ore_rutile", "Rutile", "Ore", "Titanium: bright pale metal blades", "Metal", "_Color=#dfe6ee;_Metal=0.9;_Smooth=0.8;_Brush=0.6;_BrushScale=9;_Iri=0;_IriScale=1.3"),
             D("ore_core", "Nexium Core", "Ore", "the light that holds a Nexium rock together", "Plasma", "_Inner=0.191 1.800 0.466;_Outer=0.001 0.725 0.056;_Scale=1.3;_Speed=1.2;_Core=0.8;_SrcBlend=1;_DstBlend=0;_ZWrite=1"),
         };
 

@@ -63,6 +63,8 @@ namespace GD.Core.Sim
         public float EdgeGain { get; }
         /// <summary>In cells; never thinner than a pixel.</summary>
         public float EdgeWidth { get; }
+        /// <summary>The light of the menus' 3D rooms.</summary>
+        public StageTuning Stage { get; }
         /// <summary>The shared pictures, in the order they stand in the game's picture file, at most <see cref="MostPictures"/> (the shader's list).</summary>
         public PaintPicture[] Pictures { get; }
         public const int MostPictures = 8;
@@ -81,7 +83,7 @@ namespace GD.Core.Sim
             Brush = LightTuning.Unit(f, "brush"); Drift = LightTuning.Unit(f, "drift"); Chips = LightTuning.Unit(f, "chips"); Height = LightTuning.Unit(f, "height");
             Calm = LightTuning.Unit(f, "calm"); Glow = LightTuning.Range(f, "glow", 0f, 4f);
             Edge = LightTuning.Colour(f, "edge"); EdgeGain = LightTuning.Unit(f, "edgeGain"); EdgeWidth = LightTuning.Range(f, "edgeWidth", 0f, 1f);
-            kinds = f.Object("kinds", Kinds);
+            kinds = f.Object("kinds", Kinds); Stage = f.Object("stage", s => new StageTuning(s));
             Pictures = f.Records("pictures", p => new PaintPicture(p));
             if (Pictures.Length > MostPictures) throw f.Bad("pictures", $"has {Pictures.Length}, the shader holds {MostPictures}");
             for (var i = 0; i < Pictures.Length; i++)
@@ -104,7 +106,7 @@ namespace GD.Core.Sim
             return all;
         }
 
-        static float[] Way(Fields f, string name)
+        internal static float[] Way(Fields f, string name)
         {
             var way = f.Floats(name);
             if (way.Length != 3 || way[0] * way[0] + way[1] * way[1] + way[2] * way[2] < 0.01f) throw f.Bad(name, $"must be three numbers: right, up, north");

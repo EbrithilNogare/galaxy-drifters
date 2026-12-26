@@ -2,7 +2,7 @@
    (no option)        serves out/build/web (npm run unity -- build-web-dev) with Unity's headers; Chromium uses the PC's graphics card
    <scenario.json>    (npm run play -- <scenario>) also runs the scenario in the dev build through window.gd.runScenario (the C# interpreter of
                       DevTools/Scenarios), phone and desktop each: out/play/<name>/<shot>-<snapshot>.png, state-<snapshot>.json, console.log, result.json;
-                      exit 1 on a failed expectation, a page error, a phone and a desktop run that end in different Sim hashes, a
+                      exit 1 on a failed expectation, a page error, a drawing WebGL refused (GL_INVALID_…), a phone and a desktop run that end in different Sim hashes, a
                       snapshot with "differs" whose picture is the same as the earlier one's (under 0.1% of the pixels changed), or a
                       snapshot in flight (after a command that flies the ship, no screen open) whose centre is dark: the camera lost the ship (under 3% of
                       the middle square, a fifth of the height, is lit). result.json names this file's content id and its thresholds
@@ -242,7 +242,11 @@ async function main() {
   for (const s of SHOTS) {
     const { name, ...opts } = s;
     const context = await browser.newContext(opts), page = await context.newPage();
-    page.on('console', m => note(`[${name}] ${m.type()}: ${m.text()}`));
+    let glErrors = 0;
+    page.on('console', m => {
+      note(`[${name}] ${m.type()}: ${m.text()}`);
+      if (/GL_INVALID_/.test(m.text()) && !glErrors++) { result.errors++; console.error(`${name}: WebGL refused a drawing (console.log has them all): ${m.text().slice(0, 200)}`); }   // the page goes on, with something missing in the picture
+    });
     page.on('pageerror', e => { result.errors++; note(`[${name}] PAGE ERROR: ${e.stack || e.message}`); });
     page.on('requestfailed', r => note(`[${name}] request failed: ${r.url()} ${r.failure()?.errorText}`));
     let dataOk = false;

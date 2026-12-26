@@ -48,6 +48,20 @@ namespace GD.Core.View
             Set("_GDRim", Vector4.Scale(Linear(paint.Rim) * paint.RimGain, Tint(colour, paint.Star * paint.StarRim)));
         }
 
+        /// <summary>The light of a menu's room in place of the star's (<see cref="Showroom"/>), until <see cref="Unstage"/>.</summary>
+        internal static void Stage(StageTuning s, Vector3 toLamp, Vector3 toRim)
+        {
+            Set("_GDKeyDir", toLamp); Set("_GDRimDir", toRim);
+            Set("_GDKey", Linear(s.Key) * s.KeyGain); Set("_GDRim", Linear(s.Rim) * s.RimGain);
+        }
+
+        internal static void Unstage()
+        {
+            if (paint == null) return;
+            Set("_GDKeyDir", Way(paint.From)); Set("_GDRimDir", Way(paint.RimFrom));
+            Star(star);
+        }
+
         /// <summary>The colour of a black hole's light.</summary>
         public static Color Hole(PaintTuning p) => ColorUtility.TryParseHtmlString(p.Hole, out var c) ? c : Color.white;
 

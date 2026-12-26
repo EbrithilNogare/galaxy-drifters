@@ -22,6 +22,8 @@ float4 _GDLine;    // edge width in units, edge strength, calm, how much glass a
 float4 _GDGloss;   // paint, metal, how bright a metal's own colour is in its shine
 float4 _GDDim;     // a room lit by its own lamps: shares of the ambient and of the key light (x, y)
 
+#include "GDStage.hlsl"
+
 struct GDPainting
 {
     float3 albedo, emission;
@@ -123,15 +125,21 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
     float calm = i.calm;
     bool stone = GDStone(i.kind);
     float turned = pow(saturate(dot(n, _GDKeyDir.xyz) * 0.5 + 0.5), 1.7);
+    bool stage = _GDStage.x > 0.0, polished = GDStageIsFloor(i.positionWS, n);
+    float2 pixel = i.screen * _ScreenParams.xy;
+    float lamplit = 1.0;
+    UNITY_BRANCH if (stage) lamplit = GDStageLit(i.positionWS, n, pixel);
+    turned *= lamplit;
+    if (polished) albedo *= _GDStageFloor.z;
     float3 lit = lerp(_GDShadow.rgb, _GDMid.rgb, smoothstep(0.0, 0.34 + calm * 0.2, turned)) * _GDDim.x;
     lit = lerp(lit, _GDKey.rgb * _GDDim.y, smoothstep(0.3 - calm * 0.2, 0.9 + calm * 0.1, turned + (t.brush.r - 0.5) * 0.12));
     float open = GDOpen(i);
     float3 color = albedo * lerp(_GDDeep.rgb * _GDDim.x, lit, open);
 
     float grazing = 1.0 - saturate(dot(n, i.viewWS));
-    color += _GDRim.rgb * (smoothstep(0.2, 0.9, grazing + 0.2) * saturate(dot(n, _GDRimDir.xyz)) * open * (stone ? 0.25 : 0.7) * _GDDim.x);
+    color += _GDRim.rgb * ((polished ? 0.0 : stage ? smoothstep(0.45, 1.0, grazing) : smoothstep(0.2, 0.9, grazing + 0.2)) * saturate(dot(n, _GDRimDir.xyz)) * open * (stone ? 0.25 : 0.7) * _GDDim.x);
     float shine = saturate(dot(n, normalize(_GDKeyDir.xyz + i.viewWS)));
-    color += _GDSpec.rgb * (pow(shine, i.sharp) * open * _GDDim.y * t.wear) * i.gloss;
+    color += _GDSpec.rgb * (pow(shine, i.sharp) * open * _GDDim.y * t.wear * lamplit) * i.gloss;
     if (i.kind == GD_GLASS)
         color = (lerp(float3(0.004, 0.012, 0.034), float3(0.11, 0.5, 0.66), smoothstep(0.25, 0.9, saturate(n.z * 0.9 + n.x * 0.4 + 0.55 + (t.stroke - 0.5) * 0.2)))
             + 0.9 * smoothstep(0.9, 0.96, shine) * (1.0 - calm)) * lerp(_GDDim.x, 1.0, 0.3);
@@ -143,9 +151,10 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
     inputData.normalizedScreenSpaceUV = i.screen;
     LIGHT_LOOP_BEGIN(GetAdditionalLightsCount())   // Forward+: the lamps of this pixel's cluster (none in flight)
         Light lamp = GetAdditionalLight(lightIndex, i.positionWS);
-        color += albedo * lamp.color * (lamp.distanceAttenuation * (0.25 + 0.75 * saturate(dot(n, lamp.direction))) * 0.55);
+        color += albedo * lamp.color * (lamp.distanceAttenuation * (0.25 + 0.75 * saturate(dot(n, lamp.direction))) * (stage ? 0.55 * _GDStage.y : 0.55));
     LIGHT_LOOP_END
 #endif
+    UNITY_BRANCH if (polished && _GDStageFloor.x > 0.0) color = GDStageMirror(color, grazing, t.brush.r, i.screen, pixel);
     if (dot(i.emission, 1.0) > 0.0) color = i.emission * (i.kind == GD_VEIN ? 1.0 : _GDLine.w) + albedo * 0.3;
     return color;
 }

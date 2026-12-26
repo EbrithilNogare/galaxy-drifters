@@ -36,7 +36,7 @@ namespace GD.Features.Lab.Tests
         [TestCase("labview", "\"fov\": 40", "\"fov\": 120", "must be 10 to 90 degrees")]
         [TestCase("labview", "\"top\": 0.01", "\"top\": 0.9", "must be 0 to 0.5")]
         [TestCase("labview", "\"side\": -0.2", "\"side\": -0.9", "must be -0.5 to 0.3")]
-        [TestCase("labview", "\"ambient\": 0.18", "\"ambient\": 1.8", "must be 0 to 1")]
+        [TestCase("labview", "\"tankLamps\": 1.8", "\"tankLamps\": 18", "must be 0 to 5")]
         [TestCase("labview", "\"cone\": 34", "\"cone\": 0", "must be 1 to 170")]
         [TestCase("labview", "\"up\": 7.5", "\"up\": 25", "must be 1 to 20")]
         [TestCase("labgases", "\"opens\"", "\"opnes\"", "opens is missing")]

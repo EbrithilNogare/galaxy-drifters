@@ -16,7 +16,7 @@ namespace GD.Features.Mining.View
         /// <summary>The ore's own shader materials (Editor/MaterialSetup.cs) and their colours that go out with the veins at a pickup.</summary>
         static readonly (string slot, string[] colours)[] Lit =
         {
-            ("ore_ice", new[] { "_Light", "_Deep", "_Glint" }), ("ore_void", new[] { "_Star", "_Nebula", "_Rim" }), ("ore_core", new[] { "_Inner", "_Outer" }),
+            ("ore_ice", new[] { "_Light", "_Deep", "_Glint" }), ("ore_quartz", new[] { "_Light", "_Deep", "_Glint" }), ("ore_void", new[] { "_Star", "_Nebula", "_Rim" }), ("ore_core", new[] { "_Inner", "_Outer" }),
             ("ore_lava", new[] { "_Hot", "_Core" }), ("ore_glass", new[] { "_Star", "_Nebula", "_Rim" }),
         };
 

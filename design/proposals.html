@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design proposals</title>
-<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user. Open: twelve looks for the rocks of Cobalt, Rose Quartz and Titanium.">
+<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user. Nothing is open now.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
@@ -58,7 +58,7 @@ textarea{width:100%;min-height:38px;font:inherit;font-size:14px;color:inherit;ba
 <main>
 <header class="top">
 <h1>Design proposals</h1>
-<p class="muted">Open: twelve looks for the rocks of Cobalt, Rose Quartz and Titanium. Star what you want; write what to mix or change in its note.</p>
+<p class="muted">Nothing is open now. Star what you want; write what to mix or change in its note.</p>
 <p id="say" class="muted" role="status"></p>
 </header>
 <nav id="nav" aria-label="Topics"></nav>
@@ -114,26 +114,6 @@ function anti(x,cx,cy,s=8){A(x,cx,cy,s,0,TAU,C.am,s*.32);x.save();x.beginPath();
 
 /* ===== the topics: a topic's ideas are deleted once built ===== */
 const TOPICS=[];
-/* ----- r11rocks: the three ores without a star (#358), pictures from the game (pics/rocks2, not committed) ----- */
-const R11=[
- {title:'The ten ores now',src:'pics/rocks2/now.webp',what:'Your starred rocks are in the game: Iron is the hot boulder, Pyrax the glass knives, Voidglass the held eye. Cobalt, Rose Quartz and Titanium still have the old shapes.',ref:1},
- {sub:'Cobalt, tier 1'},
- {title:'Split nodule',src:'pics/rocks2/nodule.webp',rec:'For Cobalt.',what:'A round stone cracked in two, a comb of blue metal standing in the gap.',why:'You look straight into the crack: plain outside, treasure inside, right for a first ore.',cost:'590 triangles. Also fits Titanium.'},
- {title:'Stacked plates',src:'pics/rocks2/book.webp',what:'Leaning stacks of six-sided metal plates with blue light between them.',why:'Real minerals grow in such books; nothing else in the game is made of layers.',cost:'810 triangles. Also fits Titanium.'},
- {title:'Cobalt bloom',src:'pics/rocks2/bloom.webp',what:'Four flowers of thin blue blades on a dark stone.',why:'Real: miners look for "cobalt bloom", a crust of little stars.',cost:'710 triangles; from far away it is close to the glass knives. Also fits Copper, Pyrax.'},
- {title:'Perfect cubes (from the first round)',src:'pics/rocks2/pyrite.webp',what:'Perfect metal cubes stick out of rough stone, one big, many small.',why:'Keeps a hint of today\'s cubes.',cost:'Cheap: 260 triangles.'},
- {sub:'Rose Quartz, tier 2'},
- {title:'Quartz rose',src:'pics/rocks2/rose.webp',rec:'For Rose Quartz.',what:'Curved leaves of pink crystal, ring in ring, round a glowing heart.',why:'The name, taken at its word; deserts really grow roses of stone.',cost:'940 triangles, a little over the budget of 900: some leaves go. Also fits Aurelite.'},
- {title:'Crystal crown',src:'pics/rocks2/crown.webp',what:'A ring of tall pink crystals leaning outward round a pool of light.',why:'A clear ring shape from above, like something set there on purpose.',cost:'500 triangles. Also fits Cryonite, Titanium.'},
- {title:'Bound crystal',src:'pics/rocks2/bound.webp',what:'One giant crystal lies across, held by two bands of stone, smaller ones grow from its sides.',why:'The only long shape among the ores.',cost:'Cheap: 390 triangles. Also fits Voidglass, Cryonite.'},
- {title:'Rose geode (from the first round)',src:'pics/rocks2/geode.webp',what:'A stone bowl, plain outside, full of pink crystals inside.',why:'Made for our camera: you look straight down into it.',cost:'700 triangles.'},
- {sub:'Titanium, tier 2'},
- {title:'Rutile star',src:'pics/rocks2/star.webp',rec:'For Titanium.',what:'Six bundles of bright metal blades meet in a six-pointed star.',why:'Real: titanium ore grows as six-rayed stars. The clearest outline of all from far away.',cost:'530 triangles. Also fits Aurelite, Cobalt.'},
- {title:'Folded metal',src:'pics/rocks2/foil.webp',what:'Sheets of bright metal, folded like paper, stand round a white-hot lump.',why:'Looks like somebody crumpled a ship; the folds catch the light as it turns.',cost:'Cheap: 300 triangles; may be taken for scrap. Also fits Nexium.'},
- {title:'Peeling shell',src:'pics/rocks2/husk.webp',what:'Curved plates of metal peel off a ball of white light.',why:'A metal seed that opens.',cost:'880 triangles; shares the ball with Nexium and Voidglass. Also fits Voidglass, Nexium.'},
- {title:'Titanium needles (from the first round)',src:'pics/rocks2/needles.webp',what:'Bundles of bright metal needles run right through the stone.',why:'Titanium ore grows as needles.',cost:'390 triangles.'},
-];
-TOPICS.push({id:'r11rocks',name:'Last three rocks',q:'Three ores have no rock of their own yet: Cobalt, Rose Quartz and Titanium. Nine new ideas and the three best of the first round, drawn by the game itself: large close up, in the corner as you see it in flight beside a Nano and plain debris. Star one per ore; a note is welcome.',ideas:R11});
 /* ===== topics end ===== */
 
 /* ===== page: build, draw, save ===== */

@@ -14,6 +14,7 @@ const MARKS = /^(Core\/View|Features\/[^/]+\/View|App|UI)\/(?!(.*\/)?Tests\/)/; 
 const ALLOWED = {
   'Core/View/ShipLabels.cs': 'only tests whether a label\'s ship is on the screen; the label itself is a world-space canvas',
   'Core/View/ShipPicture.cs': 'Where(): a point of the ship in its own picture (a screen that shows a 3D picture), not in the world scene',
+  'Core/View/Showroom.cs': 'the mirror floor and the shadows of a menu\'s 3D picture are drawn by cameras of its own; it marks nothing on the screen',
   'Features/Fit/View/FitPicture.cs': 'measures the ship inside the Fit screen\'s own picture to frame it',
   'Features/Fit/View/FitStore.cs': 'drag of a module on the Fit screen: a point of the picture to a point of the GUI, screen to screen',
   'Features/Lab/View/LabPicture.cs': 'frames the Lab room inside its own picture',

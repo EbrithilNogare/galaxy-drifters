@@ -20,24 +20,30 @@ MonoBehaviour:
     model: {fileID: -2206958473226140392, guid: 53c0be774e3de4f47940dabec91b8b58, type: 3}
   - id: ore_boulder_4
     model: {fileID: 5414648617705749431, guid: 8a49e7a3b11eb6541aff71b29245f03a, type: 3}
-  - id: ore_cubic_2
-    model: {fileID: 3178138717970524700, guid: e13a8b2ec8af3db4b98348d0ffbab099, type: 3}
-  - id: ore_cubic_3
-    model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
-  - id: ore_cubic_4
-    model: {fileID: 2313827925508073275, guid: 5039085203b270a498f4834c7bf8ac65, type: 3}
+  - id: ore_nodule_2
+    model: {fileID: -7296477774015411690, guid: 83c63244b365140199e01f6f2602222f, type: 3}
+  - id: ore_nodule_3
+    model: {fileID: 7357640796754902328, guid: 31bba06d5648b440ca0d0c27dea25ae6, type: 3}
+  - id: ore_nodule_4
+    model: {fileID: 2077354750531221954, guid: ac6cdbeed7c394011be42aaef4828679, type: 3}
   - id: ore_tree_2
     model: {fileID: 1258776957343675282, guid: aec87bcf18d3f0340655f8f038ab905b, type: 3}
   - id: ore_tree_3
     model: {fileID: 6114390245119815195, guid: 4a369294530f0b1f4cf7465711521256, type: 3}
   - id: ore_tree_4
     model: {fileID: 518599646204932229, guid: 0bfc6d280719244f474003ef257251b9, type: 3}
-  - id: ore_nodes_2
-    model: {fileID: -3143720277477636854, guid: 1daf768406edb406cbc04d5c2dbec27b, type: 3}
-  - id: ore_nodes_3
-    model: {fileID: -4937261575132732839, guid: 4d6d1b8d394034288a45cfdf085bce9b, type: 3}
-  - id: ore_nodes_4
-    model: {fileID: -1736423477715631013, guid: 51f838961f6e741dea862e44764fbdf7, type: 3}
+  - id: ore_rose_2
+    model: {fileID: 2238411712988801389, guid: 4e0ec53d6efc441da8bd59ff922ae2b1, type: 3}
+  - id: ore_rose_3
+    model: {fileID: 3810713328760135850, guid: 9dc083742d06b48edb7cf9a2bd0a9eb3, type: 3}
+  - id: ore_rose_4
+    model: {fileID: 816719248114964820, guid: 221341d93dc204673bb7a8150c689ff5, type: 3}
+  - id: ore_star_2
+    model: {fileID: 3383037969829955841, guid: 5bdb389eb8611403f8e09f98dd3dd088, type: 3}
+  - id: ore_star_3
+    model: {fileID: 6213099376665784929, guid: 3898725ef7eca458db64372ef233cfc7, type: 3}
+  - id: ore_star_4
+    model: {fileID: -6433144206706844024, guid: 5d54b0f0085be43218a8f76aec81493a, type: 3}
   - id: ore_comb_2
     model: {fileID: 7940015456985384790, guid: 1e06dede03995d0e6aaa36f7413b5185, type: 3}
   - id: ore_comb_3

@@ -1,9 +1,9 @@
-# Rocks: ore rocks, plain stones, ore pieces (docs/design/11-models.md -> Rocks and ore). 1 unit = 1 grid cell.
-# Ore rocks, the looks without a pick yet: ore_<look>_<cells> in 2 / 3 / 4 cells: cubic, nodes (data/resources.json `look`; the picked ones: ores.py).
+# Rocks: plain stones, ore pieces, and the lump every rock starts from (docs/design/11-models.md -> Rocks and ore). 1 unit = 1 grid cell.
+# The ore rocks themselves: ores.py.
 # The camera is about 24 degrees off straight down, so the lumps are domes cut flat a little under their middle: the budget goes on top.
 import math, random
 import bmesh
-from mathutils import Vector, Matrix
+from mathutils import Vector
 from catalog import draw
 
 def lump(b, c, r, scale, seed, mats=('rock', 'rock_dark', 'rock_light')):
@@ -12,48 +12,7 @@ def lump(b, c, r, scale, seed, mats=('rock', 'rock_dark', 'rock_light')):
     b.smooth = 0                      # nature is faceted (11-models.md): a lump keeps its flat faces, smooth by angle would make it a blob
     b.ico(2, r, lambda ctr, n, i: mats[1] if n.z < -.2 else (mats[2] if rnd.random() < .12 else mats[0]), jitter=.18, scale=scale, seed=seed, center=c)
 
-# ---- Cubic: intergrown tumbled blocks, every third one ore (Cobalt). Ore blocks: `vein` sides (every other one `vein_dark`),
-# `vein_hot` top; stone blocks: `rock` / `rock_dark` sides, a few `rock_light` tops. The game sets the three vein colours.
-def cube(b, M, e, ore, k):
-    h = e / 2; old = b.T; b.T = old @ M
-    v = [b.vert((x, y, z)) for z in (-h, h) for x, y in ((-h, -h), (h, -h), (h, h), (-h, h))]
-    lo, hi = v[:4], v[4:]
-    if ore: side, top, bottom = (lambda i: 'vein' if i % 2 else 'vein_dark'), 'vein_hot', 'vein_dark'
-    else: side, top, bottom = (lambda i: 'rock' if i % 2 else 'rock_dark'), ('rock_light' if k % 2 else 'rock'), 'rock_dark'
-    b.face(lo[::-1], bottom); b.face(hi, top)
-    for i in range(4):
-        j = (i + 1) % 4; b.face((lo[i], lo[j], hi[j], hi[i]), side(i))
-    b.T = old
-
-def cubic(size, seed):
-    """size cells across (the widest the blocks reach is scaled to it), a richer rock has more blocks."""
-    def f(b):
-        b.panels = 1.0                                        # a block's big top is one shade, never a smoky fade
-        rnd = random.Random(seed)
-        n = {2: 8, 3: 11, 4: 14}[size]
-        blocks = []
-        for k in range(n):
-            a = rnd.uniform(0, 2 * math.pi); t = math.sqrt(rnd.random()) * .3; e = rnd.uniform(.14, .3) * (1.2 - t)
-            M = (Matrix.Translation((math.cos(a) * t, math.sin(a) * t * .85, .12 - t * .5)) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z')
-                 @ Matrix.Rotation(rnd.uniform(-.5, .5), 4, 'X') @ Matrix.Rotation(rnd.uniform(-.5, .5), 4, 'Y'))
-            blocks.append((e, M, [M @ Vector((x * e / 2, y * e / 2, z * e / 2)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]))
-        pts = [p for _, _, c in blocks for p in c]
-        cx = (max(p.x for p in pts) + min(p.x for p in pts)) / 2; cy = (max(p.y for p in pts) + min(p.y for p in pts)) / 2
-        blocks = [(e, Matrix.Translation((-cx, -cy, 0)) @ M, c) for e, M, c in blocks]     # centred on the origin: `pickup` is over the middle
-        pts = [p - Vector((cx, cy, 0)) for p in pts]
-        k = size / max(max(p[i] for p in pts) - min(p[i] for p in pts) for i in (0, 1))
-        top = [max(p.z for p in c) for _, _, c in blocks]
-        order = sorted(range(n), key=lambda i: -top[i])
-        ore = {order[j] for j in range(0, n, 3)}          # every third one, the highest first: the ore shows from above
-        for i, (e, M, _) in enumerate(blocks):
-            cube(b, Matrix.Scale(k, 4) @ M, e, i in ore, i)
-        b.anchor('pickup', (0, 0, max(top) * k))
-    return f
-
-for size, seed in ((2, 21), (3, 34), (4, 48)):
-    draw('ore_cubic_%d' % size, 'rock', cubic(size, seed), allow_clip=True)          # intergrown blocks
-
-# ---- shared: a bmesh lump into the builder, crack lines in the plan
+# ---- shared: a bmesh lump into the builder
 def add_bm(b, p, matf):
     """Every face of bmesh p into builder b; matf(centre, normal, i) -> material, None drops the face. Frees p."""
     p.normal_update(); p.verts.index_update(); base = len(b.v)
@@ -86,64 +45,6 @@ def dome(rad, sc, jit, seed, sub=2, fine=2, cut=-.05):
     bmesh.ops.bisect_plane(p, geom=p.verts[:] + p.edges[:] + p.faces[:], dist=1e-5, plane_co=(0, 0, cut * rad * sc[2]), plane_no=(0, 0, 1), clear_inner=True)
     bmesh.ops.holes_fill(p, edges=[e for e in p.edges if e.is_boundary], sides=0)
     return p
-
-def crack_paths(rnd, s, n=4):
-    """Branching crack lines in the plan, out from near the middle: [(a, b, width, hot)] (hot = the first piece of each arm)."""
-    segs = []; c0 = Vector((rnd.uniform(-.1, .1) * s, rnd.uniform(-.1, .1) * s))
-    def branch(p, ang, L, w, depth):
-        for k in range(4):
-            ang += rnd.uniform(-.45, .45)
-            q = p + Vector((math.cos(ang), math.sin(ang))) * L / 4
-            segs.append((p.copy(), q.copy(), w * (1 - .18 * k), depth == 0 and k == 0))
-            if depth == 0 and k in (1, 2) and rnd.random() < .7:
-                branch(q, ang + rnd.choice((-1, 1)) * rnd.uniform(.6, 1.1), L * .45, w * .7, 1)
-            p = q
-    a0 = rnd.uniform(0, 6.3)
-    for k in range(n): branch(c0, a0 + 2 * math.pi * k / n + rnd.uniform(-.35, .35), .62 * s, .06 * s, 0)
-    return segs
-
-def segdist(p, a, b):
-    ab = b - a; t = max(0, min(1, (p - a).dot(ab) / max(ab.length_squared, 1e-9))); return (p - (a + ab * t)).length
-
-def crack_mat(segs, seed, core=.35, edge=.7):
-    """Material by distance to the nearest crack (in crack widths): ore core, dark ore edge, else rock."""
-    def f(c, n, i):
-        if n.z < -.25: return 'rock_dark'
-        q = Vector((c.x, c.y)); d = min(segdist(q, a, b2) / w for a, b2, w, _ in segs)
-        if d < core: return 'vein'
-        if d < edge: return 'vein_dark'
-        return 'rock_light' if hash((round(n.x, 2), round(n.y, 2), seed)) % 9 == 0 else 'rock'   # by facet: a split facet stays one face
-    return f
-
-SC = (1, .95, .66)      # a lump: as wide as it is long, two thirds as tall
-def topz(rad, x, y):
-    return rad * SC[2] * math.sqrt(max(0, 1 - (x / (rad * SC[0])) ** 2 - (y / (rad * SC[1])) ** 2))
-
-def nugget(b, c, size, rnd):
-    """An eight-sided ore crystal (an octahedron), a little tall and uneven, its top faces hot."""
-    M = Matrix.Translation(c) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z') @ Matrix.Rotation(rnd.uniform(-.5, .5), 4, 'X')
-    pts = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1.4), (0, 0, -1)]
-    v = [b.vert(M @ Vector([x * size * rnd.uniform(.8, 1.2) for x in p])) for p in pts]
-    for i in range(4):
-        j = (i + 1) % 4
-        b.face((v[i], v[j], v[4]), 'vein_hot' if i % 2 else 'vein'); b.face((v[j], v[i], v[5]), 'vein')
-
-# ---- Crack nodes (Rose Quartz, Titanium): a lump split by four thin branching cracks of ore, crystals bulging where they meet.
-def nodes(size, seed):
-    def f(b):
-        b.smooth = 0
-        rnd = random.Random(seed); segs = crack_paths(rnd, size, 4); rad = size / 2
-        add_bm(b, dome(rad, SC, .2, seed), crack_mat(segs, seed))
-        top = rad * SC[2]
-        pts = [segs[0][0]] + [b2 for k, (a, b2, w, h) in enumerate(segs) if k % 4 in (1, 2)]   # the middle and every bend: up to six crystals
-        for q in pts[:6]:
-            z = topz(rad, q.x, q.y)
-            if z > .05 * size: nugget(b, (q.x, q.y, z - .01 * size), size * rnd.uniform(.12, .14), rnd); top = max(top, z + size * .18)
-        b.anchor('pickup', (0, 0, top))
-    return f
-
-for size, seed in ((2, 52), (3, 61), (4, 77)):
-    draw('ore_nodes_%d' % size, 'rock', nodes(size, seed), allow_clip=True)    # nuggets sunk into the lump
 
 def stone(size, seed, scale):
     return lambda b: lump(b, (0, 0, 0), size / 2, scale, seed)

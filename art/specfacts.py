@@ -20,9 +20,6 @@ MOD = {
     'repair': 'a drone on its hexagonal pad, a folded welding arm, a rack of spare plates',
     'pickup': 'a square stepped hopper with a tractor coil on each corner and a chute',
 }
-ROCK = {
-    'round': 'a roundish faceted stone', 'long': 'a long faceted stone', 'split': 'a stone split in two halves',
-    'cluster': 'a cluster of small stones', 'cubic': 'intergrown blocks, every third one ore (the chosen "Cubic" look)'}
 SPECIES = {
     'krett': 'triangles and blades of pale crystal: a dark core hull in arrowhead shapes wrapped by pale crystal blades swept backward; the accent glows only in the thin seams between blades',
     'wenna': 'threads and webs spun between rocks: small rocks bound by thin threads, flat web membranes between them, glowing knots where threads meet',
@@ -54,9 +51,6 @@ def seed(mid, group, fam):
     if group == 'gun':
         return ('A gun on a ship slot, seen all the time.', {'laser': 'The twin cannon of the ship recipe on a hexagonal mount that turns 360 degrees.', 'heavy': 'The same housing, taller, one thick barrel with cooling rings, a radiator box at the back.'}[k[1]], 'Reaching further than 1.2 cells from its origin (the ship swing check).')
     if group == 'thruster': return ('The engine nozzle on a ship slot.', "The recipe's hexagonal nozzle; the game draws the fire.", 'Its own flame (the game draws it).')
-    if group == 'rock':
-        kind = k[1] if k[0] == 'rock' else 'cubic'
-        return ('The thing you hunt for most of the year: it must say "pick me" from far away; the ore reads by colour.', 'A faceted stone body with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`: the game sets the mineral colour): %s. Size %s of 3 (2 / 3 / 4 cells for richness x1 / x1.5 / x2).' % (ROCK[kind], k[-1]), 'Straight edges everywhere, symmetry, textures.')
     if group == 'stone': return ('The field round the ore rocks and the Belt.', 'A plain rock without ore, 1 to 6 cells, very few triangles (variant %s).' % k[1], 'Glow, symmetry.')
     if group == 'piece': return ('What flies to the ship when a rock breaks.', 'A single crystal shard, 0.3 cell, in the `vein` colour.', 'Anything bigger than 0.4 cell.')
     if group == 'wreck': return ('What a destroyed ship leaves.', 'Made by code from the ship it was: the hull cut by planes into 3 to 5 chunks drifting a little apart; paint turned to burnt `wreck`; the cut faces glow `wreck_burn` (fresh) or are dark (old).' if k[1] == 'fresh' else 'The same wreck, old: the cut faces are dark, no glow.', 'Any chunk that is not from a real ship model.')

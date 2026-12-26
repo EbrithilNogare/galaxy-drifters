@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 namespace GD.Features.Garage.View
 {
     /// <summary>The 3D picture of the Garage screen (card garage-3d, the user's pick "Dry dock"): place_garage.glb (art/specs/place_garage.md) from <see cref="ModelSet"/> Resources/GarageModels.asset (Features/Garage/Editor/GarageSetup),
-    /// finished like every model (Core.View's <see cref="ShipPicture.OfModel"/>), lit by its own lamps (Core.View's <see cref="Lamps"/>: light_hall_&lt;n&gt;, light_warm_0 and the robots' work lamps), seen by a perspective camera from the
+    /// finished like every model (Core.View's <see cref="ShipPicture.OfModel"/>), lit by its own lamps (Core.View's <see cref="Lamps"/>: light_hall_&lt;n&gt;, light_warm_0 and the robots' work lamps) and the big lamp and mirror floor of its <see cref="Showroom"/>, seen by a perspective camera from the
     /// front and above, framed on the dock and the three monitors. The ship stands at anchor ship_dock on the cradles, turned front-left 3/4, at its real size next to the room (decisions 2026-12-21: a Max Transporter fills the dock, a Nano sits small); the four garage_cradle_&lt;n&gt;
     /// move under its hull. Over each monitor face garage_screen_&lt;key&gt; lies a world-space canvas, parented in the room, on the picture's layer (<see cref="Monitor"/>). The repair robots are <see cref="GarageRobots"/>.</summary>
     sealed partial class GarageDock : IDisposable
@@ -35,6 +35,7 @@ namespace GD.Features.Garage.View
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly Lamps lamps;
         readonly GarageRobots robots;
+        readonly Showroom show;
         GameObject ship;
         string shipKey;
         float worn = -1f;
@@ -71,6 +72,8 @@ namespace GD.Features.Garage.View
             robots = GarageRobots.Make(set, room, Node, Centre(), picture.Layer);
             lamps = Lamps.Of(view.Data, room, room.lossyScale.x, picture.Layer);
             Frame(left, right, bottom);
+            var hall = Node("garage_room");
+            if (hall && hall.GetComponentInChildren<Renderer>() is { } walls) show = new Showroom(picture, GD.Core.Sim.LightTuning.Of(view.Data), walls.bounds, room.position.y, Centre());
         }
 
         Transform Node(string name) => nodes.TryGetValue(name, out var t) ? t : null;
@@ -257,7 +260,7 @@ namespace GD.Features.Garage.View
             if (dirty <= 0 && !force) return;
             dirty = Mathf.Max(0, dirty - 1);
             Canvas.ForceUpdateCanvases();
-            if (ShipPicture.CanDraw) picture.Camera.Render();
+            if (ShipPicture.CanDraw) { if (show != null) show.Draw(); else picture.Camera.Render(); }
         }
 
         public void Dispose()
@@ -267,6 +270,7 @@ namespace GD.Features.Garage.View
             if (ship) Scrap.OffAndKill(ship);
             robots?.Dispose();
             lamps.Dispose();
+            show?.Dispose();
             picture.Dispose();
         }
     }

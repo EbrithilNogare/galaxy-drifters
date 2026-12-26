@@ -58,12 +58,14 @@ MonoBehaviour:
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
   - id: ore_boulder_3
     model: {fileID: -2206958473226140392, guid: 53c0be774e3de4f47940dabec91b8b58, type: 3}
-  - id: ore_cubic_3
-    model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
+  - id: ore_nodule_3
+    model: {fileID: 7357640796754902328, guid: 31bba06d5648b440ca0d0c27dea25ae6, type: 3}
   - id: ore_tree_3
     model: {fileID: 6114390245119815195, guid: 4a369294530f0b1f4cf7465711521256, type: 3}
-  - id: ore_nodes_3
-    model: {fileID: -4937261575132732839, guid: 4d6d1b8d394034288a45cfdf085bce9b, type: 3}
+  - id: ore_rose_3
+    model: {fileID: 3810713328760135850, guid: 9dc083742d06b48edb7cf9a2bd0a9eb3, type: 3}
+  - id: ore_star_3
+    model: {fileID: 6213099376665784929, guid: 3898725ef7eca458db64372ef233cfc7, type: 3}
   - id: ore_comb_3
     model: {fileID: 6198869000585887959, guid: bdcfcf1e1aeab4ff0e5e16e06ddcf9ec, type: 3}
   - id: ore_ice_3

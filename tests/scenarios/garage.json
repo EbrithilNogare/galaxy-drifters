@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "garage",
-  "note": "The Garage in a whole new game: away from a station a deal is refused; over Earth Station (the dock is the station's disc) a Micro costs 5000 Lode (the start kit's 500 plus a 5000 debug grant, 500 left), is boarded, a Mili is refused for want of level 3 (the ship flown is the Micro now), levels.grant 840 XP (280 + 560: level 3) and 31000 Lode buy it, an owned ship is refused a second time and the Nano is boarded again. Every number is the Sim's (data/ships.json, data/levels.json).",
+  "note": "The Garage in a whole new game: away from a station a deal is refused; over Earth Station (the dock is the station's disc) a Micro costs 5000 Lode (the start kit's 500 plus a 5000 debug grant, 500 left), is boarded, a Mili is refused for want of level 3 (the ship flown is the Micro now), levels.grant 840 XP (280 + 560: level 3) and 31000 Lode buy it, an owned ship is refused a second time and the Nano is boarded again. Snapshot garage-open: the Micro in the dock, its shadow on the floor and the room mirrored in it. Every number is the Sim's (data/ships.json, data/levels.json).",
   "start": {
     "seed": 1
   },
@@ -18,7 +18,9 @@
     { "at": 410, "expect": { "event": "ship.bought", "entity": 1, "count": 1 } },
     { "at": 411, "command": { "type": "garage.board:micro", "entity": 1 } },
     { "at": 420, "expect": { "path": "entities[id=1].ship", "value": "micro" } },
+    { "at": 420, "snapshot": "garage-open", "screen": "Garage" },
     { "at": 420, "expect": { "event": "ship.boarded", "entity": 1, "count": 1 } },
+    { "at": 421, "snapshot": "garage-closed", "screen": "", "differs": "garage-open" },
     { "at": 421, "command": { "type": "garage.buy:mili", "entity": 1 } },
     { "at": 430, "expect": { "path": "entities[id=1].garageRefused", "value": "Needs level 3." } },
     { "at": 431, "command": { "type": "levels.grant", "entity": 1, "point": [840, 0] } },

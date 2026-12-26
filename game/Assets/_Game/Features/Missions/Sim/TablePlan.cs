@@ -114,6 +114,6 @@ namespace GD.Features.Missions.Sim
             return scene;
         }
 
-        static string Look(DataSet data, string resource) => Resource.Find(data, resource).Look ?? "cubic";
+        static string Look(DataSet data, string resource) => Resource.Find(data, resource).Look ?? "boulder";
     }
 }

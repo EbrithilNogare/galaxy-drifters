@@ -18,6 +18,8 @@ namespace GD.App.Sim.Tests
         {
             ["light.paint.from[]"] = "a direction: right, up, north",
             ["light.paint.rimFrom[]"] = "a direction: right, up, north",
+            ["light.paint.stage.from[]"] = "a direction: right, up, north",
+            ["light.paint.stage.rimFrom[]"] = "a direction: right, up, north",
             ["heights.rock"] = "a height may be below the plane (-50 to 50 cells)",
             ["heights.wreck"] = "a height may be below the plane (-50 to 50 cells)",
             ["heights.station"] = "a height may be below the plane (-50 to 50 cells)",
