@@ -116,10 +116,14 @@ namespace GD.Core.Sim
                 if (c.a < 0 || c.b < 0 || c.a > 3 || c.b > 3 || cells.Contains(c)) throw f.Bad("cells", $"[{c.a}, {c.b}] must be a cell from 0 to 3, each once");
                 cells.Add(c);
             }
-            if (!cells.Contains((0, 0))) throw f.Bad("cells", $"must have the cell [0, 0]: it is where the module is put");
+            if (cells.Count == 0 || !cells.Exists(c => c.x == 0) || !cells.Exists(c => c.y == 0)) throw f.Bad("cells", $"must start at column 0 and at row 0");
+            if (cells.Contains((0, 0)) && cells[0] != (0, 0)) throw f.Bad("cells", $"must name [0, 0] first: the first cell is where the module is put, and saves hold it");
             if (Grows || Slot != "inner") throw f.Bad("cells", $"are for a module inside the ship that does not grow");
             return cells;
         }
+
+        /// <summary>The cell of its box the module is put by, and the one a save names: the first of its shape, so no two modules ever share it (a plus has nothing in the corner of its box, where another module may stand).</summary>
+        public (int x, int y) Anchor(bool turned) => Cells == null ? (0, 0) : turned ? (Cells[0].y, Cells[0].x) : Cells[0];
 
         /// <summary>Does it fill that cell of its box?</summary>
         public bool Fills(int x, int y, bool turned)

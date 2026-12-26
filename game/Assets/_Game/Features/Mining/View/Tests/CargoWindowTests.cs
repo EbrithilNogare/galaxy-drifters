@@ -96,6 +96,34 @@ namespace GD.Features.Mining.View.Tests
         [TestCase(1920, 1080, false)]
         [TestCase(2340, 1080, true)]
         [TestCase(667, 375, true)]
+        public void WithALedgerEveryOreHasAKeyThatSellsItAndWithoutOneNoneHas(int w, int h, bool big)
+        {
+            var hud = Object.FindAnyObjectByType<GD.Features.Hud.View.HudView>();
+            var cam = Object.FindAnyObjectByType<GameCamera>().Camera;
+            var world = root.Driver.Sim.World;
+            UnityEngine.UI.Button[] Keys() => window.Card.GetComponentsInChildren<UnityEngine.UI.Button>(true).Where(b => b.name.StartsWith("Sell ", System.StringComparison.Ordinal)).ToArray();
+            world.Bodies.Get(1) = Body.At(new Vec2(-300f, 0f));   // away from the station
+            hud.DrawThrough(cam, w, h, big);
+            Items.Clear(); Items.Add("iron", 200); Items.Add("copper", 100);
+            window.Show(true);
+            window.DrawThrough(cam, w, h, big);
+            Assert.IsEmpty(Keys(), "no Ledger: the window as it always was");
+            world.Stats.Get(1).Remote = .7f;
+            window.Refresh();
+            CollectionAssert.AreEquivalent(new[] { "Sell iron", "Sell copper" }, Keys().Select(k => k.name));
+            Assert.IsTrue(window.Rows.Any(r => r.StartsWith("Iron 200 +140", System.StringComparison.Ordinal)), string.Join(", ", window.Rows));
+            if (big) foreach (var k in Keys()) Assert.GreaterOrEqual(((RectTransform)k.transform).sizeDelta.y, hud.Slots.TapMin, "a finger high");
+            Assert.IsTrue(Keys().All(k => k.interactable));
+            Assert.LessOrEqual(window.Card.anchoredPosition.x + window.Card.sizeDelta.x, window.Root.Width);
+            world.Ships.Get(1).CombatUntil = root.Driver.Sim.Tick + 100;
+            window.Refresh();
+            Assert.IsTrue(Keys().All(k => !k.interactable), "not in a fight");
+            Assert.AreEqual(2, Keys().Length);
+        }
+
+        [TestCase(1920, 1080, false)]
+        [TestCase(2340, 1080, true)]
+        [TestCase(667, 375, true)]
         public void ItStaysInsideTheScreen(int w, int h, bool big)
         {
             var hud = Object.FindAnyObjectByType<GD.Features.Hud.View.HudView>();

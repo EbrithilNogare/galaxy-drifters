@@ -5,7 +5,7 @@ using GD.Data;
 
 namespace GD.Features.Trade.Sim
 {
-    /// <summary>Gives the ship its lode on the first tick (data/start.json), then carries out the deals of the tick's commands. A deal needs the ship to be over a <see cref="Dock"/>; the cargo is Core's
+    /// <summary>Gives the ship its lode on the first tick (data/start.json), then carries out the deals of the tick's commands. A deal needs the ship to be over a <see cref="Dock"/>, but a ship with a Ledger sells cargo anywhere (<see cref="TradeFeature.SellPercent"/>); the cargo is Core's
     /// <see cref="Hold"/> (Mining's store, none without Mining) and the modules go to the <see cref="Locker"/>.</summary>
     public sealed class TradeSystem : ISystem, IHasStores, ISaves
     {
@@ -57,8 +57,17 @@ namespace GD.Features.Trade.Sim
                 }
                 if (!c.Type.StartsWith("trade.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !purses.Has(c.Entity) || !world.Bodies.Has(c.Entity)) continue;
                 ref var purse = ref purses.Get(c.Entity);
-                var no = Docked(world, c.Entity, out var dock);
-                if (no == null) no = Deal(sim, c, dock, ref purse);
+                string no;
+                if (c.Type == TradeFeature.Sell || c.Type.StartsWith(TradeFeature.Sell + ":", StringComparison.Ordinal))
+                {
+                    var percent = TradeFeature.SellPercent(sim, c.Entity, out no);
+                    if (no == null) no = Sell(sim, c, percent, ref purse);
+                }
+                else
+                {
+                    no = Docked(world, c.Entity, out var dock);
+                    if (no == null) no = Deal(sim, c, dock, ref purse);
+                }
                 if (no == null) { purse.Message = null; purse.Version++; }
                 else { purse.Message = no; purse.Refused++; }
             }
@@ -86,7 +95,6 @@ namespace GD.Features.Trade.Sim
             var no = Speech.WhyNot(sim.World, c.Entity, dock);   // fuel cells are sold to everybody, the rest needs a common language
             if (no != null) return no;
             if (c.Type.StartsWith(TradeFeature.Resell + ":", StringComparison.Ordinal)) return Resell(sim, c, ref purse);
-            if (c.Type.StartsWith(TradeFeature.Sell, StringComparison.Ordinal)) return Sell(sim, c, ref purse);
             if (c.Type.StartsWith(TradeFeature.Buy + ":", StringComparison.Ordinal)) return Buy(sim, c, dock, ref purse);
             return null;
         }
@@ -106,9 +114,9 @@ namespace GD.Features.Trade.Sim
         }
 
         static string Docked(World world, int ship, out Dock dock) =>
-            Dock.At(world, world.Bodies.Get(ship).Pos, out dock) ? null : "Only at a station.";
+            Dock.At(world, world.Bodies.Get(ship).Pos, out dock) ? null : TradeFeature.NotDocked;
 
-        string Sell(Simulation sim, in Command c, ref Purse purse)
+        string Sell(Simulation sim, in Command c, int percent, ref Purse purse)
         {
             var holds = sim.World.Find<Hold>();
             if (holds == null || !holds.Has(c.Entity)) return "You have nothing to sell.";
@@ -124,7 +132,7 @@ namespace GD.Features.Trade.Sim
                 if (held <= 0 || (only != null && items.IdAt(i) != only)) continue;
                 if (some > held) return "You do not have that many.";
                 var n = some > 0 ? some : held;
-                var lode = TradeFeature.Pays(tuning, sim.World, c.Entity, Resource.Find(data, items.IdAt(i)).Tier, held, n);
+                var lode = TradeFeature.Pays(tuning, sim.World, c.Entity, Resource.Find(data, items.IdAt(i)).Tier, held, n, percent);
                 items.Add(items.IdAt(i), -n);
                 purse.Lode += lode;
                 sim.Emit(new Event(TradeFeature.Sold, c.Entity, lode, value: n));

@@ -91,7 +91,13 @@ namespace GD.Features.Garage.Sim
             if (!g.Owns(ship.Id)) return g.HasLost(ship.Id) ? "That ship was lost. Repair it first." : "You do not own this ship.";
             if (world.Ships.Get(player).Class == ship.Id) return "You are flying it.";
             var holds = world.Find<Hold>();   // Mining's; the new ship's own hold before modules is what surely fits
-            if (holds != null && holds.Has(player) && holds.Get(player).Items.Total > Perks.Whole(world, player, Perk.Cargo, (int)ship.Cargo)) return "Its hold is too small for your cargo. Sell first.";
+            if (holds != null && holds.Has(player))
+            {
+                int Own(ShipClass c) => Perks.Whole(world, player, Perk.Cargo, (int)c.Cargo);
+                var hold = holds.Get(player);
+                var room = hold.Items.Total > hold.Capacity ? Own(Ships.Find(data, world.Ships.Get(player).Class)) : hold.Items.Total;   // too full already (cargo a vault kept): any ship with no smaller a hold will do, so the repaired one can be boarded again
+                if (Own(ship) < room) return "Its hold is too small for your cargo. Sell first.";
+            }
             world.Ships.Get(player).Class = ship.Id;
             g.Flown = ship.Id;
             sim.Emit(new Event(GarageFeature.Boarded, player));

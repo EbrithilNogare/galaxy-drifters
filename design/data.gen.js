@@ -1479,7 +1479,9 @@ window.GDD_DATA = {
    "missions": [
     "impossible-star",
     "map-wrecks",
-    "pulse"
+    "pulse",
+    "tesk-price",
+    "go-on"
    ]
   },
   {
@@ -1518,7 +1520,8 @@ window.GDD_DATA = {
    "missions": [
     "past-mars",
     "sieve",
-    "home-aurelite"
+    "home-aurelite",
+    "to-keep-the-relay"
    ]
   }
  ],
@@ -5498,6 +5501,51 @@ window.GDD_DATA = {
    "learn": "The Umbra hear ships the way we see them. To them you are loud."
   },
   {
+   "id": "to-keep-the-relay",
+   "xp": 60,
+   "rec": 28,
+   "bestShip": "Max",
+   "thread": "shroud",
+   "name": "To keep the relay",
+   "resource": "pyrax",
+   "n": 150,
+   "station": "Folio Station",
+   "stationSystem": "setik",
+   "lode": 62000,
+   "antimatter": 30,
+   "place": {
+    "system": "leaving",
+    "where": "The Leaving"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "The relay needs Pyrax to keep reaching you. Bring 150 to Setik. We would like to keep talking.",
+   "learn": "Earth is two days behind you now. You are not behind anyone."
+  },
+  {
+   "id": "tesk-price",
+   "xp": 60,
+   "rec": 28,
+   "bestShip": "Max",
+   "thread": "shroud",
+   "name": "The Tesk price",
+   "resource": "gel",
+   "salvage": true,
+   "n": 40,
+   "station": "Folio Station",
+   "stationSystem": "setik",
+   "lode": 64000,
+   "antimatter": 30,
+   "needs": {
+    "fuel": 0
+   },
+   "gives": "seal-key",
+   "givesName": "Seal Key",
+   "ask": "The Tesk will sell a key to the Leaving. They want what the Oolm leave behind. Bring it to them.",
+   "learn": "The Leaving is the road the Sunlighters took. The Tesk watched them go and wrote it down."
+  },
+  {
    "id": "their-harbour",
    "xp": 60,
    "rec": 28,
@@ -5553,6 +5601,32 @@ window.GDD_DATA = {
    },
    "ask": "The Umbra ask for one thing. Something in their lair listens too well. Make it stop listening.",
    "learn": "They thanked you without a sound. The station was louder for a while."
+  },
+  {
+   "id": "go-on",
+   "xp": 60,
+   "rec": 37,
+   "bestShip": "Max",
+   "thread": "shroud",
+   "name": "Go on",
+   "kind": "find",
+   "lode": 90000,
+   "antimatter": 45,
+   "to": {
+    "system": "leaving",
+    "where": "The Leaving",
+    "x": -44,
+    "y": -34,
+    "radius": 14,
+    "who": "the Sunlighters' ring"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "gives": "shroud-map",
+   "givesName": "Third Sunlighter map",
+   "ask": "If this reaches you, we are proud of you. Go on.",
+   "learn": "The next map is in the Halo."
   }
  ],
  "modules": [
@@ -6049,6 +6123,117 @@ window.GDD_DATA = {
     }
    },
    "note": "Repairs the hull slowly, even in a fight."
+  },
+  {
+   "id": "vault",
+   "name": "Vault Cargo",
+   "model": "module_vault_3x3",
+   "cat": "cargo",
+   "slot": "inner",
+   "cells": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "price": 4200,
+   "use": 0,
+   "out": {
+    "cargo": 2500,
+    "safe": 1
+   },
+   "factors": [
+    1,
+    1.25,
+    1.5,
+    2.5
+   ],
+   "needs": {
+    "1": {
+     "glyphs": 10
+    },
+    "2": {
+     "glyphs": 20
+    },
+    "3": {
+     "glyphs": 30
+    },
+    "4": {
+     "glyphs": 60
+    }
+   },
+   "note": "What lies in it is still yours when the ship is lost."
+  },
+  {
+   "id": "ledger",
+   "name": "Ledger",
+   "model": "module_ledger_3x2",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "price": 4600,
+   "use": 2,
+   "out": {
+    "remote": 0.56
+   },
+   "factors": [
+    1,
+    1.125,
+    1.25,
+    1.5
+   ],
+   "needs": {
+    "1": {
+     "glyphs": 10
+    },
+    "2": {
+     "glyphs": 20
+    },
+    "3": {
+     "glyphs": 30
+    },
+    "4": {
+     "glyphs": 60
+    }
+   },
+   "note": "Sells your cargo from anywhere, for less than a station pays."
   }
  ],
  "orefield": [
@@ -8802,6 +8987,14 @@ window.GDD_DATA = {
    "station": "Folio Station",
    "items": [
     {
+     "module": "vault",
+     "mark": 3
+    },
+    {
+     "module": "ledger",
+     "mark": 3
+    },
+    {
      "module": "shield",
      "mark": 3
     },
@@ -8823,14 +9016,6 @@ window.GDD_DATA = {
     },
     {
      "module": "heavy",
-     "mark": 3
-    },
-    {
-     "module": "repair",
-     "mark": 3
-    },
-    {
-     "module": "pickup",
      "mark": 3
     }
    ]
@@ -10945,7 +11130,7 @@ window.GDD_DATA = {
    "own": "nobody",
    "zone": "void",
    "rule": "dark",
-   "hole": "Back to the Swallow, on to the Halo with the Seal Key",
+   "hole": "Back to the Swallow",
    "only": "The road the Sunlighters took"
   },
   {
@@ -18911,6 +19096,16 @@ window.GDD_DATA = {
   {
    "id": "umbra-harbour",
    "name": "Umbra harbour",
+   "level": 0
+  },
+  {
+   "id": "seal-key",
+   "name": "Seal Key",
+   "level": 0
+  },
+  {
+   "id": "shroud-map",
+   "name": "Third Sunlighter map",
    "level": 0
   }
  ],

@@ -72,7 +72,9 @@ namespace GD.Features.Garage.View
             if (hangars == null || !hangars.Has(view.Player) || ship == null) return;
             var g = hangars.Get(view.Player);
             string line;
-            if (g.HasLost(lost.Class)) line = "Your " + ship.Name + " was lost with its cargo.";
+            var hold = sim.World.Find<Hold>();   // the loss empties it but for what lay in a vault
+            var saved = hold != null && hold.Has(view.Player) ? hold.Get(view.Player).Items.Total : 0;
+            if (g.HasLost(lost.Class)) line = "Your " + ship.Name + (saved > 0 ? " was lost. Its vault saved " + saved.ToString(System.Globalization.CultureInfo.InvariantCulture) + " pieces of cargo." : " was lost with its cargo.");
             else if (g.Owns(lost.Class) && sim.World.Ships.Get(view.Player).Class == lost.Class) line = "Your " + ship.Name + " was lost. A new one is ready.";
             else return;   // the Sim says otherwise (a game loaded meanwhile): nothing to tell
             noticeClass = lost.Class; notice = line; noticeVersion = g.Version;

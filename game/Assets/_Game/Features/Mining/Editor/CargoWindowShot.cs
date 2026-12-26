@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GD.Features.Mining.Editor
 {
-    /// <summary>The cargo window (out/unity/cargo-window*.png) with some ore and salvage, on a desktop and two phones, and full.</summary>
+    /// <summary>The cargo window (out/unity/cargo-window*.png) with some ore and salvage, on a desktop and two phones, and the same with a Ledger, also in a fight.</summary>
     public static class CargoWindowShot
     {
         [SnapshotShot(109)]
@@ -31,6 +31,17 @@ namespace GD.Features.Mining.Editor
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "cargo-window-phone", h => window.DrawThrough(h.Root.Canvas.worldCamera, 2340, 1080, true));
                 window.Choose("copper");
                 HudShot.Take(root, cam, hud, 844, 390, true, "cargo-window-small", h => window.DrawThrough(h.Root.Canvas.worldCamera, 844, 390, true));
+                window.Choose("copper");
+                var world = root.Driver.Sim.World;
+                world.Stats.Get(1).Remote = .7f;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "cargo-ledger", h => window.DrawThrough(h.Root.Canvas.worldCamera, 1920, 1080, false));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "cargo-ledger-phone", h => window.DrawThrough(h.Root.Canvas.worldCamera, 2340, 1080, true));
+                HudShot.Take(root, cam, hud, 844, 390, true, "cargo-ledger-small", h => window.DrawThrough(h.Root.Canvas.worldCamera, 844, 390, true));
+                var until = world.Ships.Get(1).CombatUntil;
+                world.Ships.Get(1).CombatUntil = root.Driver.Sim.Tick + 300;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "cargo-ledger-fight", h => window.DrawThrough(h.Root.Canvas.worldCamera, 1920, 1080, false));
+                world.Ships.Get(1).CombatUntil = until;
+                world.Stats.Get(1).Remote = 0f;
             });
             window.Show(false);
             hold.Items.Clear();

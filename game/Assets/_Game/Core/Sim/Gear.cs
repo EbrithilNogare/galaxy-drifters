@@ -23,6 +23,8 @@ namespace GD.Core.Sim
         public float Web;
         /// <summary>By how much nearer enemies must be to see the ship (Lightless Drive, 0.5 = from half as far), and the share of the hull's own repair that goes on even in a fight (Budding Bot, 0.18 = 18% of it); 0 with none.</summary>
         public float Dim, Bud;
+        /// <summary>How many pieces of the cargo are still the player's when the ship is lost (the room of its Vault Cargo; it is part of <see cref="Cargo"/>), and the share of a station's price cargo sells for away from one (Ledger, 0.7 = 70%); 0 with none.</summary>
+        public float Safe, Remote;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
@@ -35,6 +37,8 @@ namespace GD.Core.Sim
             if (s.Web != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Web) * 257UL);
             if (s.Dim != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Dim) * 521UL);
             if (s.Bud != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Bud) * 1031UL);
+            if (s.Safe != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Safe) * 2053UL);
+            if (s.Remote != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Remote) * 4099UL);
             return s.PickupBoost == 0f ? h : SimHash.Mix(h, SimHash.Bits(s.PickupBoost));   // 0 adds nothing, so replays of ships without a booster keep their hashes
         }
 

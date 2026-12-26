@@ -33,6 +33,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 
 ### Selling and money
 - Stations buy minerals for **Lode** by tier (`data/trade.json` `resourceValue`). Selling pays XP (`data/xp.json`).
+- **Ledger** (Tesk, sold at Folio Station for Lode and Tesk Glyphs): a ship with one sells cargo wherever it is, in every system, for 56% of a station's price at M1, 63% at M2, 70% at M3 and 84% at M4. Two sell for no more than one, and none sells in a fight. A station that trades with you still pays its whole price. A sale from afar counts for XP, missions and achievements like any other. The keys for it are in the cargo window (`07-ui-controls.md` → GUI). A ship that never flies back earns less than one that does: a Max Speed with M3 modules about a sixth less.
 - **Antimatter** is a premium counter in the save and the HUD. Kills, lair bosses, main missions, the daily reward and the Debug menu give it (amounts: `08-progress.md`); the lab's steps to levels 9 and 10 spend it (`10-lab.md`).
 - The lab crafts fuel cells and module parts from gas (`10-lab.md`). Module parts are spent on M3 and M4 modules.
 - There is no refining.

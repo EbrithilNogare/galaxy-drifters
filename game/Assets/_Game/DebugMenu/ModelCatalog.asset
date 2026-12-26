@@ -485,6 +485,11 @@ MonoBehaviour:
     model: {fileID: -8472023230150245585, guid: 678e1bdb29051469eb1535b8fb96a40c, type: 3}
     parts: {fileID: 0}
   - group: Gear
+    name: Module Ledger 3x2
+    path: Gear/module_ledger_3x2.glb
+    model: {fileID: -5372328630653209372, guid: 383f374e69f174f4f95a1f115a0d988c, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
     name: Module Lightless 3x2
     path: Gear/module_lightless_3x2.glb
     model: {fileID: -8379966997718694370, guid: aa273f1676f8fda4a86e172e14329668, type: 3}
@@ -538,6 +543,11 @@ MonoBehaviour:
     name: Module Spinner 3x1
     path: Gear/module_spinner_3x1.glb
     model: {fileID: 4297782578332315913, guid: 59df01d533e31682a38c722625cf72c3, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
+    name: Module Vault 3x3
+    path: Gear/module_vault_3x3.glb
+    model: {fileID: 2622346476119703897, guid: af16a34148b92429a96c239220d35ae9, type: 3}
     parts: {fileID: 0}
   - group: Gear
     name: Robot Miner

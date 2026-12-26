@@ -132,10 +132,10 @@ namespace GD.App.Sim.Tests
             Assert.That(Sold(Id, Folio, "tesk"), Is.EqualTo(Sold("trikk", StarSystem.Find(Data, "trikk").Stations[0], "krett")).And.GreaterThan(0));
 
         [Test]
-        public void ItSellsEveryHumanModuleAtLeastAsGoodAsHarkAndBloom()
+        public void ItSellsItsOwnTwoAndSixHumanModulesAtLeastAsGoodAsHarkAndBloom()
         {
             var shop = TradeFeature.ShopAt(Data, Folio.Name).Items.ToDictionary(i => i.Module, i => i.Mark);
-            Assert.That(shop.Keys, Is.EquivalentTo(new[] { "thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup" }));
+            Assert.That(shop.Keys, Is.EquivalentTo(new[] { "vault", "ledger", "thruster", "cargo", "shield", "generator", "laser", "heavy" }));
             foreach (var other in new[] { "Hark Station", "Bloom Station" })
                 foreach (var i in TradeFeature.ShopAt(Data, other).Items) if (shop.TryGetValue(i.Module, out var mark)) Assert.That(mark, Is.GreaterThanOrEqualTo(i.Mark), i.Module);
         }

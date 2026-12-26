@@ -43,7 +43,7 @@ namespace GD.Core.Sim
         public static ShipStats On(World world, int ship, ShipStats s)
         {
             s.Speed *= Of(world, ship, Perk.Speed); s.Shield *= Of(world, ship, Perk.Shield); s.Regen *= Of(world, ship, Perk.Recharge); s.Dps *= Of(world, ship, Perk.Damage);
-            s.Cargo = Whole(world, ship, Perk.Cargo, (int)s.Cargo);
+            s.Cargo = Whole(world, ship, Perk.Cargo, (int)s.Cargo); s.Safe = Whole(world, ship, Perk.Cargo, (int)s.Safe);   // the room of a vault grows with the hold
             return s;
         }
 

@@ -125,10 +125,11 @@ namespace GD.Features.Trade.View
             else picked = -1;
         }
 
-        /// <summary>The shape of a module that is no rectangle, in a word: its longer side holds all its cells ("a row"), three of them with the fourth beside the middle ("a T") or an end ("an L"), or two and two ("a Z").</summary>
+        /// <summary>The shape of a module that is no rectangle, in a word: its longer side holds all its cells ("a row"), three of them with the fourth beside the middle ("a T") or an end ("an L"), or two and two ("a Z"); of five cells, a middle with one on each side ("a plus") or a row with one at each end ("a U").</summary>
         internal static string ShapeOf(ModuleKind m)
         {
             if (m.BoxW == 1 || m.BoxH == 1) return "a row";
+            if (m.Cells.Count == 5) return m.BoxW == m.BoxH ? "a plus" : "a U";
             if (m.BoxW == m.BoxH) return "an L";
             int longest = 0, alone = -1;
             for (int line = 0; line < 2; line++)

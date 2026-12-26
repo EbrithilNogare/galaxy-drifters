@@ -139,6 +139,18 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
+        public void WhatAVaultKeptIsNamedInTheLineOfTheGarage()
+        {
+            var root = Game(out var loser);
+            FlyMicro(root);
+            loser.Who = 1;
+            Step(root, 1);
+            root.Driver.Sim.World.Find<Hold>().Get(1).Items.Add("iron", 2750);   // what the Sim leaves of the cargo after a loss (TeskModulesTests)
+            Step(root, ExplosionTicks + 1);
+            Assert.AreEqual("Your Micro was lost. Its vault saved 2750 pieces of cargo.", GarageView.Notice("micro"));
+        }
+
+        [Test]
         public void TheFreeShipLostComesBackWithALineThatANewOneIsReady()
         {
             var root = Game(out var loser);

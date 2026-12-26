@@ -175,7 +175,7 @@ namespace GD.Features.Fit.Sim
                 else if (c.Type == FitFeature.Take) no = rules.Take(shape, next, (int)c.Point.X);
                 else if (c.Type == FitFeature.Move) no = rules.Move(shape, next, (int)c.Point.X, (int)c.Point.Y);
                 else return;
-                if (no == null) no = Overloaded(world, c.Entity, ship.Class, next);
+                if (no == null) no = Overloaded(world, c.Entity, ship.Class, setup.Fitting, next);
             }
             if (no != null) { f.Message = no; f.Refused++; return; }
             setup.Fitting = next;
@@ -192,10 +192,13 @@ namespace GD.Features.Fit.Sim
             return no;
         }
 
-        string Overloaded(World world, int ship, string shipClass, List<Placed> next)
+        /// <summary>A hold that is already too full (cargo a vault kept, in a smaller ship) refuses only a change that makes it smaller: the free ship must get its engine back whatever lies in it.</summary>
+        string Overloaded(World world, int ship, string shipClass, List<Placed> now, List<Placed> next)
         {
             if (holds == null || !holds.Has(ship)) return null;
-            return holds.Get(ship).Items.Total > Perks.Whole(world, ship, Perk.Cargo, (int)rules.Report(shipClass, next).Stats.Cargo) ? "Your cargo would not fit any more." : null;
+            int Room(List<Placed> fitting) => Perks.Whole(world, ship, Perk.Cargo, (int)rules.Report(shipClass, fitting).Stats.Cargo);
+            var room = Room(next);
+            return holds.Get(ship).Items.Total > room && room < Room(now) ? "Your cargo would not fit any more." : null;
         }
     }
 }

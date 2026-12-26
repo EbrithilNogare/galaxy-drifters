@@ -537,12 +537,65 @@ def _budding(b):
             b.lathe((.52 + .22 * c, -1 + .22 * s, Z + .14), (.52 + .4 * c, -1 + .38 * s, Z), [(0, .05), (1, .022)], 4, 'oolm_3')
         b.lathe((-.08, -1.0, Z + .13), (.22, -1.0, Z + .17), [(0, .13), (.5, .045), (1, .09)], 6, ['oolm_2', 'oolm_glow'])   # the neck between mother and child, nearly through
 
+def _sq(h, x=0.0, y=0.0, turn=False): return [(x, y - h), (x + h, y), (x, y + h), (x - h, y)] if turn else [(x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)]
+
+def _vault_skid(b):
+    """A plus: one cell in the middle and one on each side of it."""
+    e, m = 1.47, .47
+    _odd_skid(b, [(-m, -e), (m, -e), (m, -m), (e, -m), (e, m), (m, m), (m, e), (-m, e), (-m, m), (-e, m), (-e, -m), (-m, -m)],
+              ((-.4, 1.4), (.4, 1.4), (-1.4, .4), (1.4, .4), (-1.4, -.4), (1.4, -.4)), (0, -1.4))
+
+def _vault(b):
+    """Vault Cargo (Tesk): a sealed stepped vault, squares inside squares, and a strongbox on each arm, held to it by two bolts; one square of light on top says it is locked."""
+    with b.flat():
+        b.prism(_sq(.46), Z, .2, 'tesk_1', top='tesk_2', inset=.02)
+        b.prism(_sq(.41), .2, .34, 'tesk_1', bevel=.025, bev='tesk_3')
+        b.prism(_sq(.4, turn=True), .34, .43, 'tesk_1', top='tesk_2')                     # the door: turned on its corner
+        b.prism(_sq(.185), .43, .51, 'tesk_1', top='tesk_3')
+        b.prism(_sq(.13, turn=True), .51, .55, 'tesk_1', top='tesk_glow')
+        for x in (-.3, .3):
+            for y in (-.3, .3): b.prism(_sq(.055, x, y), .34, .4, 'metal_dark', top='metal_light')      # the bolts of the door
+        for k in range(4):
+            with b.at(rz=k * math.pi / 2):
+                far = .92 if k != 2 else .87                                              # the arm toward you leaves room for the desk
+                b.prism(_sq(.33 if k != 2 else .28, 0, far), Z, .27, 'tesk_1', top='tesk_2', inset=.015)
+                b.prism(_sq(.25 if k != 2 else .21, 0, far), .27, .33, 'tesk_1', bevel=.02, bev='tesk_3')
+                b.prism(_sq(.17 if k != 2 else .14, 0, far, True), .33, .37, 'tesk_1', top='tesk_3')
+                for x in (-.2, .2): b.box(x, .53, .13, .09, .3, .09, 'metal_mid', top='metal_light')     # two bolts slide into the vault
+
+def _ledger_skid(b):
+    """A U: three cells in the near row and one beyond each end of it."""
+    e, m, o, g = 1.47, .53, .97, -.03
+    _odd_skid(b, [(-e, -o), (e, -o), (e, o), (m, o), (m, g), (-m, g), (-m, o), (-e, o)], ((-1.4, .9), (-.6, .9), (.6, .9), (1.4, .9), (-1.4, -.9), (1.4, -.9)), (0, -.88))
+
+def _ledger(b):
+    """Ledger (Tesk): what you have and what you owe, two stacks of square tablets, every second one turned; between them the board of accounts, small squares lit or dark, and over it the beam that weighs one against the other."""
+    with b.flat():
+        for s, n in ((-1, 6), (1, 3)):
+            x, y = s, .42
+            b.prism(_sq(.42, x, y), Z, .1, 'tesk_1', top='tesk_2')
+            for i in range(n):
+                z = .1 + i * .066
+                b.prism(_sq(.4 if i % 2 else .3, x, y, turn=bool(i % 2)), z, z + .05, 'tesk_1', top=('tesk_3', 'tesk_2')[i % 2])
+            z = .1 + n * .066
+            b.prism(_sq(.13, x, y), z, z + .04, 'tesk_1', top='tesk_glow')
+            b.prism(_sq(.3, s * 1.0, -.36), Z, .22, 'tesk_1', top='tesk_2', inset=.02)      # the foot the beam stands on
+            b.prism(_sq(.2, s * 1.0, -.36, True), .22, .3, 'tesk_1', top='tesk_3')
+        b.box(0, -.44, Z, 1.2, .62, .07, 'tesk_1', top='tesk_1', bevel=.02, bev='tesk_3')
+        for i in range(7):
+            for j in range(3):
+                lit = (i * 3 + j * 5) % 7 < 3 if i < 5 else False                          # a page that is not full yet
+                b.prism(_sq(.052, -.48 + i * .16, -.28 - j * .16), Z + .07, Z + .085, 'tesk_1', top='tesk_glow' if lit else 'tesk_2')
+        b.box(0, -.36, .3, 2.1, .05, .05, 'metal_mid', top='metal_light')          # between two rows, so it hides none
+        b.prism(_sq(.1, .4, -.36, True), .29, .4, 'tesk_1', top='tesk_3')                  # the weight, nearer to what you owe
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
            'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak},
            'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}, 'spinner': {(3, 1): _spinner}, 'silkcargo': {(3, 2): _silk},
-           'lightless': {(3, 2): _lightless}, 'budding': {(2, 3): _budding}}
+           'lightless': {(3, 2): _lightless}, 'budding': {(2, 3): _budding},
+           'vault': {(3, 3): _vault}, 'ledger': {(3, 2): _ledger}}
 
 def module(kind, w, d, m4=False):
     def f(b):
@@ -550,6 +603,8 @@ def module(kind, w, d, m4=False):
         elif kind == 'silkcargo': _silk_skid(b)
         elif kind == 'lightless': _lightless_skid(b)
         elif kind == 'budding': _budding_skid(b)
+        elif kind == 'vault': _vault_skid(b)
+        elif kind == 'ledger': _ledger_skid(b)
         elif kind == 'spinner':
             with b.at((-1, 0, 0)): _spinner_skid(b); _spinner(b)     # drawn from its first cell, stands on the middle one
             return

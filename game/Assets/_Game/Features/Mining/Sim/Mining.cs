@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.Features.Mining.Sim
 {
     /// <summary>The mining feature (task slice-fight, docs/design/02-resources.md → How to collect): ore rocks float in the system, a click on one sends the ship to it
-    /// (Core's <see cref="Errands"/> walks it up) and it takes the ore into the cargo, as much as the ship's cargo holds. The ship lost: the cargo is lost with it.
+    /// (Core's <see cref="Errands"/> walks it up) and it takes the ore into the cargo, as much as the ship's cargo holds. The ship lost: the cargo is lost with it, but for what lay in a Vault Cargo.
     /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is MiningView.</summary>
     public static class Mining
     {

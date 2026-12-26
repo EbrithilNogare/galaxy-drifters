@@ -135,7 +135,7 @@ namespace GD.Features.Fit.View
                 var (mw, mh) = rules.Size(p);
                 if (kind.Kind == SlotKind.Inner)
                 {
-                    var (f, x, y) = FitRules.Where(shape, p.Cell);
+                    var (f, x, y) = rules.Corner(shape, p);
                     if (f == floor) fittedModels[p.Cell] = marks.Model(ModelOf(p.Module, p.Mark), picture.Grid(x + mw / 2f, y + mh / 2f, shape.W, shape.H, floor), Turn(p.Module, p.Turned));
                 }
                 else if (kind.Kind == SlotKind.Engine && EngineAt(shape, p.Cell - shape.Inner, out var at, out var deck) && deck == floor)
@@ -253,7 +253,7 @@ namespace GD.Features.Fit.View
             var kind = rules.Module(p.Module);
             if (kind.Kind == SlotKind.Inner)
             {
-                var (f, x, y) = FitRules.Where(shape, p.Cell);
+                var (f, x, y) = rules.Corner(shape, p);
                 var (mw, mh) = rules.Size(p);
                 for (var v = 0; v < mh; v++) for (var u = 0; u < mw; u++) if (kind.Fills(u, v, p.Turned)) cells.Add(shape.W * shape.H * f + (y + v) * shape.W + x + u);
                 return picture.Grid(x + mw / 2f, y + mh / 2f, shape.W, shape.H, f);

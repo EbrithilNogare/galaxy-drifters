@@ -11,7 +11,7 @@ namespace GD.Features.Mining.View
 {
     /// <summary>The cargo window (the user's idea, card cargo-window; docs/design/07-ui-controls.md → GUI): a press on the cargo row hangs a panel under the status panel. On its left the hold as a honeycomb
     /// (<see cref="HoldGrid"/>) in the ores' own colours, on its right each ore with its amount and what an order still wants of it, then the salvage, which takes no room. A press on an ore or its cells lights only
-    /// those. A press beside it closes it, and so do the row, Escape and any menu screen that opens. It follows the hold while it is open. Its own canvas, above the HUD and under the screens.</summary>
+    /// those. A ship that can sell away from a station (<see cref="ICargoSale"/>: a Ledger) gets a key on every ore that sells all of it, with what it brings. A press beside it closes it, and so do the row, Escape and any menu screen that opens. It follows the hold while it is open. Its own canvas, above the HUD and under the screens.</summary>
     [DefaultExecutionOrder(151)]
     public sealed class CargoWindow : MonoBehaviour
     {
@@ -113,10 +113,25 @@ namespace GD.Features.Mining.View
             if (SalvageNow() is { } salvage) h = salvage.Hash(h);
             Wanted();
             foreach (var w in wants) h = SimHash.Mix(SimHash.Text(h, w.Order), ((ulong)(uint)w.Have << 32) | (uint)w.Need);
+            if (Sells(out var percent)) h = SimHash.Mix(h, 1000ul + (ulong)percent);
             return (long)h;
         }
 
         void Wanted() { wants.Clear(); view.Hud.Wants?.Invoke(view.Driver.Sim, view.Player, wants); }
+
+        /// <summary>After a sale the next ore moves up under the finger: a second press this soon (seconds) sells nothing.</summary>
+        const float Rest = .3f;
+        float soldAt = -Rest;
+
+        void Sell(string id)
+        {
+            if (Time.unscaledTime - soldAt < Rest) return;
+            soldAt = Time.unscaledTime;
+            view.Hud.Sale.Sell(id);
+        }
+
+        /// <summary>The ship sells from here (its window has the keys): for that share of a station's price, 0 = not just now, in a fight.</summary>
+        bool Sells(out int percent) { percent = 0; return view.Hud.Sale != null && view.Hud.Sale.Here(view.Driver.Sim, view.Player, out percent); }
 
         static int R(float v) => Mathf.RoundToInt(v);
 
@@ -138,7 +153,7 @@ namespace GD.Features.Mining.View
             int h = Mathf.Min(R(250 * zf), root.Height - y - 8), cross = root.Big ? view.Hud.TapMin : 20, head = Mathf.Max(R(24 * zf), cross + 12 - pad);
             var cell = Mathf.Min(R(24 * zf), Mathf.FloorToInt((h - head - 2 * pad) / (.75f * (2 * HoldGrid.Side - 2) + 1f)));   // the height of one cell: nine rows of them
             float gridW = HoldGrid.Size(cell).x, gridH = HoldGrid.Size(cell).y;
-            int list = R(175 * zf), w = Mathf.Min(R(gridW) + list + 3 * pad, root.Width - left - 8);
+            int list = R((Sells(out _) ? 215 : 175) * zf), w = Mathf.Min(R(gridW) + list + 3 * pad, root.Width - left - 8);
             h = R(gridH) + head + 2 * pad;
             var panel = Kit.Notch(root.Art, left, y, w, h, Frames.NotchSmall, FrameStyle.Screen);
             panel.raycastTarget = true;   // a press on the panel is not a press outside it
@@ -170,6 +185,12 @@ namespace GD.Features.Mining.View
             var items = hold.Items;
             for (int i = 0; i < items.Count; i++) if (items.AmountAt(i) > 0 || Want(items.IdAt(i), out _)) order.Add(i);
             order.Sort((a, b) => items.AmountAt(a) != items.AmountAt(b) ? items.AmountAt(b).CompareTo(items.AmountAt(a)) : a.CompareTo(b));
+            if (Sells(out var percent) && order.Count > 0)
+            {
+                var line = percent == 0 ? "The Ledger does not sell in a fight." : percent == 100 ? "Sells for the station's price" : "Sells for " + percent + "% of a station's price";
+                Kit.Text(into, line, 0, y, percent == 0 ? Palette.Amber : Palette.Label, .8f * zf); y += R(12 * zf);
+                rows.Add(line);
+            }
             if (order.Count == 0) { Kit.Text(into, "The hold is empty.", 0, y, Palette.Dim, zf); rows.Add("The hold is empty."); y += R(18 * zf); }
             foreach (var i in order) y = Row(into, items.IdAt(i), items.AmountAt(i), w, y, zf, true);
             var salvage = SalvageNow();
@@ -184,7 +205,9 @@ namespace GD.Features.Mining.View
         {
             var res = Resource.Find(view.Data, id);
             var wanted = Want(id, out var want);
-            int h = R((ore ? root.Big ? 28 : 23 : 13) * zf), mark = R(10 * zf);
+            int h = R((ore ? root.Big ? 28 : 23 : 13) * zf), mark = R(10 * zf), sum = 0, percent = 0;
+            var sells = ore && amount > 0 && Sells(out percent);
+            if (sells) h = Mathf.Max(h, (root.Big ? view.Hud.TapMin : 20) + 4);
             if (ore)
             {
                 var plate = Kit.Rect("Ore " + id, into, 0, y, w, h - 2).gameObject.AddComponent<Image>();
@@ -193,14 +216,27 @@ namespace GD.Features.Mining.View
             }
             var middle = y + (h - 2) / 2f;
             Kit.Hex(into, R(3 * zf), middle - mark / 2f, Frames.HexWidth(mark), mark, Palette.Hex(res.Color));
+            var said = res.Name + " " + amount;
+            var right = w - R(4 * zf);
+            if (sells)
+            {
+                int kw = Mathf.Max(R(38 * zf), root.Big ? view.Hud.TapMin : 0), kh = h - 4;
+                sum = percent > 0 ? view.Hud.Sale.Pays(view.Driver.Sim, view.Player, id, percent) : 0;
+                var key = Kit.Button(into, w - kw, y + 1, kw, kh, "Sell", () => Sell(id), zf);
+                key.name = "Sell " + id;
+                key.Interactable = sum > 0;
+                right = w - kw - R(6 * zf);
+                if (percent > 0) Kit.Text(into, "+" + UiWords.Spaced(sum) + UiWords.LD, right, middle + 2 * zf, Palette.LodeText, .9f * zf, 1);
+                said += " +" + sum;
+            }
             float x = R(17 * zf), line = wanted ? middle - 8 * zf : middle - UiFont.Cap * zf / 2f;
             Kit.Text(into, res.Name, x, line, amount > 0 ? Palette.White : Palette.Dim, zf);
-            Kit.Text(into, UiWords.Spaced(amount), w - R(4 * zf), line, amount > 0 ? Palette.White : Palette.Dim, zf, 1);
-            var said = res.Name + " " + amount;
+            Kit.Text(into, UiWords.Spaced(amount), right, percent > 0 ? middle - 8 * zf : line, amount > 0 ? Palette.White : Palette.Dim, zf, 1);
             if (wanted)
             {
                 var words = want.Have >= want.Need ? "All " + want.Need + " for the order" : "Order: " + want.Have + " / " + want.Need;
-                Kit.Text(into, words, x, middle + 2 * zf, want.Have >= want.Need ? Palette.Good : Palette.ChosenText, .8f * zf);
+                var room = right - x - (percent > 0 ? UiFont.Width("+" + UiWords.Spaced(sum) + UiWords.LD, .9f * zf) + 4 * zf : 0f);   // never under the price beside it
+                Kit.Text(into, words, x, middle + 2 * zf, want.Have >= want.Need ? Palette.Good : Palette.ChosenText, Mathf.Min(.8f * zf, room / Mathf.Max(1f, UiFont.Width(words, 1f))));
                 said += " / " + words;
             }
             rows.Add(said);

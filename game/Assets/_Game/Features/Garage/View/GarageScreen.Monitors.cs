@@ -130,7 +130,9 @@ namespace GD.Features.Garage.View
             else if (g.Message != null) { line = g.Message; tone = Palette.Bad; }
             else { line = GarageLoss.Shown(chosen, g.Version); tone = Palette.Normal; }
             if (line == null) return;
-            foreach (var l in UiWords.Wrap(line, mw - 12f, .7f)) { if (y > mh - 9f) break; Kit.Text(into, l, 6, y, tone, .7f); y += 9f; }
+            var size = .7f;
+            while (size > .5f && y + UiWords.Wrap(line, mw - 12f, size).Count * 13f * size > mh - 2f) size -= .05f;   // a long line is written smaller, so all of it is on the monitor
+            foreach (var l in UiWords.Wrap(line, mw - 12f, size)) { if (y > mh - 13f * size) break; Kit.Text(into, l, 6, y, tone, size); y += 13f * size; }
         }
 
         /// <summary>Thin brackets in the corners of a monitor, the GUI's mark on the room's screens.</summary>

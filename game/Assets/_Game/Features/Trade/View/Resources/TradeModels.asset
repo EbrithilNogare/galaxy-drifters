@@ -66,3 +66,7 @@ MonoBehaviour:
     model: {fileID: -8379966997718694370, guid: aa273f1676f8fda4a86e172e14329668, type: 3}
   - id: module_budding_2x3
     model: {fileID: -8169488444690512251, guid: 06129a6c1ca8df5449f5503dc46f14e5, type: 3}
+  - id: module_vault_3x3
+    model: {fileID: 2622346476119703897, guid: af16a34148b92429a96c239220d35ae9, type: 3}
+  - id: module_ledger_3x2
+    model: {fileID: -5372328630653209372, guid: 383f374e69f174f4f95a1f115a0d988c, type: 3}
