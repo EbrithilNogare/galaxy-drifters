@@ -242,6 +242,7 @@ async function main() {
   for (const s of SHOTS) {
     const { name, ...opts } = s;
     const context = await browser.newContext(opts), page = await context.newPage();
+    if (soft) page.setDefaultTimeout(240000);   // a processor draws a frame of the Lab on the phone in half a minute or more; Playwright gives up after 30 s
     let glErrors = 0;
     page.on('console', m => {
       note(`[${name}] ${m.type()}: ${m.text()}`);
@@ -305,4 +306,4 @@ async function main() {
   console.log(`${result.errors} error(s) (page errors, failed expectations). Saved ${path.relative(root, out)}/ (${result.ok ? 'ok' : 'FAILED'})`);
   process.exitCode = result.ok ? 0 : 1;
 }
-main().catch(e => { console.error(e.message); process.exitCode = 1; });
+main().catch(e => { console.error(e.message); process.exit(1); });   // exit, not exitCode: the browser and the server are still open and would keep a failed run alive for hours
