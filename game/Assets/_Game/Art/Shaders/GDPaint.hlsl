@@ -15,7 +15,7 @@
 
 TEXTURE2D(_GDBrush); SAMPLER(sampler_GDBrush);   // r broad patches, g strokes, b warm to cool drift, a fine grain; 8 units a tile, made once
 TEXTURE2D_ARRAY(_GDPictures); SAMPLER(sampler_GDPictures);   // tone and wear of whole families of materials (art/matpics.py); .5 leaves the colour as it is
-float4 _GDPicture[8];   // each picture: tiles a unit, strength on the colour, strength on the shine
+float4 _GDPicture[8];   // each picture: tiles a unit, strength on the colour, strength on the shine, tiles a cell of the model's UVs (0: laid on by position)
 float4 _GDKeyDir, _GDKey, _GDMid, _GDShadow, _GDDeep, _GDRimDir, _GDRim, _GDEdge, _GDSpec, _GDAir;   // colours are linear and hold their strength
 float4 _GDGrain;   // brush, warm to cool, chips, lighter with height
 float4 _GDLine;    // edge width in units, edge strength, calm, how much glass and glows keep of their brightness
@@ -33,6 +33,7 @@ struct GDPainting
     float chips;            // paint chipped off along the edges: 0 none, 1 as data/light.json says
     int kind;
     int picture;            // the material picture it carries, 0 none
+    float2 uv;              // solar cells: the place on its panel, counted in cells
     float3 positionWS, normalWS, viewWS;
     float3 pattern, face;   // the place and the normal on the model itself, so the brush turns with it
     float height;           // units above the model's own origin
@@ -66,11 +67,13 @@ float4 GDBrushAt(float3 p, float3 n)
 }
 
 // The material picture, upright on the model: up the picture runs toward the nose, on a wall across the ship up the wall (art/kit.py _picture does the same).
-float GDPictureAt(float3 p, float3 n, int picture)
+// Solar cells lie where the model says (art/edges.py), along the edges of each panel.
+float GDPictureAt(float3 p, float3 n, float2 uv, int picture)
 {
     float3 a = abs(n);
     float2 q = a.y > 0.5 ? -p.xz : a.x > a.z ? float2(p.y, -p.z) : float2(-p.x, p.y);
-    return SAMPLE_TEXTURE2D_ARRAY(_GDPictures, sampler_GDPictures, q * _GDPicture[picture - 1].x, picture - 1).r - 0.5;
+    float4 how = _GDPicture[picture - 1];
+    return SAMPLE_TEXTURE2D_ARRAY(_GDPictures, sampler_GDPictures, how.w > 0.0 ? uv * how.w : q * how.x, picture - 1).r - 0.5;
 }
 
 // The size of a pixel at this place, in world units.
@@ -89,7 +92,7 @@ GDStroke GDStrokeOf(GDPainting i)
     t.wear = 1.0;
     UNITY_BRANCH if (i.picture > 0)
     {
-        float tone = GDPictureAt(i.pattern, i.face, i.picture);
+        float tone = GDPictureAt(i.pattern, i.face, i.uv, i.picture);
         t.tone = tone * _GDPicture[i.picture - 1].y;
         t.wear = max(0.0, 1.0 + tone * _GDPicture[i.picture - 1].z);
     }

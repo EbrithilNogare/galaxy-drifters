@@ -107,6 +107,23 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
+        public void EverySolarPanelSaysWhereItsCellsLie()
+        {
+            var paint = LightTuning.Of(GameData.Load()).Paint;
+            var seen = 0;
+            foreach (var guid in AssetDatabase.FindAssets("glob:\"*.glb\"", new[] { "Assets/_Game/Art/Models" }))
+                foreach (var r in AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)).GetComponentsInChildren<MeshRenderer>(true))
+                    foreach (var m in r.sharedMaterials)
+                    {
+                        var picture = m ? paint.PictureOf(m.name) : 0;
+                        if (picture == 0 || paint.Pictures[picture - 1].Cells == 0) continue;
+                        Assert.IsTrue(r.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0), $"{AssetDatabase.GUIDToAssetPath(guid)} {r.name}: no UVs, its cells would be one flat colour: run art/edges.py on it");
+                        seen++;
+                    }
+            Assert.Greater(seen, 0, "models with solar cells");
+        }
+
+        [Test]
         public void EveryFinishedMaterialIsOnTheModelShaderOrTheSeeThroughOne()
         {
             var seen = 0;

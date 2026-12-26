@@ -51,6 +51,7 @@ Shader "GD/Model"
                 float3 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float4 color : COLOR;
+                float2 uv : TEXCOORD0;   // only solar cells have it (art/edges.py)
             };
 
             struct Varyings
@@ -61,6 +62,7 @@ Shader "GD/Model"
                 float4 baked : TEXCOORD2;     // shade, edge marks
                 float3 pattern : TEXCOORD3;
                 float3 face : TEXCOORD4;
+                float2 uv : TEXCOORD5;
             };
 
             Varyings vert(Attributes i)
@@ -74,6 +76,7 @@ Shader "GD/Model"
                 o.baked = i.color;   // a mesh without colours gives white: open, no edges
                 o.pattern = i.positionOS * length(float3(m._m00, m._m10, m._m20));
                 o.face = i.normalOS;
+                o.uv = i.uv;
                 return o;
             }
 
@@ -94,6 +97,7 @@ Shader "GD/Model"
                 p.viewWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 p.pattern = i.pattern;
                 p.face = i.face;
+                p.uv = i.uv;
                 p.height = i.positionWS.y - GetObjectToWorldMatrix()._m13;
                 p.shade = i.baked.r;
                 p.marks = i.baked.gba;

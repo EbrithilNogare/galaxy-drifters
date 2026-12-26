@@ -306,6 +306,8 @@ LUMA = (0.2126729, 0.7151522, 0.0721750)                     # URP's Luminance()
 LUT = 32                                                     # the URP asset's grading LUT size (Settings/Mobile_RPAsset: m_ColorGradingLutSize)
 EDGE_NAME = 'edge'    # the corner attribute of the check pictures that says how far the sharp edges are (mark_edges)
 
+CELL_NAME = 'cell'    # the corner attribute that says where on its panel a solar cell lies (edges.panels), as the UVs of a .glb do
+
 def to_lin(x):
     """Unity's Mathf.GammaToLinearSpace (a colour set on a material or a light is gamma; the GPU gets this)."""
     return x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 if x < 1 else x ** 2.2
@@ -432,7 +434,12 @@ def _picture(name):
         whole = bpy.data.images.load(PICTURES); w, h = whole.size; px = np.empty(w * h * 4, np.float32); whole.pixels.foreach_get(px); bpy.data.images.remove(whole)
         im = bpy.data.images.new(group, w, w, alpha=False, is_data=True); im.pixels.foreach_set(px.reshape(h, w, 4)[k * w:(k + 1) * w].ravel()); im.update()
     g, _, O, N = _group(group, [], [('Pic', 'NodeSocketFloat')]); new = g.nodes.new
-    tc = new('ShaderNodeTexCoord'); grow = new('ShaderNodeVectorTransform'); grow.vector_type = 'VECTOR'; grow.convert_from = 'OBJECT'; grow.convert_to = 'WORLD'; grow.inputs[0].default_value = (1, 0, 0)
+    tc = new('ShaderNodeTexCoord')
+    if 'cells' in f:                                         # solar cells lie where mark_edges put them, along each panel's edges
+        at = new('ShaderNodeAttribute'); at.attribute_name = CELL_NAME; tex = new('ShaderNodeTexImage'); tex.image = im; tex.extension = 'REPEAT'
+        g.links.new(N.v('SCALE', at.outputs['Vector'], scale=1 / f['cells']), tex.inputs[0]); sep = new('ShaderNodeSeparateXYZ'); g.links.new(tex.outputs['Color'], sep.inputs[0]); g.links.new(sep.outputs[0], O['Pic'])
+        return f, g
+    grow = new('ShaderNodeVectorTransform'); grow.vector_type = 'VECTOR'; grow.convert_from = 'OBJECT'; grow.convert_to = 'WORLD'; grow.inputs[0].default_value = (1, 0, 0)
     def split(v): n = new('ShaderNodeSeparateXYZ'); g.links.new(v, n.inputs[0]); return n.outputs
     x, y, z = split(N.v('SCALE', N.v('SCALE', tc.outputs['Object'], scale=N.v('LENGTH', grow.outputs[0])), scale=1 / f['tile'])); ax, ay, az = split(N.v('ABSOLUTE', tc.outputs['Normal']))
     top, side = N.m('GREATER_THAN', az, .5), N.m('GREATER_THAN', ax, ay)
@@ -599,6 +606,12 @@ def mark_edges(me):
     for k in range(3):
         far = area / np.maximum(np.linalg.norm(tri[:, (k + 1) % 3] - tri[:, (k + 2) % 3], axis=1), 1e-9)
         out[on[:, k], :, k] = 0.0; out[on[:, k], k, k] = far[on[:, k]]
+    names = [m.name.split('.')[0] if m else '' for m in me.materials]; slot = np.empty(n, np.int32); me.polygons.foreach_get('material_index', slot)
+    cell = np.zeros((n * 3, 3), np.float32)
+    for k, name in enumerate(names):
+        mine = np.repeat(slot == k, 3)
+        if name in edges.CELLS and mine.any(): cell[mine, :2] = edges.panels(pos[mine], edges.CELLS[name])
+    if cell.any(): me.attributes.new(CELL_NAME, 'FLOAT_VECTOR', 'CORNER').data.foreach_set('vector', cell.ravel())
     kept = me.color_attributes.active_color_name
     me.color_attributes.new(EDGE_NAME, 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', out.ravel())
     me.color_attributes.active_color_name = kept            # the baked AO stays the one a glTF export takes

@@ -6,9 +6,13 @@
 # Red (the AO), positions, normals, materials and the order of the triangles stay exactly as they are; corners whose marks
 # differ get their own vertex. See-through materials keep their colours: glTFast's own shader draws them and tints by all four
 # channels. Running it twice gives the same file.
+# It also lays the solar cells: a material whose picture in data/light.json has "cells" gets UVs, counted in cells, panel by
+# panel (panels), so the lines run along each panel's own edges at any angle and whole cells fill it. Nothing else has UVs.
 import json, math, os, struct, sys
 import numpy as np
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'light.json')) as _f:
+    CELLS = {m: p for p in next(e for e in json.load(_f) if e['id'] == 'default')['paint']['pictures'] if 'cells' in p for m in p['materials']}
 CREASE = math.cos(math.radians(30))
 TYPES = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTH = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4, MAT4=16)
@@ -65,6 +69,47 @@ def edge_marks(pos, nrm, ao, mat):
     return out.reshape(-1, 3)
 
 
+def panels(pos, picture):
+    """The UVs of a solar material's triangles (corner by corner), in cells. Triangles that touch and lie in one plane are one panel: u runs along
+    its longest side from one end, v across it, both stretched a little so that whole cells fill it. Each panel starts at another cell of the picture."""
+    n = len(pos) // 3
+    tri = np.asarray(pos, np.float64).reshape(n, 3, 3)
+    cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    way = cross / np.maximum(np.linalg.norm(cross, axis=1), 1e-12)[:, None]
+    _, weld = np.unique(np.round(pos, 3), axis=0, return_inverse=True)
+    weld, plane = weld.reshape(n, 3), np.round(way, 2) + 0.0
+    group, first = list(range(n)), {}
+
+    def top(t):
+        while group[t] != t: t = group[t]
+        return t
+
+    for t in range(n):
+        for a, b in ((0, 1), (1, 2), (2, 0)):              # a shared side, not only a shared corner
+            key = (min(weld[t][a], weld[t][b]), max(weld[t][a], weld[t][b]), *plane[t])
+            group[top(t)] = top(first.setdefault(key, t))
+    uv, size = np.zeros((n * 3, 2), np.float32), picture['tile'] / picture['cells']
+    owner = np.array([top(t) for t in range(n)])
+    for g in np.unique(owner):
+        mine = np.nonzero(owner == g)[0]
+        sides = {}
+        for t in mine:
+            for a, b in ((0, 1), (1, 2), (2, 0)): sides.setdefault(tuple(sorted((weld[t][a], weld[t][b]))), []).append(tri[t][b] - tri[t][a])
+        rim = [s[0] for s in sides.values() if len(s) == 1]
+        long = max(rim, key=lambda s: (round(np.linalg.norm(s), 3), *np.round(np.abs(s), 3)))
+        long = long / np.linalg.norm(long)
+        long = long * np.sign(long[np.argmax(np.round(np.abs(long), 3))])       # the same way round for panels that lie alike
+        at = tri[mine].reshape(-1, 3)
+        middle = np.round(at.mean(0) * 7.3)
+        for k, axis in enumerate((long, np.cross(way[g], long))):
+            d = at @ axis
+            lo, wide = d.min(), d.max() - d.min()
+            cells = round(wide / size) or wide / size                              # a thin side keeps the natural size
+            corners = (mine[:, None] * 3 + np.arange(3)).ravel()
+            uv[corners, k] = (d - lo) / max(wide, 1e-9) * cells + int(abs(middle @ (3, 5, 11)) + k * 2) % picture['cells']
+    return np.round(uv, 4)
+
+
 def read(path):
     b = open(path, 'rb').read()
     n = struct.unpack_from('<I', b, 12)[0]
@@ -85,7 +130,7 @@ def soup(j, data, mesh):
     out = []
     for p in mesh['primitives']:
         at = p['attributes']
-        if p.get('mode', 4) != 4 or set(at) != {'POSITION', 'NORMAL', 'COLOR_0'} or 'targets' in p or 'indices' not in p:
+        if p.get('mode', 4) != 4 or set(at) - {'TEXCOORD_0'} != {'POSITION', 'NORMAL', 'COLOR_0'} or 'targets' in p or 'indices' not in p:
             raise SystemExit('edges: a primitive that is not indexed triangles with position, normal and colour: %s' % mesh.get('name'))
         i = accessor(j, data, p['indices'])[:, 0]
         out.append((accessor(j, data, at['POSITION'])[i], accessor(j, data, at['NORMAL'])[i], accessor(j, data, at['COLOR_0'])[i]))
@@ -122,7 +167,9 @@ def mark(path):
             col[:] = pr if pr.dtype == np.uint16 else pr.astype(np.uint16) * 257
             if j['materials'][p['material']].get('alphaMode') != 'BLEND': col[:, 1:] = marks[at:at + n].astype(np.uint16) * 257
             at += n
-            row = np.concatenate([np.ascontiguousarray(x).view(np.uint8).reshape(n, -1) for x in (pp, pn, col)], axis=1)
+            picture = CELLS.get(j['materials'][p['material']]['name'])
+            uv = panels(pp, picture) if picture else None
+            row = np.concatenate([np.ascontiguousarray(x).view(np.uint8).reshape(n, -1) for x in (pp, pn, col, uv) if x is not None], axis=1)
             _, first, back = np.unique(np.ascontiguousarray(row).view(f'V{row.shape[1]}')[:, 0], return_index=True, return_inverse=True)
             order = np.argsort(first)                    # vertices in the order the triangles meet them
             rank = np.empty(len(order), np.int64); rank[order] = np.arange(len(order))
@@ -132,6 +179,7 @@ def mark(path):
                 POSITION=put(pp[keep], 'VEC3', 5126, 34962, min=pp[keep].min(0).tolist(), max=pp[keep].max(0).tolist()),
                 NORMAL=put(pn[keep], 'VEC3', 5126, 34962),
                 COLOR_0=put(col[keep], 'VEC4', 5123, 34962, normalized=True))
+            if uv is not None: p['attributes']['TEXCOORD_0'] = put(uv[keep], 'VEC2', 5126, 34962)
             p['indices'] = put(idx.astype(np.uint32 if wide else np.uint16), 'SCALAR', 5125 if wide else 5123, 34963)
     while len(blob) % 4: blob.append(0)
     j.update(accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))])
