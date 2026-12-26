@@ -302,8 +302,6 @@ def build_garage(name='place_garage'):
     dx, dy = DOCK
     for n, (sx, sy) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]): _empty('robot_arm_%d' % n, root, (sx * (dx - 6), sy * (dy - 6), .05))
     for n, (x, y, z) in enumerate([(-38, -30, 22), (40, 20, 28)]): _empty('robot_drone_%d' % n, root, (x, y, z))
-    for n, (x, y, z) in enumerate([(-60, GY - 4, GH - 6), (60, GY - 4, GH - 6), (-GSX + 20, GSY + 16, GH - 6), (GSX - 20, GSY + 16, GH - 6), (0, GY - 4, GH - 6)]):
-        _empty('light_hall_%d' % n, root, (x, y, z))
     _empty('light_warm_0', root, (-GSX + 34, GSY + 30, 22))
     return root
 

@@ -28,7 +28,7 @@ Metres, x right, y toward the back wall, floor at z = 0, the dock's centre at 0:
 | `garage_screen_paint` | the paint monitor's face on the right wall, 46 x 24 m | no |
 
 ## Anchors
-`ship_dock` (the dock's centre on the cradles' pads), `robot_arm_<n>` (4, the dock's corners), `robot_drone_<n>` (2, in the air beside the dock), `light_hall_<n>` (high on the walls, kind `hall`), `light_warm_0` (the booth).
+`ship_dock` (the dock's centre on the cradles' pads), `robot_arm_<n>` (4, the dock's corners), `robot_drone_<n>` (2, in the air beside the dock), `light_warm_0` (the booth). The hall itself is lit by the Showroom, so no lamp hangs on its walls: a lamp that close to a wall leaves a bright spot.
 
 ## Never
 People, a ceiling (the camera looks in from above), glow brighter than the monitors, the player's paint colours anywhere but on the canisters.
@@ -37,36 +37,31 @@ People, a ceiling (the camera looks in from above), glow brighter than the monit
 ## Measured
 
 - Size: 44.05 x 22.97 x 8.87 cells (across x along x height); lowest z -0.07, highest z 8.8.
-- Triangles: 4574.
-- Materials by surface area: `runway` 31%, `furn_dark` 27%, `metal_black` 9%, `metal_dark` 9%, `deck_plate` 8%, `hazard` 8%, `window_glass` 3%, `hull_light` 2%.
-- Anchors:  x1, light_hall x5, light_warm x1, robot_arm x4, robot_drone x2, ship_dock x1.
+- Triangles: 8720.
+- Materials by surface area: `runway` 27%, `furn_dark` 24%, `metal_black` 13%, `metal_dark` 9%, `deck_plate` 7%, `hazard` 7%, `window_glass` 3%, `hull_light` 3%.
+- Anchors:  x1, light_warm x1, robot_arm x4, robot_drone x2, ship_dock x1.
 ### Top view (front = top row, one character = 3.67 x 3.83 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -0.07 up in steps of 0.99.
 ```
-088888888880
-8831.00.0.88
-8.88898888.8
-0..0111100.0
-0..700007..0
+088889888880
+888889888888
+8..011113448
+0..011110230
+0..000000..0
 000000000000
 ```
 Paint map of what is seen from above:
 ```
-.eecccccced.
-ee.e.cc.c.fe
-e..ecdace..e
-cccccccccccc
+.gggccccggc.
+gg.gcddcgckg
+g..d.da.dccg
+cccccccccchc
 ...cccdcc...
 ......c.....
 ```
-Key: `a` = `runway`, `c` = `metal_black`, `d` = `hazard`, `e` = `metal_dark`, `f` = `furn_dark`.
+Key: `a` = `runway`, `c` = `metal_black`, `d` = `hazard`, `g` = `metal_dark`, `h` = `trim_glow`, `k` = `furn_dark`.
 
 ### Anchors (x, y, z in cells)
-- `light_hall_0` at (-8.25, 9.08, 7.43)
-- `light_hall_1` at (8.25, 9.08, 7.43)
-- `light_hall_2` at (-17.90, 3.56, 7.43)
-- `light_hall_3` at (17.90, 3.56, 7.43)
-- `light_hall_4` at (0.00, 9.08, 7.43)
 - `light_warm_0` at (-15.97, 5.49, 3.03)
 - `` at (0.00, 0.00, 0.00)
 - `robot_arm_0` at (-8.12, -6.05, 0.01)
@@ -78,11 +73,11 @@ Key: `a` = `runway`, `c` = `metal_black`, `d` = `hazard`, `e` = `metal_dark`, `f
 - `ship_dock` at (0.00, 0.00, 0.61)
 
 ### Lit faces (the only glow)
+- `trim_glow`: 191 faces, e.g. (-12.0,9.6) (0.0,9.6) (0.0,9.6) (0.0,9.6) (12.0,9.6) (-12.6,9.4) (12.6,9.4) (-16.5,5.5) (-16.5,5.5) (-16.5,5.5) ...
 - `lamp_y`: 55 faces, e.g. (-10.6,9.3) (-10.3,9.3) (-10.3,9.3) (-10.3,9.3) (-10.1,9.3) (-7.1,9.3) (-6.9,9.3) (-6.9,9.3) (-6.9,9.3) (-6.6,9.3) ...
-- `light_red`: 25 faces, e.g. (4.7,8.3) (4.7,8.2) (4.7,8.2) (4.7,8.2) (4.8,8.2) (-7.0,8.0) (-7.0,8.0) (-7.0,8.0) (-6.9,8.0) (-7.0,7.9) ...
-- `trim_glow`: 15 faces, e.g. (-12.0,9.6) (0.0,9.6) (0.0,9.6) (0.0,9.6) (12.0,9.6) (-12.6,9.4) (12.6,9.4) (-16.5,5.5) (-16.5,5.5) (-16.5,5.5) ...
-- `lamp_g`: 15 faces, e.g. (-10.7,9.1) (-10.6,9.1) (-10.6,9.1) (-10.6,9.1) (-10.5,9.1) (-4.9,9.1) (-4.8,9.1) (-4.8,9.1) (-4.8,9.1) (-4.7,9.1) ...
-- `light_orange`: 5 faces, e.g. (-10.0,0.8) (-9.9,0.8) (-9.9,0.8) (-9.9,0.8) (-9.8,0.8)
+- `lamp_g`: 20 faces, e.g. (-10.7,9.1) (-10.6,9.1) (-10.6,9.1) (-10.6,9.1) (-10.5,9.1) (-4.9,9.1) (-4.8,9.1) (-4.8,9.1) (-4.8,9.1) (-4.7,9.1) ...
+- `light_red`: 15 faces, e.g. (4.7,8.3) (4.7,8.2) (4.7,8.2) (4.7,8.2) (4.8,8.2) (-7.0,8.0) (-7.0,8.0) (-7.0,8.0) (-6.9,8.0) (-7.0,7.9) ...
+- `light_orange`: 5 faces, e.g. (-10.0,5.8) (-9.9,5.8) (-9.9,5.8) (-9.8,5.8) (-9.9,5.7)
 - `trim_yellow`: 2 faces, e.g. (-9.8,0.6) (9.8,0.6)
 - `window`: 1 faces, e.g. (-15.7,4.2)
 <!-- measured:end -->
