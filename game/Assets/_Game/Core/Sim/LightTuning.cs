@@ -149,9 +149,14 @@ namespace GD.Core.Sim
         internal static string Colour(Fields f, string name)
         {
             var c = f.String(name);
-            if (c.Length != 7 || c[0] != '#') throw f.Bad(name, $"is \"{c}\", must be #rrggbb");
-            for (int i = 1; i < 7; i++) if (!System.Uri.IsHexDigit(c[i])) throw f.Bad(name, $"is \"{c}\", must be #rrggbb");
-            return c;
+            return IsColour(c) ? c : throw f.Bad(name, $"is \"{c}\", must be #rrggbb");
+        }
+
+        internal static bool IsColour(string c)
+        {
+            if (c.Length != 7 || c[0] != '#') return false;
+            for (int i = 1; i < 7; i++) if (!System.Uri.IsHexDigit(c[i])) return false;
+            return true;
         }
 
         public static Topic<LightTuning> Topic() => new Topic<LightTuning>("light", f => new LightTuning(f));

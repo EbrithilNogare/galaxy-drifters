@@ -19,7 +19,7 @@ namespace GD.Features.Lab.View
             var room = Node("lab_room");
             if (!room || !room.TryGetComponent<Renderer>(out var body) || Metre <= 0f) return;
             var box = body.bounds;
-            show = new Showroom(picture, world, box, picture.Copy.transform.position.y, box.center, () => Shine(true), () => Shine(false));
+            show = new Showroom(picture, world, "lab", box, picture.Copy.transform.position, box.center, () => Shine(true), () => Shine(false));
             var right = picture.Camera.transform.right;
             float wide = Mathf.Abs(Vector3.Dot(box.size, right)), deep = Mathf.Abs(Vector3.Dot(box.size, front));
             Vector3 At(float x, float y, float up) => box.center + right * ((x - .5f) * wide) + front * ((y - .5f) * deep) + Vector3.up * (up * Metre - box.extents.y);

@@ -3666,7 +3666,6 @@ window.GDD_DATA = {
       0.25
      ],
      "key": "#fff1dc",
-     "keyGain": 2.6,
      "rimFrom": [
       0.45,
       0.45,
@@ -3674,17 +3673,59 @@ window.GDD_DATA = {
      ],
      "rim": "#59c8ff",
      "rimGain": 0.8,
-     "ambient": 0.6,
      "reflect": 0.5,
      "lamps": 0.25,
      "blur": 0.012,
      "least": 0.12,
-     "pool": 0.68,
-     "poolSoft": 0.6,
-     "outside": 0.42,
      "mirror": 1,
      "mirrorBlur": 0.011,
-     "floor": 0.5
+     "floor": 0.5,
+     "rooms": [
+      {
+       "id": "garage",
+       "keyGain": 1.3,
+       "ambient": 0.5,
+       "pool": 1.2,
+       "poolSoft": 1,
+       "outside": 0.6,
+       "tubes": {
+        "colour": "#dcecff",
+        "gain": 0.8,
+        "streak": 0.9,
+        "across": [
+         -0.291,
+         -0.097,
+         0.097,
+         0.291
+        ],
+        "up": 0.206,
+        "from": -0.069,
+        "to": 0.188,
+        "reach": 0.106
+       }
+      },
+      {
+       "id": "lab",
+       "keyGain": 1.9,
+       "ambient": 0.6,
+       "pool": 0.68,
+       "poolSoft": 0.6,
+       "outside": 0.3,
+       "seams": {
+        "colours": [
+         "#6fddff",
+         "#ffc46f",
+         "#adaaff"
+        ],
+        "gain": 1,
+        "step": 0.0808,
+        "across": 6,
+        "deep": 2.55,
+        "up": 2.93,
+        "wall": 0.75
+       }
+      }
+     ]
     },
     "pictures": [
      {

@@ -35,6 +35,23 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void TheGarageHasTubesAndTheLabLitSeamsAndABrokenRoomIsRefused()
+        {
+            var stage = LightTuning.Of(AppSimTests.RepoData()).Paint.Stage;
+            Assert.That(stage.Room("garage").Tubes.Across, Has.Length.InRange(1, StageTubes.Most));
+            Assert.That(stage.Room("garage").Seams, Is.Null);
+            Assert.That(stage.Room("lab").Seams.Colours, Has.Length.EqualTo(3), "a colour for each third of the room");
+            Assert.That(stage.Room("lab").Tubes, Is.Null);
+            foreach (var (from, to) in new[] { ("\"id\": \"lab\"", "\"id\": \"bar\""), ("\"across\": [-0.291, ", "\"across\": [-0.4, -0.291, "), ("\"from\": -0.069", "\"from\": 0.9"), ("\"#6fddff\", ", "") })
+            {
+                var files = AppSimTests.RepoFiles();
+                Assert.That(files["light"], Does.Contain(from), "the test changes this part of data/light.json");
+                files["light"] = files["light"].Replace(from, to);
+                Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()), to);
+            }
+        }
+
+        [Test]
         public void EverySystemHasItsOwnSkyAndNoSkyIsWithoutASystem()
         {
             var data = AppSimTests.RepoData();

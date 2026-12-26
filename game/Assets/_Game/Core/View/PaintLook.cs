@@ -49,10 +49,10 @@ namespace GD.Core.View
         }
 
         /// <summary>The light of a menu's room in place of the star's (<see cref="Showroom"/>), until <see cref="Unstage"/>.</summary>
-        internal static void Stage(StageTuning s, Vector3 toLamp, Vector3 toRim)
+        internal static void Stage(StageTuning s, StageRoom room, Vector3 toLamp, Vector3 toRim)
         {
             Set("_GDKeyDir", toLamp); Set("_GDRimDir", toRim);
-            Set("_GDKey", Linear(s.Key) * s.KeyGain); Set("_GDRim", Linear(s.Rim) * s.RimGain);
+            Set("_GDKey", Linear(s.Key) * room.KeyGain); Set("_GDRim", Linear(s.Rim) * s.RimGain);
         }
 
         internal static void Unstage()
@@ -80,7 +80,7 @@ namespace GD.Core.View
 
         static void Set(string name, Vector4 value) => Shader.SetGlobalVector(name, value);
 
-        static Vector4 Linear(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? (Vector4)c.linear : Vector4.one;
+        internal static Vector4 Linear(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? (Vector4)c.linear : Vector4.one;
 
         static Vector4 Way(float[] w) => new Vector3(w[0], w[1], w[2]).normalized;
 

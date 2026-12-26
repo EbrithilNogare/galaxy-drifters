@@ -73,7 +73,7 @@ namespace GD.Features.Garage.View
             lamps = Lamps.Of(view.Data, room, room.lossyScale.x, picture.Layer);
             Frame(left, right, bottom);
             var hall = Node("garage_room");
-            if (hall && hall.GetComponentInChildren<Renderer>() is { } walls) show = new Showroom(picture, GD.Core.Sim.LightTuning.Of(view.Data), walls.bounds, room.position.y, Centre());
+            if (hall && hall.GetComponentInChildren<Renderer>() is { } walls) show = new Showroom(picture, GD.Core.Sim.LightTuning.Of(view.Data), "garage", walls.bounds, room.position, Centre());
         }
 
         Transform Node(string name) => nodes.TryGetValue(name, out var t) ? t : null;

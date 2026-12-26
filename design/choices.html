@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Topics now: the light in the Garage, and the surfaces of the Lab.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Nothing is open now.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -55,26 +55,6 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], video (a silent clip that loops while it is on the screen, its poster the same name .webp), audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
- {id:'garagelight',card:'#438',name:'Garage: the light',q:'How should light make the Garage look better? The random spots on the walls are gone in all of them, and each builds on the Showroom. All are real game renders; phone costs are estimates.',
-  now:['now-close.webp','The Showroom without the spots'],
-  slots:[{id:'light',label:'Pick for the Garage'}],
-  variants:[
-   {id:"tubes",name:"Ceiling tubes",what:"Four long white tubes hang over the hall. They draw clean lines in the polished floor and a soft gleam on the hull and the paint cans.",build:"Four line lights worked out in the shader; nothing is drawn a second time.",judge:"The most even light, so ships and paints are easy to judge. Low cost. Neutral, a little cold.",pics:[["tubes-close.webp",""]]},
-   {id:"screens",name:"Light of the screens",what:"The monitors light the room: blue spills over the floor and the walls, and the paint monitor glows orange on its rack.",build:"Four rectangles of light in the shader, at the places of the monitors.",judge:"Joins the 3D room and the interface best. Low cost. It turns yellow stripes near the screens a little green.",pics:[["screens-close.webp",""]]},
-   {id:"shutters",name:"Star through the shutters",what:"The hangar door stands open on the left, and the star shines in low through its posts, with long hard shadows across floor and ship.",build:"The Showroom lamp moved low, with a pattern of posts over it.",judge:"The most dramatic, and it could take the colour of each system’s star. Almost no extra cost. A post’s shadow can fall over a ship or a paint can.",pics:[["shutters-close.webp",""]]},
-   {id:"walls",name:"Warm wall lamps (recommended)",what:"Lamps hidden at the foot of the walls shine up, so the walls fade from warm to dark and the grey ship stands out in front.",build:"Three line lights along the walls, in the shader.",judge:"The best depth while ship and paints keep their true colours. Low cost. The yellow skirting glows strongly.",pics:[["walls-close.webp",""]]},
-   {id:"ring",name:"Dock ring",what:"A bright line runs round the dock and lights the floor, the robots and the cradles from below.",build:"Four line lights and one glowing line on the floor, in the shader.",judge:"Says at once where to look. Low cost. The loudest line in the picture, close to the look of a chosen button.",pics:[["ring-close.webp",""]]}
-  ]},
- {id:'lablook',card:'#439',name:'Lab: the surfaces',q:'What should the Lab be made of, so it stops looking flat? Every look is drawn by the shader alone, with no pictures to download, and builds on the Showroom. All are real game renders; phone costs are estimates.',
-  now:['now-close.webp','Today'],
-  slots:[{id:'look',label:'Pick for the Lab'}],
-  variants:[
-   {id:"steel",name:"Brushed steel",what:"Machines and table become brushed metal with a soft studio reflection.",build:"A made-up reflection and fine scratches in the shader.",judge:"Clean and safe, but the smallest change from today. Low cost.",pics:[["steel-close.webp",""]]},
-   {id:"glaze",name:"Tiles and porcelain",what:"Glazed tiles on floor and walls, each a little different, and white porcelain machines.",build:"A tile grid, a tilt per tile and a glossy coat in the shader.",judge:"Reads as a laboratory at once and is the brightest. Low to medium cost. The coloured floors of the three areas fade.",pics:[["glaze-close.webp",""]]},
-   {id:"painted",name:"Painted colours",what:"Colour moves with height and distance: warm near the floor and lamps, blue violet at the top and in the corners.",build:"Colour gradients and stronger brush marks in the shader.",judge:"The closest to the painted look and the cheapest. The strong blue sits near the colour of the interface.",pics:[["painted-close.webp",""]]},
-   {id:"seams",name:"Glowing seams (recommended)",what:"Thin lights run up the wall seams in the colour of each area: cyan for gas, amber for the workshop, violet for research.",build:"Light lines and their glow, worked out from the place in the room.",judge:"Adds the most depth and also sorts the room into its three jobs. Low cost.",pics:[["seams-close.webp",""]]},
-   {id:"plates",name:"Plates and bolts",what:"Walls and floor are built from steel plates of different sizes with bolts, seams and wear.",build:"A plate pattern with raised edges in the shader.",judge:"The most industrial, like the ships. Medium cost, and the fine lines may shimmer on a small phone.",pics:[["plates-close.webp",""]]}
-  ]},
 ];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};

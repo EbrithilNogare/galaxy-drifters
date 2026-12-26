@@ -11,7 +11,10 @@ namespace GD.Core.View
     {
         const int MapSide = 1024;
         static readonly int StageId = Shader.PropertyToID("_GDStage"), ShadeId = Shader.PropertyToID("_GDStageShade"), PoolId = Shader.PropertyToID("_GDStagePool"), FloorId = Shader.PropertyToID("_GDStageFloor"),
-            LampId = Shader.PropertyToID("_GDStageLamp"), MapId = Shader.PropertyToID("_GDStageMap"), MirrorId = Shader.PropertyToID("_GDStageMirror");
+            LampId = Shader.PropertyToID("_GDStageLamp"), MapId = Shader.PropertyToID("_GDStageMap"), MirrorId = Shader.PropertyToID("_GDStageMirror"),
+            AtId = Shader.PropertyToID("_GDStageAt"), RightId = Shader.PropertyToID("_GDStageRight"), BackId = Shader.PropertyToID("_GDStageBack"),
+            TubeId = Shader.PropertyToID("_GDTube"), TubeXId = Shader.PropertyToID("_GDTubeAcross"), TubeColourId = Shader.PropertyToID("_GDTubeColour"),
+            SeamId = Shader.PropertyToID("_GDSeam"), SeamColourId = Shader.PropertyToID("_GDSeamColour");
 
         /// <summary>Whether floors mirror: off at the lowest 3D quality (Settings), which saves the third drawing of the room.</summary>
         public static bool Mirrors { get; set; } = true;
@@ -19,23 +22,35 @@ namespace GD.Core.View
         readonly Camera camera, lamp, mirror;
         readonly RenderTexture map, glass;
         readonly StageTuning stage;
+        readonly StageRoom room;
         readonly Action before, after;
         readonly Vector3 toLamp, toRim;
         readonly Matrix4x4 toMap;
         readonly Vector4 pool, shade;
         readonly float floor, thick;
+        readonly Vector4 foot, right, back;
+        readonly Vector4[] seams = new Vector4[3];
 
-        /// <summary>Lights the room in <paramref name="box"/> whose floor is at the height <paramref name="floor"/>; the pool of light lies round <paramref name="middle"/>. The picture's camera must be where it stays.
+        /// <summary>Lights the room <paramref name="id"/> of the data, which lies in <paramref name="box"/>; <paramref name="origin"/> is its origin, on its floor; the pool of light lies round <paramref name="middle"/>. The picture's camera must be where it stays.
         /// <paramref name="before"/> and <paramref name="after"/>: what the screen itself does round each drawing of the room (its own small lamps on and off).</summary>
-        public Showroom(ShipPicture picture, LightTuning light, Bounds box, float floor, Vector3 middle, Action before = null, Action after = null)
+        public Showroom(ShipPicture picture, LightTuning light, string id, Bounds box, Vector3 origin, Vector3 middle, Action before = null, Action after = null)
         {
-            (camera, stage, this.floor, this.before, this.after) = (picture.Camera, light.Paint.Stage, floor, before, after);
+            (camera, stage, floor, this.before, this.after) = (picture.Camera, light.Paint.Stage, origin.y, before, after);
+            room = stage.Room(id);
             var back = camera.transform.forward; back.y = 0f; back.Normalize();
             var right = Vector3.Cross(Vector3.up, back);
             Vector3 Way(float[] w) => (right * w[0] + Vector3.up * w[1] - back * w[2]).normalized;
             toLamp = Way(stage.From); toRim = Way(stage.RimFrom);
             var wide = Mathf.Abs(Vector3.Dot(box.size, right));
             thick = wide * .004f;
+            foot = origin; foot.w = 1f / wide;
+            this.right = right; this.back = back;
+            if (room.Tubes != null) this.right.w = room.Tubes.Across.Length;
+            if (room.Seams is { } s)
+            {
+                this.back.w = 1f / s.Step;
+                for (var i = 0; i < seams.Length; i++) seams[i] = PaintLook.Linear(s.Colours[i]) * s.Gain;
+            }
 
             var reach = box.extents.magnitude;
             map = new RenderTexture(MapSide, MapSide, 24, RenderTextureFormat.Depth) { name = "Showroom shadows", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
@@ -44,7 +59,7 @@ namespace GD.Core.View
             lamp.transform.SetPositionAndRotation(box.center + toLamp * (reach + .01f), Quaternion.LookRotation(-toLamp, back));
             toMap = Matrix4x4.TRS(Vector3.one * .5f, Quaternion.identity, Vector3.one * .5f) * lamp.projectionMatrix * lamp.worldToCameraMatrix;
             var at = toMap.MultiplyPoint(middle);
-            pool = new Vector4(at.x, at.y, stage.Pool * wide / (2f * reach), stage.PoolSoft);
+            pool = new Vector4(at.x, at.y, room.Pool * wide / (2f * reach), room.PoolSoft);
             shade = new Vector4(stage.Blur * wide / (2f * reach), wide * .0025f / (2f * reach), stage.Least, wide / 25f);
 
             glass = new RenderTexture(Mathf.Max(64, picture.Texture.width / 2), Mathf.Max(64, picture.Texture.height / 2), 24, RenderTextureFormat.DefaultHDR) { name = "Showroom floor", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
@@ -93,15 +108,33 @@ namespace GD.Core.View
         void Light(float mirrors)
         {
             before?.Invoke();
-            WorldLook.Dim(stage.Ambient, 1f, stage.Reflect);
-            PaintLook.Stage(stage, toLamp, toRim);
+            WorldLook.Dim(room.Ambient, 1f, stage.Reflect);
+            PaintLook.Stage(stage, room, toLamp, toRim);
             Shader.SetGlobalTexture(MapId, map);
             Shader.SetGlobalTexture(MirrorId, mirrors > 0f ? glass : (Texture)Texture2D.blackTexture);
             Shader.SetGlobalMatrix(LampId, toMap);
             Shader.SetGlobalVector(StageId, new Vector4(1f, stage.Lamps, floor, thick));
             Shader.SetGlobalVector(ShadeId, shade);
             Shader.SetGlobalVector(PoolId, pool);
-            Shader.SetGlobalVector(FloorId, new Vector4(mirrors, stage.MirrorBlur, stage.Floor, stage.Outside));
+            Shader.SetGlobalVector(FloorId, new Vector4(mirrors, stage.MirrorBlur, stage.Floor, room.Outside));
+            Shader.SetGlobalVector(AtId, foot);
+            Shader.SetGlobalVector(RightId, right);
+            Shader.SetGlobalVector(BackId, back);
+            if (room.Tubes is { } t)
+            {
+                Vector4 across = default;
+                for (var i = 0; i < t.Across.Length; i++) across[i] = t.Across[i];
+                var colour = PaintLook.Linear(t.Colour) * t.Gain;
+                colour.w = t.Streak / t.Gain;
+                Shader.SetGlobalVector(TubeId, new Vector4(t.Up, t.From, t.To, t.Reach));
+                Shader.SetGlobalVector(TubeXId, across);
+                Shader.SetGlobalVector(TubeColourId, colour);
+            }
+            if (room.Seams is { } s)
+            {
+                Shader.SetGlobalVector(SeamId, new Vector4(s.Across, s.Deep, s.Up, s.Wall));
+                Shader.SetGlobalVectorArray(SeamColourId, seams);
+            }
         }
 
         void Dark()
