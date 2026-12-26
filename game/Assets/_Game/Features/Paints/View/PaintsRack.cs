@@ -14,20 +14,20 @@ namespace GD.Features.Paints.View
     /// what the key says: <see cref="PaintsFeature.Set"/> (the ship flown only) or <see cref="PaintsFeature.Buy"/>.</summary>
     static class PaintsRack
     {
-        public static ScreenRack Make(ViewContext view, string free, PaintsTry tried) => new ScreenRack
+        public static ScreenRack Make(ViewContext view, string free, PaintsTry tried, Func<string> galaxy) => new ScreenRack
         {
             Key = (sim, player, ship) => Key(sim, player, ship, free, tried),
             Items = (ship, into) =>
             {
-                var now = At(view, free, tried, ship);
+                var now = At(view, free, tried, galaxy, ship);
                 if (now.Shown == null) return;
                 foreach (var p in Paint.All(view.Data))
                     into.Add(new RackItem(p.Id, view.Paint.Named?.Invoke(p.Id), PaintsFeature.Owns(view.Data, view.Driver.Sim.World, view.Player, p.Id) ? RackState.Own : p.Price > 0 ? RackState.Sale : RackState.Locked, p.Id == now.Shown.Id));
             },
             Pick = tried.Pick,
-            Trying = ship => At(view, free, tried, ship) is { Shown: { } } now && !now.Worn,
-            Write = (canvas, ship) => Write(canvas, At(view, free, tried, ship)),
-            Deed = ship => { var now = At(view, free, tried, ship); if (now.May) view.Driver.Sim.Send(new Command(now.Has ? PaintsFeature.SetOf(now.Shown.Id) : PaintsFeature.BuyOf(now.Shown.Id), view.Player)); },
+            Trying = ship => At(view, free, tried, galaxy, ship) is { Shown: { } } now && !now.Worn,
+            Write = (canvas, ship) => Write(canvas, At(view, free, tried, galaxy, ship)),
+            Deed = ship => { var now = At(view, free, tried, galaxy, ship); if (now.May) view.Driver.Sim.Send(new Command(now.Has ? PaintsFeature.SetOf(now.Shown.Id) : PaintsFeature.BuyOf(now.Shown.Id), view.Player)); },
         };
 
         static long Key(Simulation sim, int player, string ship, string free, PaintsTry tried)
@@ -50,7 +50,7 @@ namespace GD.Features.Paints.View
             public string Why;   // why nothing may be done (null: nothing to say)
         }
 
-        static Now At(ViewContext view, string free, PaintsTry tried, string ship)
+        static Now At(ViewContext view, string free, PaintsTry tried, Func<string> galaxy, string ship)
         {
             var sim = view.Driver.Sim;
             var world = sim.World;
@@ -62,7 +62,7 @@ namespace GD.Features.Paints.View
             var p = Paint.Find(view.Data, tried.Of(ship) ?? worn);
             var now = new Now { Shown = p, Has = PaintsFeature.Owns(view.Data, world, view.Player, p.Id), Worn = p.Id == worn };
             now.Short = !now.Has && p.Price > Wallet.FreeOf(world, view.Player);
-            now.Why = now.Worn ? null : !now.Has && p.Achievement != null ? (view.Hud.DeedAsks?.Invoke(p.Achievement) ?? "Earned with an achievement") + "." : !now.Has && p.Price <= 0 ? "Earned in the " + Capital(p.From) + " thread." : !now.Has && p.NotHere(docked ? dock.Name : null) is { } where ? where : !docked ? "Only at a station." : now.Has && flown.Class != ship ? "Paints go on the ship you fly."
+            now.Why = now.Worn ? null : !now.Has && p.Achievement != null ? (view.Hud.DeedAsks?.Invoke(p.Achievement) ?? "Earned with an achievement") + "." : !now.Has && p.Price <= 0 ? "Earned in the " + Capital(p.From) + " thread." : !now.Has && p.NotHere(docked ? dock.Name : null, galaxy()) is { } where ? where : !docked ? "Only at a station." : now.Has && flown.Class != ship ? "Paints go on the ship you fly."
                 : !now.Has && docked && Speech.WhyNot(world, view.Player, dock) is { } speech ? speech
                 : now.Has && sim.Tick < flown.CombatUntil ? "Not during combat." : null;
             now.May = !now.Worn && now.Why == null && !now.Short;

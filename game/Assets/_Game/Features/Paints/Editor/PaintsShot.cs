@@ -27,11 +27,11 @@ namespace GD.Features.Paints.Editor
                 Do(root, "debug.lode", new Vec2(200000, 0));
                 Both(root, cam, hud, "paints-garage", "nano");
                 Do(root, PaintsFeature.BuyOf("blue"));
-                Do(root, PaintsFeature.BuyOf("green"));
                 Do(root, PaintsFeature.SetOf("blue"));
                 Both(root, cam, hud, "paints-garage-ocean", "nano");
                 Both(root, cam, hud, "paints-garage-other", "micro");
                 Both(root, cam, hud, "paints-garage-try", "micro", "sand");   // Sand tried on a ship not owned
+                Both(root, cam, hud, "paints-garage-moss", "nano", "green");   // a paint of another galaxy: where it is sold
                 Both(root, cam, hud, "paints-garage-won", "nano", "copper");   // a paint an achievement gives, tried on
                 Both(root, cam, hud, "paints-garage-long", "maxt");   // the longest class name (15 letters): the model keeps below the title
                 Both(root, cam, hud, "paints-garage-big", "bigs");

@@ -67,6 +67,10 @@ namespace GD.Features.Paints.Tests
         [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":0}]", "from")]
         [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":0,\"from\":\"\",\"only\":{\"station\":\"S\",\"where\":\"W\"}}]", "no station sells it")]
         [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":5,\"from\":\"\",\"only\":{\"station\":\"\",\"where\":\"W\"}}]", "needs a station")]
+        [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":5,\"from\":\"\",\"only\":{\"galaxy\":\"\",\"where\":\"W\"}}]", "needs a station or a galaxy")]
+        [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":5,\"from\":\"\",\"only\":{\"where\":\"W\"}}]", "needs a station or a galaxy")]
+        [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":5,\"from\":\"\",\"only\":{\"station\":\"S\",\"galaxy\":\"g\",\"where\":\"W\"}}]", "one of the two")]
+        [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":5,\"from\":\"\",\"only\":{\"galaxi\":\"g\",\"where\":\"W\"}}]", "galaxi")]
         public void ABadPaintFileIsRefusedWithAReason(string file, string says) => Assert.That(Refused(file), Does.Contain(says));
 
         [Test]
@@ -149,7 +153,11 @@ namespace GD.Features.Paints.Tests
             Dock(sim, player, true);
             Rich(sim, player, 500000);
             Do(sim, PaintsFeature.BuyOf("blue"), player);
-            Do(sim, PaintsFeature.BuyOf("green"), player);
+            var moss = GameSave.Capture(sim, player, null, 0);   // Moss is sold only in Ember Reach: it comes with the save
+            moss.Paints.Add("green");
+            sim = NewGame.Create(1, Data, out player, moss, 0);
+            sim.Step(2);
+            Dock(sim, player, true);
             Do(sim, PaintsFeature.SetOf("green"), player);
             var save = GameSave.Capture(sim, player, null, 0);
             Assert.That(save.Paints, Is.EqualTo(new[] { "steel", "blue", "green" }));

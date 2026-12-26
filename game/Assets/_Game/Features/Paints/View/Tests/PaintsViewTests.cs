@@ -161,8 +161,6 @@ namespace GD.Features.Paints.View.Tests
             var hud = Game(out var root);
             var sim = root.Driver.Sim;
             sim.World.Bodies.Get(1) = Body.At(sim.World.Bodies.Get(2).Pos);
-            Do(root, "debug.lode", new Vec2(25000, 0));
-            hud.Draw();
             ScreenRemote.Open("Garage", -1f, "nano");   // the Garage keeps the class it showed last for the run
             hud.Draw();
             var rack = hud.Slots.RackOf("Garage");
@@ -184,6 +182,9 @@ namespace GD.Features.Paints.View.Tests
             Assert.AreEqual(steel, PlayersMain(root), "and paints nothing");
             Assert.IsNotNull(Dock(), "the ship in the dock shows Ocean");
             Assert.AreEqual("BUY PAINT", Deed().Label);
+            Assert.IsFalse(Deed().Interactable, "too little lode");
+            Do(root, "debug.lode", new Vec2(25000, 0));
+            hud.Draw();
             Assert.IsTrue(Says("20 000" + UiWords.LD));
             Press();
             Assert.IsTrue(PaintsFeature.Owns(GameData.Load(), sim.World, 1, "blue"));
@@ -199,7 +200,8 @@ namespace GD.Features.Paints.View.Tests
             Assert.IsTrue(Says("ONLY AT FOLIO STATION, SETIK."), "where it is sold");
             Assert.IsTrue(Says("100 000" + UiWords.LD));
             Tap("green");
-            Assert.IsFalse(Deed().Interactable, "too little lode");
+            Assert.IsTrue(Says("ONLY IN EMBER REACH."), "sold at the stations of one galaxy");
+            Assert.IsEmpty(GameObject.Find("Monitor paint").GetComponentsInChildren<UiButton>(true), "the reason stands where the key would be");
             Press();
             Assert.IsFalse(PaintsFeature.Owns(GameData.Load(), sim.World, 1, "green"));
             ScreenRemote.Open("Garage", -1f, "micro");

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "paints",
-  "note": "Paints in a whole new game: away from a station a buy is refused; an unowned paint cannot be put on; over Earth Station Ocean costs 20000 Lode (the start kit's 500 plus a 20000 debug grant, 500 left), Moss is refused for want of lode, Wakeful is not for sale, Ocean is put on the Nano over the station (painting needs the dock, away from it is refused), then steel again. Every number is the Sim's (data/paints.json).",
+  "note": "Paints in a whole new game: away from a station a buy is refused; an unowned paint cannot be put on; over Earth Station Ocean costs 20000 Lode (the start kit's 500 plus a 20000 debug grant, 500 left), Moss is refused because it is sold only in Ember Reach, Wakeful is not for sale, Ocean is put on the Nano over the station (painting needs the dock, away from it is refused), then steel again. Every number is the Sim's (data/paints.json).",
   "start": {
     "seed": 1
   },
@@ -17,7 +17,7 @@
     { "at": 410, "expect": { "path": "entities[id=1].lode", "value": 500 } },
     { "at": 410, "expect": { "event": "paint.bought", "entity": 1, "count": 1 } },
     { "at": 411, "command": { "type": "paint.buy:green", "entity": 1 } },
-    { "at": 420, "expect": { "path": "entities[id=1].paintRefused", "value": "Not enough lode." } },
+    { "at": 420, "expect": { "path": "entities[id=1].paintRefused", "value": "Only in Ember Reach." } },
     { "at": 421, "command": { "type": "paint.buy:red", "entity": 1 } },
     { "at": 430, "expect": { "path": "entities[id=1].paintRefused", "value": "This paint is not for sale." } },
     { "at": 431, "command": { "type": "paint.buy:blue", "entity": 1 } },

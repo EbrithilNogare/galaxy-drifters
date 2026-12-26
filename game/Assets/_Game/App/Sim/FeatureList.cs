@@ -73,7 +73,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
             systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, system, scenery));
             systems.AddRange(GD.Features.Garage.Sim.GarageFeature.Systems(data));   // before Trade: it pays through the Wallet that Trade settles; after Combat: it sees a ship lost this tick
-            systems.AddRange(GD.Features.Paints.Sim.PaintsFeature.Systems(data));   // after Garage (a ship bought this tick is in the save's list), before Trade: it pays through the Wallet like Garage
+            systems.AddRange(GD.Features.Paints.Sim.PaintsFeature.Systems(data, Travel.Galaxy(data, system)));   // after Garage (a ship bought this tick is in the save's list), before Trade: it pays through the Wallet like Garage
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
             systems.AddRange(GD.Features.Missions.Sim.MissionsFeature.Systems(data, system));   // after Trade (the market it wrote, the cargo left after a sale), before Levels: it reads the contract and mission events
             systems.AddRange(GD.Features.Jump.Sim.JumpFeature.Gift(data));   // after Missions: it reads the "mission.gave:..." event of data/jump.json giveEvents, which lives one tick, and Jump itself runs before Missions; a save made right after that tick holds the drive

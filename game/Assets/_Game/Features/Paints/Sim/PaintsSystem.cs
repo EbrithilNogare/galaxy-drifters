@@ -10,12 +10,13 @@ namespace GD.Features.Paints.Sim
     public sealed class PaintsSystem : ISystem, IHasStores, ISaves
     {
         readonly DataSet data;
-        readonly string free;
+        readonly string free, galaxy;
         Store<Wardrobe> wardrobes;
 
-        public PaintsSystem(DataSet data)
+        public PaintsSystem(DataSet data, string galaxy)
         {
             this.data = data;
+            this.galaxy = galaxy;
             free = Paint.FreeId(data);
         }
 
@@ -87,7 +88,7 @@ namespace GD.Features.Paints.Sim
         {
             if (w.Owns(paint.Id)) return "You own this paint already.";
             if (paint.Price <= 0) return "This paint is not for sale.";
-            if (paint.NotHere(station) is { } where) return where;
+            if (paint.NotHere(station, galaxy) is { } where) return where;
             var wallets = sim.World.Find<Wallet>();   // Trade keeps the lode; without it nobody here takes money
             if (wallets == null || !wallets.Has(player)) return "Nobody here takes lode.";
             if (!wallets.Get(player).TryPay(paint.Price)) return "Not enough lode.";

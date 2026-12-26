@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Core.View;
@@ -13,7 +14,8 @@ namespace GD.Features.Paints.View
         /// <summary>The id of the HUD's menu screen whose rack this feature fills (HudSlots.Screen lists them): the Garage's View does not know this feature, nor this feature the Garage's code.</summary>
         public const string GarageScreen = "Garage";
 
-        public static void Start(ViewContext view)
+        /// <param name="galaxy">The id of the galaxy of the system the game is in, or "" (asked while the Garage is open: the composition root reads it off the map).</param>
+        public static void Start(ViewContext view, Func<string> galaxy)
         {
             var free = Paint.FreeId(view.Data);
             var colours = new Dictionary<string, PaintColours>();
@@ -28,7 +30,7 @@ namespace GD.Features.Paints.View
                 return colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
             };
             view.Paint.Named = id => colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
-            view.Hud.Rack(GarageScreen, PaintsRack.Make(view, free, tried));
+            view.Hud.Rack(GarageScreen, PaintsRack.Make(view, free, tried, galaxy));
         }
     }
 }

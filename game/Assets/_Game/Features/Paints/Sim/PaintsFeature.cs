@@ -26,7 +26,8 @@ namespace GD.Features.Paints.Sim
 
         public static Topic[] Topics() => new Topic[] { Paint.Topic() };
 
-        public static ISystem[] Systems(DataSet data) => new ISystem[] { new PaintsSystem(data) };
+        /// <param name="galaxy">The id of the galaxy of the system the Sim is made for, or "": the composition root reads it off the map, which this feature does not know.</param>
+        public static ISystem[] Systems(DataSet data, string galaxy) => new ISystem[] { new PaintsSystem(data, galaxy) };
 
         /// <summary>Sees the achievement of a paint; runs after Achievements.</summary>
         public static ISystem[] Gifts(DataSet data) => new ISystem[] { new PaintGifts(data) };
@@ -53,7 +54,7 @@ namespace GD.Features.Paints.Sim
     }
 
     /// <summary>A paint of data/paints.json: its name, its colour (the big outside panels, channel 1) and accent (the small ones, channel 2) as #rrggbb, its price in lode (0: not for sale) and, for a paint a side thread gives,
-    /// that thread's id (<c>from</c>, empty for the others; tools/check/data.js checks it names a thread). Exactly one paint is free from the start (<see cref="FreeId"/>). A paint with <c>only</c> is sold at that one station (<see cref="NotHere"/>).</summary>
+    /// that thread's id (<c>from</c>, empty for the others; tools/check/data.js checks it names a thread). Exactly one paint is free from the start (<see cref="FreeId"/>). A paint with <c>only</c> is sold at that one station, or at every station of that one galaxy (<see cref="NotHere"/>).</summary>
     public sealed class Paint : IEntry
     {
         public string Id { get; }
@@ -62,8 +63,11 @@ namespace GD.Features.Paints.Sim
         public string Accent { get; }
         public int Price { get; }
         public string From { get; }
-        /// <summary>The one station that sells it (data "only": the station's name and, for the player, its system's); null: every station does.</summary>
+        /// <summary>The one station that sells it (data "only": "station", its name); null: it is not tied to one station.</summary>
         public string Station { get; }
+        /// <summary>The one galaxy whose stations sell it (data "only": "galaxy", an id of data/galaxies.json); null: it is not tied to a galaxy.</summary>
+        public string Galaxy { get; }
+        /// <summary>That place as the player reads it (data "only": "where"): the station's system, or the galaxy's name. Null without "only".</summary>
         public string Where { get; }
 
         public Paint(Fields f)
@@ -75,13 +79,17 @@ namespace GD.Features.Paints.Sim
             if (Price < 0 || Price > Save.MaxSingle) throw f.Bad("price", $"is {Price}, must be 0 to {Save.MaxSingle}");
             if (Price > 0 && From.Length > 0) throw f.Bad("from", $"is \"{From}\" but the paint has a price: it is bought or earned, not both");
             if (!f.Has("only")) return;
-            (Station, Where) = f.Object("only", g => (g.String("station"), g.String("where")));
-            if (Station.Length == 0 || Where.Length == 0) throw f.Bad("only", $"needs a station and where it is");
+            (Station, Galaxy, Where) = f.Object("only", g => (g.Has("station") ? g.String("station") : null, g.Has("galaxy") ? g.String("galaxy") : null, g.String("where")));
+            if ((Station == null) == (Galaxy == null) || Station == "" || Galaxy == "" || Where.Length == 0) throw f.Bad("only", $"needs a station or a galaxy (one of the two) and where it is");
             if (Price == 0) throw f.Bad("only", $"is set but the paint has no price: no station sells it");
         }
 
-        /// <summary>Why the station of that name does not sell this paint, or null when it does.</summary>
-        public string NotHere(string station) => Station == null || Station == station ? null : "Only at " + Station + ", " + Where + ".";
+        /// <summary>Why the station of that name in that galaxy does not sell this paint, or null when it does.</summary>
+        public string NotHere(string station, string galaxy)
+        {
+            if (Station != null) return Station == station ? null : "Only at " + Station + ", " + Where + ".";
+            return Galaxy == null || Galaxy == galaxy ? null : "Only in " + Where + ".";
+        }
 
         /// <summary>The achievement that gives this paint, or null (<see cref="From"/> is "achievement:" and its id: also the event that says it is earned).</summary>
         public string Achievement => From.StartsWith(Deed, System.StringComparison.Ordinal) ? From.Substring(Deed.Length) : null;

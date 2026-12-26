@@ -39,6 +39,14 @@ namespace GD.App.Sim
             return "";
         }
 
+        /// <summary>The galaxy of <paramref name="system"/> (the key "galaxy" of data/starmap.json), or "" for a system the map does not chart.</summary>
+        public static string Galaxy(DataSet data, string system)
+        {
+            foreach (var n in data.Get(StarNode.Topic()))
+                if (n.Id == system) return n.Galaxy;
+            return "";
+        }
+
         /// <summary>The black hole of <paramref name="system"/> (the key "hole" of data/systems.json: it is the middle of the circle), or none.</summary>
         public static JumpHole Hole(DataSet data, string system)
         {
