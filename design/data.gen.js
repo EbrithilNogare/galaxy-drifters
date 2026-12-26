@@ -5675,6 +5675,7 @@ window.GDD_DATA = {
   {
    "id": "sol",
    "system": "sol",
+   "size": 0.7,
    "rimGap": 50,
    "count": 80,
    "beltRadius": 205,
@@ -5700,6 +5701,7 @@ window.GDD_DATA = {
   {
    "id": "narrows",
    "system": "narrows",
+   "size": 0.7,
    "rimGap": 50,
    "count": 80,
    "beltRadius": 205,
@@ -5722,6 +5724,7 @@ window.GDD_DATA = {
   {
    "id": "sieve",
    "system": "sieve",
+   "size": 0.7,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -5744,6 +5747,7 @@ window.GDD_DATA = {
   {
    "id": "fence",
    "system": "fence",
+   "size": 0.7,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -5766,6 +5770,7 @@ window.GDD_DATA = {
   {
    "id": "drain",
    "system": "drain",
+   "size": 0.7,
    "rimGap": 50,
    "count": 25,
    "beltRadius": 205,
@@ -5788,6 +5793,7 @@ window.GDD_DATA = {
   {
    "id": "kilns",
    "system": "kilns",
+   "size": 0.8,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -5810,6 +5816,7 @@ window.GDD_DATA = {
   {
    "id": "trikk",
    "system": "trikk",
+   "size": 0.8,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -5832,6 +5839,7 @@ window.GDD_DATA = {
   {
    "id": "shallows",
    "system": "shallows",
+   "size": 0.7,
    "rimGap": 50,
    "count": 70,
    "beltRadius": 205,
@@ -5854,6 +5862,7 @@ window.GDD_DATA = {
   {
    "id": "greyfield",
    "system": "greyfield",
+   "size": 0.7,
    "rimGap": 50,
    "count": 80,
    "beltRadius": 205,
@@ -5876,6 +5885,7 @@ window.GDD_DATA = {
   {
    "id": "breakers",
    "system": "breakers",
+   "size": 0.7,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -5898,6 +5908,7 @@ window.GDD_DATA = {
   {
    "id": "lastlight",
    "system": "lastlight",
+   "size": 0.7,
    "rimGap": 50,
    "count": 45,
    "beltRadius": 205,
@@ -5920,6 +5931,7 @@ window.GDD_DATA = {
   {
    "id": "swallow",
    "system": "swallow",
+   "size": 0.8,
    "rimGap": 50,
    "count": 30,
    "beltRadius": 205,
@@ -5942,6 +5954,7 @@ window.GDD_DATA = {
   {
    "id": "burn",
    "system": "burn",
+   "size": 0.8,
    "rimGap": 50,
    "count": 40,
    "beltRadius": 215,
@@ -5964,6 +5977,7 @@ window.GDD_DATA = {
   {
    "id": "wehla",
    "system": "wehla",
+   "size": 0.8,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -5986,6 +6000,7 @@ window.GDD_DATA = {
   {
    "id": "kett",
    "system": "kett",
+   "size": 0.8,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -6008,6 +6023,7 @@ window.GDD_DATA = {
   {
    "id": "skarr",
    "system": "skarr",
+   "size": 0.8,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -6030,6 +6046,7 @@ window.GDD_DATA = {
   {
    "id": "ulwen",
    "system": "ulwen",
+   "size": 0.8,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -6052,6 +6069,7 @@ window.GDD_DATA = {
   {
    "id": "senn",
    "system": "senn",
+   "size": 0.8,
    "rimGap": 50,
    "count": 60,
    "beltRadius": 205,
@@ -6074,6 +6092,7 @@ window.GDD_DATA = {
   {
    "id": "leaving",
    "system": "leaving",
+   "size": 0.9,
    "rimGap": 50,
    "count": 30,
    "beltRadius": 205,
@@ -6096,6 +6115,7 @@ window.GDD_DATA = {
   {
    "id": "lohun",
    "system": "lohun",
+   "size": 0.9,
    "rimGap": 50,
    "count": 50,
    "beltRadius": 205,
@@ -6118,6 +6138,7 @@ window.GDD_DATA = {
   {
    "id": "uloh",
    "system": "uloh",
+   "size": 0.9,
    "rimGap": 50,
    "count": 45,
    "beltRadius": 205,

@@ -196,6 +196,7 @@ namespace GD.Features.Mining.Tests
         [TestCase("\"beltShare\": 0.1,", "\"beltShare\": 0,", "beltShare")]
         [TestCase("\"count\": 80", "\"count\": 0", "count")]
         [TestCase("\"rimGap\": 50", "\"rimGap\": -5", "rimGap")]
+        [TestCase("\"size\": 0.7", "\"size\": 0.2", "size")]
         [TestCase("\"weights\": [1]", "\"weights\": [1, 1]", "weights")]
         [TestCase("\"richMax\": 1.5", "\"richMax\": 0.9", "richMax")]
         [TestCase("\"ores\": [\"iron\"]", "\"ores\": [\"unobtainium\"]", "unobtainium")]

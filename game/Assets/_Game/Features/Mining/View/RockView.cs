@@ -43,11 +43,12 @@ namespace GD.Features.Mining.View
             this.id = id; this.root = root; this.rock = rock; this.glow = glow; this.veins = veins; pieceModel = piece; this.stoneModels = stoneModels; this.radius = radius;
         }
 
-        public static RockView Create(int id, GameObject model, Color glow, GameObject piece, GameObject[] stones)
+        public static RockView Create(int id, GameObject model, Color glow, GameObject piece, GameObject[] stones, float scale = 1f)
         {
             var root = new GameObject("Rock " + id).transform;
             var rock = Object.Instantiate(model, root, false).transform;
             rock.name = model.name;
+            rock.localScale *= scale;
             var veins = ModelTint.Own(rock.gameObject, "vein", "vein_hot", "vein_dark");
             var made = new RockView(id, root, rock, glow, veins, piece, stones, Mathf.Max(1f, ModelParts.BoundsOf(rock.gameObject).extents.x));
             made.Veins(1f);

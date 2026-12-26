@@ -26,7 +26,7 @@ namespace GD.App.Sim.Tests
             ""trafficFrom"": 400
         }";
 
-        const string Field = @"{ ""id"": ""badtest"", ""system"": ""badtest"", ""rimGap"": 30, ""count"": 20, ""beltRadius"": 300, ""beltShare"": 0.8, ""ores"": [""copper""], ""weights"": [1], ""richMin"": 1.0, ""richMax"": 1.5, ""respawnSeconds"": 20, ""clearStation"": 8, ""clearShip"": 14, ""rockGap"": 9 }";
+        const string Field = @"{ ""id"": ""badtest"", ""system"": ""badtest"", ""size"": 1, ""rimGap"": 30, ""count"": 20, ""beltRadius"": 300, ""beltShare"": 0.8, ""ores"": [""copper""], ""weights"": [1], ""richMin"": 1.0, ""richMax"": 1.5, ""respawnSeconds"": 20, ""clearStation"": 8, ""clearShip"": 14, ""rockGap"": 9 }";
 
         /// <param name="zone">The made-up system's zone (Badlands, or Haven for the weapons lock).</param>
         /// <param name="sensors">The Mining crew's own sensors key (pixels), 0: none (combat.json's sensorRange).</param>

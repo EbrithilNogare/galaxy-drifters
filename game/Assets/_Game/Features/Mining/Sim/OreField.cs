@@ -14,6 +14,8 @@ namespace GD.Features.Mining.Sim
     {
         public string Id { get; }
         public string System { get; }
+        /// <summary>How big the system's rocks are, against their full size (1): it grows from galaxy to galaxy, so a rock looks more the further you go. How much ore is in one comes from its richness alone.</summary>
+        public float Size { get; }
         /// <summary>How far in from the system's rim the field ends (cells): rocks never sit on the edge the ship cannot pass.</summary>
         public float RimGap { get; }
         /// <summary>The rocks of the system, fixed ones included.</summary>
@@ -37,7 +39,7 @@ namespace GD.Features.Mining.Sim
 
         public OreField(Fields f)
         {
-            Id = f.String("id"); System = f.String("system"); RimGap = Range(f, "rimGap", 0, 200); Count = (int)Range(f, "count", 1, 1000);
+            Id = f.String("id"); System = f.String("system"); Size = Range(f, "size", 0.5f, 1); RimGap = Range(f, "rimGap", 0, 200); Count = (int)Range(f, "count", 1, 1000);
             BeltRadius = Range(f, "beltRadius", 20, 2000); BeltShare = Range(f, "beltShare", 0.05f, 1);   // above 0: a belt with no rocks would leave a hole round the station
             Ores = f.Strings("ores"); Weights = f.Ints("weights");
             RichMin = Range(f, "richMin", 1, 2); RichMax = Range(f, "richMax", 1, 2);

@@ -17,7 +17,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 ### Minerals
 - 10 minerals in `data/resources.json` (tier 1–5, each with its glow colour). Tiers 1–2 have real names, 3–5 invented.
 - Every mineral has its tier's rock look (`data/resources.json` `look`; the looks: `11-models.md` → Rocks and ore); the `vein` materials take the mineral's colour.
-- A rock is 2, 3 or 4 grid cells across for richness x1, x1.5, x2, and gives 15 pieces × richness (`mining.json`).
+- A rock is 2, 3 or 4 grid cells across for richness x1, x1.5, x2, and gives 15 pieces × richness (`mining.json`). Its galaxy then makes it smaller or not: 70% of that size in the Milky Way, 80% in Ember Reach, 90% in Shroud, 100% in the Halo (`orefield.json` `size`); the ore in it stays the same.
 - Same model in space and in the cargo.
 
 ### The ore field

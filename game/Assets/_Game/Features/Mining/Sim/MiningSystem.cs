@@ -97,9 +97,9 @@ namespace GD.Features.Mining.Sim
             foreach (var s in spots)
             {
                 var id = world.Create();
-                var cells = tuning.CellsAtX1 * s.Rich;
+                float full = tuning.CellsAtX1 * s.Rich, cells = full * (field?.Size ?? 1f);
                 world.Bodies.Set(id, Body.At(s.At));
-                rocks.Set(id, new Rock { Ore = s.Ore, Left = (int)(tuning.PerRock * s.Rich + 0.5f), Cells = cells });
+                rocks.Set(id, new Rock { Ore = s.Ore, Left = (int)(tuning.PerRock * s.Rich + 0.5f), Cells = cells, Full = full });
                 world.Pickups.Set(id, new Pickup { Radius = cells / 2f });
             }
         }

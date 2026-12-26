@@ -167,11 +167,11 @@ namespace GD.Features.Mining.View
         RockView Make(int id, in Rock data)
         {
             var resource = Resource.Find(view.Data, data.Ore);
-            var cells = Mathf.Clamp(Mathf.RoundToInt(data.Cells), 2, 4);   // the three models: 2, 3 and 4 cells across
+            var cells = Mathf.Clamp(Mathf.RoundToInt(data.Full), 2, 4);   // the three models: 2, 3 and 4 cells across, drawn as big as the system's rocks are
             var model = set.Find($"ore_{resource.Look}_{cells}");
             if (!model) { Debug.LogError($"Mining: no model ore_{resource.Look}_{cells} in {Models}"); return null; }
             ColorUtility.TryParseHtmlString(resource.Color, out var glow);
-            var rock = RockView.Create(id, model, glow, set.Find("piece_ore"), new[] { set.Find("stone_a"), set.Find("stone_b"), set.Find("stone_c") });
+            var rock = RockView.Create(id, model, glow, set.Find("piece_ore"), new[] { set.Find("stone_a"), set.Find("stone_b"), set.Find("stone_c") }, data.Cells / data.Full);
             view.Bodies.Add(id, rock.Root.gameObject, HeightTuning.Of(view.Data).Rock);
             return rock;
         }

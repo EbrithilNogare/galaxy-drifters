@@ -229,13 +229,13 @@ namespace GD.Features.Mining.Sim
         int Make(World world, Vec2 at, Rng random)
         {
             var rich = field.RichMin + (field.RichMax - field.RichMin) * random.NextFloat();
-            var cells = tuning.CellsAtX1 * rich;
+            float full = tuning.CellsAtX1 * rich, cells = full * field.Size;
             var ore = field.Ores[0];
             var roll = random.Next(totalWeight);
             for (int i = 0; i < field.Ores.Length; i++) { roll -= field.Weights[i]; if (roll < 0) { ore = field.Ores[i]; break; } }
             var id = world.Create();
             world.Bodies.Set(id, Body.At(at));
-            rocks.Set(id, new Rock { Ore = ore, Left = (int)(tuning.PerRock * rich + 0.5f), Cells = cells });
+            rocks.Set(id, new Rock { Ore = ore, Left = (int)(tuning.PerRock * rich + 0.5f), Cells = cells, Full = full });
             world.Pickups.Set(id, new Pickup { Radius = cells / 2f });
             return id;
         }

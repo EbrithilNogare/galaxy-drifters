@@ -25,7 +25,7 @@ namespace GD.App.Sim.Tests
             ""trafficFrom"": 400
         }";
 
-        internal const string Field = @"{ ""id"": ""testbed"", ""system"": ""testbed"", ""rimGap"": 30, ""count"": 20, ""beltRadius"": 150, ""beltShare"": 0.8, ""ores"": [""copper""], ""weights"": [1], ""richMin"": 1.0, ""richMax"": 1.5, ""respawnSeconds"": 20, ""clearStation"": 8, ""clearShip"": 14, ""rockGap"": 9 }";
+        internal const string Field = @"{ ""id"": ""testbed"", ""system"": ""testbed"", ""size"": 1, ""rimGap"": 30, ""count"": 20, ""beltRadius"": 150, ""beltShare"": 0.8, ""ores"": [""copper""], ""weights"": [1], ""richMin"": 1.0, ""richMax"": 1.5, ""respawnSeconds"": 20, ""clearStation"": 8, ""clearShip"": 14, ""rockGap"": 9 }";
         internal const string Rock1 = @"{ ""id"": ""testbed-1"", ""system"": ""testbed"", ""ore"": ""copper"", ""x"": 30, ""y"": 30, ""rich"": 1.0 }";
 
         static Dictionary<string, string> Files(bool startHere = false)

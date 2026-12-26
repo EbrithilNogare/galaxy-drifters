@@ -29,6 +29,8 @@ namespace GD.Features.Mining.Sim
         public string Ore;
         public int Left;
         public float Cells;
+        /// <summary>Its cells across at full size (<see cref="OreField.Size"/> 1): which of the models it is.</summary>
+        public float Full;
         /// <summary>The ore a skill adds is in it already.</summary>
         public bool Opened;
 
@@ -47,7 +49,7 @@ namespace GD.Features.Mining.Sim
         public string Id { get; }
         /// <summary>Pieces in a rock at richness x1.</summary>
         public int PerRock { get; }
-        /// <summary>Cells across a rock at richness x1; it grows with the richness (2, 3 and 4 cells at x1, x1.5 and x2).</summary>
+        /// <summary>Cells across a rock at richness x1; it grows with the richness (2, 3 and 4 cells at x1, x1.5 and x2), times the system's <see cref="OreField.Size"/>.</summary>
         public float CellsAtX1 { get; }
         public string Bracket { get; }
         public float BracketQueued { get; }

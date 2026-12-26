@@ -43,7 +43,9 @@ namespace GD.Features.Mining.Tests
             var rocks = sim.World.Find<Rock>();
             Assert.That(rocks.Count, Is.GreaterThan(8 + 30), "the 8 fixed rocks and the ore field over the whole system");
             ref var r = ref rocks.Get(8);
-            Assert.That((r.Ore, r.Left, r.Cells), Is.EqualTo(("iron", RockLeft(), 3f)), "perRock x 1.5, 3 cells across (docs/design/02-resources.md)");
+            Assert.That((r.Ore, r.Left, r.Full), Is.EqualTo(("iron", RockLeft(), 3f)), "perRock x 1.5, 3 cells across at full size (docs/design/02-resources.md)");
+            Assert.That(r.Cells, Is.EqualTo(3f * .7f).Within(.001f), "the first galaxy's rocks are the smallest");
+            Assert.That(sim.World.Pickups.Get(8).Radius, Is.EqualTo(r.Cells / 2f), "the ship reaches the rock as it is drawn");
             Assert.That(sim.World.Bodies.Get(8).Pos, Is.EqualTo(new Vec2(-30, 11)));
         }
 
