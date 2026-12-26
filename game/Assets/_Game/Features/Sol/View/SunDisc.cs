@@ -35,6 +35,7 @@ namespace GD.Features.Sol.View
             m.SetFloat("_Spikes", look.Spikes); m.SetFloat("_SpikeStrength", look.SpikeStrength);
             m.SetFloat("_Ring", look.Ring); m.SetFloat("_RingRadius", look.RingRadius);
             m.SetFloat("_Steps", look.Steps); m.SetFloat("_Seed", look.Seed); m.SetFloat("_Shells", look.Shells); m.SetFloat("_Loops", look.Loops); m.SetFloat("_LoopHeight", look.LoopHeight);
+            m.SetFloat("_Beams", look.Beams); m.SetFloat("_BeamSeconds", look.BeamSeconds);
             m.SetFloat("_Reach", look.Reach); m.SetFloat("_Exposure", look.Exposure);
             return m;
         }

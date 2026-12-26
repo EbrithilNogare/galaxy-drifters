@@ -48,7 +48,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - **Races (candidates, `13-races.md`):** six more shape rules; Umbra are a small faction in Shroud with a harbour in Uloh (they hear you in the dark and through a cloak; built), the rest wait.
 
 ### Languages and battlefields
-Numbers: `gdd-data.js` → `languages`; what the game has: `data/books.json`, `Features/Books` (today the Krett in the Swallow, the Burn and Trikk, the Wenna in Wehla, the Oolm in the Leaving and Lohun, the Tesk in Tessar: four wrecks a system, an archive in most).
+Numbers: `gdd-data.js` → `languages`; what the game has: `data/books.json`, `Features/Books` (today the Krett in the Swallow, the Burn and Trikk, the Wenna in Wehla, the Oolm in the Leaving, Lohun and the Scar, the Tesk in Tessar and the Scar: four wrecks of a race in a system, an archive in most).
 - Alien chat is English in an alien font, one per species, letter for letter; a sharp player can decode it. A known language shows plain English.
 - **A language opens the race's stations** (Krett, Wenna, Oolm, Tesk; built: Flint and Splinter Station of the Krett, Loom and Skein Station of the Wenna, Bloom Station of the Oolm, `race` in `systems.json`; a race's stations lock only once its pieces can be found). Find 100 pieces of their books, then research it 10 minutes in the lab (`10-lab.md`). The Umbra open theirs by their side thread instead.
   - Without it: docking, repair, waking there after a lost ship, fuel cells, your own ships and modules. Locked: buying modules and paints, selling cargo. Proposed: buying ships, the station's contracts and its Wanted board wait too; story missions never do (Earth sends them).

@@ -683,6 +683,30 @@ window.GDD_DATA = {
      "x": -410,
      "y": -270,
      "archive": true
+    },
+    {
+     "id": "scar-oolm-1",
+     "system": "scar",
+     "x": -196,
+     "y": 226
+    },
+    {
+     "id": "scar-oolm-2",
+     "system": "scar",
+     "x": 226,
+     "y": 176
+    },
+    {
+     "id": "scar-oolm-3",
+     "system": "scar",
+     "x": 214,
+     "y": -204
+    },
+    {
+     "id": "scar-oolm-4",
+     "system": "scar",
+     "x": -192,
+     "y": -206
     }
    ]
   },
@@ -732,6 +756,30 @@ window.GDD_DATA = {
      "x": 450,
      "y": -60,
      "archive": true
+    },
+    {
+     "id": "scar-tesk-1",
+     "system": "scar",
+     "x": -172,
+     "y": 208
+    },
+    {
+     "id": "scar-tesk-2",
+     "system": "scar",
+     "x": 204,
+     "y": 204
+    },
+    {
+     "id": "scar-tesk-3",
+     "system": "scar",
+     "x": 190,
+     "y": -226
+    },
+    {
+     "id": "scar-tesk-4",
+     "system": "scar",
+     "x": -168,
+     "y": -230
     }
    ]
   }
@@ -1108,6 +1156,15 @@ window.GDD_DATA = {
      "resources": [
       "pyrax",
       "cryonite"
+     ]
+    },
+    {
+     "system": "scar",
+     "name": "The Scar",
+     "zone": "badlands",
+     "resources": [
+      "pyrax",
+      "aurelite"
      ]
     }
    ],
@@ -1608,7 +1665,8 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.5,
-   "pack": "oolm"
+   "pack": "oolm",
+   "fights": "tesk"
   },
   {
    "id": "oolm_warship",
@@ -1628,7 +1686,8 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.6,
-   "pack": "oolm"
+   "pack": "oolm",
+   "fights": "tesk"
   },
   {
    "id": "umbra_scout",
@@ -1682,7 +1741,8 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.95,
-   "pack": "tesk"
+   "pack": "tesk",
+   "fights": "oolm"
   },
   {
    "id": "tesk_warship",
@@ -1700,7 +1760,8 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.95,
-   "pack": "tesk"
+   "pack": "tesk",
+   "fights": "oolm"
   },
   {
    "id": "oru",
@@ -6336,6 +6397,29 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "scar",
+   "system": "scar",
+   "size": 0.9,
+   "rimGap": 50,
+   "count": 40,
+   "beltRadius": 215,
+   "beltShare": 0.7,
+   "ores": [
+    "pyrax",
+    "aurelite"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -7815,6 +7899,22 @@ window.GDD_DATA = {
    "x": 70,
    "y": 26,
    "rich": 1.75
+  },
+  {
+   "id": "scar-1",
+   "system": "scar",
+   "ore": "pyrax",
+   "x": -318,
+   "y": 36,
+   "rich": 2
+  },
+  {
+   "id": "scar-2",
+   "system": "scar",
+   "ore": "aurelite",
+   "x": -330,
+   "y": -52,
+   "rich": 2
   }
  ],
  "ships": [
@@ -8972,6 +9072,45 @@ window.GDD_DATA = {
      "strength": 0.5,
      "stretch": 2,
      "turn": 172
+    }
+   ]
+  },
+  {
+   "id": "scar",
+   "look": "One long dull-red gash across steel-grey dust, corner to corner, its edges gone pale: a cut that never closed.",
+   "space": "#080709",
+   "dust": 0.8,
+   "seed": 312,
+   "grain": 1.3,
+   "clouds": [
+    {
+     "colour": "#6a1f1c",
+     "x": 0.52,
+     "y": 0.5,
+     "size": 0.15,
+     "strength": 0.8,
+     "stretch": 6,
+     "turn": 146,
+     "threads": 0.45
+    },
+    {
+     "colour": "#4a4a56",
+     "x": 0.4,
+     "y": 0.34,
+     "size": 0.26,
+     "strength": 0.42,
+     "stretch": 3.4,
+     "turn": 146,
+     "threads": 0.6
+    },
+    {
+     "colour": "#28324a",
+     "x": 0.84,
+     "y": 0.78,
+     "size": 0.44,
+     "strength": 0.5,
+     "stretch": 1.6,
+     "turn": 146
     }
    ]
   },
@@ -11204,6 +11343,38 @@ window.GDD_DATA = {
    "steps": 0,
    "reach": 4,
    "exposure": 1,
+   "size": 1
+  },
+  {
+   "id": "pulsar",
+   "seed": 7,
+   "name": "Pulsar",
+   "look": "A tiny blue-white disc, smaller than a world, with two thin beams of light from its poles that sweep slowly round the sky like a lighthouse.",
+   "core": "#f6fbff",
+   "edge": "#7fb4ff",
+   "corona": "#7db2ff",
+   "limb": 0.4,
+   "grain": 0.05,
+   "grainScale": 12,
+   "spots": 0,
+   "facets": 0,
+   "coronaSize": 0.3,
+   "coronaStrength": 1.3,
+   "streamers": 0,
+   "haloSize": 1.4,
+   "haloStrength": 0.28,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "beams": 1,
+   "beamSeconds": 8,
+   "steps": 0,
+   "reach": 10,
+   "exposure": 2.2,
    "size": 1
   }
  ],
@@ -16264,6 +16435,736 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "tesk_scout",
      "home": "count-south"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "scar",
+   "name": "The Scar",
+   "star": "pulsar",
+   "zone": "badlands",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Suture",
+     "type": "rocky",
+     "au": 0.7,
+     "period": 255.6,
+     "l0": 110,
+     "e": 0.05,
+     "peri": 70
+    },
+    {
+     "name": "Welt",
+     "type": "gas",
+     "au": 1.6,
+     "period": 883.4,
+     "l0": 290,
+     "e": 0.02,
+     "peri": 210
+    },
+    {
+     "name": "The Stitches",
+     "type": "belt",
+     "au": 2.4
+    }
+   ],
+   "backdropBodies": [],
+   "startX": -360,
+   "startY": -20,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "pulsar",
+     "layer": "planets",
+     "x": 60,
+     "y": 70,
+     "depth": 190,
+     "size": 10
+    },
+    {
+     "id": "suture",
+     "body": "Suture",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -96,
+     "y": 40,
+     "depth": 150,
+     "size": 9,
+     "tint": "#6e5a58",
+     "mute": 0.55
+    },
+    {
+     "id": "welt",
+     "body": "Welt",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 104,
+     "y": -20,
+     "depth": 140,
+     "size": 18,
+     "tint": "#7a6470",
+     "mute": 0.55
+    },
+    {
+     "id": "hulk-1",
+     "model": "tesk_carrier",
+     "layer": "hole",
+     "x": -353,
+     "y": 33,
+     "depth": 13,
+     "size": 16,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 94,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-2",
+     "model": "oolm_carrier",
+     "layer": "hole",
+     "x": -334,
+     "y": 6,
+     "depth": 13,
+     "size": 16,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 68,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-3",
+     "model": "tesk_worker",
+     "layer": "hole",
+     "x": -382,
+     "y": 11,
+     "depth": 10,
+     "size": 7,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 328,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-4",
+     "model": "oolm_warship",
+     "layer": "hole",
+     "x": -349,
+     "y": -15,
+     "depth": 10,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 336,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-5",
+     "model": "tesk_scout",
+     "layer": "hole",
+     "x": -347,
+     "y": 20,
+     "depth": 16,
+     "size": 4,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 144,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-6",
+     "model": "oolm_carrier",
+     "layer": "hole",
+     "x": -320,
+     "y": 22,
+     "depth": 7,
+     "size": 16,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 6,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-7",
+     "model": "oolm_carrier",
+     "layer": "hole",
+     "x": -708,
+     "y": 50,
+     "depth": 16,
+     "size": 16,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 71,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-8",
+     "model": "tesk_worker",
+     "layer": "hole",
+     "x": -773,
+     "y": 31,
+     "depth": 10,
+     "size": 7,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 346,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-9",
+     "model": "oolm_worker",
+     "layer": "hole",
+     "x": -763,
+     "y": 57,
+     "depth": 13,
+     "size": 7,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 342,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-10",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": -812,
+     "y": 2,
+     "depth": 16,
+     "size": 12,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 268,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-11",
+     "model": "oolm_warship",
+     "layer": "hole",
+     "x": -726,
+     "y": 37,
+     "depth": 13,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 208,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-12",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": -778,
+     "y": 49,
+     "depth": 10,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 127,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-13",
+     "model": "tesk_carrier",
+     "layer": "hole",
+     "x": -168,
+     "y": 236,
+     "depth": 16,
+     "size": 16,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 325,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-14",
+     "model": "oolm_worker",
+     "layer": "hole",
+     "x": -189,
+     "y": 194,
+     "depth": 13,
+     "size": 7,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 173,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-15",
+     "model": "tesk_carrier",
+     "layer": "hole",
+     "x": -166,
+     "y": 201,
+     "depth": 13,
+     "size": 16,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 307,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-16",
+     "model": "oolm_worker",
+     "layer": "hole",
+     "x": -213,
+     "y": 223,
+     "depth": 7,
+     "size": 7,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 69,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-17",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": -142,
+     "y": 230,
+     "depth": 16,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 180,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-18",
+     "model": "oolm_warship",
+     "layer": "hole",
+     "x": -143,
+     "y": 207,
+     "depth": 16,
+     "size": 12,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 312,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-19",
+     "model": "tesk_boss",
+     "layer": "hole",
+     "x": 195,
+     "y": 204,
+     "depth": 10,
+     "size": 21,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 92,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-20",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": 236,
+     "y": 181,
+     "depth": 10,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 30,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-21",
+     "model": "oolm_scout",
+     "layer": "hole",
+     "x": 178,
+     "y": 177,
+     "depth": 7,
+     "size": 4,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 204,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-22",
+     "model": "tesk_worker",
+     "layer": "hole",
+     "x": 217,
+     "y": 170,
+     "depth": 10,
+     "size": 7,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 354,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-23",
+     "model": "oolm_warship",
+     "layer": "hole",
+     "x": 222,
+     "y": 208,
+     "depth": 10,
+     "size": 12,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 109,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-24",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": 247,
+     "y": 202,
+     "depth": 16,
+     "size": 12,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 162,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-25",
+     "model": "tesk_carrier",
+     "layer": "hole",
+     "x": 210,
+     "y": -233,
+     "depth": 13,
+     "size": 16,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 44,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-26",
+     "model": "oolm_carrier",
+     "layer": "hole",
+     "x": 231,
+     "y": -203,
+     "depth": 7,
+     "size": 16,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 303,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-27",
+     "model": "tesk_scout",
+     "layer": "hole",
+     "x": 245,
+     "y": -213,
+     "depth": 16,
+     "size": 4,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 191,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-28",
+     "model": "oolm_worker",
+     "layer": "hole",
+     "x": 182,
+     "y": -227,
+     "depth": 10,
+     "size": 7,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 323,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-29",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": 207,
+     "y": -187,
+     "depth": 10,
+     "size": 12,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 170,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-30",
+     "model": "oolm_worker",
+     "layer": "hole",
+     "x": 178,
+     "y": -193,
+     "depth": 13,
+     "size": 7,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 163,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-31",
+     "model": "oolm_boss",
+     "layer": "hole",
+     "x": -161,
+     "y": -231,
+     "depth": 13,
+     "size": 21,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 3,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-32",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": -153,
+     "y": -199,
+     "depth": 13,
+     "size": 12,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 73,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-33",
+     "model": "oolm_worker",
+     "layer": "hole",
+     "x": -178,
+     "y": -203,
+     "depth": 7,
+     "size": 7,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 201,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-34",
+     "model": "tesk_worker",
+     "layer": "hole",
+     "x": -197,
+     "y": -238,
+     "depth": 13,
+     "size": 7,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 284,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-35",
+     "model": "oolm_scout",
+     "layer": "hole",
+     "x": -178,
+     "y": -194,
+     "depth": 16,
+     "size": 4,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 172,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-36",
+     "model": "tesk_carrier",
+     "layer": "hole",
+     "x": -201,
+     "y": -220,
+     "depth": 10,
+     "size": 16,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 115,
+     "tilt": 0
+    }
+   ],
+   "homes": [
+    {
+     "id": "oolm-north",
+     "x": -8,
+     "y": 332,
+     "radius": 14
+    },
+    {
+     "id": "tesk-north",
+     "x": 38,
+     "y": 328,
+     "radius": 14
+    },
+    {
+     "id": "oolm-east",
+     "x": 331,
+     "y": -28,
+     "radius": 14
+    },
+    {
+     "id": "tesk-east",
+     "x": 333,
+     "y": 18,
+     "radius": 14
+    },
+    {
+     "id": "oolm-south",
+     "x": 28,
+     "y": -332,
+     "radius": 14
+    },
+    {
+     "id": "tesk-south",
+     "x": -18,
+     "y": -331,
+     "radius": 14
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-north"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "oolm-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-east"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "tesk-east"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "tesk-east"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "tesk-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "oolm-south"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "tesk-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "tesk-south"
     }
    ],
    "encounters": []

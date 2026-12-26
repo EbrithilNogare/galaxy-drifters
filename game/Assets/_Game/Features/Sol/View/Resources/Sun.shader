@@ -1,7 +1,7 @@
 // The sun (Features/Sol/View/SunDisc.cs, a look of data/sun.json): a square facing the camera that draws the ball and its light in one pass, so no
 // post-processing is needed (cheap on phones and the web). uv runs over the square in disc radii. The disc has limb darkening, granulation, spots and
 // optional flat facets (cells on the ball, like the low-poly models); outside it a corona with streamers, a wide halo (the bloom), optional spikes
-// and a ring. Everything is tone mapped here (1 - e^-x), so the core burns white and the rim keeps its colour. The disc covers the stars behind it.
+// and a ring, a pulsar's two turning beams. Everything is tone mapped here (1 - e^-x), so the core burns white and the rim keeps its colour. The disc covers the stars behind it.
 Shader "GD/Sun"
 {
     Properties
@@ -26,6 +26,8 @@ Shader "GD/Sun"
         _Shells ("Shells", Float) = 0
         _Loops ("Arches", Float) = 0
         _LoopHeight ("Arch height", Float) = 1
+        _Beams ("Beams", Float) = 0
+        _BeamSeconds ("Seconds of one turn of the beams", Float) = 8
         _Steps ("Glow steps", Float) = 0
         _Reach ("Reach", Float) = 4
         _Exposure ("Exposure", Float) = 1.6
@@ -51,18 +53,32 @@ Shader "GD/Sun"
             half4 _Core, _Edge, _Corona;
             float _Limb, _Grain, _GrainScale, _Spots, _Facets;
             float _CoronaSize, _CoronaStrength, _Streamers, _HaloSize, _HaloStrength;
-            float _Spikes, _SpikeStrength, _Ring, _RingRadius, _Shells, _Loops, _LoopHeight, _Steps, _Reach, _Exposure, _Seed;
+            float _Spikes, _SpikeStrength, _Ring, _RingRadius, _Shells, _Loops, _LoopHeight, _Beams, _BeamSeconds, _Steps, _Reach, _Exposure, _Seed;
             CBUFFER_END
 
             struct Attributes { float3 pos : POSITION; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 clip : SV_POSITION; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 clip : SV_POSITION; float2 uv : TEXCOORD0; float2 pole : TEXCOORD1; };
 
             Varyings vert(Attributes i)
             {
                 Varyings o;
                 o.clip = TransformObjectToHClip(i.pos);
                 o.uv = i.uv * _Reach;   // the mesh's uv is -1 to 1 across the square
+                float s, c; sincos(6.2831853 * frac(_Time.y / _BeamSeconds), s, c);
+                float3 across = float3(0.94, 0.34, 0.0), up = float3(-0.255, 0.705, 0.661);   // the plane the poles turn in, tipped away from the eye: a beam grows shorter as it swings toward it, never to nothing
+                o.pole = (across * c + up * s).xy;
                 return o;
+            }
+
+            /// The two beams of a pulsar: one straight line of light through both poles, white in a blue sheath, sharp on the side it turns to and with a faint trail in the dust behind it. Its light never changes, only where it points.
+            float2 beams(float2 p, float2 pole, float r)
+            {
+                float seen = length(pole);
+                float2 way = pole / seen;
+                float along = dot(p, way), side = (way.x * p.y - way.y * p.x) * sign(along);   // side > 0: where the beam goes next
+                float far = saturate(r / (_Reach * 0.98 * seen)), fade = (1.0 - far) * (1.0 - far * far);
+                float core = 0.09 + 0.012 * r, sheath = 0.26 + 0.05 * r, trail = side > 0.0 ? sheath : 0.3 + 0.3 * r;
+                return _Beams * fade * float2(exp(-side * side / (core * core)), 0.34 * exp(-side * side / (sheath * sheath)) + 0.12 * exp(-abs(side) / trail) * smoothstep(0.0, 1.5, abs(along)));
             }
 
             float3 hash33(float3 p)
@@ -158,8 +174,7 @@ Shader "GD/Sun"
                 float d = max(r - 1.0, 0.0);
                 float ang = atan2(p.y, p.x);
                 float corona = _CoronaStrength * exp(-d / _CoronaSize);
-                float streak = fbm(float3(cos(ang) * 3.0, sin(ang) * 3.0, _Seed + d * 0.35));
-                corona *= lerp(1.0, saturate(streak * 2.4 - 0.55) * 2.2, _Streamers);
+                if (_Streamers > 0.0) corona *= lerp(1.0, saturate(fbm(float3(cos(ang) * 3.0, sin(ang) * 3.0, _Seed + d * 0.35)) * 2.4 - 0.55) * 2.2, _Streamers);
                 float halo = _HaloStrength * (0.65 * exp(-d / _HaloSize) + 0.35 * exp(-d / (_HaloSize * 0.25)));   // a soft bloom: a wide and a tight fall-off
                 float spikes = _Spikes > 0.5 ? _SpikeStrength * pow(abs(cos(ang * _Spikes * 0.5)), 160.0) * exp(-d / (_Reach * 0.35)) : 0.0;
                 float ring = _Ring * exp(-pow((r - _RingRadius) / 0.12, 2.0));
@@ -174,6 +189,11 @@ Shader "GD/Sun"
                 if (_Steps > 0.5) glow = floor(glow * _Steps + 0.5) / _Steps;               // flat steps, like the pixel art
                 col += _Corona.rgb * glow * (1.0 - 0.6 * disc);
                 if (_Loops > 0.5) col += lerp(_Corona.rgb, _Core.rgb, 0.12) * 1.5 * arches(p) * (1.0 - 0.85 * disc) * (1.0 - smoothstep(_Reach * 0.7, _Reach, r));
+                if (_Beams > 0.0)
+                {
+                    float2 b = beams(p, i.pole, r) * (1.0 - disc);
+                    col += _Core.rgb * b.x + _Corona.rgb * b.y;
+                }
                 col = 1.0 - exp(-col * _Exposure);                                           // tone mapped: the core burns white
                 return half4(col, disc);
             }

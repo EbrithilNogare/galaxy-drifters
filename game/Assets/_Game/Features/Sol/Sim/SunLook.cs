@@ -38,6 +38,9 @@ namespace GD.Features.Sol.Sim
         /// <summary>Arches of glowing gas that stand on the rim (how many, 0 = none), the highest <see cref="LoopHeight"/> radii tall.</summary>
         public float Loops { get; }
         public float LoopHeight { get; }
+        /// <summary>A pulsar's two thin beams of light from its poles (strength, 0 = none, the default), as long as <see cref="Reach"/>; they sweep round once in <see cref="BeamSeconds"/>, slowly and evenly: it may never flash.</summary>
+        public float Beams { get; }
+        public float BeamSeconds { get; }
         /// <summary>Flat steps of the glow (0 = smooth; 5 = the pixel-art steps of today's glow).</summary>
         public float Steps { get; }
         /// <summary>How far the glow reaches, in radii (the drawn square's half width).</summary>
@@ -58,6 +61,7 @@ namespace GD.Features.Sol.Sim
             Spikes = Range(f, "spikes", 0f, 12f); SpikeStrength = Range(f, "spikeStrength", 0f, 2f);
             Ring = Range(f, "ring", 0f, 1f); RingRadius = Range(f, "ringRadius", 1f, 8f);
             Shells = Range(f, "shells", 0f, 2f); Loops = Range(f, "loops", 0f, 9f); LoopHeight = Range(f, "loopHeight", 0f, 4f);
+            Beams = f.Has("beams") ? Range(f, "beams", 0f, 2f) : 0f; BeamSeconds = f.Has("beamSeconds") ? Range(f, "beamSeconds", 6f, 60f) : 8f;
             Steps = Range(f, "steps", 0f, 12f); Reach = Range(f, "reach", 1.2f, 10f); Exposure = Range(f, "exposure", 0.2f, 6f);
             Size = Range(f, "size", 0.3f, 3f); Seed = f.Has("seed") ? Range(f, "seed", 1f, 99f) : 3f;
         }

@@ -55,6 +55,10 @@
   { "id": "tessar", "look": "Thin cold-blue threads high up, and a low amber glow under them where the star has warmed the dust.", "space": "#07090f", "dust": 0.4, "seed": 298, "grain": 0.8, "clouds": [
       { "colour": "#33466e", "x": 0.42, "y": 0.4, "size": 0.7, "strength": 0.36, "stretch": 3.4, "turn": 172, "threads": 1 },
       { "colour": "#5a3a1c", "x": 0.72, "y": 0.72, "size": 0.44, "strength": 0.5, "stretch": 2, "turn": 172 } ] },
+  { "id": "scar", "look": "One long dull-red gash across steel-grey dust, corner to corner, its edges gone pale: a cut that never closed.", "space": "#080709", "dust": 0.8, "seed": 312, "grain": 1.3, "clouds": [
+      { "colour": "#6a1f1c", "x": 0.52, "y": 0.5, "size": 0.15, "strength": 0.8, "stretch": 6, "turn": 146, "threads": 0.45 },
+      { "colour": "#4a4a56", "x": 0.4, "y": 0.34, "size": 0.26, "strength": 0.42, "stretch": 3.4, "turn": 146, "threads": 0.6 },
+      { "colour": "#28324a", "x": 0.84, "y": 0.78, "size": 0.44, "strength": 0.5, "stretch": 1.6, "turn": 146 } ] },
   { "id": "shallows", "look": "A shallow bank of teal mist along the bottom, still as water, nothing above it: the quiet end of the arm.", "space": "#060b11", "dust": 0.35, "seed": 12, "grain": 0.7, "clouds": [
       { "colour": "#1b4a4d", "x": 0.45, "y": 1.0, "size": 0.34, "strength": 0.8, "stretch": 3.2 },
       { "colour": "#2a3a52", "x": 0.9, "y": 0.72, "size": 0.3, "strength": 0.4, "stretch": 2.2 } ] },

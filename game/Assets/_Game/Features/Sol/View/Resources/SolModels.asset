@@ -78,6 +78,26 @@ MonoBehaviour:
     model: {fileID: 6033802543480821323, guid: 1b64d1b2660e2804e8b4ebeb7ec8f0b8, type: 3}
   - id: ringwork_half
     model: {fileID: 749607590764703532, guid: 5d00ff3cecb6a4e89a7ba996a70ad603, type: 3}
+  - id: tesk_carrier
+    model: {fileID: -1777977494897574845, guid: 233c6b6179b9b89429f2e0e2f4953b83, type: 3}
+  - id: oolm_carrier
+    model: {fileID: -7107412656418073883, guid: be70d7783f63c7e428a63cb412c5d79e, type: 3}
+  - id: tesk_worker
+    model: {fileID: 784652119605757465, guid: fa78aff4059838a4785a22892c5cc160, type: 3}
+  - id: oolm_warship
+    model: {fileID: -3180907090196152827, guid: a563cee30aa46954d95e68e8c3a08521, type: 3}
+  - id: tesk_scout
+    model: {fileID: -1620187645151489253, guid: 39cca746e6660bc438db41f11f3865ab, type: 3}
+  - id: oolm_worker
+    model: {fileID: -4950781752111057025, guid: 3e200e86c246f204db87c65f359bd886, type: 3}
+  - id: tesk_warship
+    model: {fileID: 2156526279314250647, guid: 3334c6e1d618d4943aeedf46c4236162, type: 3}
+  - id: tesk_boss
+    model: {fileID: 8531424897183643853, guid: 6a2b7eccb07b3f749b0fa72ae4124c38, type: 3}
+  - id: oolm_scout
+    model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}
+  - id: oolm_boss
+    model: {fileID: -7452404480742338186, guid: 358f7ad70fc3ec546aa0777086e94d19, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: ringed_gas
@@ -86,15 +106,7 @@ MonoBehaviour:
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
   - id: maxf
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
-  - id: oolm_scout
-    model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}
-  - id: oolm_warship
-    model: {fileID: -3180907090196152827, guid: a563cee30aa46954d95e68e8c3a08521, type: 3}
   - id: umbra_scout
     model: {fileID: 6067011400639173971, guid: a789535911f820548869a3534a6ae9f9, type: 3}
   - id: umbra_warship
     model: {fileID: -2259625707162065664, guid: f6044aa4732e59047963b912130a0446, type: 3}
-  - id: tesk_scout
-    model: {fileID: -1620187645151489253, guid: 39cca746e6660bc438db41f11f3865ab, type: 3}
-  - id: tesk_warship
-    model: {fileID: 2156526279314250647, guid: 3334c6e1d618d4943aeedf46c4236162, type: 3}

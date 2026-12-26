@@ -35,7 +35,11 @@
       { "id": "leaving-2", "system": "leaving", "x": -160, "y": -190 },
       { "id": "leaving-3", "system": "leaving", "x": -220, "y": 170 },
       { "id": "leaving-4", "system": "leaving", "x": 220, "y": -270 },
-      { "id": "leaving-archive", "system": "leaving", "x": -410, "y": -270, "archive": true }
+      { "id": "leaving-archive", "system": "leaving", "x": -410, "y": -270, "archive": true },
+      { "id": "scar-oolm-1", "system": "scar", "x": -196, "y": 226 },
+      { "id": "scar-oolm-2", "system": "scar", "x": 226, "y": 176 },
+      { "id": "scar-oolm-3", "system": "scar", "x": 214, "y": -204 },
+      { "id": "scar-oolm-4", "system": "scar", "x": -192, "y": -206 }
     ] },
   { "id": "tesk", "name": "Tesk", "color": "#a0c0ff", "wreckModel": "tesk_worker", "archiveModel": "tesk_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "foes": ["tesk_scout", "tesk_warship"],
     "places": [
@@ -43,6 +47,10 @@
       { "id": "tessar-2", "system": "tessar", "x": 210, "y": 240 },
       { "id": "tessar-3", "system": "tessar", "x": 80, "y": -190 },
       { "id": "tessar-4", "system": "tessar", "x": -230, "y": 230 },
-      { "id": "tessar-archive", "system": "tessar", "x": 450, "y": -60, "archive": true }
+      { "id": "tessar-archive", "system": "tessar", "x": 450, "y": -60, "archive": true },
+      { "id": "scar-tesk-1", "system": "scar", "x": -172, "y": 208 },
+      { "id": "scar-tesk-2", "system": "scar", "x": 204, "y": 204 },
+      { "id": "scar-tesk-3", "system": "scar", "x": 190, "y": -226 },
+      { "id": "scar-tesk-4", "system": "scar", "x": -168, "y": -230 }
     ] }
 ]

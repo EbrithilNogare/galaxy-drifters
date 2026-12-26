@@ -15,11 +15,12 @@ namespace GD.Features.Sol.Tests
         {
             var data = AppSimTests.RepoData();
             var looks = data.Get(SunLook.Topic());
-            Assert.That(looks.Select(l => l.Id), Is.EqualTo(new[] { "white-hot", "red-dwarf", "orange-dwarf", "blue-giant", "orange-giant", "twin-gold", "red-giant", "shedding", "silk-star", "ice-dwarf", "pale-yellow", "brown-dwarf", "brown-ember", "last-ember", "ringed-orange" }), "Sol's, the Narrows', the Sieve's and the Kilns' suns");
+            Assert.That(looks.Select(l => l.Id), Is.EqualTo(new[] { "white-hot", "red-dwarf", "orange-dwarf", "blue-giant", "orange-giant", "twin-gold", "red-giant", "shedding", "silk-star", "ice-dwarf", "pale-yellow", "brown-dwarf", "brown-ember", "last-ember", "ringed-orange", "pulsar" }), "Sol's, the Narrows', the Sieve's and the Kilns' suns");
             Assert.That(SolFeature.Home(data).Backdrop.Single(b => b.Id == "sun").Sun, Is.EqualTo("white-hot"));
         }
 
         [TestCase("\"exposure\": 2", "\"exposure\": 9", "exposure")]
+        [TestCase("\"beamSeconds\": 8", "\"beamSeconds\": 2", "beamSeconds")]
         [TestCase("\"core\": \"#fff8e8\"", "\"core\": \"white\"", "core")]
         public void TheSunDataRefusesWhatIsOutOfRange(string from, string to, string saysSo)
         {

@@ -22,7 +22,7 @@ How to work here, one short line each. Delete what no longer helps.
 - A class or helper named like a feature folder or namespace (Fit, Lab, Data, Sim, System) is hidden: name it `NameFeature`, `Repo()`, `Game()`.
 - Features talk through events named in `data/` or a Core component. Tests of two features go in `App/Sim/Tests~`.
 - Events live one tick: a system earlier in the order never sees them.
-- New entities shift scenario ids and the random numbers: add them at the end or in tick 2 with their own seed. Prove "no change" by equal scenario hashes before and after.
+- New entities shift scenario ids and the random numbers: add them at the end or in tick 2 with their own seed. Prove "no change" by equal scenario hashes before and after. The game's seed hardly changes a fight: vary the moment the player comes, and measure with the whole cast (ids shift it).
 - No `Topic()` or foreach over `IReadOnlyList` in a tick: it allocates. No static readonly objects. C# files at most 300 lines.
 - A scenario cannot assert "absent": expect a counter of 0.
 - A speed or income change moves `balance.js`; its gaps sit at their limits.
@@ -56,5 +56,5 @@ How to work here, one short line each. Delete what no longer helps.
 - A dark or bright patch on a ship: compare each .glb triangle's winding with its stored normal in node (opposite = a hole you see through), and the material's metal (0.9 mirrors a dark sky: black in a room). A polygon's fan triangulation spills out of hollow outlines: in Blender checks use `calc_loop_triangles`.
 - `unity.js test` prints the counts of the last good run when the compile fails ("344 passed" with exit 1): trust the exit code. Results are in `out/unity/tests.xml` only (other .xml there are old).
 - Is a picture fault yours? Copy your files aside, `git show HEAD:<file> > <file>`, take the shot, copy yours back (15 s).
-- Shader work per pixel without a phone: a temp Editor method with `ShaderUtil.GetShaderData(s)...CompileVariant(Fragment, {}, GLES3x, WebGL)` counts `;` and `texture(` in the GLSL; run it on HEAD's files (copied in, yours copied back) for the before.
+- Shader work per pixel without a phone: a temp Editor method with `ShaderUtil.GetShaderData(s)...CompileVariant(Vertex, {}, GLES3x, WebGL)` holds both stages (Fragment is empty), count `;` and `texture(` after `#ifdef FRAGMENT`; run it on HEAD's files (copied in, yours copied back) for the before.
 - Blender against the game: add an id to `BlenderMatchShot`, run it with the editor binary, then `art/unity_match.py` (30 s in all). The sheet shows any drift between `kit.py` and `GDPaint.hlsl`.

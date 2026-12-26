@@ -67,7 +67,7 @@ namespace GD.Features.Sol.Editor
         }
 
         /// <summary>A game in that system, the ship in the arc to <paramref name="to"/>, the start kit fitted; <paramref name="arriving"/>: the jump's line is waiting for it.</summary>
-        static (GameRoot, Camera, HudView, JumpView) Game(string system, string to, int lode, bool arriving = false)
+        internal static (GameRoot, Camera, HudView, JumpView) Game(string system, string to, int lode, bool arriving = false)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var root = Object.FindAnyObjectByType<GameRoot>();
@@ -91,7 +91,7 @@ namespace GD.Features.Sol.Editor
             return (root, cam, Object.FindAnyObjectByType<HudView>(), view);
         }
 
-        static void Panel(GameRoot root, Camera cam, HudView hud, JumpView view, int w, int h, bool big, string name) => HudShot.Take(root, cam, hud, w, h, big, name, x => Show(x, view, w, h, big));
+        internal static void Panel(GameRoot root, Camera cam, HudView hud, JumpView view, int w, int h, bool big, string name) => HudShot.Take(root, cam, hud, w, h, big, name, x => Show(x, view, w, h, big));
 
         /// <summary>Sizes the panel's canvas like the picture and draws it (its parts made while sized go on the GUI layer the picture's camera sees).</summary>
         static void Show(HudView h, JumpView view, int w, int ht, bool big)
