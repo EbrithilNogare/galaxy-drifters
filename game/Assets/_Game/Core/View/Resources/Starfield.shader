@@ -16,6 +16,7 @@ Shader "GD/Starfield"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Lens.hlsl"
 
             struct Attributes
             {
@@ -34,7 +35,7 @@ Shader "GD/Starfield"
             Varyings vert(Attributes i)
             {
                 Varyings o;
-                float3 v = mul((float3x3)UNITY_MATRIX_V, i.dir);   // the camera's turn only, not its place
+                float3 v = mul((float3x3)UNITY_MATRIX_V, LensStar(i.dir));   // the camera's turn only, not its place; bent round a black hole
                 float4 clip = mul(UNITY_MATRIX_P, float4(v, 1.0));
                 // half an art pixel: one real pixel on a Full HD screen, two on 4K (user, 2026-12-12: the stars were too big)
                 float scale = max(1.0, floor(_ScreenParams.y / 1080.0 + 0.5));

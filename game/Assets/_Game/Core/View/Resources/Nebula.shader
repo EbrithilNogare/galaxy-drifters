@@ -26,6 +26,7 @@ Shader "GD/Nebula"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #include "Lens.hlsl"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             float4 _MainTex_TexelSize;
 
@@ -34,12 +35,16 @@ Shader "GD/Nebula"
                 Varyings o;
                 o.pos = float4(i.pos.x, i.pos.y * _ProjectionParams.x, 0.5, 1.0);
                 // the picture covers the screen whatever its shape: a wider or a narrower one cuts its edges off
-                float ratio = (_ScreenParams.x / _ScreenParams.y) * (_MainTex_TexelSize.w / _MainTex_TexelSize.z);
-                o.uv = i.pos.xy * 0.5 * float2(min(1.0, ratio), min(1.0, 1.0 / ratio)) + 0.5;
+                o.uv = i.pos.xy;   // the screen point, -1 to 1: the fragment bends it round a black hole before it looks into the picture
                 return o;
             }
 
-            half4 frag(Varyings i) : SV_Target { return half4(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).rgb, 1.0); }
+            half4 frag(Varyings i) : SV_Target
+            {
+                float ratio = (_ScreenParams.x / _ScreenParams.y) * (_MainTex_TexelSize.w / _MainTex_TexelSize.z);
+                float2 uv = LensSky(i.uv) * 0.5 * float2(min(1.0, ratio), min(1.0, 1.0 / ratio)) + 0.5;
+                return half4(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv).rgb, 1.0);
+            }
             ENDHLSL
         }
 

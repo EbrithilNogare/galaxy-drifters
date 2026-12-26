@@ -15,6 +15,7 @@ namespace GD.Features.Sol.View
         readonly Transform root;
         readonly SkyPlace place;
         readonly float squeeze;
+        HoleLens lens;   // a black hole bends the sky behind it
 
         public Transform Root => root;
         public SkyPlace At => place;
@@ -50,8 +51,8 @@ namespace GD.Features.Sol.View
         {
             var root = new GameObject(data.Id).transform;
             root.SetParent(parent, false);
-            HoleDisc.Create(root, place.Size * squeeze);
-            return new BackdropView(root, place, squeeze);
+            var disc = HoleDisc.Create(root, place.Size * squeeze);
+            return new BackdropView(root, place, squeeze) { lens = disc ? disc.GetComponent<HoleLens>() : null };
         }
 
         /// <summary>Takes <paramref name="mute"/> of the colour out of every material (towards its grey), then multiplies it by <paramref name="tint"/>: the planet is a dull
@@ -99,6 +100,7 @@ namespace GD.Features.Sol.View
         {
             var (x, y, z) = place.Drawn(focus.x, focus.z, (eye.x, eye.y, eye.z), squeeze);
             root.position = new Vector3(x, y, z);
+            if (lens) lens.Aim(eye);
         }
     }
 }

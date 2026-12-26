@@ -32,8 +32,12 @@ namespace GD.Features.Sol.View
             r.sharedMaterial.SetTexture("_Paths", paths);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            go.AddComponent<HoleLens>().Radius = size / 2f * Ring;
             return go;
         }
+
+        /// <summary>The ring where the sky behind the hole piles up, in disc radii.</summary>
+        const float Ring = 0.55f;
 
         /// <summary>The aim (how far off the middle a ray would pass if it went straight) of a column of the table, finest round <see cref="Critical"/>: the shader turns this formula round.</summary>
         public static float Aim(float x)
