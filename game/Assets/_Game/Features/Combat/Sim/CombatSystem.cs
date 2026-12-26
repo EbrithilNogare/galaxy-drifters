@@ -28,7 +28,7 @@ namespace GD.Features.Combat.Sim
         Store<Salvage> salvage;
         int[] dead = new int[8];
         int deadCount;
-        readonly Dictionary<int, int> lastHit = new Dictionary<int, int>();   // target -> its last shooter this tick (who killed it)
+        readonly Dictionary<int, int> hurtByPlayer = new Dictionary<int, int>();   // target -> the player's ship that hurt it this tick: a ship that falls in this tick is that one's kill, whoever else hurt it
 
         public CombatSystem(DataSet data)
         {
@@ -74,7 +74,7 @@ namespace GD.Features.Combat.Sim
         {
             var world = sim.World;
             deadCount = 0;
-            lastHit.Clear();
+            hurtByPlayer.Clear();
             for (int id = 1; id < world.NextId; id++) Ensure(world, id);
             Survey(world);
             dark = Dark(world);
@@ -145,7 +145,7 @@ namespace GD.Features.Combat.Sim
             salvage.Set(player, new Salvage { Items = GameSave.TakeCargo(salvageIds, salvagePlaces, from) });
         }
 
-        bool Fightable(World world, int id) => world.Alive(id) && fighters.Has(id) && !world.Ships.Has(id) && fighters.Get(id).Hp > 0 && !Cloaked.Is(world, id);
+        bool Fightable(World world, int id) => world.Alive(id) && fighters.Has(id) && !world.Ships.Has(id) && !Cloaked.Is(world, id);   // one that fell in this tick too: see Step
 
         void Command(World world, in Command c)
         {
@@ -213,7 +213,7 @@ namespace GD.Features.Combat.Sim
             if (world.Cloaks.Has(id) && world.Cloaks.Get(id).Fresh) { world.Cloaks.Get(id).Fresh = false; StopBeam(ref f); }   // the guns stop as the cloak goes on
             Sound(world, id, f);
             if (!f.Firing || world.Npcs.Has(id) && world.Npcs.Get(id).Holds) return;
-            if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0) { f.Target = 0; StopBeam(ref f); return; }
+            if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0 && !world.Ships.Has(id)) { f.Target = 0; StopBeam(ref f); return; }   // your beam still lands on one that fell in this tick, whatever the order of the ships
             if (Locked(world, id, here, f.Target)) { StopBeam(ref f); return; }   // a safe zone or a zone of locked weapons: the guns stop (a press on Fire after leaving starts them again)
             if (world.Ships.Has(id) && world.Ships.Get(id).CombatUntil < sim.Tick + 1) world.Ships.Get(id).CombatUntil = sim.Tick + 1;   // guns firing: in a fight this tick (Core's mark; the lab and the fitting read it)
             var to = world.Bodies.Get(f.Target).Pos - here;
@@ -255,12 +255,13 @@ namespace GD.Features.Combat.Sim
             world.Bodies.Set(wreck, Body.At(pos));
             wrecks.Set(wreck, Wreck.Made(cls, foe != null && loots.TryGetValue(foe, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
             if (foe != cls) wrecks.Get(wreck).Foe = foe;
-            if (lastHit.TryGetValue(id, out var by) && world.Npcs.Has(by)) wrecks.Get(wreck).Halve();   // fallen in a battle: half of it burnt
+            var yours = hurtByPlayer.TryGetValue(id, out var killer);
+            if (!yours) wrecks.Get(wreck).Halve();   // fallen to the other side in a battle: half of it burnt
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f, IsWreck = true });
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }
             sim.Emit(new Event(Combat.Destroyed, id, wreck, pos));
-            if (lastHit.TryGetValue(id, out var killer) && world.Ships.Has(killer))   // only the player's kills pay (one event per death: Die runs once per ship)
+            if (yours)   // only the player's kills pay (one event per death: Die runs once per ship)
             {
                 Foe kind = null;
                 if (foe != null) foes.TryGetValue(foe, out kind);

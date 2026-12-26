@@ -51,7 +51,7 @@ namespace GD.Features.Combat.Sim
             Flesh.Cut(sim.World, target, damage - soaked);
             if (soaked > 0 && f.Shield <= 0) f.ShieldDown = pauseTicks;
             var world = sim.World;
-            lastHit[target] = shooter;
+            if (damage > 0f && world.Ships.Has(shooter)) hurtByPlayer[target] = shooter;   // your beam, a Shard Laser's second one, what a Prism Plate throws back
             if (world.Npcs.Has(target) && world.Ships.Has(shooter)) Attack(world, target, shooter, ref f);
             if (f.Hp <= 0) AddDead(target);
         }

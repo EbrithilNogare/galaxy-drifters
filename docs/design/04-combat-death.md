@@ -25,7 +25,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 
 ### Two sides
 - A foe with `fights` (`foes.json`: the Krett and the Wenna in the Burn, the Oolm and the Tesk in the Scar) attacks the other side on sight like a player, with its pack, while a player's ship is within `warReach` (120 cells). They hurt each other with a quarter of their damage (`warDamage`), so a battle lasts, and call no other pack for it.
-- Their beams at each other burn in their own light; red is at you. Who you shoot turns on you. A ship that falls to the other side leaves half of its loot and pays no XP.
+- Their beams at each other burn in their own light; red is at you. Who you shoot turns on you. A ship that falls to the other side leaves half of its loot and pays nothing, but it is your kill, with all its loot, XP and Antimatter, when your ship hurt it in the same instant.
 
 ### Damage
 1. **Shield** takes hits first and recharges also in combat. Once it reaches zero it waits `shieldPause` (5 s) before it recharges. It is invisible until hit.
