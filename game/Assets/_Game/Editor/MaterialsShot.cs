@@ -33,10 +33,6 @@ namespace GD.EditorTools
             var cam = Camera.main;
             cam.aspect = (float)W / H;                        // the viewer frames by the screen's shape
             Debug.Log($"MaterialsShot: screen {Screen.width}x{Screen.height}, camera aspect {cam.aspect}");
-            Call(viewer, "PickMaterial", System.Array.FindIndex(MaterialSetup.Table, d => d.Id == "chrome"));   // a mirror: the first reflecting draw is what makes the probe
-            Call(viewer, "LateUpdate");
-            DynamicGI.UpdateEnvironment();                          // the studio sky becomes the reflection probe over the first renders: draw a few and throw them away, else metal is black in the first pictures
-            for (var warm = 0; warm < 4; warm++) Object.DestroyImmediate(Grab(cam));
             var table = MaterialSetup.Table;
             var thumbs = new Texture2D[table.Length];
             for (var i = 0; i < table.Length; i++)

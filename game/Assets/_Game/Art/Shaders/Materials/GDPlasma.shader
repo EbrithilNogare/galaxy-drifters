@@ -1,5 +1,5 @@
 // Energy that moves: streaks of light flowing along a direction (the beam's length), brighter in the middle of the tube than at its edge, added to what is behind it (no shade, no shadow, no light of its own).
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Plasma"
 {
     Properties
@@ -65,6 +65,7 @@ Shader "GD/Mat/Plasma"
                 float turn = frac(t * 0.159155) * 6.28318;
                 s.albedo = 0.0;
                 s.smoothness = 0.0;
+                s.body = 0.0;
                 s.emission = lerp(_Outer.rgb, _Inner.rgb, core) * (0.1 + 0.6 * streak) + _Inner.rgb * core * (0.1 + 0.04 * sin(turn));
                 return s;
             }

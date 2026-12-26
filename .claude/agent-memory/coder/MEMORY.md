@@ -14,10 +14,8 @@ How to work here, one short line each. Delete what no longer helps.
 - A new `.glb` or shader needs `ProjectSetup.Run` (WorldFinishes). Search for shader-name checks before adding a shader.
 - Edit mode runs no LateUpdate, OnDestroy or unscaledTime: give Views a public `Draw()`, classes a `Frame(dt)` and `Stop()`; reset static screen state in TearDown.
 - Editor pictures: UiRoots show up to the HUD's sorting order; set `UiScale.Use(graphics.json desktopUi)` first; crop with `node_modules/sharp` and look at 1:1.
-- `HudShot.Take` moves every Canvas to its UI layer before the callback: world-space canvases inside a screen's 3D picture must be made (again) in the callback.
-- `HudShot.Take` renders the world BEFORE its callback: world-space marks must be sized/placed before `Take` (its first `Snapshot.DrawAll` draws them).
-- A custom `MaskableGraphic` needs `[RequireComponent(typeof(CanvasRenderer))]`. Font sizes 1, 2 and 4 only; no U+2212. VectorArt draws only M L H V C A Z.
-- Mono formats floats differently from CoreCLR: never compare `ToString("R")` across them.
+- `HudShot.Take` moves every Canvas to its UI layer and renders the world BEFORE its callback: make (again) world-space canvases of a 3D picture in the callback; size and place world-space marks before `Take`.
+- A custom `MaskableGraphic` needs `[RequireComponent(typeof(CanvasRenderer))]`. Font sizes 1, 2 and 4 only; no U+2212. VectorArt draws only M L H V C A Z. Mono formats floats unlike CoreCLR: never compare `ToString("R")` across them.
 
 ## Sim
 - A class or helper named like a feature folder or namespace (Fit, Lab, Data, Sim, System) is hidden: name it `NameFeature`, `Repo()`, `Game()`.
@@ -58,3 +56,5 @@ How to work here, one short line each. Delete what no longer helps.
 - A dark or bright patch on a ship: compare each .glb triangle's winding with its stored normal in node (opposite = a hole you see through), and the material's metal (0.9 mirrors a dark sky: black in a room). A polygon's fan triangulation spills out of hollow outlines: in Blender checks use `calc_loop_triangles`.
 - `unity.js test` prints the counts of the last good run when the compile fails ("344 passed" with exit 1): trust the exit code. Results are in `out/unity/tests.xml` only (other .xml there are old).
 - Is a picture fault yours? Copy your files aside, `git show HEAD:<file> > <file>`, take the shot, copy yours back (15 s).
+- Shader work per pixel without a phone: a temp Editor method with `ShaderUtil.GetShaderData(s)...CompileVariant(Fragment, {}, GLES3x, WebGL)` counts `;` and `texture(` in the GLSL; run it on HEAD's files (copied in, yours copied back) for the before.
+- Blender against the game: add an id to `BlenderMatchShot`, run it with the editor binary, then `art/unity_match.py` (30 s in all). The sheet shows any drift between `kit.py` and `GDPaint.hlsl`.

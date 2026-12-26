@@ -12,7 +12,7 @@ namespace GD.Features.Combat.View
         /// <summary>Seconds after the end: cold by, the ash begins, nothing is left.</summary>
         public const float Cold = 9f, AshFrom = 8f, Gone = 20f;
         const float Char = 0.85f, Holes = 0.62f, Cracks = 0.95f, Dent = 0.08f;
-        static readonly int RestId = Shader.PropertyToID("_Rest"), BackId = Shader.PropertyToID("_Back"), HeatId = Shader.PropertyToID("_Heat"), AshId = Shader.PropertyToID("_Ash"), BaseId = Shader.PropertyToID("baseColorFactor");
+        static readonly int RestId = Shader.PropertyToID("_Rest"), BackId = Shader.PropertyToID("_Back"), HeatId = Shader.PropertyToID("_Heat"), AshId = Shader.PropertyToID("_Ash"), BaseId = Shader.PropertyToID("baseColorFactor"), MetalId = Shader.PropertyToID("metallicFactor");
 
         readonly Transform root;
         readonly Burnt burnt;
@@ -84,7 +84,7 @@ namespace GD.Features.Combat.View
                 if (made.TryGetValue(from, out var done)) return done;
                 done = new Material(shader) { name = "Wreck " + from.name };
                 if (from.HasProperty(BaseId)) done.SetColor(BaseId, from.GetColor(BaseId));
-                foreach (var name in new[] { "metallicFactor", "roughnessFactor", "aoPower" }) if (from.HasProperty(name)) done.SetFloat(name, from.GetFloat(name));
+                if (from.HasProperty(MetalId)) done.SetFloat(MetalId, from.GetFloat(MetalId));
                 done.SetFloat("_Char", Char); done.SetFloat("_Holes", Holes); done.SetFloat("_Cracks", Cracks); done.SetFloat("_Dent", Dent); done.SetFloat("_Seed", seed % 97 * 1.7f);
                 made[from] = done;
                 materials.Add(done);

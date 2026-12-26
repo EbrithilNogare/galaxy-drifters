@@ -1,5 +1,5 @@
 // Stone and corroded stuff: two colours mixed by layered noise, grit, relief, optional thin veins that may glow, and a different metal amount in each colour (rust: soft orange over hard steel).
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Rock"
 {
     Properties
@@ -72,6 +72,7 @@ Shader "GD/Mat/Rock"
                 float vein = smoothstep(1.0 - _VeinW, 1.0 - _VeinW * 0.35, r) * _Vein;
                 col = lerp(col, _Accent.rgb, vein);
                 s.albedo = col;
+                s.kind = GD_ROCK;
                 s.metallic = lerp(lerp(_MetalA, _MetalB, m), 0.85, vein * _VeinMetal);
                 s.smoothness = _Smooth + vein * 0.2;
                 s.emission = _Accent.rgb * (_VeinGlow * vein);

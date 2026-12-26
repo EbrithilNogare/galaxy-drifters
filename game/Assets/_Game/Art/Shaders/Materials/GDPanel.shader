@@ -1,5 +1,5 @@
 // Plated hull: panels cut by seams, rivets at the corners, a brightness of its own on every panel, paint that chips off down to bare metal along the edges, or hazard stripes. Panels follow the plane a face looks at.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Panel"
 {
     Properties
@@ -86,6 +86,8 @@ Shader "GD/Mat/Panel"
                 col *= 1.0 - 0.88 * soot;
                 s.albedo = col;
                 s.metallic = lerp(_Metal, 0.9, chip);
+                s.chips = 1.0 - _Metal;
+                s.calm = 1.0 - soot;
                 s.smoothness = lerp(lerp(_Smooth, 0.5, chip), 0.2, soot);
                 s.normalWS = GDBump(i, (-seam * 0.03 + rivet * 0.025 - chip * 0.008) * _Bump);
                 return s;

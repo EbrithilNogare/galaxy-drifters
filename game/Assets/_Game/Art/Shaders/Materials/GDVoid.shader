@@ -1,5 +1,5 @@
 // A black mirror that holds a sky of its own: two layers of stars and a faint nebula seen along the reflection, so the sky slides across the surface as the surface or the camera turns; a violet rim.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Void"
 {
     Properties
@@ -64,7 +64,9 @@ Shader "GD/Mat/Void"
                 float fres = pow(1.0 - saturate(dot(i.nrmWS, i.viewWS)), 3.0);
                 s.albedo = _Body.rgb;
                 s.smoothness = 0.85;
-                s.mirror = 0.4;
+                s.mirror = 0.2;
+                s.calm = 0.0;
+                s.kind = GD_ROCK;   // a fainter rim: it stays black
                 s.emission = _Star.rgb * stars + _Nebula.rgb * (smoothstep(0.45, 0.85, neb) * 0.7) + _Rim.rgb * fres;
                 return s;
             }

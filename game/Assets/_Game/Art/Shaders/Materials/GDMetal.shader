@@ -1,5 +1,5 @@
-// Bare metal: brushing (fine streaks along one direction that dull the shine), the studio sky in the polish, and optionally a thin-film colour that shifts with the angle (iridescence).
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Bare metal: brushing (fine streaks along one direction that dull the shine), the light in soft steps in the polish, and optionally a thin-film colour that shifts with the angle (iridescence).
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Metal"
 {
     Properties

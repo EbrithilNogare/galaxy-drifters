@@ -1,5 +1,5 @@
 // Molten rock: a dark crust of noise cracked by glowing seams that drift and pulse, pools of heat between them. The glow is added after the light.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Lava"
 {
     Properties
@@ -61,6 +61,8 @@ Shader "GD/Mat/Lava"
                 float pulse = 0.85 + 0.15 * sin(turn * 2.0 + big * 6.0);
                 s.albedo = _Crust.rgb * (0.6 + 0.8 * big);
                 s.smoothness = 0.15;
+                s.kind = GD_ROCK;
+                s.calm = 0.4;
                 s.emission = lerp(_Hot.rgb, _Core.rgb, smoothstep(0.55, 1.0, heat)) * (smoothstep(0.0, 0.5, heat) * pulse);
                 s.normalWS = GDBump(i, big * 0.12 - heat * 0.04);
                 return s;

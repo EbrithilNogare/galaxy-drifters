@@ -47,6 +47,21 @@ namespace GD.EditorTools.Tests
             }
         }
 
+        /// <summary>The models, the materials and the wrecks stand side by side, so they have one light, GDPaint.hlsl: none of their shaders asks Unity for its sun, its ambient or its reflections.</summary>
+        [Test]
+        public void EverySolidShaderIsLitByThePaintedLightAlone()
+        {
+            var files = System.IO.Directory.GetFiles("Assets/_Game/Art/Shaders", "*", System.IO.SearchOption.AllDirectories).Where(f => f.EndsWith(".shader") || f.EndsWith(".hlsl"))
+                .Append(AssetDatabase.GetAssetPath(Resources.Load<Shader>("WreckHull"))).ToArray();
+            Assert.Greater(files.Length, 15);
+            foreach (var file in files)
+            {
+                var text = System.IO.File.ReadAllText(file);
+                foreach (var old in new[] { "GetMainLight(", "SampleSH", "GlossyEnvironmentReflection(", "LightingPhysicallyBased(" })
+                    StringAssert.DoesNotContain(old, text, file);
+            }
+        }
+
         /// <summary>The edge marks (art/edges.py) come through the import: red is the baked shade, the other three channels are 0 along a sharp edge and 1 at the corner opposite.</summary>
         [Test]
         public void TheModelsKeepAllFourColourChannels()

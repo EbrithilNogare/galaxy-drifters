@@ -1,4 +1,5 @@
-// The painted light of every model (docs/design/06-art-style.md → Camera and light): four soft steps from the deep of the baked shade to the key, a brush grain, light edges, calm lightness.
+// The painted light of everything solid (docs/design/06-art-style.md → Camera and light): four soft steps from the deep of the baked shade to the key, a brush grain, light edges, calm lightness.
+// GD/Model calls GDPaint; the materials (Materials/GDCommon.hlsl) and the wreck call its parts: GDStrokeOf (the brush and the edge here), GDCoat (the colour as painted), GDLight (the light on it).
 // Every number is a global that Core.View's WorldLook sets from data/light.json → paint; none is written here.
 #ifndef GD_PAINT_INCLUDED
 #define GD_PAINT_INCLUDED
@@ -22,7 +23,10 @@ float4 _GDDim;     // a room lit by its own lamps: shares of the ambient and of 
 struct GDPainting
 {
     float3 albedo, emission;
-    float metal;
+    float3 gloss;           // the colour and strength of its shine (GDGloss)
+    float sharp;            // how small the shine is: 28 for the models
+    float calm;             // how far its lightness moves to a middle grey (GDCalm)
+    float chips;            // paint chipped off along the edges: 0 none, 1 as data/light.json says
     int kind;
     float3 positionWS, normalWS, viewWS;
     float3 pattern, face;   // the place and the normal on the model itself, so the brush turns with it
@@ -31,6 +35,21 @@ struct GDPainting
     float3 marks;           // art/edges.py: 0 along a sharp edge, 1 at the corner opposite
     float2 screen;
 };
+
+// What the brush does at this place.
+struct GDStroke
+{
+    float4 brush;
+    float stroke;   // the strokes of paint, or the grain of stone
+    float width;    // of a light edge, in units, never under a pixel
+    float edge;     // units to the nearest sharp edge
+};
+
+bool GDStone(int kind) { return kind == GD_ROCK || kind == GD_PLANET; }
+
+// The calm and the shine of a model's material of this kind.
+float GDCalm(int kind) { return kind >= GD_PLANET ? 0.0 : _GDLine.z; }
+float3 GDGloss(float3 albedo, float metal, int kind) { return GDStone(kind) ? 0.0 : metal > 0.5 ? _GDGloss.y * saturate(albedo * _GDGloss.z) : _GDGloss.x; }
 
 float4 GDBrushAt(float3 p, float3 n)
 {
@@ -46,41 +65,54 @@ float GDPixel(float3 positionWS)
     return 2.0 * depth / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
 }
 
-half3 GDPaint(GDPainting i)
+GDStroke GDStrokeOf(GDPainting i)
 {
-    float3 n = i.normalWS, base = i.albedo;
-    float calm = i.kind >= GD_PLANET ? 0.0 : _GDLine.z;
-    bool stone = i.kind == GD_ROCK || i.kind == GD_PLANET;
-
-    float4 brush = GDBrushAt(i.pattern, i.face);
-    float stroke = stone ? brush.a : brush.g;
+    GDStroke t;
+    t.brush = GDBrushAt(i.pattern, i.face);
+    t.stroke = GDStone(i.kind) ? t.brush.a : t.brush.g;
     float px = GDPixel(i.positionWS);
     float3 way = i.marks / max(sqrt(ddx(i.marks) * ddx(i.marks) + ddy(i.marks) * ddy(i.marks)), 1e-5);
-    float edge = min(way.x, min(way.y, way.z)) * px;   // how far the nearest sharp edge is
+    t.edge = min(way.x, min(way.y, way.z)) * px;
+    t.width = max(_GDLine.x, px * 1.1);
+    return t;
+}
 
-    float light = max(dot(base, float3(0.2126, 0.7152, 0.0722)), 1e-4), quiet = lerp(sqrt(light), 0.4, calm);
+// The colour as painted: calm, brushed, lighter with height and along its edges.
+float3 GDCoat(GDPainting i, GDStroke t)
+{
+    float3 base = i.albedo;
+    float4 brush = t.brush;
+    float light = max(dot(base, float3(0.2126, 0.7152, 0.0722)), 1e-4), quiet = lerp(sqrt(light), 0.4, i.calm);
     base *= min(quiet * quiet / light, 6.0);
-    float3 albedo = base * (1.0 + (brush.r - 0.5) * _GDGrain.x * 1.5 + (stroke - 0.5) * _GDGrain.x);
+    float3 albedo = base * (1.0 + (brush.r - 0.5) * _GDGrain.x * 1.5 + (t.stroke - 0.5) * _GDGrain.x);
     albedo *= lerp(float3(1.0 - _GDGrain.y * 0.7, 1.0, 1.0 + _GDGrain.y), float3(1.0 + _GDGrain.y, 1.0, 1.0 - _GDGrain.y), smoothstep(0.3, 0.7, brush.b));
     albedo *= 1.0 + _GDGrain.w * ((i.kind == GD_PLANET ? -0.6 : clamp(i.height * 0.45, -0.6, 1.0)) - 0.35);
 
-    float width = max(_GDLine.x, px * 1.1);
-    float high = (1.0 - smoothstep(width * 0.35, width, edge)) * (i.kind == GD_GLASS ? 0.0 : stone ? 0.4 : 1.0);
-    if (i.kind == GD_PAINTED) albedo = lerp(albedo, float3(0.62, 0.54, 0.42), smoothstep(0.56, 0.68, brush.a) * (1.0 - smoothstep(0.0, width * 3.0, edge)) * _GDGrain.z * 0.85);
-    albedo = lerp(albedo, albedo * 1.6 + _GDEdge.rgb * 0.11, high * _GDLine.y);
+    float high = (1.0 - smoothstep(t.width * 0.35, t.width, t.edge)) * (i.kind == GD_GLASS ? 0.0 : GDStone(i.kind) ? 0.4 : 1.0);
+    if (i.chips > 0.0) albedo = lerp(albedo, float3(0.62, 0.54, 0.42), smoothstep(0.56, 0.68, brush.a) * (1.0 - smoothstep(0.0, t.width * 3.0, t.edge)) * _GDGrain.z * i.chips * 0.85);
+    return lerp(albedo, albedo * 1.6 + _GDEdge.rgb * 0.11, high * _GDLine.y);
+}
 
+float GDOpen(GDPainting i) { return lerp(smoothstep(0.12, 1.0, i.shade), 1.0, i.calm * 0.5); }
+
+// The painted light on that colour, and the lamps.
+half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
+{
+    float3 n = i.normalWS;
+    float calm = i.calm;
+    bool stone = GDStone(i.kind);
     float turned = pow(saturate(dot(n, _GDKeyDir.xyz) * 0.5 + 0.5), 1.7);
     float3 lit = lerp(_GDShadow.rgb, _GDMid.rgb, smoothstep(0.0, 0.34 + calm * 0.2, turned)) * _GDDim.x;
-    lit = lerp(lit, _GDKey.rgb * _GDDim.y, smoothstep(0.3 - calm * 0.2, 0.9 + calm * 0.1, turned + (brush.r - 0.5) * 0.12));
-    float open = lerp(smoothstep(0.12, 1.0, i.shade), 1.0, calm * 0.5);
+    lit = lerp(lit, _GDKey.rgb * _GDDim.y, smoothstep(0.3 - calm * 0.2, 0.9 + calm * 0.1, turned + (t.brush.r - 0.5) * 0.12));
+    float open = GDOpen(i);
     float3 color = albedo * lerp(_GDDeep.rgb * _GDDim.x, lit, open);
 
     float grazing = 1.0 - saturate(dot(n, i.viewWS));
     color += _GDRim.rgb * (smoothstep(0.2, 0.9, grazing + 0.2) * saturate(dot(n, _GDRimDir.xyz)) * open * (stone ? 0.25 : 0.7) * _GDDim.x);
     float shine = saturate(dot(n, normalize(_GDKeyDir.xyz + i.viewWS)));
-    if (!stone) color += _GDSpec.rgb * (pow(shine, 28.0) * open * _GDDim.y) * (i.metal > 0.5 ? _GDGloss.y * saturate(i.albedo * _GDGloss.z) : _GDGloss.x);
+    color += _GDSpec.rgb * (pow(shine, i.sharp) * open * _GDDim.y) * i.gloss;
     if (i.kind == GD_GLASS)
-        color = (lerp(float3(0.004, 0.012, 0.034), float3(0.11, 0.5, 0.66), smoothstep(0.25, 0.9, saturate(n.z * 0.9 + n.x * 0.4 + 0.55 + (stroke - 0.5) * 0.2)))
+        color = (lerp(float3(0.004, 0.012, 0.034), float3(0.11, 0.5, 0.66), smoothstep(0.25, 0.9, saturate(n.z * 0.9 + n.x * 0.4 + 0.55 + (t.stroke - 0.5) * 0.2)))
             + 0.9 * smoothstep(0.9, 0.96, shine) * (1.0 - calm)) * lerp(_GDDim.x, 1.0, 0.3);
     if (i.kind == GD_PLANET) color += _GDAir.rgb * pow(grazing, 2.5);
 
@@ -95,6 +127,12 @@ half3 GDPaint(GDPainting i)
 #endif
     if (dot(i.emission, 1.0) > 0.0) color = i.emission * (i.kind == GD_VEIN ? 1.0 : _GDLine.w) + albedo * 0.3;
     return color;
+}
+
+half3 GDPaint(GDPainting i)
+{
+    GDStroke t = GDStrokeOf(i);
+    return GDLight(i, t, GDCoat(i, t));
 }
 
 #endif

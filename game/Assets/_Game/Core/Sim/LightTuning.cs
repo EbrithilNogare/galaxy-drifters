@@ -36,7 +36,7 @@ namespace GD.Core.Sim
         }
 
         /// <summary>The baked ambient occlusion in the models' vertex colours (glTF COLOR_0, white = open). Blender bakes it from <see cref="Distance"/>, <see cref="Min"/> and <see cref="Samples"/> (art/kit.py);
-        /// the game's shader multiplies the base colour by pow(COLOR_0, <see cref="Power"/>): above 1 the crevices get darker than the bake.</summary>
+        /// the painted light draws it as its deepest step; <see cref="Power"/> is used only by the art checks (art/zfight.py).</summary>
         public sealed class Occlusion
         {
             /// <summary>Cells the bake looks out for something in the way.</summary>

@@ -6,12 +6,14 @@ using GD.Core.View;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace GD.EditorTools
 {
-    /// <summary>The game's side of the Blender look check (art/kit.py → the Unity look, docs/design/06-art-style.md → Check a model): three models alone in an empty scene, lit and graded by
+    /// <summary>The game's side of the Blender look check (art/kit.py → the Unity look, docs/design/06-art-style.md → Check a model): four models alone in an empty scene, lit and graded by
     /// <see cref="WorldLook"/> from data/light.json, each turned to face north as the game turns ships, seen from the game camera's angle and framed on its own bounds, 960 × 720 →
-    /// out/unity/match-&lt;name&gt;.png; the cameras → out/unity/match.json, which art/unity_match.py renders the same in Blender. Needs graphics: the editor binary with
+    /// out/unity/match-&lt;name&gt;.png, without the soft glow and the dark corners (they belong to the screen, not to the model); the cameras → out/unity/match.json, which art/unity_match.py renders the same in Blender. Needs graphics: the editor binary with
     /// <c>-batchmode -executeMethod GD.EditorTools.BlenderMatchShot.Run -quit</c> (not <c>tools/unity.js run</c>, which is -nographics).</summary>
     public static class BlenderMatchShot
     {
@@ -30,11 +32,13 @@ namespace GD.EditorTools
             cam.fieldOfView = GameCamera.Fov;
             cam.nearClipPlane = 0.05f; cam.farClipPlane = 5000f;
             WorldLook.Grade(cam, look);
+            WorldLook.SetGlow(GlowLevel.Off);
+            if (cam.GetComponentInChildren<Volume>().sharedProfile.TryGet<Vignette>(out var corners)) corners.active = false;
             var parts = AssetDatabase.LoadAssetAtPath<GameObject>(ModelSetups.Parts);
-            var iron = Color.magenta;
-            foreach (var r in data.Get(Resource.Topic())) if (r.Id == "iron") ColorUtility.TryParseHtmlString(r.Color, out iron);
+            var cobalt = Color.magenta;
+            foreach (var r in data.Get(Resource.Topic())) if (r.Id == "cobalt") ColorUtility.TryParseHtmlString(r.Color, out cobalt);
             var lines = new List<string>();
-            foreach (var (id, name) in new[] { ("nano", "nano"), ("station_hoop", "earth-station"), ("ore_cubic_3", "cobalt-rock") })
+            foreach (var (id, name) in new[] { ("nano", "nano"), ("station_hoop", "earth-station"), ("ore_cubic_3", "cobalt-rock"), ("wenna_warship", "wenna") })
             {
                 var model = ModelSetups.Load(id);
                 if (!model) { Debug.LogError("BlenderMatchShot: no model " + id); continue; }
@@ -43,7 +47,7 @@ namespace GD.EditorTools
                 ModelParts.Fill(go, parts);
                 ModelParts.Show(go, Side.Outside, true);   // the player's ship: with its detail layer
                 WorldLook.Finish(go);
-                if (name == "iron-rock") Veins(go, iron);
+                if (name == "cobalt-rock") Veins(go, cobalt);
                 var b = ModelParts.BoundsOf(go);
                 var dir = new Vector3(0f, GameCamera.Height, -GameCamera.Back).normalized;
                 var dist = b.extents.magnitude / Mathf.Sin(GameCamera.Fov * 0.5f * Mathf.Deg2Rad) * 1.02f;

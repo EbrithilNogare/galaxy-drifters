@@ -1,5 +1,5 @@
 // A building at night: a dark facade cut into rows of windows, some lit warm, white or cool, none on a roof. Fine rows fade into the wall by their size on screen.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Windows"
 {
     Properties
@@ -65,7 +65,7 @@ Shader "GD/Mat/Windows"
                 s.albedo = lerp(_Facade.rgb * (0.8 + 0.4 * GDNoise(i.pat * 3.0)), _Glass.rgb, win);
                 s.smoothness = lerp(0.2, 0.85, win);
                 s.mirror = win * 0.6;
-                s.emission = lamp * (win * lit * (0.7 + 0.6 * frac(h * 13.7)));
+                s.emission = lamp * _GDLine.w * (win * lit * (0.7 + 0.6 * frac(h * 13.7)));
                 s.normalWS = GDBump(i, -win * 0.02);
                 return s;
             }

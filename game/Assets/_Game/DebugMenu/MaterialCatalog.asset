@@ -35,7 +35,7 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 752daea7a7d82482da3dfbb4bc394d52, type: 2}
   - group: Metal
     name: Brushed Steel
-    note: fine streaks, the studio sky in the polish
+    note: fine streaks, the light in the polish
     material: {fileID: 2100000, guid: 6a8722959b5e7964697e5c6526fe7f6a, type: 2}
   - group: Metal
     name: Brass
@@ -43,7 +43,7 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 53c3f6526ce09bb4e918aad49d8537eb, type: 2}
   - group: Metal
     name: Chrome
-    note: 'a mirror: shows the sky and nothing of its own'
+    note: 'a mirror: shows the light and nothing of its own'
     material: {fileID: 2100000, guid: 1fd0d94a5db6a014babaee0a2372df48, type: 2}
   - group: Metal
     name: Oil-slick Alloy
@@ -123,7 +123,7 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: cf2b979524c9b554fb2a7ebbf44546de, type: 2}
   - group: Gem and glass
     name: Quartz
-    note: 'smoky quartz: facets, milky veils, sky in the polish'
+    note: 'smoky quartz: facets, milky veils, light in the polish'
     material: {fileID: 2100000, guid: 1fa64083ecdc78743a2a73f835d60449, type: 2}
   - group: Gem and glass
     name: Cockpit Glass

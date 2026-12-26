@@ -10,8 +10,8 @@ namespace GD.Core.View
     public enum GlowLevel { Off, Low, High }
 
     /// <summary>How the world is lit, graded and finished, from data/light.json (<see cref="LightTuning"/>; docs/design/06-art-style.md → Camera and light). No shadow anywhere:
-    /// the key light casts none and the render pipeline has its shadow maps switched off (Editor/ProjectSetup). The ambient is a gradient (lighter from above), metal and
-    /// glass mirror a small dark sky made here, and the camera grades the picture (exposure, contrast, saturation, tone mapping, a soft bloom on the glows) through a volume
+    /// the render pipeline has its shadow maps switched off (Editor/ProjectSetup). Everything solid is lit by the painted light (<see cref="PaintLook"/>); Unity's own key light, gradient ambient and small
+    /// studio sky, made here too, light only the see-through materials on glTFast's shader. The camera grades the picture (exposure, contrast, saturation, tone mapping, a soft bloom on the glows) through a volume
     /// whose profile is Resources/WorldLook.asset (an asset so the build keeps those post-processing shaders; its numbers are set from the data). The models' materials
     /// get their finish by name (metal, smoothness, glow, shade) when the project is set up (Editor/LookSetup bakes <see cref="FinishInto"/> into Art/Finishes/*.mat and lists them in
     /// Resources/WorldFinishes.asset); at run time <see cref="Finish"/> only swaps a model's imported materials for their finished ones, so every view of a model (space, Fit, Garage) matches.</summary>
@@ -211,7 +211,7 @@ namespace GD.Core.View
             return sh * (1f / Mathf.Max(1e-4f, one[0].r));
         }
 
-        /// <summary>The studio sky metal and glass mirror (<see cref="LightTuning.StudioSky"/>): dark below, blue above, a bright band round the horizon and a lamp overhead on the sun's side
+        /// <summary>The studio sky the see-through materials mirror (<see cref="LightTuning.StudioSky"/>): dark below, blue above, a bright band round the horizon and a lamp overhead on the sun's side
         /// (+x, the key light's side). One small cube map (32 px a face, half floats so the band and lamp keep their brightness, with mips for the rough surfaces) made once: the only reflection source, so reflections cost no extra pass.</summary>
         static Cubemap Studio(LightTuning.StudioSky s)
         {

@@ -1,5 +1,5 @@
 // A dark plate with traces: every cell has one of two curved elbows, so the traces join into long winding lines; some cells carry a light that runs along them.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Circuit"
 {
     Properties
@@ -75,7 +75,8 @@ Shader "GD/Mat/Circuit"
                 s.metallic = 0.6;
                 s.smoothness = 0.55;
                 s.mirror = 0.25;
-                s.emission = _Glow.rgb * (trace * (_Idle + lit * pulse * 2.0));
+                s.calm = 0.4;
+                s.emission = _Glow.rgb * _GDLine.w * (trace * (_Idle + lit * pulse * 2.0));
                 s.normalWS = GDBump(i, -trace * 0.012);
                 return s;
             }

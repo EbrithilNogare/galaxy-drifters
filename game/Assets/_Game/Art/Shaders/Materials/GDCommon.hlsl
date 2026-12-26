@@ -1,17 +1,17 @@
-// The shared part of the material shaders "GD/Mat/*" (docs/design/06-art-style.md → Materials): input, surface, procedural patterns, bump, and the light of GD/Model.
+// The shared part of the material shaders "GD/Mat/*" (docs/design/06-art-style.md → Materials): input, surface, procedural patterns, bump, and the painted light of GDPaint.hlsl.
 // Written for WebGL 2, Android (GLES 3 / Vulkan), iOS (Metal) and Windows (D3D11) alike, so every shader of the family follows these rules:
-//  - No texture, no sampler: every pattern is arithmetic. Nothing to compress, nothing a browser or a driver can sample differently.
+//  - No texture of its own: every pattern is arithmetic. The one picture is the brush that GDPaint.hlsl shares with every model.
 //  - Pattern coordinates are `float` (never `half`): half is 16 bit on phones, and noise on large coordinates breaks there. Only the final light colour is half, as in GD/Model.
 //  - No sin() of a large number (phone GPUs lose precision): hashes use frac and multiplications only (Dave Hoskins' "hash without sine"). The only sin/cos are of time or of small angles.
 //  - Branches only on material properties (the same for the whole draw). Loops have fixed counts and are unrolled. No discard, no dynamic indexing, no arrays.
 //  - Derivatives (ddx/ddy) are used for bump and for fading out detail that is finer than a pixel; they are always taken in plain code, never inside a branch that depends on the pixel.
 //  - Fine detail fades out by its size on screen (GDDetail): no shimmering when a model turns or the screen is small.
 //  - Patterns sit in "pattern space": the object's own position times its scale, so a pattern turns with the object and is the same size in the world on every object.
-// The light is GD/Model's (key light, the ambient probe, the studio sky on what reflects, the lamps through Forward+), so a material looks the same under the game's light data/light.json.
+// The light is GD/Model's (its steps, brush, light edges, calm, star tint and lamps), so a material sits beside the models; its own are the size of its shine and what its polish mirrors.
 #ifndef GD_COMMON_INCLUDED
 #define GD_COMMON_INCLUDED
 
-#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "Assets/_Game/Art/Shaders/GDPaint.hlsl"
 
 struct GDInput
 {
@@ -22,7 +22,9 @@ struct GDInput
     float3 viewWS;   // from the surface to the eye
     float  shade;    // baked occlusion of the mesh (vertex colour r; 1 = open, white when the mesh has none)
     float  fw;       // how far the pattern moves from one pixel to the next: the size of a pixel in pattern units
-    float2 screen;   // normalised screen position, for the reflection probe lookup
+    float3 marks;    // the edge marks of the mesh (GDPaint.hlsl)
+    float  height;   // units above the object's own origin
+    float2 screen;   // normalised screen position, for the lamps' clusters
 };
 
 struct GDSurface
@@ -30,11 +32,15 @@ struct GDSurface
     float3 albedo;
     float  metallic;
     float  smoothness;
-    float3 emission;   // after the light, never dimmed
+    float3 emission;   // after the light, never dimmed by the shade
     float3 normalWS;
     float  alpha;
-    float  mirror;     // how much of the studio sky shows (-1: by metal, as GD/Model: only metal mirrors)
+    float  mirror;     // how much its polish shows of the light round it (-1: by metal and smoothness)
     float3 rim;        // light added at the silhouette (cloth, glass)
+    float  calm;       // share of the models' calm (0: a black thing stays black)
+    float  chips;      // paint that chips along the edges, as on the models
+    float  body;       // 0: energy, no surface for the light to fall on
+    int    kind;       // GD_PAINTED, or GD_ROCK: grain instead of strokes, fainter edges and rim
 };
 
 GDSurface GDNew(GDInput i)
@@ -42,6 +48,7 @@ GDSurface GDNew(GDInput i)
     GDSurface s;
     s.albedo = 0.5; s.metallic = 0; s.smoothness = 0.4; s.emission = 0;
     s.normalWS = i.nrmWS; s.alpha = 1; s.mirror = -1; s.rim = 0;
+    s.calm = 1; s.chips = 0; s.body = 1; s.kind = GD_PAINTED;
     return s;
 }
 
@@ -112,38 +119,49 @@ float3 GDBump(GDInput i, float height)
     float3 r1 = cross(dpdy, i.nrmWS), r2 = cross(i.nrmWS, dpdx);
     float det = dot(dpdx, r1);
     float3 grad = sign(det) * (dhdx * r1 + dhdy * r2);
-    return normalize(abs(det) * i.nrmWS - grad);
+    return normalize(abs(det) * i.nrmWS - grad * 0.6);   // the painted light comes from one side: it shows a relief more than a sky would
 }
 
-// ---- light: GD/Model's, with the mirror strength free ----
+// ---- light: the painted light of GDPaint.hlsl, and the shine and the mirror of the surface ----
+
+// What polish shows: the painted light itself, seen along the reflection in the same soft steps (there is no picture of a sky).
+float3 GDMirrored(float3 way, float smoothness, float patch)
+{
+    float k = dot(way, _GDKeyDir.xyz) * 0.5 + 0.5 + (patch - 0.5) * 0.12, soft = lerp(0.32, 0.05, smoothness);
+    float3 c = lerp(_GDDeep.rgb, _GDMid.rgb, smoothstep(0.42 - soft, 0.42 + soft, k)) * _GDDim.x;
+    return lerp(c, _GDKey.rgb * _GDDim.y, smoothstep(0.78 - soft, 0.78 + soft, k));
+}
+
+GDPainting GDPaintingOf(GDSurface s, GDInput i)
+{
+    GDPainting p;
+    float metal = smoothstep(0.3, 0.7, s.metallic);
+    p.albedo = s.albedo;
+    p.emission = 0.0;
+    p.gloss = lerp(_GDGloss.x, _GDGloss.y * saturate(s.albedo * _GDGloss.z), metal) * (smoothstep(0.05, 0.5, s.smoothness) + 3.0 * smoothstep(0.6, 1.0, s.smoothness));
+    p.sharp = exp2(2.5 + 4.5 * s.smoothness);   // 28 at the smoothness of the models' paint
+    p.calm = _GDLine.z * s.calm;
+    p.chips = s.chips;
+    p.kind = s.kind;
+    p.positionWS = i.posWS; p.normalWS = s.normalWS; p.viewWS = i.viewWS;
+    p.pattern = i.pat; p.face = i.nrm;
+    p.height = i.height; p.shade = i.shade; p.marks = i.marks; p.screen = i.screen;
+    return p;
+}
+
 half3 GDLit(GDSurface s, GDInput i)
 {
-    float3 normal = s.normalWS;
-    InputData inputData = (InputData)0;   // the name LIGHT_LOOP_BEGIN reads
-    inputData.positionWS = i.posWS;
-    inputData.normalWS = normal;
-    inputData.viewDirectionWS = i.viewWS;
-    inputData.shadowCoord = float4(0, 0, 0, 0);
-    inputData.normalizedScreenSpaceUV = i.screen;
-    inputData.bakedGI = SampleSHPixel(half3(0, 0, 0), normal);
-    inputData.shadowMask = half4(1, 1, 1, 1);
-
-    BRDFData brdf = InitializeBRDFData(s.albedo, s.metallic, half3(0, 0, 0), s.smoothness, 1.0h, false, false);
-    half3 color = LightingPhysicallyBased(brdf, GetMainLight(), normal, inputData.viewDirectionWS, true, false);
-    float mirror = s.mirror >= 0.0 ? s.mirror : step(0.5, s.metallic);
-    if (mirror > 0.001)
-    {
-        half3 mirrored = GlossyEnvironmentReflection(reflect(-inputData.viewDirectionWS, normal), i.posWS, brdf.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV, true);
-        color += EnvironmentBRDF(brdf, inputData.bakedGI, mirrored * mirror, Pow4(1.0 - saturate(dot(normal, inputData.viewDirectionWS))));
-    }
-    else color += inputData.bakedGI * brdf.diffuse;
-#if defined(_ADDITIONAL_LIGHTS)
-    LIGHT_LOOP_BEGIN(GetAdditionalLightsCount())   // Forward+: the lamps of this pixel's cluster
-        color += LightingPhysicallyBased(brdf, GetAdditionalLight(lightIndex, i.posWS), normal, inputData.viewDirectionWS, true, false);
-    LIGHT_LOOP_END
-#endif
-    float ndv = saturate(dot(normal, i.viewWS));
-    return color + s.rim * pow(1.0 - ndv, 3.0) + s.emission;
+    GDPainting p = GDPaintingOf(s, i);
+    GDStroke t = GDStrokeOf(p);
+    float metal = smoothstep(0.3, 0.7, s.metallic), away = 1.0 - saturate(dot(s.normalWS, i.viewWS));
+    float3 coat = GDCoat(p, t) * (1.0 - 0.2 * metal);   // polish holds less light than paint of its colour
+    float3 color = GDLight(p, t, coat);
+    float mirror = s.mirror >= 0.0 ? s.mirror : metal * smoothstep(0.4, 0.9, s.smoothness);
+    float3 mirrored = GDMirrored(reflect(-i.viewWS, s.normalWS), s.smoothness, t.brush.r) * GDOpen(p);
+    color = lerp(color, mirrored * coat, mirror * metal * 0.8) + mirrored * (mirror * (1.0 - metal) * (0.04 + 0.2 * away * away * away));
+    float3 glow = s.emission * (1.0 + (t.brush.r - 0.5) * _GDGrain.x);
+    color *= s.body * (1.0 - 0.7 * saturate(max(glow.r, max(glow.g, glow.b))));   // where it glows the surface steps back, as on a model
+    return color + s.rim * (away * away * away) + glow;
 }
 
 #endif

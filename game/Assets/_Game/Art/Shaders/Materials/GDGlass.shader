@@ -1,5 +1,5 @@
-// See-through surfaces: tinted glass that turns opaque and bright at the silhouette (fresnel) with the studio sky in it, or an energy field (additive) with a travelling hexagon grid. The blend comes from the material.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// See-through surfaces: tinted glass that turns opaque and bright at the silhouette (fresnel) with the light in it, or an energy field (additive) with a travelling hexagon grid. The blend comes from the material.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Glass"
 {
     Properties
@@ -84,6 +84,7 @@ Shader "GD/Mat/Glass"
                 s.albedo = _Color.rgb;
                 s.smoothness = _Smooth;
                 s.mirror = _Refl;
+                s.body = saturate(_Color.a * 8.0);   // an energy field has no surface of its own
                 s.alpha = saturate(lerp(_Color.a, 1.0, fres) + trace * _Hex * 0.5);
                 s.emission = _HexColor.rgb * ((trace * (0.5 + pulse) + pulse * 0.25) * _Hex) + _Rim.rgb * fres;
                 return s;

@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 0
-    - _Relief: 1.6
+    - _Relief: 0.9
     - _Ribs: 2
     - _Scale: 0.8
     - _Smooth: 0.22

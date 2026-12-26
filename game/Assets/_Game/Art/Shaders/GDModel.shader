@@ -82,8 +82,11 @@ Shader "GD/Model"
                 p.normalWS = IS_FRONT_VFACE(face, p.normalWS, -p.normalWS);   // the materials are double sided
                 p.albedo = baseColorFactor.rgb;
                 p.emission = emissiveFactor.rgb;
-                p.metal = metallicFactor;
                 p.kind = (int)(kind + 0.5);
+                p.gloss = GDGloss(p.albedo, metallicFactor, p.kind);
+                p.sharp = 28.0;
+                p.calm = GDCalm(p.kind);
+                p.chips = p.kind == GD_PAINTED ? 1.0 : 0.0;
                 p.positionWS = i.positionWS;
                 p.viewWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 p.pattern = i.pattern;

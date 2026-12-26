@@ -1,5 +1,5 @@
 // Grown stone, as in a Gaudi tower: flutes that wander (the coordinates are warped by noise), lumps swelling between them, a dark groove, a stain of patina, soft warm light in the shade.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Organic"
 {
     Properties
@@ -65,6 +65,7 @@ Shader "GD/Mat/Organic"
                 col = lerp(col, _Patina.rgb, smoothstep(0.55, 0.85, GDFbm(p * 0.5 + 11.0)) * _Patina.a);
                 s.albedo = col * (0.9 + 0.2 * fine);
                 s.smoothness = _Smooth;
+                s.kind = GD_ROCK;
                 s.rim = _Warm.rgb;
                 s.normalWS = GDBump(i, (rib * 0.35 + lump * 0.35 + fine * 0.02) * _Relief);
                 return s;

@@ -1,5 +1,5 @@
-// Quartz and smoky glass: each facet its own shade and clarity, milky veils inside, the studio sky in the polish, a flash when a face mirrors the sun, and an edge that turns opaque and bright. Clearer than GD/Mat/Crystal; see-through.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Quartz and smoky glass: each facet its own shade and clarity, milky veils inside, the light in the polish, a flash when a face mirrors the key light, and an edge that turns opaque and bright. Clearer than GD/Mat/Crystal; see-through.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Quartz"
 {
     Properties
@@ -67,8 +67,7 @@ Shader "GD/Mat/Quartz"
                 float fres = pow(1.0 - ndv, _Fres);
                 float cloud = smoothstep(0.35, 0.8, GDFbm(i.pat * _Cloudy)) * _Milk;   // milky veils inside
                 float3 tint = lerp(_Tint.rgb, _Milky.rgb, cloud) * (0.85 + 0.3 * fh);
-                Light sun = GetMainLight();
-                float spark = pow(saturate(dot(reflect(-i.viewWS, i.nrmWS), sun.direction)), 30.0);
+                float spark = pow(saturate(dot(reflect(-i.viewWS, i.nrmWS), _GDKeyDir.xyz)), 30.0);
                 s.albedo = tint;
                 s.smoothness = _Smooth;
                 s.mirror = 1.0;

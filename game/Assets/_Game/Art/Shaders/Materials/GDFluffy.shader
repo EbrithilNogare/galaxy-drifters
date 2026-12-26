@@ -1,5 +1,5 @@
 // Wool and fur without extra geometry: clumps of fibre (three scales of noise, the finest fading out by its size on screen), a soft uneven surface, no shine at all, and fuzz that catches the light at the silhouette and toward the sun.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Fluffy"
 {
     Properties
@@ -48,10 +48,10 @@ Shader "GD/Mat/Fluffy"
                 float tuft = GDNoise(i.pat * _Scale * 3.1 + 4.0);
                 float hair = GDNoise(i.pat * _Scale * 9.0 + 9.0) * GDDetail(i, _Scale * 9.0);
                 float curl = clump * 0.5 + tuft * 0.35 + hair * 0.3;
-                Light sun = GetMainLight();
-                float lit = saturate(dot(i.nrmWS, sun.direction) * 0.5 + 0.5);
+                float lit = saturate(dot(i.nrmWS, _GDKeyDir.xyz) * 0.5 + 0.5);
                 s.albedo = _Color.rgb * (0.78 + 0.4 * curl);
                 s.smoothness = 0.04;
+                s.kind = GD_ROCK;
                 s.rim = _Fuzz.rgb * (0.4 + 0.6 * lit) * 1.6;
                 s.normalWS = GDBump(i, curl * 0.1 * _Relief);
                 return s;

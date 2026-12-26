@@ -1,5 +1,5 @@
-// Stylised light, not physical: the sun and the baked shade are cut into a few flat bands from a shadow colour to the paint colour, a hard little highlight, and a rim. Colour comes from the material, so a few of them draw a whole scene.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Stylised light: the key light is cut into a few flat bands from a shadow colour to the paint colour, with the brush, the light edges and the baked shade of the painted light, a hard little highlight, and a rim. Colour comes from the material, so a few of them draw a whole scene.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Toon"
 {
     Properties
@@ -50,13 +50,14 @@ Shader "GD/Mat/Toon"
 
             half3 GDCustomLight(GDSurface s, GDInput i)
             {
-                Light sun = GetMainLight();
+                GDPainting p = GDPaintingOf(s, i);
+                GDStroke t = GDStrokeOf(p);
                 float steps = max(_Bands, 1.0);
-                float x = (dot(s.normalWS, sun.direction) * 0.5 + 0.5) * steps;
+                float x = (dot(s.normalWS, _GDKeyDir.xyz) * 0.5 + 0.5) * steps;
                 float band = (floor(x) + smoothstep(0.5 - _Soft, 0.5 + _Soft, frac(x))) / steps;
-                float3 tint = sun.color / max(max(sun.color.r, sun.color.g), max(sun.color.b, 0.001));
-                float3 col = lerp(_Shadow.rgb, s.albedo, saturate(band)) * tint * _Gain;
-                float3 hv = normalize(sun.direction + i.viewWS);
+                float3 tint = _GDKey.rgb * _GDDim.y / max(max(_GDKey.r, _GDKey.g), max(_GDKey.b, 0.001));
+                float3 col = lerp(_Shadow.rgb, GDCoat(p, t), saturate(band)) * tint * (_Gain * lerp(0.35, 1.0, GDOpen(p)));
+                float3 hv = normalize(_GDKeyDir.xyz + i.viewWS);
                 col += _Spec.rgb * smoothstep(0.965, 0.97, dot(s.normalWS, hv));
                 float rim = smoothstep(0.55, 0.6, 1.0 - saturate(dot(s.normalWS, i.viewWS)));
                 return col + _Rim.rgb * rim * saturate(band + 0.2);

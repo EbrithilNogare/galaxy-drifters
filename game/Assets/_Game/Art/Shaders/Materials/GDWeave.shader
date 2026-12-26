@@ -1,5 +1,5 @@
 // Woven thread: plain or twill, each thread round across and dipping where it goes under, two thread colours, a sheen at the silhouette. Carbon fibre (glossy) and cloth (matte) are two settings of it.
-// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures, float patterns, no sin of large numbers, fading detail) and the light of GD/Model.
+// Part of the material family "GD/Mat/*": GDCommon.hlsl has the rules (no textures of its own, float patterns, no sin of large numbers, fading detail) and the painted light.
 Shader "GD/Mat/Weave"
 {
     Properties
@@ -66,6 +66,7 @@ Shader "GD/Mat/Weave"
                 s.albedo = lerp(mean, col, aa);
                 s.smoothness = _Smooth;
                 s.mirror = _Gloss;
+                s.calm = 0.5;
                 s.rim = _Sheen.rgb;
                 s.normalWS = GDBump(i, h * 0.35 / _Scale * _Relief * aa);
                 return s;

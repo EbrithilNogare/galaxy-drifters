@@ -50,11 +50,11 @@ namespace GD.EditorTools
             D("station_plates", "Station Plates", "Paint", "dark station plates, thin seams, few rivets", "Panel",
                 "_Color=#2b2e33;_Under=#3a3d42;_Scale=2.5;_SeamW=0.08;_Seam=0.55;_Vary=0.12;_Rivet=0.45;_RivetR=0.08;_Wear=0.2;_Metal=0.1;_Smooth=0.45;_Bump=0.9"),
 
-            D("brushed_steel", "Brushed Steel", "Metal", "fine streaks, the studio sky in the polish", "Metal",
+            D("brushed_steel", "Brushed Steel", "Metal", "fine streaks, the light in the polish", "Metal",
                 "_Color=#c9cdd2;_Metal=1;_Smooth=0.78;_Brush=1;_BrushScale=16"),
             D("brass", "Brass", "Metal", "warm yellow metal, lightly brushed", "Metal",
                 "_Color=#e0aa45;_Metal=1;_Smooth=0.72;_Brush=0.45;_BrushScale=14"),
-            D("chrome", "Chrome", "Metal", "a mirror: shows the sky and nothing of its own", "Metal",
+            D("chrome", "Chrome", "Metal", "a mirror: shows the light and nothing of its own", "Metal",
                 "_Color=#eef1f4;_Metal=1;_Smooth=0.97;_Brush=0"),
             D("oil_slick", "Oil-slick Alloy", "Metal", "dark metal, colour shifts with the angle (alien parts)", "Metal",
                 "_Color=#3a3a46;_Metal=1;_Smooth=0.9;_Brush=0.25;_BrushScale=18;_Iri=0.7;_IriScale=1.2"),
@@ -71,7 +71,7 @@ namespace GD.EditorTools
                 "_ColorA=#f3f1ec;_ColorB=#dedbd3;_MetalA=0;_MetalB=0;_Smooth=0.45;_Scale=0.7;_Contrast=0.3;_Bump=0.25;_Accent=#e0aa3c;_Vein=1;_VeinW=0.018;_VeinGlow=0.15;_VeinMetal=1"),
             D("regolith", "Regolith", "Stone", "pale dusty planet soil, grit and small lumps", "Rock",
                 "_ColorA=#b99d76;_ColorB=#8a7355;_MetalA=0;_MetalB=0;_Smooth=0.04;_Scale=1.4;_Contrast=0.3;_Bump=1.6;_Vein=0"),
-            D("organic_stone", "Organic Stone", "Stone", "grown stone: wandering flutes, lumps, a stain of patina", "Organic", ""),
+            D("organic_stone", "Organic Stone", "Stone", "grown stone: wandering flutes, lumps, a stain of patina", "Organic", "_Relief=0.9"),
 
             D("lava", "Lava", "Energy", "cracked crust over molten rock that drifts and pulses", "Lava", ""),
             D("circuitry", "Circuitry", "Energy", "dark plate, winding traces, travelling light", "Circuit", ""),
@@ -91,7 +91,7 @@ namespace GD.EditorTools
             D("wool", "Wool", "Weave", "wool: soft clumps and fuzz, no shine", "Fluffy", ""),
 
             D("ice_crystal", "Ice Crystal", "Gem and glass", "every facet its own depth, glints in the sun", "Crystal", ""),
-            D("quartz", "Quartz", "Gem and glass", "smoky quartz: facets, milky veils, sky in the polish", "Quartz", ""),
+            D("quartz", "Quartz", "Gem and glass", "smoky quartz: facets, milky veils, light in the polish", "Quartz", ""),
             D("cockpit_glass", "Cockpit Glass", "Gem and glass", "dark tinted glass, clear in the middle, bright edge", "Glass",
                 "_Color=#1c3a5240;_Smooth=0.95;_Refl=1;_Fres=3;_Rim=0 0 0;_Hex=0;_SrcBlend=5;_DstBlend=10;_ZWrite=0"),
 

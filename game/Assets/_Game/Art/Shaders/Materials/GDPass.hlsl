@@ -3,8 +3,6 @@
 #ifndef GD_PASS_INCLUDED
 #define GD_PASS_INCLUDED
 
-#define GD_AO_POWER 3.0   // data/light.json ao.power, the one number GD/Model also takes from there
-
 struct Attributes
 {
     float3 positionOS : POSITION;
@@ -19,7 +17,7 @@ struct Varyings
     float3 nrmOS : TEXCOORD1;
     float3 posWS : TEXCOORD2;
     float3 nrmWS : TEXCOORD3;
-    half shade : TEXCOORD4;
+    float4 baked : TEXCOORD4;   // shade, edge marks
 };
 
 Varyings vert(Attributes i)
@@ -32,7 +30,7 @@ Varyings vert(Attributes i)
     o.pat = i.positionOS * length(float3(m._m00, m._m10, m._m20));   // the object's uniform scale makes the pattern the same size in the world on every object
     o.nrmOS = i.normalOS;
     o.nrmWS = TransformObjectToWorldNormal(i.normalOS);
-    o.shade = i.color.r;   // a mesh without colours gives white: no shade
+    o.baked = i.color;   // a mesh without colours gives white: open, no edges
     return o;
 }
 
@@ -46,11 +44,12 @@ half4 frag(Varyings v, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
     i.pat = v.pat;
     i.posWS = v.posWS;
     i.viewWS = GetWorldSpaceNormalizeViewDir(v.posWS);
-    i.shade = v.shade;
+    i.shade = v.baked.r;
+    i.marks = v.baked.gba;
+    i.height = v.posWS.y - GetObjectToWorldMatrix()._m13;
     i.fw = max(length(ddx(v.pat)), length(ddy(v.pat)));
     i.screen = GetNormalizedScreenSpaceUV(v.positionCS);
     GDSurface s = GDSurf(i);
-    s.albedo *= pow(saturate(i.shade), GD_AO_POWER);   // the baked shade of the meshes, as GD/Model
 #if defined(GD_CUSTOM_LIGHT)
     half3 color = GDCustomLight(s, i);
 #else
