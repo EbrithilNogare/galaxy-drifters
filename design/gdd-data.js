@@ -278,7 +278,7 @@ window.GDD = {
       { id: "planet",   family: "space",    kinds: ["rocky", "terran", "gas", "moon"],     size: [2, 10],    budget: "planet", note: "background, not to scale" },
       { id: "ringed",   family: "space",    kinds: ["gas"],                                size: [8, 16],    budget: "ringed" },
       { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },
-      { id: "ringwork", family: "space",    kinds: ["broken"],                             size: [76, 92],   budget: "planet", note: "what the Sunlighters built round a black hole: broken at the Leaving" },
+      { id: "ringwork", family: "space",    kinds: ["broken", "half"],                     size: [76, 92],   budget: "planet", note: "built round a star: by the Sunlighters round the black hole of the Leaving (broken), by the Tesk round Tessar's star (half: not finished)" },
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
       { id: "lab",      family: "lab",      kinds: [],                                      size: [2.4, 2.8], budget: "labroom", note: "the Lab screen's room (the Cellar) with every machine at each of its levels; the small lab inside each ship is the ship's own part" },

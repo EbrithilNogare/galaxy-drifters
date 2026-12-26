@@ -12,6 +12,7 @@ How to work here, one short line each. Delete what no longer helps.
 - `test` and `run` are `-nographics`: render tests and camera pictures need `shot` or the editor binary.
 - A failed compile leaves `game/Temp/UnityLockfile`: delete it only when no Unity process runs.
 - A new `.glb` or shader needs `ProjectSetup.Run` (WorldFinishes); it also rewrites a last digit in `toon_bands.mat`: put the file's HEAD content back. Search for shader-name checks before adding a shader.
+- A new view model id, system or race: `node tools/unity.js run GD.EditorTools.ProjectSetup.Run` (SolSetup) before `shot`, then `GD.Features.Books.Editor.BooksSetup.Run` and `GD.Features.Missions.Editor.MissionsSetup.Run`, which it does not call. The Editor asmdef cannot see View types.
 - Edit mode runs no LateUpdate, OnDestroy or unscaledTime: give Views a public `Draw()`, classes a `Frame(dt)` and `Stop()`; reset static screen state in TearDown.
 - Editor pictures: UiRoots show up to the HUD's sorting order; set `UiScale.Use(graphics.json desktopUi)` first; crop with `node_modules/sharp` and look at 1:1.
 - `HudShot.Take` moves every Canvas to its UI layer and renders the world BEFORE its callback: make (again) world-space canvases of a 3D picture in the callback; size and place world-space marks before `Take`.
@@ -27,7 +28,6 @@ How to work here, one short line each. Delete what no longer helps.
 - A speed or income change moves `balance.js`; its gaps sit at their limits.
 
 - A new x/y or negative-allowed number in `data/` needs its key in `DataLimitsTests.MinusOneIsValid`; a new `gives`-like link breaks tests that mutate data to an unknown id.
-- A new view model id: `node tools/unity.js run GD.EditorTools.ProjectSetup.Run` (SolSetup) before `shot`; the Editor asmdef cannot see View types.
 
 ## Web
 - Chromium needs `--enable-gpu --ignore-gpu-blocklist`; after `gd.step` the clock stays stopped, so step again to see a GUI command; click as move, down, 120 ms, up.
@@ -39,7 +39,7 @@ How to work here, one short line each. Delete what no longer helps.
 - `check.js` (over 3 min: run it in the background) bans `WorldToViewportPoint` in View code even for overlap tests (use `ShipLabel.Seen`).
 - After a `data/` change: `node tools/data.js`, `node server/gen-config.cjs`; after a doc change: `node tools/docs.js`.
 - Before the report compare `git status` with your own file list.
-- `shot` runs every SnapshotShot in ONE game (order = number): earlier shots leave orders, hold and offers; a new shot sets what it shows by hand (`Orders.MainDone`, `Offers`, `Hold.Items`).
+- `shot` runs every SnapshotShot in ONE game (order = number): earlier shots leave orders, hold and offers; a new shot sets what it shows by hand (`Orders.MainDone`, `Offers`, `Hold.Items`). A jump's handed-over line needs `view.Flight.Stop()` before `Refresh()`; beside a warship hold the start kit's Hp up, or the lost ship aborts the shot.
 - A shot that presses a screen's key (`onClick.Invoke`) rebuilds the screen: `return` after the first press, or the loop reads destroyed buttons and the whole `shot` run aborts.
 - Phone pictures at any size: `HudShot.Take(root, cam, hud, 844, 390, true, name, ...)` (1 px per unit = the tightest phone); a View test cannot run here (`unity.js test` runs all), so read it twice.
 - A many-picture shot (dozens of `HudShot.Take`, 2 s each) goes behind an env var (`GD_JUMPLOOKS=1 node tools/unity.js shot` passes it), so the normal `shot` stays fast; a View type for one-off checks: a temp Editor method via `unity.js run` (then delete it and its `.meta`).

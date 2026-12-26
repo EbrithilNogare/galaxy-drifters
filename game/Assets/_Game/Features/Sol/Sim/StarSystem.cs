@@ -27,6 +27,8 @@ namespace GD.Features.Sol.Sim
         public SystemBody[] BackdropBodies { get; }
         /// <summary>No station on purpose (a black hole, the Halo: decisions 2026-12-16): every other has one or more (a lost ship wakes at its first).</summary>
         public bool Stationless { get; }
+        /// <summary>The Lode every jump into this system and every jump out of it costs (the key "toll"; 0: none). A pilot with less pays what is there (Features/Jump).</summary>
+        public int Toll { get; }
         public Vec2 Start { get; }
         /// <summary>Where the star is on the play plane: the middle of the system's circle (decisions 2026-12-15: the whole system is a flat circle, its radius from <see cref="CrossSeconds"/>, <see cref="Chart.Radius"/>).</summary>
         public Vec2 Middle { get; }
@@ -68,6 +70,12 @@ namespace GD.Features.Sol.Sim
             Stationless = f.Has("stationless") && f.Bool("stationless");
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
             Hole = f.Has("hole") ? f.Object("hole", h => new BlackHole(h)) : null;
+            if (f.Has("toll"))
+            {
+                Toll = f.Int("toll");
+                if (Toll < 1 || Toll > 100000) throw f.Bad("toll", $"is {Toll}, must be 1 to 100000 Lode (leave it out for none)");
+                if (Hole != null) throw f.Bad("toll", $"is set in a system with a black hole: a toll is asked at the arcs only");
+            }
             Landmarks = f.Has("landmarks") ? f.Records("landmarks", l => new Landmark(l)) : new Landmark[0];
             Homes = f.Records("homes", h => new Home(h));
             Cast = f.Records("cast", c => new CastMember(c));

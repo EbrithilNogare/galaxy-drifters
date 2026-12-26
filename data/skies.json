@@ -52,6 +52,9 @@
       { "colour": "#3e1830", "x": 0.12, "y": 0.6, "size": 0.42, "strength": 0.6, "shell": 0.1 },
       { "colour": "#341630", "x": 0.12, "y": 0.6, "size": 0.78, "strength": 0.5, "shell": 0.07 },
       { "colour": "#2a1430", "x": 0.12, "y": 0.6, "size": 1.16, "strength": 0.42, "shell": 0.05 } ] },
+  { "id": "tessar", "look": "Thin cold-blue threads high up, and a low amber glow under them where the star has warmed the dust.", "space": "#07090f", "dust": 0.4, "seed": 298, "grain": 0.8, "clouds": [
+      { "colour": "#33466e", "x": 0.42, "y": 0.4, "size": 0.7, "strength": 0.36, "stretch": 3.4, "turn": 172, "threads": 1 },
+      { "colour": "#5a3a1c", "x": 0.72, "y": 0.72, "size": 0.44, "strength": 0.5, "stretch": 2, "turn": 172 } ] },
   { "id": "shallows", "look": "A shallow bank of teal mist along the bottom, still as water, nothing above it: the quiet end of the arm.", "space": "#060b11", "dust": 0.35, "seed": 12, "grain": 0.7, "clouds": [
       { "colour": "#1b4a4d", "x": 0.45, "y": 1.0, "size": 0.34, "strength": 0.8, "stretch": 3.2 },
       { "colour": "#2a3a52", "x": 0.9, "y": 0.72, "size": 0.3, "strength": 0.4, "stretch": 2.2 } ] },

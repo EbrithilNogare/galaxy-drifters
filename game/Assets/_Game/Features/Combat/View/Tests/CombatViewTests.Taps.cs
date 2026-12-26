@@ -33,7 +33,7 @@ namespace GD.Features.Combat.View.Tests
         public void EveryShipsTapShapeHoldsItsWholeHullInSixCornersAndLittleElse()
         {
             var ships = AssetDatabase.FindAssets("t:GameObject", new[] { "Assets/_Game/Art/Models/Aliens", "Assets/_Game/Art/Models/Crew", "Assets/_Game/Art/Models/Hush" })
-                .Select(AssetDatabase.GUIDToAssetPath).Where(p => !p.Contains("astation_")).ToArray();
+                .Select(AssetDatabase.GUIDToAssetPath).Where(p => !p.Contains("astation_") && !p.Contains("ringwork_")).ToArray();
             Assert.Greater(ships.Length, 20);
             var parts = AssetDatabase.LoadAssetAtPath<ModelSet>(CombatSetup.Asset).parts;
             foreach (var path in ships)

@@ -138,11 +138,14 @@ namespace GD.Features.Jump.Sim
     {
         public readonly string Target, Name;
         public readonly float Degrees;
+        /// <summary>The Lode a jump through it costs beside the cell (0: none).</summary>
+        public readonly int Toll;
 
-        public JumpGate(string target, string name, double degrees)
+        public JumpGate(string target, string name, double degrees, int toll = 0)
         {
+            if (toll < 0) throw new ArgumentOutOfRangeException(nameof(toll), $"the toll of a jump arc must be 0 or more, not {toll}");
             if (!(Math.Abs(degrees) < 1e6)) throw new ArgumentOutOfRangeException(nameof(degrees), $"the direction of a jump arc must be a number of degrees, not {degrees}");
-            Target = target; Name = name; Degrees = (float)(degrees - 360.0 * Math.Floor(degrees / 360.0));
+            Target = target; Name = name; Toll = toll; Degrees = (float)(degrees - 360.0 * Math.Floor(degrees / 360.0));
         }
     }
 
@@ -179,8 +182,12 @@ namespace GD.Features.Jump.Sim
     {
         public readonly string Here, Earth;
         readonly Func<string, string> name;
+        readonly Func<string, int> toll;
 
-        public JumpFar(string here, string earth, Func<string, string> name) { Here = here; Earth = earth; this.name = name; }
+        public JumpFar(string here, string earth, Func<string, string> name, Func<string, int> toll = null) { Here = here; Earth = earth; this.name = name; this.toll = toll; }
+
+        /// <summary>The Lode a jump from here to that system costs beside the cell.</summary>
+        public int TollTo(string system) => string.IsNullOrEmpty(system) || toll == null ? 0 : toll(system);
 
         public string NameOf(string system) => string.IsNullOrEmpty(system) ? null : name?.Invoke(system);
     }
@@ -201,8 +208,10 @@ namespace GD.Features.Jump.Sim
         public bool Far;
         public string Back;
         public Vec2 BackAt;
+        /// <summary>The toll the last jump done in this game asked, in Lode, and what the pilot had for it (not saved).</summary>
+        public int Toll, Paid;
 
-        public readonly bool IsDefault => !Owned && !Charging && !Crosses && !Inside && !Holing && !Asking && !Asked && !Armed && !On && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0 && !Far && Back == null;
+        public readonly bool IsDefault => Toll == 0 && Paid == 0 && !Owned && !Charging && !Crosses && !Inside && !Holing && !Asking && !Asked && !Armed && !On && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0 && !Far && Back == null;
 
         internal static ulong Hash(ulong h, in JumpDrive d)
         {
@@ -210,11 +219,12 @@ namespace GD.Features.Jump.Sim
             h = SimHash.Mix(h, 0x4A554D50ul);
             h = SimHash.Mix(SimHash.Mix(h, (d.Owned ? 1ul : 0ul) | (d.Charging ? 2ul : 0ul) | (d.Crosses ? 4ul : 0ul) | (d.Inside ? 8ul : 0ul) | (d.Holing ? 16ul : 0ul) | (d.Asking ? 32ul : 0ul) | (d.Asked ? 64ul : 0ul) | (d.Armed ? 128ul : 0ul) | (d.On ? 256ul : 0ul)), ((ulong)(uint)d.Charge << 32) | (uint)d.Gate);
             if (d.Far) h = SimHash.Mix(h, 0x464152ul);
+            if (d.Toll != 0) h = SimHash.Mix(h, ((ulong)(uint)d.Toll << 32) | (uint)d.Paid);
             if (d.Back != null) h = SimHash.Mix(SimHash.Text(h, d.Back), (SimHash.Bits(d.BackAt.X) << 32) | SimHash.Bits(d.BackAt.Y));
             return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)d.Notices << 32) | (uint)d.Notice), (ulong)(uint)d.Jumps);
         }
 
         internal static void State(in JumpDrive d, Json e) => e.Add("jump", Json.Obj().Add("owned", Json.Of(d.Owned)).Add("charging", Json.Of(d.Charging)).Add("crosses", Json.Of(d.Crosses)).Add("holing", Json.Of(d.Holing)).Add("asking", Json.Of(d.Asking)).Add("armed", Json.Of(d.Armed)).Add("charge", Json.Of(d.Charge))
-            .Add("gate", Json.Of(d.Gate)).Add("notice", Json.Of(d.Notice)).Add("jumps", Json.Of(d.Jumps)).Add("back", Json.Of(d.Back ?? "")));
+            .Add("gate", Json.Of(d.Gate)).Add("notice", Json.Of(d.Notice)).Add("jumps", Json.Of(d.Jumps)).Add("toll", Json.Of(d.Toll)).Add("paid", Json.Of(d.Paid)).Add("back", Json.Of(d.Back ?? "")));
     }
 }

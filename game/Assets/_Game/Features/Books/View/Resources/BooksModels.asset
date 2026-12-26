@@ -26,3 +26,7 @@ MonoBehaviour:
     model: {fileID: -4950781752111057025, guid: 3e200e86c246f204db87c65f359bd886, type: 3}
   - id: oolm_carrier
     model: {fileID: -7107412656418073883, guid: be70d7783f63c7e428a63cb412c5d79e, type: 3}
+  - id: tesk_worker
+    model: {fileID: 784652119605757465, guid: fa78aff4059838a4785a22892c5cc160, type: 3}
+  - id: tesk_carrier
+    model: {fileID: -1777977494897574845, guid: 233c6b6179b9b89429f2e0e2f4953b83, type: 3}

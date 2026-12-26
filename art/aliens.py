@@ -457,6 +457,71 @@ def _tesk_station(b):
         a = k * math.pi / 2 + math.pi / 4
         steps(b, 30 * math.cos(a), 30 * math.sin(a), 5, 3, .4, -4.3, windows=False)
 
+# ---------------------------------------------------------------- the ring the Tesk build round a star (spec art/specs/ringwork_half.md)
+WORK_R, WORK_W, WORK_N, WORK_C = 26.0, 4.08, 5, 5.5      # from the star to the middle of a side, half a block, blocks between two corners, half a corner's tower
+
+def _square(h, x=0.0, y=0.0): return [(x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)]
+
+def _block(b, tower=False):
+    """One finished block of the ring: squares inside squares, every second one turned on its corner; outside toward +y, the star toward -y. tower: a corner's, wider and taller."""
+    w = WORK_C if tower else WORK_W - .14
+    b.prism(_square(w), -3.0, -1.7, 'tesk_1', top='tesk_2', bevel=.22)
+    b.prism(_square(w - .95), -1.7, -1.1, 'tesk_1')
+    b.prism(diamond(w - 1.15), -1.1, -.4, 'tesk_1', top='tesk_2')
+    h = (w - 1.15) * .5 - .14                # a square that just fits into the turned one under it
+    b.prism(_square(h), -.4, .3, 'tesk_1', top='tesk_3')
+    b.prism(diamond(h * .8), .3, .8, 'tesk_1', top='tesk_2' if tower else 'tesk_1')
+    if tower:
+        b.prism(_square(h * .38), .8, 1.9, 'tesk_1', top='tesk_3')
+        b.prism(diamond(h * .3), 1.9, 2.1, 'tesk_1', top='tesk_glow')
+    q = w - .5
+    for x in (-q, q): b.prism(diamond(.34, x, q), -1.7, -1.1, 'tesk_1', top='tesk_3')              # a pylon on each outer corner
+    for i in (-1, 0, 1): b.prism(diamond(.36, i * 2.1, -q), -1.7, -1.55, 'tesk_1', top='tesk_glow')      # the lights toward the star
+
+def _frame(b, w=WORK_W - .14, z=-3.0):
+    """A block that is only begun: the outlines of its squares."""
+    b.ring(_square(w), _square(w - .5), z, z + .6, 'tesk_2', top='tesk_3')
+    r = w - .55
+    b.ring(diamond(r)[::-1], diamond(r - .8)[::-1], z, z + .45, 'tesk_1', top='tesk_2')
+    for x, y in _square(w - .25): b.prism(diamond(.5, x, y), z + .6, z + 1.8, 'tesk_1', top='tesk_3')
+
+def _pegs(b, w=WORK_W - .14, z=-3.0, alone=False):
+    """A block still to come: a lit peg at each corner and a thin line from peg to peg. In a row (not alone) the neighbour's pegs and line close its left side."""
+    q = _square(w - .3)
+    for x, y in q if alone else q[1:3]: b.prism(diamond(.55, x, y), z, z + .5, 'tesk_1', top='tesk_glow')
+    for (xa, ya), (xb, yb) in list(zip(q, q[1:] + q[:1]))[:4 if alone else 3]:
+        k = .75 / (2 * (w - .3))              # from peg to peg, not into them
+        p, d = ((xa + (xb - xa) * k, ya + (yb - ya) * k), (xb + (xa - xb) * k, yb + (ya - yb) * k))
+        n = (.2 * (yb - ya) / (2 * (w - .3)), -.2 * (xb - xa) / (2 * (w - .3)))
+        b.prism([(p[0] + n[0], p[1] + n[1]), (d[0] + n[0], d[1] + n[1]), (d[0] - n[0], d[1] - n[1]), (p[0] - n[0], p[1] - n[1])], z + .1, z + .25, 'tesk_2', top='tesk_3')
+
+def work_half(b):
+    """Half of the ring: the north-west side and its two corners stand, both ends go on as frames, the rest is marked out."""
+    b.radial = None
+    step = 2 * WORK_W
+    def side(normal, states):              # states: one letter per block, from the corner clockwise of the side to the next: # finished, = frame, . marked
+        a = math.radians(normal)
+        with b.at((WORK_R * math.cos(a), WORK_R * math.sin(a), 0), rz=a - math.pi / 2):
+            for i, how in enumerate(states):
+                with b.at(((i - (WORK_N - 1) / 2) * step, 0, 0)): {'#': _block, '=': _frame, '.': _pegs}[how](b)
+    def corner(angle, how):
+        a = math.radians(angle); r = WORK_R * math.sqrt(2)
+        with b.at((r * math.cos(a), r * math.sin(a), 0), rz=a - math.pi / 4): how(b)
+    with b.flat():
+        side(135, '#####')
+        side(45, '##==.')
+        side(225, '.==##')
+        side(315, '.....')
+        corner(90, lambda b: _block(b, True)); corner(180, lambda b: _block(b, True))
+        corner(0, lambda b: _pegs(b, WORK_C, alone=True)); corner(270, lambda b: _pegs(b, WORK_C, alone=True))
+        for normal, x in ((45, 0), (225, 0)):              # the next block beside its place, and spare plates in a grid
+            a = math.radians(normal)
+            with b.at((WORK_R * math.cos(a), WORK_R * math.sin(a), 0), rz=a - math.pi / 2):
+                with b.at((x, 10.4, 1.4)): _block(b)
+                s = 1 if normal == 45 else -1
+                for i in range(3):
+                    for j in range(2): b.prism(_square(1.3, x + s * (7.0 + i * 3.2), 8.8 + j * 3.2), -2.4, -1.8, 'tesk_1', top='tesk_3' if (i + j) % 2 else 'tesk_2')
+
 SPECIES = {'krett': (krett, krett_station), 'wenna': (wenna, wenna_station), 'oolm': (oolm, oolm_station), 'tesk': (tesk, tesk_station)}
 for sp, (ship, station) in SPECIES.items():
     for role in ROLES:
@@ -480,3 +545,4 @@ for sp, (ship, station) in SPECIES.items():
         if sp != 'oolm': b.panels = 1.0                  # big plates are one shade each; Oolm's are round and stay smooth
         return station(b)
     draw('astation_' + sp, 'astation', flat_station)
+draw('ringwork_half', 'ringwork', work_half)

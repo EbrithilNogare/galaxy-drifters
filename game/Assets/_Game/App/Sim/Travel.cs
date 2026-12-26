@@ -14,17 +14,19 @@ namespace GD.App.Sim
     public static class Travel
     {
         /// <summary>The arcs of <paramref name="system"/>: one for each neighbour on the Map (data/starmap.json) that data/systems.json lays out (decisions 2026-12-19), centred on the direction the map draws the line to it
-        /// (<see cref="MapPlan.Position"/>, whose y is down: north up, as in the system; decisions 2026-12-15 "its direction on the Map"). None for a system the map does not chart.</summary>
+        /// (<see cref="MapPlan.Position"/>, whose y is down: north up, as in the system; decisions 2026-12-15 "its direction on the Map"). None for a system the map does not chart. Each with its toll: what this system asks on the way out and the neighbour on the way in (the key "toll").</summary>
         public static JumpGate[] Gates(DataSet data, string system)
         {
             var plan = new MapPlan(data);
             var here = plan.SystemIndex(system);
             if (here < 0) return Array.Empty<JumpGate>();
             var gates = new List<JumpGate>();
+            var leave = StarSystem.Find(data, system)?.Toll ?? 0;
             foreach (var n in plan.Neighbours(here))
             {
-                if (n < 0 || StarSystem.Find(data, plan.Systems[n].Id) == null) continue;
-                gates.Add(new JumpGate(plan.Systems[n].Id, plan.Systems[n].Name, Drawn(plan, here, n)));
+                var there = n < 0 ? null : StarSystem.Find(data, plan.Systems[n].Id);
+                if (there == null) continue;
+                gates.Add(new JumpGate(there.Id, plan.Systems[n].Name, Drawn(plan, here, n), leave + there.Toll));
             }
             return gates.ToArray();
         }
@@ -49,7 +51,8 @@ namespace GD.App.Sim
         static string NameOf(DataSet data, string system) => StarSystem.Find(data, system)?.Name ?? system;
 
         /// <summary>What the skill Earth and back needs: this system, the start kit's (Earth's), and the names of the systems the game can lay out.</summary>
-        public static JumpFar Far(DataSet data, string system) => new JumpFar(system, StartKit.Of(data).SystemId, id => StarSystem.Find(data, id)?.Name);
+        public static JumpFar Far(DataSet data, string system) => new JumpFar(system, StartKit.Of(data).SystemId, id => StarSystem.Find(data, id)?.Name,
+            id => (StarSystem.Find(data, system)?.Toll ?? 0) + (StarSystem.Find(data, id)?.Toll ?? 0));
 
         /// <summary>The neighbours of <paramref name="system"/> on the Map that data/systems.json does not lay out yet: no arc leads there.</summary>
         public static string[] Uncharted(DataSet data, string system)

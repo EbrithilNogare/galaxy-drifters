@@ -14,5 +14,6 @@
     "hit": "Jump cancelled: the ship was hit.",
     "left": "Jump cancelled: the ship left the jump arc.",
     "stopped": "Jump cancelled.",
+    "toll": "Toll {0}", "tollShort": "Toll {0}  -  you pay {1}", "tollPaid": "Toll paid: {0}", "tollNone": "No Lode for the toll. They let you pass.",
     "uncharted": "No way is charted there yet: no jump arc leads to it." }
 ]

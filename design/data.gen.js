@@ -685,6 +685,55 @@ window.GDD_DATA = {
      "archive": true
     }
    ]
+  },
+  {
+   "id": "tesk",
+   "name": "Tesk",
+   "color": "#a0c0ff",
+   "wreckModel": "tesk_worker",
+   "archiveModel": "tesk_carrier",
+   "need": 100,
+   "wreck": 5,
+   "ship": 2,
+   "archive": 10,
+   "backMinutes": 60,
+   "foes": [
+    "tesk_scout",
+    "tesk_warship"
+   ],
+   "places": [
+    {
+     "id": "tessar-1",
+     "system": "tessar",
+     "x": -260,
+     "y": -50
+    },
+    {
+     "id": "tessar-2",
+     "system": "tessar",
+     "x": 210,
+     "y": 240
+    },
+    {
+     "id": "tessar-3",
+     "system": "tessar",
+     "x": 80,
+     "y": -190
+    },
+    {
+     "id": "tessar-4",
+     "system": "tessar",
+     "x": -230,
+     "y": 230
+    },
+    {
+     "id": "tessar-archive",
+     "system": "tessar",
+     "x": 450,
+     "y": -60,
+     "archive": true
+    }
+   ]
   }
  ],
  "callsigns": [
@@ -1051,6 +1100,15 @@ window.GDD_DATA = {
       "cryonite",
       "pyrax"
      ]
+    },
+    {
+     "system": "tessar",
+     "name": "Tessar",
+     "zone": "frontier",
+     "resources": [
+      "pyrax",
+      "cryonite"
+     ]
     }
    ],
    "lines": [
@@ -1276,6 +1334,20 @@ window.GDD_DATA = {
    "foe": "umbra_warship",
    "kind": "crew",
    "model": "umbra_warship"
+  },
+  {
+   "id": "tesk-scout",
+   "class": "micro",
+   "foe": "tesk_scout",
+   "kind": "crew",
+   "model": "tesk_scout"
+  },
+  {
+   "id": "tesk-warship",
+   "class": "bigs",
+   "foe": "tesk_warship",
+   "kind": "crew",
+   "model": "tesk_warship"
   },
   {
    "id": "mining-midt",
@@ -1595,6 +1667,40 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.6,
    "pack": "umbra"
+  },
+  {
+   "id": "tesk_scout",
+   "class": "micro",
+   "name": "Tesk scout",
+   "color": "#a0c0ff",
+   "hull": 240,
+   "shield": 190,
+   "dps": 27,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.95,
+   "pack": "tesk"
+  },
+  {
+   "id": "tesk_warship",
+   "class": "bigs",
+   "name": "Tesk warship",
+   "color": "#a0c0ff",
+   "hull": 1150,
+   "shield": 650,
+   "dps": 97,
+   "antimatter": 4,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.95,
+   "pack": "tesk"
   },
   {
    "id": "oru",
@@ -2806,6 +2912,10 @@ window.GDD_DATA = {
    "hit": "Jump cancelled: the ship was hit.",
    "left": "Jump cancelled: the ship left the jump arc.",
    "stopped": "Jump cancelled.",
+   "toll": "Toll {0}",
+   "tollShort": "Toll {0}  -  you pay {1}",
+   "tollPaid": "Toll paid: {0}",
+   "tollNone": "No Lode for the toll. They let you pass.",
    "uncharted": "No way is charted there yet: no jump arc leads to it."
   }
  ],
@@ -4182,6 +4292,41 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "tesk_scout",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 0,
+     "max": 2
+    },
+    {
+     "resource": "glyphs",
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "tesk_warship",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 6,
+     "max": 9
+    },
+    {
+     "resource": "core",
+     "min": 2,
+     "max": 4
+    },
+    {
+     "resource": "glyphs",
+     "min": 2,
+     "max": 2
+    }
+   ]
+  },
+  {
    "id": "oru",
    "drops": [
     {
@@ -4489,6 +4634,14 @@ window.GDD_DATA = {
     {
      "id": "umbra_scout",
      "text": "Umbra listener"
+    },
+    {
+     "id": "tesk_warship",
+     "text": "Tesk warship"
+    },
+    {
+     "id": "tesk_scout",
+     "text": "Tesk scout"
     },
     {
      "id": "wenna_scout",
@@ -6160,6 +6313,29 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "tessar",
+   "system": "tessar",
+   "size": 0.9,
+   "rimGap": 50,
+   "count": 50,
+   "beltRadius": 205,
+   "beltShare": 0.8,
+   "ores": [
+    "pyrax",
+    "cryonite"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.25,
+   "richMax": 1.75,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -7599,6 +7775,46 @@ window.GDD_DATA = {
    "x": 12,
    "y": 16,
    "rich": 1.75
+  },
+  {
+   "id": "tessar-1",
+   "system": "tessar",
+   "ore": "pyrax",
+   "x": -150,
+   "y": -285,
+   "rich": 1.75
+  },
+  {
+   "id": "tessar-2",
+   "system": "tessar",
+   "ore": "cryonite",
+   "x": -215,
+   "y": -280,
+   "rich": 1.75
+  },
+  {
+   "id": "tessar-3",
+   "system": "tessar",
+   "ore": "pyrax",
+   "x": 50,
+   "y": 55,
+   "rich": 1.75
+  },
+  {
+   "id": "tessar-4",
+   "system": "tessar",
+   "ore": "cryonite",
+   "x": 74,
+   "y": 48,
+   "rich": 1.75
+  },
+  {
+   "id": "tessar-5",
+   "system": "tessar",
+   "ore": "pyrax",
+   "x": 70,
+   "y": 26,
+   "rich": 1.75
   }
  ],
  "ships": [
@@ -8727,6 +8943,35 @@ window.GDD_DATA = {
      "size": 1.16,
      "strength": 0.42,
      "shell": 0.05
+    }
+   ]
+  },
+  {
+   "id": "tessar",
+   "look": "Thin cold-blue threads high up, and a low amber glow under them where the star has warmed the dust.",
+   "space": "#07090f",
+   "dust": 0.4,
+   "seed": 298,
+   "grain": 0.8,
+   "clouds": [
+    {
+     "colour": "#33466e",
+     "x": 0.42,
+     "y": 0.4,
+     "size": 0.7,
+     "strength": 0.36,
+     "stretch": 3.4,
+     "turn": 172,
+     "threads": 1
+    },
+    {
+     "colour": "#5a3a1c",
+     "x": 0.72,
+     "y": 0.72,
+     "size": 0.44,
+     "strength": 0.5,
+     "stretch": 2,
+     "turn": 172
     }
    ]
   },
@@ -10929,6 +11174,36 @@ window.GDD_DATA = {
    "steps": 0,
    "reach": 4,
    "exposure": 0.4,
+   "size": 1
+  },
+  {
+   "id": "ringed-orange",
+   "seed": 17,
+   "name": "Orange star",
+   "look": "A steady deep-orange disc, apricot in the middle and burnt at the rim, with an even fine grain and hardly a spot: a star worth building a ring round.",
+   "core": "#ffb25a",
+   "edge": "#a0380c",
+   "corona": "#f07c24",
+   "limb": 1.15,
+   "grain": 0.09,
+   "grainScale": 16,
+   "spots": 0.12,
+   "facets": 0,
+   "coronaSize": 0.14,
+   "coronaStrength": 0.95,
+   "streamers": 0.2,
+   "haloSize": 0.6,
+   "haloStrength": 0.12,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 1,
    "size": 1
   }
  ],
@@ -15786,6 +16061,209 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "oolm_scout",
      "home": "drift-south"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "tessar",
+   "name": "Tessar",
+   "star": "orange",
+   "zone": "frontier",
+   "stationless": true,
+   "toll": 1000,
+   "bodies": [
+    {
+     "name": "Tally",
+     "type": "rocky",
+     "au": 0.5,
+     "period": 154.3,
+     "l0": 200,
+     "e": 0.01,
+     "peri": 40
+    },
+    {
+     "name": "Arrears",
+     "type": "gas",
+     "au": 1.2,
+     "period": 573.9,
+     "l0": 320,
+     "e": 0.01,
+     "peri": 150
+    },
+    {
+     "name": "The Remainder",
+     "type": "belt",
+     "au": 1.8
+    }
+   ],
+   "backdropBodies": [],
+   "startX": -180,
+   "startY": -310,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "ringed-orange",
+     "layer": "planets",
+     "x": 62,
+     "y": 34,
+     "depth": 190,
+     "size": 16
+    },
+    {
+     "id": "ring",
+     "model": "ringwork_half",
+     "layer": "planets",
+     "x": 62,
+     "y": 34,
+     "depth": 190,
+     "size": 56,
+     "tint": "#a9b8dc",
+     "mute": 0.15,
+     "turn": 0
+    },
+    {
+     "id": "tally",
+     "body": "Tally",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -98,
+     "y": -30,
+     "depth": 160,
+     "size": 7,
+     "tint": "#7b7a86",
+     "mute": 0.5
+    },
+    {
+     "id": "arrears",
+     "body": "Arrears",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -104,
+     "y": 40,
+     "depth": 140,
+     "size": 20,
+     "tint": "#8a8fae",
+     "mute": 0.5
+    }
+   ],
+   "homes": [
+    {
+     "id": "counting-house",
+     "x": 60,
+     "y": 40,
+     "radius": 30
+    },
+    {
+     "id": "count-north",
+     "x": -40,
+     "y": 370,
+     "radius": 25
+    },
+    {
+     "id": "count-east",
+     "x": 370,
+     "y": 110,
+     "radius": 25
+    },
+    {
+     "id": "count-south",
+     "x": 250,
+     "y": -260,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "counting-house"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "counting-house"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "counting-house"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "counting-house"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "counting-house"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-north"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "count-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "count-south"
     }
    ],
    "encounters": []

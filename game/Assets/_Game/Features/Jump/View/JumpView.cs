@@ -66,6 +66,7 @@ namespace GD.Features.Jump.View
             self.root.Resized += () => self.shownKey = long.MinValue;
             view.Pointer?.AddClaim(self);
             self.Arrive();
+            self.tollWord = JumpArrival.TakeWord();
             self.panel = Kit.Rect("Panel", self.root.Art, 0, 0, 0, 0);
             self.line = new TopLine(view.Hud, self.root, "Line", LineTop, LineRank);
             view.Hud.Bottom(Bottom, 0f);
@@ -101,16 +102,17 @@ namespace GD.Features.Jump.View
             var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
             if (state.Charging && state.Holing) Show(0L, default);   // a crossing has no panel and no key: it cannot be stopped
             else if (state.Asking && jumps.Hole.Exists) AskHole(jumps, world);   // the hole's question comes before an arc's panel
-            else if (state.Charging && state.Far) Panel(6, jumps.Far.NameOf(jumps.FarTarget(world, view.Player)), 0f);   // a system has six arcs at most: 0 to 5
+            else if (state.Charging && state.Far) Panel(6, jumps.Far.NameOf(jumps.FarTarget(world, view.Player)), 0f, jumps.FarToll(world, view.Player));   // a system has six arcs at most: 0 to 5
             else if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
-            else Panel(gate, jumps.Gates[gate].Name, jumps.Gates[gate].Degrees);
+            else Panel(gate, jumps.Gates[gate].Name, jumps.Gates[gate].Degrees, jumps.Gates[gate].Toll);
 
-            void Panel(int id, string name, float degrees)
+            void Panel(int id, string name, float degrees, int toll)
             {
                 int lit = state.Charging ? Mathf.Clamp(Mathf.CeilToInt(JumpPanel.Segments * (state.Charge + 1f) / jumps.ChargeTicksOf(view.Driver.Sim.World, view.Player)), 1, JumpPanel.Segments) : 0;
                 int left = state.Charging ? Mathf.CeilToInt((jumps.ChargeTicksOf(view.Driver.Sim.World, view.Player) - state.Charge) / (float)Simulation.TickRate) : 0;
                 var cells = Perks.Has(world, view.Player, BigPerk.FreeJumps) ? JumpLook.Free : Mathf.Min(jumps.CellsOf(world, view.Player), 9999);
-                Show(1L + id + 8L * (cells + 1 + 20000L * (lit + 16L * left)), new JumpLook(name, degrees, cells, lit, left));
+                var pays = jumps.PaysOf(world, view.Player, toll);
+                Show(1L + id + 8L * (cells + 1 + 20000L * (lit + 16L * left)) + 200000000L * pays, new JumpLook(name, degrees, cells, lit, left, toll, pays));
             }
             Notice(state);
             if (dt < 0f) dt = Time.unscaledDeltaTime;
@@ -140,7 +142,7 @@ namespace GD.Features.Jump.View
                 return;
             }
             if (look.Name == null) return;
-            var (k, card, number) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => Send(JumpFeature.Charge));
+            var (k, card, number) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => Send(JumpFeature.Charge), TollWords(look.Toll, look.Pays));
             card.transform.SetParent(panel, false);
             Key = k; Card = card.rectTransform; count = number;
             view.Hud.Bottom(Bottom, root.Height + Card.anchoredPosition.y - lift);
@@ -148,6 +150,7 @@ namespace GD.Features.Jump.View
 
         void Notice(in JumpDrive state)
         {
+            CarryToll(state);
             if (seenNotices < 0) seenNotices = state.Notices;   // what happened before this View looked is not news
             if (state.Notices != seenNotices)
             {
@@ -155,7 +158,7 @@ namespace GD.Features.Jump.View
                 lineNotice = state.Notice;
                 lineUntil = Time.unscaledTime + tuning.NoticeSeconds;
             }
-            if (lineNotice != 0 && Time.unscaledTime < lineUntil) line.Show(tuning.Reason(lineNotice), Palette.Amber); else line.Hide();
+            if (lineNotice != 0 && Time.unscaledTime < lineUntil) line.Show(tuning.Reason(lineNotice), Palette.Amber); else if (!TellToll()) line.Hide();
         }
 
         void MakeFlash()

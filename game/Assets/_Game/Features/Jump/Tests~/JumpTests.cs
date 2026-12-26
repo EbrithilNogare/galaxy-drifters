@@ -15,14 +15,14 @@ namespace GD.Features.Jump.Tests
         static readonly DataSet Data = AppSimTests.RepoData();
         static readonly JumpTuning T = JumpTuning.Of(Data);
         const float R = 100f;
-        static readonly JumpGate[] Two = { new JumpGate("narrows", "The Narrows", 120), new JumpGate("shallows", "The Shallows", 240) };
+        static readonly JumpGate[] Two = { new JumpGate("narrows", "The Narrows", 120, 500), new JumpGate("shallows", "The Shallows", 240) };
 
         /// <summary>Makes Core's stores the other features would (Sol's circle, the lab's cells) and, when told, an event that hits a ship.</summary>
         sealed class Stage : ISystem, IHasStores
         {
             public string Say;
             public int Entity, Other;
-            public void AddStores(World world) { world.AddStore<Place>(Place.Hash, Place.State); world.AddStore<Cells>(Cells.Hash, Cells.State); }
+            public void AddStores(World world) { world.AddStore<Place>(Place.Hash, Place.State); world.AddStore<Cells>(Cells.Hash, Cells.State); world.AddStore<Wallet>(Wallet.Hash); }
             public void Tick(Simulation sim) { if (Say != null) { sim.Emit(new Event(Say, Entity, Other)); Say = null; } }
         }
 
@@ -36,6 +36,7 @@ namespace GD.Features.Jump.Tests
             player = NewGame.Start(sim, Data, save, 0, false);
             sim.World.Find<Place>().Set(player, new Place { Middle = new Vec2(10f, -5f), Radius = R });
             sim.World.Find<Cells>().Set(player, new Cells { Count = cells, Max = 100 });
+            sim.World.Find<Wallet>().Set(player, new Wallet { Lode = 2000 });
             sim.Step(1);
             return sim;
         }
@@ -143,6 +144,20 @@ namespace GD.Features.Jump.Tests
             seen = Run(sim, T.ChargeTicks * 2);
             Assert.That(Count(seen, JumpFeature.Done), Is.EqualTo(0), "a jump happens once a press");
             Assert.That((sim.World.Find<Cells>().Get(player).Count, Drive(sim, player).Charging, Drive(sim, player).Jumps), Is.EqualTo((3, false, 1)));
+            Assert.That(sim.World.Find<Wallet>().Get(player).Free, Is.EqualTo(2000), "this arc asks no toll");
+        }
+
+        [TestCase(2000, 500)]
+        [TestCase(120, 120)]
+        [TestCase(0, 0)]
+        public void AnArcWithATollTakesItOnceOrWhatThereIsAndAlwaysJumps(int lode, int paid)
+        {
+            var sim = Owned(out var player, out _);
+            sim.World.Find<Wallet>().Get(player).Lode = lode;
+            Put(sim, player, 120);
+            Press(sim, player);
+            Run(sim, T.ChargeTicks * 2);
+            Assert.That((Drive(sim, player).Jumps, Drive(sim, player).Toll, Drive(sim, player).Paid, sim.World.Find<Wallet>().Get(player).Free), Is.EqualTo((1, 500, paid, lode - paid)));
         }
 
         [TestCase("hit"), TestCase("shot"), TestCase("left"), TestCase("again")]
@@ -162,6 +177,7 @@ namespace GD.Features.Jump.Tests
             Assert.That((Drive(sim, player).Charging, Drive(sim, player).Notice), Is.EqualTo((false, why)));
             Run(sim, T.ChargeTicks);
             Assert.That((Drive(sim, player).Jumps, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((0, 4)), "no jump, no cell spent");
+            Assert.That((sim.World.Find<Wallet>().Get(player).Free, Drive(sim, player).Toll), Is.EqualTo((2000, 0)), "and no toll, though this arc asks one");
         }
 
         [Test]
@@ -216,6 +232,7 @@ namespace GD.Features.Jump.Tests
             var p = NewGame.Start(bare, Data, null, 0, false);
             bare.World.Find<Place>().Set(p, new Place { Middle = new Vec2(10f, -5f), Radius = R });
             bare.World.Find<Cells>().Set(p, new Cells { Count = 4, Max = 100 });
+            bare.World.Find<Wallet>().Set(p, new Wallet { Lode = 2000 });
             bare.Step(1);
             with.Step(100); bare.Step(100);
             Assert.That(with.Hash(), Is.EqualTo(bare.Hash()), "old replays and scenarios keep their hashes");

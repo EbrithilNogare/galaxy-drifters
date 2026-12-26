@@ -854,6 +854,47 @@
     "encounters": []
   },
   {
+    "id": "tessar", "name": "Tessar", "star": "orange", "zone": "frontier", "stationless": true, "toll": 1000,
+    "bodies": [
+      { "name": "Tally",         "type": "rocky", "au": 0.5, "period": 154.3, "l0": 200.0, "e": 0.01, "peri": 40.0 },
+      { "name": "Arrears",       "type": "gas",   "au": 1.2, "period": 573.9, "l0": 320.0, "e": 0.01, "peri": 150.0 },
+      { "name": "The Remainder", "type": "belt",  "au": 1.8 }
+    ],
+    "backdropBodies": [],
+    "startX": -180, "startY": -310, "starX": 0, "starY": 0, "crossSeconds": 440, "orbitsTo": 1.0,
+    "stations": [],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",     "sun": "ringed-orange", "layer": "planets", "x": 62, "y": 34, "depth": 190, "size": 16 },
+      { "id": "ring",    "model": "ringwork_half", "layer": "planets", "x": 62, "y": 34, "depth": 190, "size": 56, "tint": "#a9b8dc", "mute": 0.15, "turn": 0 },
+      { "id": "tally",   "body": "Tally",   "model": "planet_rocky", "layer": "planets", "x": -98, "y": -30, "depth": 160, "size": 7, "tint": "#7b7a86", "mute": 0.5 },
+      { "id": "arrears", "body": "Arrears", "model": "planet_gas",   "layer": "planets", "x": -104, "y": 40, "depth": 140, "size": 20, "tint": "#8a8fae", "mute": 0.5 }
+    ],
+    "homes": [
+      { "id": "counting-house", "x": 60,  "y": 40,   "radius": 30 },
+      { "id": "count-north",    "x": -40, "y": 370,  "radius": 25 },
+      { "id": "count-east",     "x": 370, "y": 110,  "radius": 25 },
+      { "id": "count-south",    "x": 250, "y": -260, "radius": 25 }
+    ],
+    "cast": [
+      { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "counting-house" },
+      { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "counting-house" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "counting-house" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "counting-house" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "counting-house" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-north" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-north" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-north" },
+      { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "count-east" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-east" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-east" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-south" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-south" },
+      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "count-south" }
+    ],
+    "encounters": []
+  },
+  {
     "id": "shallows", "name": "The Shallows", "star": "orange dwarf", "zone": "haven",
     "bodies": [
       { "name": "Seam",         "type": "rocky", "au": 0.12, "period": 18.83, "l0": 75.0,  "e": 0.03, "peri": 40.0 },

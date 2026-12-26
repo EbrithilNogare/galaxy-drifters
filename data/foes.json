@@ -12,6 +12,8 @@
   { "id": "oolm_warship", "class": "bigs", "name": "Oolm warship", "color": "#c8d47a", "hull": 1200, "shield": 0, "gel": 600, "hides": true, "dps": 95, "antimatter": 4, "guns": ["heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.6, "pack": "oolm" },
   { "id": "umbra_scout", "class": "micro", "name": "Umbra listener", "color": "#e0e8ff", "hull": 440, "shield": 0, "hears": true, "sensors": 1200, "dps": 28, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.5, "pack": "umbra" },
   { "id": "umbra_warship", "class": "bigs", "name": "Umbra warship", "color": "#e0e8ff", "hull": 1900, "shield": 0, "hears": true, "sensors": 1200, "dps": 100, "antimatter": 4, "guns": ["heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.6, "pack": "umbra" },
+  { "id": "tesk_scout", "class": "micro", "name": "Tesk scout", "color": "#a0c0ff", "hull": 240, "shield": 190, "dps": 27, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.95, "pack": "tesk" },
+  { "id": "tesk_warship", "class": "bigs", "name": "Tesk warship", "color": "#a0c0ff", "hull": 1150, "shield": 650, "dps": 97, "antimatter": 4, "guns": ["heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.95, "pack": "tesk" },
   { "id": "oru",    "class": "maxf", "name": "Oru",           "color": "#ff5a4f", "boss": true, "hull": 2700, "shield": 180, "dps": 130, "guns": ["heavy", "heavy", "heavy", "heavy", "laser", "laser"], "keep": 0.7 },
   { "id": "quiet",  "class": "max",  "name": "The Quiet One", "color": "#e04fc0", "boss": true, "hull": 3000, "shield": 200, "dps": 120, "guns": ["heavy", "heavy", "heavy", "heavy"], "keep": 0.7 },
   { "id": "drone",  "class": "nano", "name": "Hush drone",    "color": "#e04fc0", "shield": 0,   "dps": 8,   "guns": ["laser"] },

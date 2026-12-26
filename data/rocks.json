@@ -124,5 +124,10 @@
   { "id": "lohun-3", "system": "lohun", "ore": "voidglass", "x": 20, "y": 30, "rich": 1.75 },
   { "id": "lohun-4", "system": "lohun", "ore": "cryonite", "x": 42, "y": 8, "rich": 1.75 },
   { "id": "lohun-5", "system": "lohun", "ore": "voidglass", "x": 28, "y": -6, "rich": 1.75 },
-  { "id": "lohun-6", "system": "lohun", "ore": "cryonite", "x": 12, "y": 16, "rich": 1.75 }
+  { "id": "lohun-6", "system": "lohun", "ore": "cryonite", "x": 12, "y": 16, "rich": 1.75 },
+  { "id": "tessar-1", "system": "tessar", "ore": "pyrax", "x": -150, "y": -285, "rich": 1.75 },
+  { "id": "tessar-2", "system": "tessar", "ore": "cryonite", "x": -215, "y": -280, "rich": 1.75 },
+  { "id": "tessar-3", "system": "tessar", "ore": "pyrax", "x": 50, "y": 55, "rich": 1.75 },
+  { "id": "tessar-4", "system": "tessar", "ore": "cryonite", "x": 74, "y": 48, "rich": 1.75 },
+  { "id": "tessar-5", "system": "tessar", "ore": "pyrax", "x": 70, "y": 26, "rich": 1.75 }
 ]

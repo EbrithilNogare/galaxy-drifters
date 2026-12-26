@@ -39,7 +39,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **Krett** | Ember Reach | built: crystal triangles | hostile in their space | packs call the next pack |
 | **Wenna** | Ember Reach | grown: webs | hostile in their space; snipe from far | close the distance |
 | **Oolm** | Shroud | grown: jellies | cloaked in the dark until they fire | lights off, watch for the first shot |
-| **Tesk** | Shroud | built: turned squares | hostile ships that keep their longest reach, but the best market | prices move |
+| **Tesk** | Shroud | built: turned squares | calm until you shoot, then they keep their longest reach; the best market | prices move |
 | **The Hush** | Shroud, the Halo | other ships stuck together | always hostile; cannot be killed, only driven off | stay unseen |
 - 5 ships each (scout, worker, warship, carrier, boss), no grid inside.
 - 2 alien modules each for now (3 for Oolm, Tesk and Umbra), later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each home system sells them for Lode and its drop (`02-resources.md`).
@@ -48,7 +48,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - **Races (candidates, `13-races.md`):** six more shape rules; Umbra are a small faction in Shroud with a harbour in Uloh (they hear you in the dark and through a cloak; built), the rest wait.
 
 ### Languages and battlefields
-Numbers: `gdd-data.js` → `languages`; what the game has: `data/books.json`, `Features/Books` (today the Krett in the Swallow, the Burn and Trikk, the Wenna in Wehla, the Oolm in the Leaving and Lohun: four wrecks a system, an archive in most).
+Numbers: `gdd-data.js` → `languages`; what the game has: `data/books.json`, `Features/Books` (today the Krett in the Swallow, the Burn and Trikk, the Wenna in Wehla, the Oolm in the Leaving and Lohun, the Tesk in Tessar: four wrecks a system, an archive in most).
 - Alien chat is English in an alien font, one per species, letter for letter; a sharp player can decode it. A known language shows plain English.
 - **A language opens the race's stations** (Krett, Wenna, Oolm, Tesk; built: Flint and Splinter Station of the Krett, Loom and Skein Station of the Wenna, Bloom Station of the Oolm, `race` in `systems.json`; a race's stations lock only once its pieces can be found). Find 100 pieces of their books, then research it 10 minutes in the lab (`10-lab.md`). The Umbra open theirs by their side thread instead.
   - Without it: docking, repair, waking there after a lost ship, fuel cells, your own ships and modules. Locked: buying modules and paints, selling cargo. Proposed: buying ships, the station's contracts and its Wanted board wait too; story missions never do (Earth sends them).

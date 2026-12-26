@@ -45,7 +45,7 @@ namespace GD.App.Sim.Tests
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             Assert.That((Lohun.Zone, Travel.Rule(Data, "lohun"), Lohun.Stations.Single().Race), Is.EqualTo(("badlands", "dark", "oolm")));
             Assert.That(Travel.Gates(Data, "lohun").Select(g => g.Target), Is.EquivalentTo(new[] { "leaving", "uloh" }));
-            Assert.That(Travel.Gates(Data, "leaving").Select(g => g.Target), Is.EquivalentTo(new[] { "lohun", "uloh" }));
+            Assert.That(Travel.Gates(Data, "leaving").Select(g => g.Target), Is.EquivalentTo(new[] { "lohun", "uloh", "tessar" }));
             Assert.That(TradeFeature.ShopAt(Data, Lohun.Stations[0].Name), Is.Not.Null);
             Assert.That((Lohun.Stations[0].At - Lohun.Start).Length - Lohun.Stations[0].Cells / 2f, Is.InRange(0f, 40f));
             Assert.That(Lohun.Backdrop.Count(b => b.Sun != null), Is.EqualTo(2), "two brown dwarfs");

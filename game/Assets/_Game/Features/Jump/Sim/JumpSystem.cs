@@ -8,7 +8,7 @@ namespace GD.Features.Jump.Sim
     /// <summary>Carries out <see cref="JumpFeature.Charge"/> and <see cref="JumpFeature.DebugGrant"/>, runs every charge and keeps the save's <c>pilot.jump</c>. It runs after the features that hit ships (Rim, Combat: their events of
     /// this tick cancel a charge) and the one that lays the system out (Sol: Core's <see cref="Place"/>), and before the lab, which takes the cell count back from Core's <see cref="Cells"/> at the start of its step: a cell spent here is
     /// gone from the lab in the same tick, so a save made right after <see cref="JumpFeature.Done"/> holds it. Nothing here reads a clock or a random number.</summary>
-    public sealed class JumpSystem : ISystem, IHasStores, ISaves, IFootprints
+    public sealed partial class JumpSystem : ISystem, IHasStores, ISaves, IFootprints
     {
         readonly JumpTuning tuning;
         readonly int chargeTicks;
@@ -209,6 +209,7 @@ namespace GD.Features.Jump.Sim
             var on = d.On;
             if (!CanCross(sim.World, ship, on)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
             if (on || !Hole.Free) Pay(sim.World, ship);
+            d.Toll = 0; d.Paid = 0;   // nobody asks a toll at a hole
             d.Charging = false; d.Holing = false; d.Armed = false; d.On = false; d.Charge = 0; d.Jumps++;
             sim.Emit(new Event(JumpFeature.Done, ship, value: on ? JumpFeature.HoleOn : JumpFeature.Hole));
         }
@@ -230,6 +231,7 @@ namespace GD.Features.Jump.Sim
             if (++d.Charge < ChargeTicksOf(sim.World, ship)) return;
             if (!CanPay(sim.World, ship)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }   // the store emptied while it charged
             Pay(sim.World, ship);
+            PayToll(sim.World, ship, ref d, d.Far ? FarToll(sim.World, ship) : Gates[d.Gate].Toll);
             var gate = d.Gate;
             d.Charging = false; d.Charge = 0; d.Jumps++;
             if (d.Far)

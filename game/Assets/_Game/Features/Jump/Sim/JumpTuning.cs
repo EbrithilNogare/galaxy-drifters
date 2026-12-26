@@ -54,6 +54,11 @@ namespace GD.Features.Jump.Sim
         public string Hit { get; }
         public string Left { get; }
         public string Stopped { get; }
+        /// <summary>The words of a toll: what a jump asks ({0} the Lode), the same for a pilot who has less ({1}: what is there), and after the jump what was paid, or that there was nothing to pay with.</summary>
+        public string Toll { get; }
+        public string TollShort { get; }
+        public string TollPaid { get; }
+        public string TollNone { get; }
         public string Uncharted { get; }
 
         /// <summary>The crossing of a black hole in ticks (at least one).</summary>
@@ -85,6 +90,9 @@ namespace GD.Features.Jump.Sim
             if (!AskQuestion.Contains("{0}")) throw f.Bad("askQuestion", $"must hold a {{0}} for the name of the system the hole leads to");
             Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped");
             Uncharted = Words(f, "uncharted");
+            Toll = Words(f, "toll"); TollShort = Words(f, "tollShort"); TollPaid = Words(f, "tollPaid"); TollNone = Words(f, "tollNone");
+            foreach (var (key, words) in new[] { ("toll", Toll), ("tollShort", TollShort), ("tollPaid", TollPaid) }) if (!words.Contains("{0}")) throw f.Bad(key, $"must hold a {{0}} for the Lode");
+            if (!TollShort.Contains("{1}")) throw f.Bad("tollShort", $"must hold a {{1}} for the Lode the pilot has");
         }
 
         public static Topic<JumpTuning> Topic() => new Topic<JumpTuning>("jump", f => new JumpTuning(f));

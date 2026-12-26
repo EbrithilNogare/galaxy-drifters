@@ -76,6 +76,8 @@ MonoBehaviour:
     model: {fileID: 8150115513574124601, guid: b7e27b36d1c6f2e4483b8635f4b4fc78, type: 3}
   - id: astation_umbra
     model: {fileID: 6033802543480821323, guid: 1b64d1b2660e2804e8b4ebeb7ec8f0b8, type: 3}
+  - id: ringwork_half
+    model: {fileID: 749607590764703532, guid: 5d00ff3cecb6a4e89a7ba996a70ad603, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: ringed_gas
@@ -92,3 +94,7 @@ MonoBehaviour:
     model: {fileID: 6067011400639173971, guid: a789535911f820548869a3534a6ae9f9, type: 3}
   - id: umbra_warship
     model: {fileID: -2259625707162065664, guid: f6044aa4732e59047963b912130a0446, type: 3}
+  - id: tesk_scout
+    model: {fileID: -1620187645151489253, guid: 39cca746e6660bc438db41f11f3865ab, type: 3}
+  - id: tesk_warship
+    model: {fileID: 2156526279314250647, guid: 3334c6e1d618d4943aeedf46c4236162, type: 3}

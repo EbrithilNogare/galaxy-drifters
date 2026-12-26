@@ -165,6 +165,35 @@ namespace GD.Features.Jump.View.Tests
             Assert.That(view.Arrive(), Is.False, "an unknown look hands nothing over");
         }
 
+        string[] Texts(Component of) => of.GetComponentsInChildren<UI.UiText>(true).Select(x => x.Text).ToArray();
+
+        [Test]
+        public void AnArcWithATollSaysItBeforeTheJumpAndWhatWasPaidInTheNextSystemOnce()
+        {
+            var t = jumps.Tuning;
+            string Say(string words, params int[] lode) => UI.UiFont.Normalize(string.Format(words, lode.Select(n => (object)(UI.UiWords.Spaced(n) + UI.UiWords.LD)).ToArray()));
+            var purse = root.Driver.Sim.World.Find<GD.Core.Sim.Wallet>().Get(1).Free;
+            jumps.Chart(new[] { new JumpGate("narrows", "The Narrows", 120, purse), new JumpGate("shallows", "The Shallows", 240) });
+            root.Driver.Sim.Send(new Command(JumpFeature.DebugGrant, 1));
+            InTheArc(120);
+            Assert.That(Texts(view.Card), Has.Some.EqualTo(Say(t.Toll, purse)));
+            var high = view.Card.sizeDelta.y;
+            InTheArc(240);
+            Assert.That(Texts(view.Card).Any(x => x.Contains("TOLL")), Is.False, "no toll, no line");
+            Assert.That(view.Card.sizeDelta.y, Is.LessThanOrEqualTo(high));
+            jumps.Chart(new[] { new JumpGate("narrows", "The Narrows", 120, purse + 1000) });
+            InTheArc(120);
+            Assert.That(Texts(view.Card), Has.Some.EqualTo(Say(t.TollShort, purse + 1000, purse)), "who has less reads what they will pay");
+            Press();
+            Assert.That(Texts(view.Card), Has.Some.EqualTo(Say(t.TollShort, purse + 1000, purse)), "also while it charges");
+            JumpArrival.Drop();
+            root.Driver.Step(jumps.ChargeTicks);
+            view.Refresh();
+            JumpArrival.Go();
+            Assert.That(JumpArrival.TakeWord(), Is.EqualTo(string.Format(t.TollPaid, UI.UiWords.Spaced(purse) + UI.UiWords.LD)));
+            Assert.That(JumpArrival.TakeWord(), Is.Null, "once");
+        }
+
         [Test]
         public void WithoutTheCrossingTheHoleAsksNothingAndShowsNoPanel()
         {
