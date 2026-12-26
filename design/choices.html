@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Nothing is open now.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Topic now: material pictures on surfaces.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -55,6 +55,13 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], video (a silent clip that loops while it is on the screen, its poster the same name .webp), audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
+ {id:'matpics',card:'#458',name:'Material pictures',q:'Should some surfaces get a shared grey picture for tone and wear, over the plain brush grain? Each sheet shows the same model without (left) and with (right), close up and at flying size. Rendered in Blender with the game\'s light, not yet seen in the game.',
+  slots:[{id:'look',label:'Pick for the pictures'}],
+  variants:[
+   {id:'two',name:'Deck and solar (recommended)',what:'Station landing decks read as plates and solar panels as cells, also while flying.',build:'Two shared pictures, one more texture sample a pixel, about 290 KB more to download.',judge:'The two clear gains. On round stations the solar grid lies askew until those panels get their own direction.',pics:[['deck-close.webp','Landing deck'],['solar-close.webp','Solar panels']]},
+   {id:'all',name:'All five',what:'Also hull paint, bare metal and rock.',build:'Five shared pictures, one more texture sample a pixel, about 720 KB more to download.',judge:'Close up the three are a little richer but dirtier; in flight no difference can be seen.',pics:[['paint-close.webp','Hull paint'],['metal-close.webp','Bare metal'],['rock-close.webp','Rock']]},
+   {id:'none',name:'None',what:'Everything keeps the plain brush grain of today.',build:'Nothing to build.',judge:'The cheapest and the calmest.',pics:[]}
+  ]},
 ];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};
