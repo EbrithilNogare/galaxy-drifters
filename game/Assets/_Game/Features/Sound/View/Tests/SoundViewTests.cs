@@ -251,6 +251,7 @@ namespace GD.Features.Sound.View.Tests
             for (var i = 0; i < 10; i++) { music.Move(1f, 1f, 1f, 1f); yield return null; }
             var first = music.Playing;
             var both = first.GetComponents<AudioSource>().Where(s => s.clip == first.clip).ToArray();
+            var turns = music.Turns;   // a slow machine's sound clock may have turned it already
             Assert.IsTrue(first.loop, "it can never run out");
             first.time = first.clip.length * .8f;   // before the seam
             music.Move(1f, 1f, 1f, .02f);
@@ -260,7 +261,7 @@ namespace GD.Features.Sound.View.Tests
             Assert.AreNotSame(first, music.Playing, "the other source took over");
             Assert.IsTrue(music.Playing.isPlaying);
             Assert.IsFalse(first.isPlaying, "never both from the start");
-            Assert.AreEqual(1, music.Turns);
+            Assert.AreEqual(turns + 1, music.Turns, "once");
             Assert.AreEqual(1f, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume, 2f), .02f, "as loud as before");
             yield return new ExitPlayMode();
         }
