@@ -169,9 +169,10 @@ namespace GD.Features.Missions.View
 
             // 3 Conditions
             y = Head(Blocks[2], x, y, w);
-            var zone = b.IsMain ? main.Where : b.Route != null ? b.Route.Name : MissionsView.Source(view, view.Data.Get(MainMission.Topic()), o, b.Resource)?.Name;
+            var found = b.IsMain && main.Salvaged ? Resource.Find(view.Data, main.Resource).Where : null;   // salvage: who carries it
+            var zone = b.IsMain ? found ?? main.Where : b.Route != null ? b.Route.Name : MissionsView.Source(view, view.Data.Get(MainMission.Topic()), o, b.Resource)?.Name;
             y = Row("Time", "No time limit", x, y, w);
-            y = zone != null ? Row("Zone", zone + (b.Hunt && main.Kind != MainMission.Sell ? ", enemies" : b.Deliver || b.Carry ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
+            y = zone != null ? Row("Zone", zone + (b.Hunt && main.Kind != MainMission.Sell ? ", enemies" : b.Deliver || b.Carry ? ", the way there" : found != null ? "" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
             var needs = b.IsMain ? Readiness.Of(main, o) : Readiness.Of(b.Tuning, o.Active[b.Index]);
             var lv = System.Math.Max(needs.Level, b.IsMain ? main.Rec : b.Tuning.Rec);
             y = lv > 0 ? Row("Level", "Level " + lv, x, y, w) : Row("Level", "None", x, y, w, Palette.Dim);
@@ -188,8 +189,8 @@ namespace GD.Features.Missions.View
             else
             {
                 y = Row("Hand in", b.Station, x, y, w);
-                var held = Hold.Count(Sim.World, view.Player, b.Resource);
-                y = Row("In the hold", held + " " + ResName(b.Resource), x, y, w, held > 0 ? Palette.Good : Palette.Dim);
+                var held = Held.Count(Sim.World, view.Player, b.Resource);
+                y = Row(b.IsMain && main.Salvaged ? "In salvage" : "In the hold", held + " " + ResName(b.Resource), x, y, w, held > 0 ? Palette.Good : Palette.Dim);
             }
             y = ReadyLines(ready, x, y, w);
             y += 4 * t;

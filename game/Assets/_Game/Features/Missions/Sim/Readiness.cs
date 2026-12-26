@@ -26,8 +26,8 @@ namespace GD.Features.Missions.Sim
     {
         public const string Ready = "READY", CannotChip = "SHIP CANNOT";
 
-        /// <summary>What the main mission asks now: its data plus the room for the pieces still to bring (a collect) and a laser for a hunt.</summary>
-        public static Needs Of(MainMission m, in Orders o) => m.Needs.With(m.Kind == MainMission.Collect ? System.Math.Max(0, m.N - o.Progress) : 0, m.Hunts);
+        /// <summary>What the main mission asks now: its data plus the room for the pieces still to bring (a collect of ore; salvage takes no room) and a laser for a hunt.</summary>
+        public static Needs Of(MainMission m, in Orders o) => m.Needs.With(m.Kind == MainMission.Collect && !m.Salvaged ? System.Math.Max(0, m.N - o.Progress) : 0, m.Hunts);
 
         /// <summary>What a contract asks: the data's for every contract plus room for the pieces still to bring. A Deliver contract asks room for its pieces until they are aboard (then they take none) and one cell for every jump
         /// there until then; the way back is the player's choice.</summary>

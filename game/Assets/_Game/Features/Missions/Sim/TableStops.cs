@@ -59,7 +59,7 @@ namespace GD.Features.Missions.Sim
                 next = final = place;
                 return;
             }
-            var station = new TableStop { System = home, Kind = TableKind.Station, Name = m.Station, Words = "Hand in" };
+            var station = new TableStop { System = m.StationSystem ?? home, Kind = TableKind.Station, Name = m.Station, Words = "Hand in" };
             Collect(data, chart, m.Resource, left, m.PlaceSystem ?? home, station, held, out next, out final);
         }
 
@@ -92,7 +92,14 @@ namespace GD.Features.Missions.Sim
                 next = final = station;
                 return;
             }
-            var name = Resource.Find(data, resource).Name;
+            var found = Resource.Find(data, resource);
+            var name = found.Name;
+            if (found.Src != Resource.Asteroid)   // salvage and drops are taken from ships, not mined: the table shows where they go
+            {
+                station.Words = "Bring " + Num(lack) + " " + name;
+                next = final = station;
+                return;
+            }
             var system = TableChart.Find(chart, ground);
             next = new TableStop { System = ground, Kind = TableKind.Rock, Name = name + " rocks", Words = "Mine " + Num(lack) + " " + name, Resource = resource, At = Belt(system) };
             station.Words = "Then hand in";

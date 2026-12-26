@@ -75,6 +75,15 @@
     "to": { "system": "uloh", "where": "Uloh", "x": 40, "y": 130, "radius": 16, "who": "the voice" }, "needs": { "fuel": 0 },
     "ask": "The relay picks up a voice in Uloh. It is not a radio. It is your engines, played back. Go and look.",
     "learn": "The Umbra hear ships the way we see them. To them you are loud." },
+  { "id": "to-keep-the-relay", "xp": 60, "rec": 28, "bestShip": "Max", "thread": "shroud", "name": "To keep the relay", "resource": "pyrax", "n": 150, "station": "Folio Station", "stationSystem": "setik", "lode": 62000, "antimatter": 30,
+    "place": { "system": "leaving", "where": "The Leaving" }, "needs": { "fuel": 0 },
+    "ask": "The relay needs Pyrax to keep reaching you. Bring 150 to Setik. We would like to keep talking.",
+    "learn": "Earth is two days behind you now. You are not behind anyone." },
+  { "id": "tesk-price", "xp": 60, "rec": 28, "bestShip": "Max", "thread": "shroud", "name": "The Tesk price", "resource": "gel", "salvage": true, "n": 40, "station": "Folio Station", "stationSystem": "setik", "lode": 64000, "antimatter": 30,
+    "needs": { "fuel": 0 },
+    "gives": "seal-key", "givesName": "Seal Key",
+    "ask": "The Tesk will sell a key to the Leaving. They want what the Oolm leave behind. Bring it to them.",
+    "learn": "The Leaving is the road the Sunlighters took. The Tesk watched them go and wrote it down." },
   { "id": "their-harbour", "xp": 60, "rec": 28, "bestShip": "Max", "thread": "umbra", "name": "Their harbour", "kind": "find", "lode": 65000, "antimatter": 30,
     "to": { "system": "uloh", "where": "Uloh", "x": -190, "y": -90, "radius": 40, "who": "the Umbra harbour, slowly" }, "quiet": { "throttle": 0.5, "from": 130 }, "needs": { "fuel": 0 },
     "gives": "umbra-harbour", "givesName": "Umbra harbour",
@@ -83,5 +92,10 @@
   { "id": "the-listener", "xp": 60, "rec": 33, "bestShip": "Max", "thread": "umbra", "name": "The Listener", "kind": "hunt", "n": 1, "lode": 80000, "antimatter": 40, "lair": "listener", "foe": "Listener",
     "to": { "system": "uloh", "where": "Uloh", "x": 470, "y": -330, "radius": 40, "who": "the Listener" }, "needs": { "fuel": 0 },
     "ask": "The Umbra ask for one thing. Something in their lair listens too well. Make it stop listening.",
-    "learn": "They thanked you without a sound. The station was louder for a while." }
+    "learn": "They thanked you without a sound. The station was louder for a while." },
+  { "id": "go-on", "xp": 60, "rec": 37, "bestShip": "Max", "thread": "shroud", "name": "Go on", "kind": "find", "lode": 90000, "antimatter": 45,
+    "to": { "system": "leaving", "where": "The Leaving", "x": -44, "y": -34, "radius": 14, "who": "the Sunlighters' ring" }, "needs": { "fuel": 0 },
+    "gives": "shroud-map", "givesName": "Third Sunlighter map",
+    "ask": "If this reaches you, we are proud of you. Go on.",
+    "learn": "The next map is in the Halo." }
 ]

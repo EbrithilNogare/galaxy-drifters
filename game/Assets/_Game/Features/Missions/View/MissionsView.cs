@@ -129,7 +129,7 @@ namespace GD.Features.Missions.View
             }
         }
 
-        internal static int Picked(Simulation sim, int player, MainMission main, in Orders o, string order) => PickedUp.Of(main, o, order, res => Hold.Count(sim.World, player, res));
+        internal static int Picked(Simulation sim, int player, MainMission main, in Orders o, string order) => PickedUp.Of(main, o, order, res => Held.Count(sim.World, player, res));
 
         /// <summary>The system Earth Station is in: where a contract is handed in and a delivery is loaded (the system a new game starts in).</summary>
         internal static string Home(ViewContext view) => StartKit.Of(view.Data).SystemId;
@@ -138,7 +138,7 @@ namespace GD.Features.Missions.View
         internal static void Flags(ViewContext view, Simulation sim, int player, List<OrderFlag> into)
         {
             if (!Of(sim, player, out var o)) return;
-            OrderFlags.Of(view.Data, Home(view), o, res => Hold.Count(sim.World, player, res), into);
+            OrderFlags.Of(view.Data, Home(view), o, res => Held.Count(sim.World, player, res), into);
         }
 
         /// <summary>Whether the system the player is in is the delivery's (the map's sketch knows; with none the place is taken as here).</summary>

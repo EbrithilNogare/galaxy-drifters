@@ -158,7 +158,7 @@ namespace GD.Features.Missions.Sim
             else if (t > index) o.Track = MissionsFeature.Contract(t - 1);
         }
 
-        /// <summary>Hands in what the hold has of the order's resource, at most what is still wanted; finishing it pays its lode and emits its event. Whether it may is <see cref="HandIn.Of"/>.</summary>
+        /// <summary>Hands in what the pilot has of the order's resource (<see cref="Held"/>), at most what is still wanted; finishing it pays its lode and emits its event. Whether it may is <see cref="HandIn.Of"/>.</summary>
         string Give(Simulation sim, int ship, string order, ref Orders o)
         {
             var world = sim.World;
@@ -173,7 +173,7 @@ namespace GD.Features.Missions.Sim
                 return null;
             }
             var take = hand.Take;
-            world.Find<Hold>().Get(ship).Items.Add(hand.Resource, -take);
+            Held.Take(world, ship, hand.Resource, take);
             if (main != null)
             {
                 gave.Add(ship);

@@ -17,7 +17,7 @@
   {"id":"wehla","galaxy":"ember","hex":[-1,-1],"ores":["cryonite","quartz"],"rich":1.5,"name":"Wehla","kind":"domain","own":"wenna","zone":"frontier","only":"Wenna home: their modules and their boss"},
   {"id":"ulwen","galaxy":"ember","hex":[0,-2],"ores":["cryonite","titanium"],"rich":1.5,"name":"Ulwen","kind":"domain","own":"wenna","zone":"frontier","only":"Wenna webs around the cryonite rocks"},
   {"id":"senn","galaxy":"ember","hex":[1,-2],"ores":["quartz","copper"],"rich":1,"name":"Senn","kind":"domain","own":"wenna","zone":"frontier","only":"The end of the Wenna arm"},
-  {"id":"leaving","galaxy":"shroud","hex":[0,0],"ores":["pyrax","voidglass"],"rich":2,"name":"The Leaving","kind":"hole","own":"nobody","zone":"void","rule":"dark","hole":"Back to the Swallow, on to the Halo with the Seal Key","only":"The road the Sunlighters took"},
+  {"id":"leaving","galaxy":"shroud","hex":[0,0],"ores":["pyrax","voidglass"],"rich":2,"name":"The Leaving","kind":"hole","own":"nobody","zone":"void","rule":"dark","hole":"Back to the Swallow","only":"The road the Sunlighters took"},
   {"id":"scar","galaxy":"shroud","hex":[1,0],"ores":["pyrax","aurelite"],"rich":2,"name":"The Scar","kind":"battlefield","own":"nobody","zone":"badlands","rule":"radiation","only":"The Oolm–Tesk war. A pulsar"},
   {"id":"lohun","galaxy":"shroud","hex":[0,1],"ores":["voidglass","cryonite"],"rich":1.5,"name":"Lohun","kind":"domain","own":"oolm","zone":"badlands","rule":"dark","only":"Oolm home: their modules and their boss. Brown dwarfs"},
   {"id":"uloh","galaxy":"shroud","hex":[-1,1],"ores":["cryonite","pyrax"],"rich":1,"name":"Uloh","kind":"domain","own":"oolm","zone":"badlands","rule":"dark","only":"Oolm drifting in the dark; an Umbra harbour listens for them"},

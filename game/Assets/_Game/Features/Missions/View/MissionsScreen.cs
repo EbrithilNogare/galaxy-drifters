@@ -86,6 +86,8 @@ namespace GD.Features.Missions.View
             if (!Orders(out var o)) return 0;
             var holds = Sim.World.Find<Hold>();
             long hold = holds != null && holds.Has(view.Player) ? (long)Hold.Hash(0, holds.Get(view.Player)) : 0;
+            var salvage = Sim.World.Find<Salvage>();
+            if (salvage != null && salvage.Has(view.Player)) hold = (long)Salvage.Hash((ulong)hold, salvage.Get(view.Player));   // a wreck picked up can fill an order
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
             var place = !big && tab == TabActive ? Place() : 0;   // only the table shows where the ship is: elsewhere a flying ship must not remake a list being read
             return place * 15485863L ^ Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
@@ -208,7 +210,7 @@ namespace GD.Features.Missions.View
         void SetCourse(string key, Vec2? place, string station)
         {
             var flags = new List<OrderFlag>();
-            if (Orders(out var o)) OrderFlags.Of(view.Data, MissionsView.Home(view), o, res => Hold.Count(Sim.World, view.Player, res), flags);
+            if (Orders(out var o)) OrderFlags.Of(view.Data, MissionsView.Home(view), o, res => Held.Count(Sim.World, view.Player, res), flags);
             Vec2? dock = station != null && MissionsView.DockOf(Sim.World, station, out var pos) ? pos : (Vec2?)null;
             var (system, moveTo) = OrderFlags.Course(flags, key, view.Hud.Here?.Id, place, dock);
             if (moveTo.HasValue) Sim.Send(new Command(Commands.MoveTo, view.Player, moveTo.Value));

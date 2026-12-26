@@ -31,7 +31,7 @@ namespace GD.Features.Missions.Sim
         {
             if (m.Counts) return m.PlaceSystem;
             if (m.Delivers) return m.Loads && o.Progress < 1 ? home : m.Goal.SystemId;
-            return m.PlaceSystem != null && held(m.Resource) < m.N - o.Progress ? m.PlaceSystem : home;
+            return m.PlaceSystem != null && held(m.Resource) < m.N - o.Progress ? m.PlaceSystem : m.StationSystem ?? home;
         }
 
         /// <summary>The kind of the main mission: collect, deliver, find or hunt.</summary>

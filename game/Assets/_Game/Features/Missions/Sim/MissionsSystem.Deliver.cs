@@ -68,7 +68,7 @@ namespace GD.Features.Missions.Sim
                     if (!job.Delivers) return "Hand it in at " + hand.Station + ".";
                     return job.Aboard ? "Hand it over at " + hand.Station + " in " + tuning.Deliver.Route(job.To).Name + "." : "Load the " + goods + " at " + hand.Station + ".";
                 case HandInRefusal.Aboard: return "Already aboard.";
-                case HandInRefusal.NoCargo: return "No " + Resource.Find(data, hand.Resource).Name + " in the hold.";
+                case HandInRefusal.NoCargo: return "No " + Resource.Find(data, hand.Resource).Name + (main != null && main.Salvaged ? " in your salvage." : " in the hold.");
                 case HandInRefusal.NoRoom: return "No room for " + goods + ": make " + job.N + " pieces of room in the hold.";
                 default: return null;
             }

@@ -95,7 +95,7 @@ namespace GD.Features.Missions.View
             }
             var sim = Sim;
             var at = sim.World.Bodies.Has(view.Player) ? sim.World.Bodies.Get(view.Player).Pos : (Vec2?)null;
-            var scene = TablePlan.Build(view.Data, chart, o, chosen, MissionsView.Home(view), view.Hud.Here?.Id, at, res => Hold.Count(sim.World, view.Player, res));
+            var scene = TablePlan.Build(view.Data, chart, o, chosen, MissionsView.Home(view), view.Hud.Here?.Id, at, res => Held.Count(sim.World, view.Player, res));
             foreach (var thing in scene.Things)
                 if (thing.Kind == TableKind.Miners) (thing.Colour, thing.Accent) = minerPaint;
             return scene;

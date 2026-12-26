@@ -6,7 +6,7 @@ using GD.Data;
 namespace GD.Features.Missions.Sim
 {
     /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions), paid <see cref="Lode"/>, <see cref="Antimatter"/> and the XP of data/xp.json "mission".
-    /// <see cref="Learn"/> is the line it adds to the history page. Its <see cref="Kind"/> is <see cref="Collect"/> (the default: bring <see cref="N"/> of a resource to a station's dock, a part at a time) or
+    /// <see cref="Learn"/> is the line it adds to the history page. Its <see cref="Kind"/> is <see cref="Collect"/> (the default: bring <see cref="N"/> of a resource to the dock of a station, at home or in <see cref="StationSystem"/>, a part at a time) or
     /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount) or <see cref="Find"/> (fly to <see cref="Goal"/>: no cargo, no station) or <see cref="Hunt"/> (destroy <see cref="N"/> ships in the system of <see cref="PlaceSystem"/>: no station, finishes by itself). It may name what it <see cref="Gives"/>.</summary>
     public sealed class MainMission : IEntry, ILinks
     {
@@ -25,6 +25,10 @@ namespace GD.Features.Missions.Sim
         public string Resource { get; }
         public int N { get; }
         public string Station { get; }
+        /// <summary>The system of a collect mission's station when it is not the exchange's (data "stationSystem", an id of data/systems.json); null: it is handed in at home.</summary>
+        public string StationSystem { get; }
+        /// <summary>A collect mission of salvage or an alien drop (data "salvage": true): it lies with the salvage, not in the hold, so no room is asked for it and no place to mine it is named.</summary>
+        public bool Salvaged { get; }
         public int Lode { get; }
         public int Antimatter { get; }
         public string Ask { get; }
@@ -138,6 +142,12 @@ namespace GD.Features.Missions.Sim
                     if (N != 1) throw f.Bad("n", $"is {N}: a lair has one boss");
                 }
                 else if (Counts) throw f.Bad("place", $"is missing: a {Kind} names its system");
+                if (Kind == Collect && f.Has("salvage")) Salvaged = f.Bool("salvage");
+                if (Kind == Collect && f.Has("stationSystem"))
+                {
+                    StationSystem = f.String("stationSystem");
+                    if (StationSystem.Length == 0 || StationSystem.Length > 32) throw f.Bad("stationSystem", $"is \"{StationSystem}\", must be 1 to 32 characters");
+                }
             }
             else
             {

@@ -5,6 +5,20 @@ using GD.Core.Sim;
 
 namespace GD.Features.Missions.Sim
 {
+    /// <summary>What the pilot has of a resource for a hand-in: ore in the cargo (Core's <see cref="Hold"/>), salvage and alien drops with the salvage (Core's <see cref="Salvage"/>). A resource lies in only one of the two.</summary>
+    public static class Held
+    {
+        public static int Count(World world, int ship, string resource) => Hold.Count(world, ship, resource) + (Salvaged(world, ship)?.Of(resource) ?? 0);
+
+        internal static void Take(World world, int ship, string resource, int n)
+        {
+            var salvage = Salvaged(world, ship);
+            (salvage != null && salvage.Of(resource) > 0 ? salvage : world.Find<Hold>().Get(ship).Items).Add(resource, -n);
+        }
+
+        static Stock Salvaged(World world, int ship) => world.Find<Salvage>() is { } store && store.Has(ship) ? store.Get(ship).Items : null;
+    }
+
     /// <summary>Why a hand-in is refused. <see cref="NoOrder"/>: no such mission or contract. <see cref="Station"/>: not over the dock of <see cref="HandIn.Station"/> (or, for goods aboard, not in their system).</summary>
     public enum HandInRefusal { None, NoOrder, Hunt, Fly, Station, Aboard, NoCargo, NoRoom }
 
@@ -76,7 +90,7 @@ namespace GD.Features.Missions.Sim
             }
             else
             {
-                take = Math.Min(Hold.Count(world, ship, resource), left);
+                take = Math.Min(Held.Count(world, ship, resource), left);
                 if (take <= 0) refusal = HandInRefusal.NoCargo;
             }
             return new HandIn(refusal, main, index, station, resource, left, take);
