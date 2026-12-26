@@ -14,6 +14,8 @@
 #define GD_VEIN 4
 
 TEXTURE2D(_GDBrush); SAMPLER(sampler_GDBrush);   // r broad patches, g strokes, b warm to cool drift, a fine grain; 8 units a tile, made once
+TEXTURE2D_ARRAY(_GDPictures); SAMPLER(sampler_GDPictures);   // tone and wear of whole families of materials (art/matpics.py); .5 leaves the colour as it is
+float4 _GDPicture[8];   // each picture: tiles a unit, strength on the colour, strength on the shine
 float4 _GDKeyDir, _GDKey, _GDMid, _GDShadow, _GDDeep, _GDRimDir, _GDRim, _GDEdge, _GDSpec, _GDAir;   // colours are linear and hold their strength
 float4 _GDGrain;   // brush, warm to cool, chips, lighter with height
 float4 _GDLine;    // edge width in units, edge strength, calm, how much glass and glows keep of their brightness
@@ -28,6 +30,7 @@ struct GDPainting
     float calm;             // how far its lightness moves to a middle grey (GDCalm)
     float chips;            // paint chipped off along the edges: 0 none, 1 as data/light.json says
     int kind;
+    int picture;            // the material picture it carries, 0 none
     float3 positionWS, normalWS, viewWS;
     float3 pattern, face;   // the place and the normal on the model itself, so the brush turns with it
     float height;           // units above the model's own origin
@@ -41,6 +44,8 @@ struct GDStroke
 {
     float4 brush;
     float stroke;   // the strokes of paint, or the grain of stone
+    float tone;     // what the strokes, or the material picture in their place, add to the colour
+    float wear;     // how much of the shine is left
     float width;    // of a light edge, in units, never under a pixel
     float edge;     // units to the nearest sharp edge
 };
@@ -58,6 +63,14 @@ float4 GDBrushAt(float3 p, float3 n)
     return SAMPLE_TEXTURE2D(_GDBrush, sampler_GDBrush, float2(0.966 * q.x - 0.259 * q.y, 0.259 * q.x + 0.966 * q.y) * 0.125);
 }
 
+// The material picture, upright on the model: up the picture runs toward the nose, on a wall across the ship up the wall (art/kit.py _picture does the same).
+float GDPictureAt(float3 p, float3 n, int picture)
+{
+    float3 a = abs(n);
+    float2 q = a.y > 0.5 ? -p.xz : a.x > a.z ? float2(p.y, -p.z) : float2(-p.x, p.y);
+    return SAMPLE_TEXTURE2D_ARRAY(_GDPictures, sampler_GDPictures, q * _GDPicture[picture - 1].x, picture - 1).r - 0.5;
+}
+
 // The size of a pixel at this place, in world units.
 float GDPixel(float3 positionWS)
 {
@@ -70,6 +83,14 @@ GDStroke GDStrokeOf(GDPainting i)
     GDStroke t;
     t.brush = GDBrushAt(i.pattern, i.face);
     t.stroke = GDStone(i.kind) ? t.brush.a : t.brush.g;
+    t.tone = (t.stroke - 0.5) * _GDGrain.x;
+    t.wear = 1.0;
+    UNITY_BRANCH if (i.picture > 0)
+    {
+        float tone = GDPictureAt(i.pattern, i.face, i.picture);
+        t.tone = tone * _GDPicture[i.picture - 1].y;
+        t.wear = max(0.0, 1.0 + tone * _GDPicture[i.picture - 1].z);
+    }
     float px = GDPixel(i.positionWS);
     float3 way = i.marks / max(sqrt(ddx(i.marks) * ddx(i.marks) + ddy(i.marks) * ddy(i.marks)), 1e-5);
     t.edge = min(way.x, min(way.y, way.z)) * px;
@@ -84,7 +105,7 @@ float3 GDCoat(GDPainting i, GDStroke t)
     float4 brush = t.brush;
     float light = max(dot(base, float3(0.2126, 0.7152, 0.0722)), 1e-4), quiet = lerp(sqrt(light), 0.4, i.calm);
     base *= min(quiet * quiet / light, 6.0);
-    float3 albedo = base * (1.0 + (brush.r - 0.5) * _GDGrain.x * 1.5 + (t.stroke - 0.5) * _GDGrain.x);
+    float3 albedo = base * (1.0 + (brush.r - 0.5) * _GDGrain.x * 1.5 + t.tone);
     albedo *= lerp(float3(1.0 - _GDGrain.y * 0.7, 1.0, 1.0 + _GDGrain.y), float3(1.0 + _GDGrain.y, 1.0, 1.0 - _GDGrain.y), smoothstep(0.3, 0.7, brush.b));
     albedo *= 1.0 + _GDGrain.w * ((i.kind == GD_PLANET ? -0.6 : clamp(i.height * 0.45, -0.6, 1.0)) - 0.35);
 
@@ -110,7 +131,7 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
     float grazing = 1.0 - saturate(dot(n, i.viewWS));
     color += _GDRim.rgb * (smoothstep(0.2, 0.9, grazing + 0.2) * saturate(dot(n, _GDRimDir.xyz)) * open * (stone ? 0.25 : 0.7) * _GDDim.x);
     float shine = saturate(dot(n, normalize(_GDKeyDir.xyz + i.viewWS)));
-    color += _GDSpec.rgb * (pow(shine, i.sharp) * open * _GDDim.y) * i.gloss;
+    color += _GDSpec.rgb * (pow(shine, i.sharp) * open * _GDDim.y * t.wear) * i.gloss;
     if (i.kind == GD_GLASS)
         color = (lerp(float3(0.004, 0.012, 0.034), float3(0.11, 0.5, 0.66), smoothstep(0.25, 0.9, saturate(n.z * 0.9 + n.x * 0.4 + 0.55 + (t.stroke - 0.5) * 0.2)))
             + 0.9 * smoothstep(0.9, 0.96, shine) * (1.0 - calm)) * lerp(_GDDim.x, 1.0, 0.3);

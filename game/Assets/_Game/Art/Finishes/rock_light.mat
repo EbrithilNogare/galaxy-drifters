@@ -28,6 +28,7 @@ Material:
     - _Cull: 0
     - kind: 2
     - metallicFactor: 0
+    - picture: 3
     - roughnessFactor: 0.95
     m_Colors:
     - baseColorFactor: {r: 0.42352927, g: 0.43921557, b: 0.46666646, a: 1}

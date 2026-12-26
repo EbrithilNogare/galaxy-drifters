@@ -4,15 +4,17 @@ using UnityEngine;
 namespace GD.Core.View
 {
     /// <summary>The painted light as the shaders read it (Art/Shaders/GDPaint.hlsl): <see cref="WorldLook"/> hands over data/light.json → paint once, this sets it as global shader numbers, so a frame costs nothing here.
-    /// The star of the system the player is in tints it (<see cref="Star"/>), on every screen. The brush is one small picture made when the game starts.</summary>
+    /// The star of the system the player is in tints it (<see cref="Star"/>), on every screen. The brush is one small picture made when the game starts; the material pictures (art/matpics.py) are unpacked then.</summary>
     public static class PaintLook
     {
         const int BrushSize = 256;   // over 8 cells (GDBrushAt)
-        static readonly int BrushId = Shader.PropertyToID("_GDBrush"), DimId = Shader.PropertyToID("_GDDim");
+        public const string PicturesFile = "MaterialPictures";   // Resources: a grey JPEG, one square above the other, the first of the data at the bottom
+        static readonly int BrushId = Shader.PropertyToID("_GDBrush"), DimId = Shader.PropertyToID("_GDDim"), PicturesId = Shader.PropertyToID("_GDPictures"), PictureId = Shader.PropertyToID("_GDPicture");
 
         static PaintTuning paint;
         static Color star = Color.white;
         static Texture2D brush;
+        static Texture2DArray pictures;
 
         public static void Apply(PaintTuning p)
         {
@@ -25,6 +27,11 @@ namespace GD.Core.View
             Set("_GDGloss", new Vector4(p.ShinePaint, p.ShineMetal, p.ShineOwn));
             if (!brush) brush = Brush();
             Shader.SetGlobalTexture(BrushId, brush);
+            var each = new Vector4[PaintTuning.MostPictures];
+            for (var i = 0; i < p.Pictures.Length; i++) each[i] = new Vector4(1f / p.Pictures[i].Tile, p.Pictures[i].Gain, p.Pictures[i].Shine);
+            Shader.SetGlobalVectorArray(PictureId, each);
+            if (!pictures) pictures = Unpack(p.Pictures.Length);
+            Shader.SetGlobalTexture(PicturesId, pictures);
             Dim(1f, 1f);
             Star(star);
         }
@@ -77,6 +84,28 @@ namespace GD.Core.View
                 }
             made.SetPixels32(pixels);
             made.Apply(true, true);
+            return made;
+        }
+
+        /// <summary>The material pictures from their one file: a JPEG is a fifth of what the same pictures cost as a texture asset in the download.</summary>
+        static Texture2DArray Unpack(int count)
+        {
+            var file = Resources.Load<TextAsset>(PicturesFile);
+            var sheet = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            if (!file || !sheet.LoadImage(file.bytes) || sheet.height != sheet.width * count)
+                throw new System.InvalidOperationException($"PaintLook: Resources/{PicturesFile}.bytes is not {count} square pictures: run art/matpics.py");
+            var size = sheet.width;
+            var all = sheet.GetPixels32();
+            var made = new Texture2DArray(size, size, count, TextureFormat.R8, true, true) { name = "Material pictures", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.HideAndDontSave };
+            var grey = new byte[size * size];
+            for (var k = 0; k < count; k++)
+            {
+                for (var i = 0; i < grey.Length; i++) grey[i] = all[k * grey.Length + i].r;
+                made.SetPixelData(grey, 0, k);
+            }
+            made.Apply(true, true);
+            Object.DestroyImmediate(sheet);
+            Resources.UnloadAsset(file);
             return made;
         }
 

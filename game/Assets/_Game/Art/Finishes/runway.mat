@@ -26,8 +26,9 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 0
-    - aoPower: 3
+    - kind: 0
     - metallicFactor: 0.05
+    - picture: 4
     - roughnessFactor: 0.45
     m_Colors:
     - baseColorFactor: {r: 0.08627447, g: 0.10980386, b: 0.14117643, a: 1}

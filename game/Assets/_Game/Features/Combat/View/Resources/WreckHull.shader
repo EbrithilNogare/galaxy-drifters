@@ -108,6 +108,7 @@ Shader "GD/WreckHull"
                 float sound = (1.0 - burnt) * (1.0 - ash);   // what is left of the paint: calm and shining as on the ship; soot and ash are neither
                 p.albedo = albedo; p.emission = 0.0;
                 p.kind = GD_ROCK;
+                p.picture = 0;
                 p.gloss = GDGloss(baseColorFactor.rgb, metallicFactor, GD_PAINTED) * sound;
                 p.sharp = 28.0; p.chips = 0.0;
                 p.calm = GDCalm(GD_PAINTED) * sound;

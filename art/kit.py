@@ -419,13 +419,34 @@ def _brush():
     im.pixels.foreach_set(px.astype(np.float32).ravel()); im.update()
     return im
 
+PICTURES = os.path.join(_HERE, '..', 'game', 'Assets', '_Game', 'Core', 'View', 'Resources', 'MaterialPictures.bytes')      # a JPEG, painted by matpics.py
+
+def _picture(name):
+    """The shared picture of that material (data/light.json -> paint.pictures) as (its numbers, a node group that lays it on by position as GDPictureAt does), or None."""
+    all = light('paint')['pictures']; k = next((k for k, p in enumerate(all) if name in p['materials']), None)
+    if k is None: return None
+    f = all[k]; group = 'GD_Pic_' + f['id']
+    if group in bpy.data.node_groups: return f, bpy.data.node_groups[group]
+    im = bpy.data.images.get(group)
+    if im is None:
+        whole = bpy.data.images.load(PICTURES); w, h = whole.size; px = np.empty(w * h * 4, np.float32); whole.pixels.foreach_get(px); bpy.data.images.remove(whole)
+        im = bpy.data.images.new(group, w, w, alpha=False, is_data=True); im.pixels.foreach_set(px.reshape(h, w, 4)[k * w:(k + 1) * w].ravel()); im.update()
+    g, _, O, N = _group(group, [], [('Pic', 'NodeSocketFloat')]); new = g.nodes.new
+    tc = new('ShaderNodeTexCoord'); grow = new('ShaderNodeVectorTransform'); grow.vector_type = 'VECTOR'; grow.convert_from = 'OBJECT'; grow.convert_to = 'WORLD'; grow.inputs[0].default_value = (1, 0, 0)
+    def split(v): n = new('ShaderNodeSeparateXYZ'); g.links.new(v, n.inputs[0]); return n.outputs
+    x, y, z = split(N.v('SCALE', N.v('SCALE', tc.outputs['Object'], scale=N.v('LENGTH', grow.outputs[0])), scale=1 / f['tile'])); ax, ay, az = split(N.v('ABSOLUTE', tc.outputs['Normal']))
+    top, side = N.m('GREATER_THAN', az, .5), N.m('GREATER_THAN', ax, ay)
+    uv = new('ShaderNodeCombineXYZ'); g.links.new(N.lerp(N.lerp(x, z, side), x, top), uv.inputs[0]); g.links.new(N.lerp(N.lerp(z, y, side), y, top), uv.inputs[1])
+    tex = new('ShaderNodeTexImage'); tex.image = im; tex.extension = 'REPEAT'; g.links.new(uv.outputs[0], tex.inputs[0]); g.links.new(split(tex.outputs['Color'])[0], O['Pic'])
+    return f, g
+
 def _model_group():
     """GD_Model: GDPaint.hlsl as nodes, step by step in its order. Inputs per material (unity_materials sets them): base, glow and shine as the
     game's material holds them; Glows 1 when it glows; Stone, Glass and Planet 1 for that kind; calm, chips, alpha. The size of a pixel comes from
     the value node 'GD pixel' (render sets it for the camera)."""
     L = look(); P = light('paint')
     g, I, O, N = _group('GD_Model', [('Base', 'NodeSocketColor'), ('Glow', 'NodeSocketColor'), ('Shine', 'NodeSocketColor')]
-                        + [(k, 'NodeSocketFloat') for k in ('Glows', 'Stone', 'Glass', 'Planet', 'Calm', 'Chips', 'Alpha')], [('Shader', 'NodeSocketShader')])
+                        + [(k, 'NodeSocketFloat') for k in ('Glows', 'Stone', 'Glass', 'Planet', 'Calm', 'Chips', 'Alpha', 'Pic', 'PicOn', 'PicGain', 'PicShine')], [('Shader', 'NodeSocketShader')])
     new = g.nodes.new
     geo = new('ShaderNodeNewGeometry'); nrm, view = geo.outputs['Normal'], geo.outputs['Incoming']
     def attribute(name):
@@ -458,7 +479,7 @@ def _model_group():
     bright = N.m('MAXIMUM', N.v('DOT_PRODUCT', I['Base'], (.2126, .7152, .0722)), 1e-4)
     quiet = N.lerp(N.m('SQRT', bright), .4, calm)
     base = N.v('SCALE', I['Base'], scale=N.m('MINIMUM', N.m('DIVIDE', N.m('MULTIPLY', quiet, quiet), bright), 6.0))
-    k = N.m('ADD', N.m('MULTIPLY_ADD', N.m('SUBTRACT', patch, .5), P['brush'] * 1.5, 1.0), N.m('MULTIPLY', N.m('SUBTRACT', stroke, .5), P['brush']))
+    k = N.m('ADD', N.m('MULTIPLY_ADD', N.m('SUBTRACT', patch, .5), P['brush'] * 1.5, 1.0), N.lerp(N.m('MULTIPLY', N.m('SUBTRACT', stroke, .5), P['brush']), N.m('MULTIPLY', N.m('SUBTRACT', I['Pic'], .5), I['PicGain']), I['PicOn']))
     d = P['drift']
     albedo = N.v('MULTIPLY', N.v('SCALE', base, scale=k), N.mix((1 - d * .7, 1.0, 1 + d), (1 + d, 1.0, 1 - d), N.smooth(.3, .7, drift)))
     up = (0.0, 0.0, 1.0)
@@ -481,7 +502,8 @@ def _model_group():
     rim = N.m('MULTIPLY', N.m('MULTIPLY', N.smooth(.2, .9, N.m('ADD', grazing, .2)), N.sat(N.v('DOT_PRODUCT', nrm, L['rim_dir']))), N.m('MULTIPLY', free, N.lerp(.7, .25, stone)))
     color = N.v('ADD', color, N.v('SCALE', L['rim'], scale=rim))
     shine = N.sat(N.v('DOT_PRODUCT', nrm, N.v('NORMALIZE', N.v('ADD', view, L['key_dir']))))
-    color = N.v('ADD', color, N.v('SCALE', N.v('MULTIPLY', L['shine'], I['Shine']), scale=N.m('MULTIPLY', N.m('POWER', shine, 28.0), free)))
+    worn = N.m('MAXIMUM', 0.0, N.m('MULTIPLY_ADD', N.m('MULTIPLY', N.m('SUBTRACT', I['Pic'], .5), I['PicShine']), I['PicOn'], 1.0))
+    color = N.v('ADD', color, N.v('SCALE', N.v('MULTIPLY', L['shine'], I['Shine']), scale=N.m('MULTIPLY', N.m('MULTIPLY', N.m('POWER', shine, 28.0), free), worn)))
     sky = N.sat(N.m('ADD', N.v('DOT_PRODUCT', nrm, (.4, .9, 0.0)), N.m('MULTIPLY_ADD', N.m('SUBTRACT', stroke, .5), .2, .55)))
     pane = N.v('ADD', N.mix((.004, .012, .034), (.11, .5, .66), N.smooth(.25, .9, sky)), N.v('SCALE', (.9, .9, .9), scale=N.m('MULTIPLY', N.smooth(.9, .96, shine), N.m('SUBTRACT', 1.0, calm))))
     color = N.mix(color, pane, glass)
@@ -521,6 +543,10 @@ def unity_materials():
         vals = dict(Base=(*base, 1), Glow=(*[c * keep for c in glow], 1), Shine=(*shine, 1), Glows=float(sum(glow) > 0), Stone=float(kind in ('rock', 'planet')), Glass=float(kind == 'glass'),
                     Planet=float(kind == 'planet'), Calm=0.0 if kind in ('planet', 'vein') else p['calm'], Chips=float(kind == 'painted'), Alpha=b.inputs['Alpha'].default_value)
         for k, v in vals.items(): g.inputs[k].default_value = v
+        pic = _picture(m.name)
+        if pic and 'GD pic' not in nt.nodes:
+            lay = nt.nodes.new('ShaderNodeGroup'); lay.name = 'GD pic'; lay.node_tree = pic[1]; nt.links.new(lay.outputs[0], g.inputs['Pic'])
+            g.inputs['PicOn'].default_value = 1.0; g.inputs['PicGain'].default_value = pic[0]['gain']; g.inputs['PicShine'].default_value = pic[0]['shine']
         out = nt.nodes.get('GD out') or nt.nodes.new('ShaderNodeOutputMaterial'); out.name = 'GD out'; out.target = 'EEVEE'
         for o in nt.nodes:
             if o.type == 'OUTPUT_MATERIAL' and o.name != out.name: o.target = 'CYCLES'

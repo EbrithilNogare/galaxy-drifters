@@ -143,6 +143,7 @@ GDPainting GDPaintingOf(GDSurface s, GDInput i)
     p.calm = _GDLine.z * s.calm;
     p.chips = s.chips;
     p.kind = s.kind;
+    p.picture = 0;
     p.positionWS = i.posWS; p.normalWS = s.normalWS; p.viewWS = i.viewWS;
     p.pattern = i.pat; p.face = i.nrm;
     p.height = i.height; p.shade = i.shade; p.marks = i.marks; p.screen = i.screen;

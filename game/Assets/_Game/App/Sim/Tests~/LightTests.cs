@@ -23,6 +23,18 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void EachMaterialCarriesAtMostOnePictureAndPlainOnesNone()
+        {
+            var paint = LightTuning.Of(AppSimTests.RepoData()).Paint;
+            Assert.That(paint.PictureOf("paint_1"), Is.EqualTo(1), "the first picture of the data");
+            Assert.That(paint.PictureOf("solar"), Is.EqualTo(paint.Pictures.Length), "the last one");
+            Assert.That(paint.PictureOf("lamp"), Is.EqualTo(0));
+            var files = AppSimTests.RepoFiles();
+            files["light"] = files["light"].Replace("\"materials\": [\"solar\", ", "\"materials\": [\"paint_1\", ");
+            Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()), "a material with two pictures");
+        }
+
+        [Test]
         public void EverySystemHasItsOwnSkyAndNoSkyIsWithoutASystem()
         {
             var data = AppSimTests.RepoData();

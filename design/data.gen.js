@@ -3662,6 +3662,75 @@ window.GDD_DATA = {
     "edge": "#f4f1ea",
     "edgeGain": 0.284,
     "edgeWidth": 0.085,
+    "pictures": [
+     {
+      "id": "paint",
+      "tile": 4.8,
+      "gain": 1.3,
+      "shine": 1.5,
+      "materials": [
+       "paint_1",
+       "paint_1_dark",
+       "paint_2",
+       "paint_2_dark",
+       "paint_base",
+       "paint_base_dark",
+       "crew_1",
+       "crew_1_dark",
+       "crew_2",
+       "station_white",
+       "station_grey",
+       "station_hull"
+      ]
+     },
+     {
+      "id": "metal",
+      "tile": 2.8,
+      "gain": 1.2,
+      "shine": 3,
+      "materials": [
+       "metal",
+       "metal_light",
+       "metal_mid",
+       "metal_dark",
+       "metal_black"
+      ]
+     },
+     {
+      "id": "rock",
+      "tile": 3.6,
+      "gain": 1.45,
+      "shine": 0,
+      "materials": [
+       "rock",
+       "rock_dark",
+       "rock_light"
+      ]
+     },
+     {
+      "id": "deck",
+      "tile": 6,
+      "gain": 1.4,
+      "shine": 1.5,
+      "materials": [
+       "runway",
+       "station_dark",
+       "deck",
+       "deck_plate",
+       "tile"
+      ]
+     },
+     {
+      "id": "solar",
+      "tile": 6,
+      "gain": 1.8,
+      "shine": 2,
+      "materials": [
+       "solar",
+       "solar_dark"
+      ]
+     }
+    ],
     "kinds": {
      "glass": [
       "window_glass",

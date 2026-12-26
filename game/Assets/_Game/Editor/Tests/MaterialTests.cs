@@ -111,5 +111,20 @@ namespace GD.EditorTools.Tests
             }
             finally { Object.DestroyImmediate(stage.Root.gameObject); }
         }
+
+        /// <summary>The baked materials carry the picture data/light.json names for them: the data changed without LookSetup.Materials run again shows here.</summary>
+        [Test]
+        public void EveryFinishedMaterialCarriesThePictureOfTheData()
+        {
+            var paint = GD.Core.Sim.LightTuning.Of(GD.Data.DataSet.Load(DataBake.Files(), GD.App.Sim.FeatureList.Topics())).Paint;
+            var carried = 0;
+            foreach (var m in AssetDatabase.FindAssets("t:Material", new[] { LookSetup.FinishesFolder }).Select(g => AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g))))
+            {
+                if (!m.HasProperty("picture")) continue;
+                Assert.AreEqual(paint.PictureOf(m.name), (int)m.GetFloat("picture"), $"{m.name}: run GD.EditorTools.LookSetup.Materials");
+                if (m.GetFloat("picture") > 0f) carried++;
+            }
+            Assert.AreEqual(paint.Pictures.Sum(p => p.Materials.Length), carried, "every material the data names is a finished one");
+        }
     }
 }

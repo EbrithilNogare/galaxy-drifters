@@ -6,6 +6,22 @@ namespace GD.Core.Sim
     /// <summary>What the painted light does with a material (data/light.json → paint.kinds; every other material is <see cref="Painted"/>). The numbers are the shader's (Art/Shaders/GDPaint.hlsl).</summary>
     public enum PaintKind { Painted = 0, Glass = 1, Rock = 2, Planet = 3, Vein = 4 }
 
+    /// <summary>One shared picture of tone and wear (data/light.json → paint.pictures, painted by art/matpics.py): the cells one tile covers, how strongly it changes the colour and the shine, and the materials that carry it.</summary>
+    public sealed class PaintPicture
+    {
+        public string Id { get; }
+        public float Tile { get; }
+        public float Gain { get; }
+        public float Shine { get; }
+        public string[] Materials { get; }
+
+        public PaintPicture(Fields f)
+        {
+            Id = f.String("id"); Materials = f.Strings("materials");
+            Tile = LightTuning.Range(f, "tile", 0.5f, 64f); Gain = LightTuning.Range(f, "gain", 0f, 4f); Shine = LightTuning.Range(f, "shine", 0f, 8f);
+        }
+    }
+
     /// <summary>The painted light, data/light.json → paint (docs/design/06-art-style.md → Camera and light): four soft steps (deep, shadow, middle, key), a rim, a small shine, the air round a planet, the brush and the light
     /// edges. The colours are under a white star; <see cref="Star"/> of the system's own star is mixed into the key light, the shine, the edges and the rim.</summary>
     public sealed class PaintTuning
@@ -47,7 +63,11 @@ namespace GD.Core.Sim
         public float EdgeGain { get; }
         /// <summary>In cells; never thinner than a pixel.</summary>
         public float EdgeWidth { get; }
+        /// <summary>The shared pictures, in the order they stand in the game's picture file, at most <see cref="MostPictures"/> (the shader's list).</summary>
+        public PaintPicture[] Pictures { get; }
+        public const int MostPictures = 8;
         readonly Dictionary<string, PaintKind> kinds;
+        readonly Dictionary<string, int> pictured = new Dictionary<string, int>();
 
         public PaintTuning(Fields f)
         {
@@ -62,10 +82,18 @@ namespace GD.Core.Sim
             Calm = LightTuning.Unit(f, "calm"); Glow = LightTuning.Range(f, "glow", 0f, 4f);
             Edge = LightTuning.Colour(f, "edge"); EdgeGain = LightTuning.Unit(f, "edgeGain"); EdgeWidth = LightTuning.Range(f, "edgeWidth", 0f, 1f);
             kinds = f.Object("kinds", Kinds);
+            Pictures = f.Records("pictures", p => new PaintPicture(p));
+            if (Pictures.Length > MostPictures) throw f.Bad("pictures", $"has {Pictures.Length}, the shader holds {MostPictures}");
+            for (var i = 0; i < Pictures.Length; i++)
+                foreach (var material in Pictures[i].Materials)
+                    if (!pictured.TryAdd(material, i + 1)) throw f.Bad("pictures", $"names \"{material}\" twice");
         }
 
         /// <summary>The kind of the material of that name.</summary>
         public PaintKind Of(string material) => material != null && kinds.TryGetValue(material, out var kind) ? kind : PaintKind.Painted;
+
+        /// <summary>Which picture the material of that name carries: 1 for the first of <see cref="Pictures"/>, 0 for none.</summary>
+        public int PictureOf(string material) => material != null && pictured.TryGetValue(material, out var picture) ? picture : 0;
 
         static Dictionary<string, PaintKind> Kinds(Fields f)
         {

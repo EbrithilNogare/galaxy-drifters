@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Topics now: the 3D pictures in the menus, and material pictures on surfaces.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Topic now: the 3D pictures in the menus.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -70,13 +70,6 @@ const TOPICS=[
    {id:"gouache",name:"Gouache",what:"Visible brush strokes and warm and cool patches of colour.",build:"A brush stroke filter over the finished picture.",judge:"Closest to the painted models, but the softest picture and the most expensive.",pics:[["gouache-garage-close.webp","Garage"],["gouache-lab-close.webp","Lab"]]},
    {id:"clay",name:"Scale model",what:"A warm tabletop model: sand walls, green floor, soft shadows.",build:"The same parts as White studio with other colours.",judge:"Friendly and readable, medium cost, but it feels less like space.",pics:[["clay-garage-close.webp","Garage"],["clay-lab-close.webp","Lab"]]},
    {id:"manual",name:"Service manual",what:"A printed page: ink hatching on cream paper with flat spot colours.",build:"The line shape pass and hatching from the light in one pass.",judge:"The most original. Medium cost. Steel paint turns white and the hatching is busy behind the screens.",pics:[["manual-garage-close.webp","Garage"],["manual-lab-close.webp","Lab"]]}
-  ]},
- {id:'matpics',card:'#458',name:'Material pictures',q:'Should some surfaces get a shared grey picture for tone and wear, over the plain brush grain? Each sheet shows the same model without (left) and with (right), close up and at flying size. Rendered in Blender with the game\'s light, not yet seen in the game.',
-  slots:[{id:'look',label:'Pick for the pictures'}],
-  variants:[
-   {id:'two',name:'Deck and solar (recommended)',what:'Station landing decks read as plates and solar panels as cells, also while flying.',build:'Two shared pictures, one more texture sample a pixel, about 290 KB more to download.',judge:'The two clear gains. On round stations the solar grid lies askew until those panels get their own direction.',pics:[['deck-close.webp','Landing deck'],['solar-close.webp','Solar panels']]},
-   {id:'all',name:'All five',what:'Also hull paint, bare metal and rock.',build:'Five shared pictures, one more texture sample a pixel, about 720 KB more to download.',judge:'Close up the three are a little richer but dirtier; in flight no difference can be seen.',pics:[['paint-close.webp','Hull paint'],['metal-close.webp','Bare metal'],['rock-close.webp','Rock']]},
-   {id:'none',name:'None',what:'Everything keeps the plain brush grain of today.',build:'Nothing to build.',judge:'The cheapest and the calmest.',pics:[]}
   ]},
 ];
 const $=id=>document.getElementById(id);

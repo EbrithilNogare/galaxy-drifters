@@ -11,6 +11,7 @@ Shader "GD/Model"
         metallicFactor ("Metal", Range(0, 1)) = 0.05
         roughnessFactor ("Roughness", Range(0, 1)) = 0.45
         kind ("Kind: 0 painted, 1 glass, 2 rock, 3 planet, 4 vein", Float) = 0
+        picture ("Material picture: 0 none, 1 the first of data/light.json", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
     }
     SubShader
@@ -26,6 +27,7 @@ Shader "GD/Model"
             float metallicFactor;
             float roughnessFactor;
             float kind;
+            float picture;
             float _Cull;
         CBUFFER_END
         ENDHLSL
@@ -86,6 +88,7 @@ Shader "GD/Model"
                 p.gloss = GDGloss(p.albedo, metallicFactor, p.kind);
                 p.sharp = 28.0;
                 p.calm = GDCalm(p.kind);
+                p.picture = (int)(picture + 0.5);
                 p.chips = p.kind == GD_PAINTED ? 1.0 : 0.0;
                 p.positionWS = i.positionWS;
                 p.viewWS = GetWorldSpaceNormalizeViewDir(i.positionWS);

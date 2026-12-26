@@ -180,7 +180,7 @@ namespace GD.EditorTools
         {
             if (a.shader != b.shader || a.renderQueue != b.renderQueue || !a.shaderKeywords.OrderBy(k => k).SequenceEqual(b.shaderKeywords.OrderBy(k => k))) return false;
             foreach (var name in new[] { "baseColorFactor", "emissiveFactor" }) if (a.HasProperty(name) && a.GetColor(name) != b.GetColor(name)) return false;
-            foreach (var name in new[] { "metallicFactor", "roughnessFactor", "alphaCutoff", "kind" }) if (a.HasProperty(name) && !Mathf.Approximately(a.GetFloat(name), b.GetFloat(name))) return false;
+            foreach (var name in new[] { "metallicFactor", "roughnessFactor", "alphaCutoff", "kind", "picture" }) if (a.HasProperty(name) && !Mathf.Approximately(a.GetFloat(name), b.GetFloat(name))) return false;
             return true;
         }
 

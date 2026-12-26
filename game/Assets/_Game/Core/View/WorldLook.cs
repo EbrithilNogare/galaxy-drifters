@@ -20,7 +20,7 @@ namespace GD.Core.View
         public const string Profile = "WorldLook";
         /// <summary>The shader of every opaque model material (Art/Shaders/GDModel.shader). The other "GD/" shaders are effects (fire, beams, dust).</summary>
         public const string ModelShader = "GD/Model";
-        static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), KindId = Shader.PropertyToID("kind");
+        static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), KindId = Shader.PropertyToID("kind"), PictureId = Shader.PropertyToID("picture");
 
         static Light sun;   // the key light
         static bool dimmed;
@@ -184,6 +184,7 @@ namespace GD.Core.View
             if (metal >= 0f && m.HasProperty(MetallicId)) m.SetFloat(MetallicId, metal);
             if (smooth >= 0f && m.HasProperty(RoughnessId)) m.SetFloat(RoughnessId, 1f - smooth);
             if (m.HasProperty(KindId)) m.SetFloat(KindId, (float)t.Paint.Of(m.name));
+            if (m.HasProperty(PictureId)) m.SetFloat(PictureId, t.Paint.PictureOf(m.name));
             if (f == null) return;
             if (m.HasProperty(BaseId)) { var c = m.GetColor(BaseId); m.SetColor(BaseId, new Color(c.r * f.Shade, c.g * f.Shade, c.b * f.Shade, c.a)); }
             if (m.HasProperty(EmissiveId)) m.SetColor(EmissiveId, m.GetColor(EmissiveId) * f.Glow);
