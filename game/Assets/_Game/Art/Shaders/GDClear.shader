@@ -73,6 +73,7 @@ Shader "GD/Clear"
                 p.calm = 0.0;
                 p.picture = 0;
                 p.uv = 0.0;
+                p.sides = 0.0;
                 p.chips = 0.0;
                 p.positionWS = i.positionWS;
                 p.viewWS = GetWorldSpaceNormalizeViewDir(i.positionWS);

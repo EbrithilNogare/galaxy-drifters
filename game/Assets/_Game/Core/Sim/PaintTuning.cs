@@ -16,6 +16,9 @@ namespace GD.Core.Sim
         public string[] Materials { get; }
         /// <summary>How many solar cells one tile is across: the models then say where each lies (their UVs, counted in cells, art/edges.py), so the cells run along every panel's own edges. 0: laid on by the place on the model.</summary>
         public int Cells { get; }
+        /// <summary>With <see cref="Cells"/>: the clean metal frame round every panel, how wide (in units) and its colour. A framed panel has no chipped paint.</summary>
+        public float Frame { get; }
+        public string FrameColour { get; }
 
         public PaintPicture(Fields f)
         {
@@ -24,6 +27,7 @@ namespace GD.Core.Sim
             if (!f.Has("cells")) return;
             Cells = f.Int("cells");
             if (Cells < 1 || Cells > 64) throw f.Bad("cells", $"is {Cells}, must be 1 to 64");
+            Frame = LightTuning.Range(f, "frame", 0f, 1f); FrameColour = LightTuning.Colour(f, "frameColour");
         }
     }
 

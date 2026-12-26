@@ -22,7 +22,7 @@
         { "id": "metal", "tile": 2.8, "gain": 1.2, "shine": 3.0, "materials": ["metal", "metal_light", "metal_mid", "metal_dark", "metal_black"] },
         { "id": "rock", "tile": 3.6, "gain": 1.45, "shine": 0, "materials": ["rock", "rock_dark", "rock_light"] },
         { "id": "deck", "tile": 6.0, "gain": 1.4, "shine": 1.5, "materials": ["runway", "station_dark", "deck", "deck_plate", "tile"] },
-        { "id": "solar", "tile": 6.0, "cells": 6, "gain": 1.8, "shine": 2.0, "materials": ["solar", "solar_dark"] }
+        { "id": "solar", "tile": 6.0, "cells": 6, "frame": 0.11, "frameColour": "#565e66", "gain": 1.8, "shine": 2.0, "materials": ["solar", "solar_dark"] }
       ],
       "kinds": {
         "glass": ["window_glass", "glass", "glass_dark"],

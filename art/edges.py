@@ -7,7 +7,8 @@
 # differ get their own vertex. See-through materials keep their colours: glTFast's own shader draws them and tints by all four
 # channels. Running it twice gives the same file.
 # It also lays the solar cells: a material whose picture in data/light.json has "cells" gets UVs, counted in cells, panel by
-# panel (panels), so the lines run along each panel's own edges at any angle and whole cells fill it. Nothing else has UVs.
+# panel (panels), so the lines run along each panel's own edges at any angle and whole cells fill it. Two more UV sets hold how
+# far each place is from the panel's four sides, for its metal frame. Nothing else has UVs.
 import json, math, os, struct, sys
 import numpy as np
 
@@ -70,7 +71,7 @@ def edge_marks(pos, nrm, ao, mat):
 
 
 def panels(pos, picture):
-    """The UVs of a solar material's triangles (corner by corner), in cells. Triangles that touch and lie in one plane are one panel: u runs along
+    """For a solar material's triangles, corner by corner: the UVs in cells, then how far (in units) the panel's sides are, at most four. Triangles that touch and lie in one plane are one panel: u runs along
     its longest side from one end, v across it, both stretched a little so that whole cells fill it. Each panel starts at another cell of the picture."""
     n = len(pos) // 3
     tri = np.asarray(pos, np.float64).reshape(n, 3, 3)
@@ -88,7 +89,7 @@ def panels(pos, picture):
         for a, b in ((0, 1), (1, 2), (2, 0)):              # a shared side, not only a shared corner
             key = (min(weld[t][a], weld[t][b]), max(weld[t][a], weld[t][b]), *plane[t])
             group[top(t)] = top(first.setdefault(key, t))
-    uv, size = np.zeros((n * 3, 2), np.float32), picture['tile'] / picture['cells']
+    uv, size = np.full((n * 3, 6), 99, np.float32), picture['tile'] / picture['cells']
     owner = np.array([top(t) for t in range(n)])
     for g in np.unique(owner):
         mine = np.nonzero(owner == g)[0]
@@ -100,12 +101,19 @@ def panels(pos, picture):
         long = long / np.linalg.norm(long)
         long = long * np.sign(long[np.argmax(np.round(np.abs(long), 3))])       # the same way round for panels that lie alike
         at = tri[mine].reshape(-1, 3)
+        corners = (mine[:, None] * 3 + np.arange(3)).ravel()
         middle = np.round(at.mean(0) * 7.3)
+        lines = []                                              # its sides: the way inward and how far out; a side cut in pieces counts once
+        for s in rim:
+            inward = np.cross(way[g], s / np.linalg.norm(s))
+            line = (*inward, (at @ inward).min())
+            if not any(np.abs(np.subtract(line, other)).max() < .01 for other in lines): lines.append(line)
+        if len(lines) > 4: raise SystemExit('edges: a solar panel with %d sides, at most 4' % len(lines))
+        for k, (x, y, z, lo) in enumerate(lines): uv[corners, 2 + k] = at @ (x, y, z) - lo
         for k, axis in enumerate((long, np.cross(way[g], long))):
             d = at @ axis
             lo, wide = d.min(), d.max() - d.min()
             cells = round(wide / size) or wide / size                              # a thin side keeps the natural size
-            corners = (mine[:, None] * 3 + np.arange(3)).ravel()
             uv[corners, k] = (d - lo) / max(wide, 1e-9) * cells + int(abs(middle @ (3, 5, 11)) + k * 2) % picture['cells']
     return np.round(uv, 4)
 
@@ -130,7 +138,7 @@ def soup(j, data, mesh):
     out = []
     for p in mesh['primitives']:
         at = p['attributes']
-        if p.get('mode', 4) != 4 or set(at) - {'TEXCOORD_0'} != {'POSITION', 'NORMAL', 'COLOR_0'} or 'targets' in p or 'indices' not in p:
+        if p.get('mode', 4) != 4 or {k for k in at if not k.startswith('TEXCOORD')} != {'POSITION', 'NORMAL', 'COLOR_0'} or 'targets' in p or 'indices' not in p:
             raise SystemExit('edges: a primitive that is not indexed triangles with position, normal and colour: %s' % mesh.get('name'))
         i = accessor(j, data, p['indices'])[:, 0]
         out.append((accessor(j, data, at['POSITION'])[i], accessor(j, data, at['NORMAL'])[i], accessor(j, data, at['COLOR_0'])[i]))
@@ -169,6 +177,7 @@ def mark(path):
             at += n
             picture = CELLS.get(j['materials'][p['material']]['name'])
             uv = panels(pp, picture) if picture else None
+            if uv is not None: uv[:, 1::2] = 1 - uv[:, 1::2]           # glTF counts the second number of a pair from the top: Unity's importer turns it round
             row = np.concatenate([np.ascontiguousarray(x).view(np.uint8).reshape(n, -1) for x in (pp, pn, col, uv) if x is not None], axis=1)
             _, first, back = np.unique(np.ascontiguousarray(row).view(f'V{row.shape[1]}')[:, 0], return_index=True, return_inverse=True)
             order = np.argsort(first)                    # vertices in the order the triangles meet them
@@ -179,7 +188,7 @@ def mark(path):
                 POSITION=put(pp[keep], 'VEC3', 5126, 34962, min=pp[keep].min(0).tolist(), max=pp[keep].max(0).tolist()),
                 NORMAL=put(pn[keep], 'VEC3', 5126, 34962),
                 COLOR_0=put(col[keep], 'VEC4', 5123, 34962, normalized=True))
-            if uv is not None: p['attributes']['TEXCOORD_0'] = put(uv[keep], 'VEC2', 5126, 34962)
+            if uv is not None: p['attributes'].update(('TEXCOORD_%d' % k, put(uv[keep, 2 * k:2 * k + 2], 'VEC2', 5126, 34962)) for k in range(3))
             p['indices'] = put(idx.astype(np.uint32 if wide else np.uint16), 'SCALAR', 5125 if wide else 5123, 34963)
     while len(blob) % 4: blob.append(0)
     j.update(accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))])

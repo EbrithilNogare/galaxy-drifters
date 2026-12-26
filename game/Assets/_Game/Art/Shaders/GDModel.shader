@@ -51,7 +51,9 @@ Shader "GD/Model"
                 float3 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float4 color : COLOR;
-                float2 uv : TEXCOORD0;   // only solar cells have it (art/edges.py)
+                float2 uv : TEXCOORD0;   // only solar cells have these three (art/edges.py)
+                float2 sides : TEXCOORD1;
+                float2 more : TEXCOORD2;
             };
 
             struct Varyings
@@ -63,6 +65,7 @@ Shader "GD/Model"
                 float3 pattern : TEXCOORD3;
                 float3 face : TEXCOORD4;
                 float2 uv : TEXCOORD5;
+                float4 sides : TEXCOORD6;
             };
 
             Varyings vert(Attributes i)
@@ -77,6 +80,7 @@ Shader "GD/Model"
                 o.pattern = i.positionOS * length(float3(m._m00, m._m10, m._m20));
                 o.face = i.normalOS;
                 o.uv = i.uv;
+                o.sides = float4(i.sides, i.more);
                 return o;
             }
 
@@ -98,6 +102,7 @@ Shader "GD/Model"
                 p.pattern = i.pattern;
                 p.face = i.face;
                 p.uv = i.uv;
+                p.sides = i.sides;
                 p.height = i.positionWS.y - GetObjectToWorldMatrix()._m13;
                 p.shade = i.baked.r;
                 p.marks = i.baked.gba;

@@ -3769,6 +3769,8 @@ window.GDD_DATA = {
       "id": "solar",
       "tile": 6,
       "cells": 6,
+      "frame": 0.11,
+      "frameColour": "#565e66",
       "gain": 1.8,
       "shine": 2,
       "materials": [

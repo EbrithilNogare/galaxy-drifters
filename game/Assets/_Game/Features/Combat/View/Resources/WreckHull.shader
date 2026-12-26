@@ -110,6 +110,7 @@ Shader "GD/WreckHull"
                 p.kind = GD_ROCK;
                 p.picture = 0;
                 p.uv = 0.0;
+                p.sides = 0.0;
                 p.gloss = GDGloss(baseColorFactor.rgb, metallicFactor, GD_PAINTED) * sound;
                 p.sharp = 28.0; p.chips = 0.0;
                 p.calm = GDCalm(GD_PAINTED) * sound;

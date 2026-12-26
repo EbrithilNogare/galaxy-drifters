@@ -307,6 +307,7 @@ LUT = 32                                                     # the URP asset's g
 EDGE_NAME = 'edge'    # the corner attribute of the check pictures that says how far the sharp edges are (mark_edges)
 
 CELL_NAME = 'cell'    # the corner attribute that says where on its panel a solar cell lies (edges.panels), as the UVs of a .glb do
+SIDES = 'sides'       # how far the panel's four sides are, as the UVs of a .glb hold them
 
 def to_lin(x):
     """Unity's Mathf.GammaToLinearSpace (a colour set on a material or a light is gamma; the GPU gets this)."""
@@ -453,7 +454,7 @@ def _model_group():
     the value node 'GD pixel' (render sets it for the camera)."""
     L = look(); P = light('paint')
     g, I, O, N = _group('GD_Model', [('Base', 'NodeSocketColor'), ('Glow', 'NodeSocketColor'), ('Shine', 'NodeSocketColor')]
-                        + [(k, 'NodeSocketFloat') for k in ('Glows', 'Stone', 'Glass', 'Planet', 'Calm', 'Chips', 'Alpha', 'Pic', 'PicOn', 'PicGain', 'PicShine')], [('Shader', 'NodeSocketShader')])
+                        + [(k, 'NodeSocketFloat') for k in ('Glows', 'Stone', 'Glass', 'Planet', 'Calm', 'Chips', 'Alpha', 'Pic', 'PicOn', 'PicGain', 'PicShine', 'Panel')], [('Shader', 'NodeSocketShader')])
     new = g.nodes.new
     geo = new('ShaderNodeNewGeometry'); nrm, view = geo.outputs['Normal'], geo.outputs['Incoming']
     def attribute(name):
@@ -493,10 +494,20 @@ def _model_group():
     height = N.m('SUBTRACT', N.v('DOT_PRODUCT', geo.outputs['Position'], up), N.v('DOT_PRODUCT', new('ShaderNodeObjectInfo').outputs['Location'], up))
     lift = N.lerp(N.m('MINIMUM', N.m('MAXIMUM', N.m('MULTIPLY', height, .45), -.6), 1.0), -.6, planet)
     albedo = N.v('SCALE', albedo, scale=N.m('MULTIPLY_ADD', N.m('SUBTRACT', lift, .35), P['height'], 1.0))
+    edge = N.lerp(edge, 1000.0, I['Panel'])                 # a solar panel has a frame and no light or chipped edge
     high = N.m('MULTIPLY', N.m('SUBTRACT', 1.0, N.smooth(N.m('MULTIPLY', width, .35), width, edge)), N.m('MULTIPLY', N.m('SUBTRACT', 1.0, glass), N.lerp(1.0, .4, stone)))
     chip = N.m('MULTIPLY', N.m('MULTIPLY', N.smooth(.56, .68, grain), N.m('SUBTRACT', 1.0, N.smooth(0.0, N.m('MULTIPLY', width, 3.0), edge))), N.m('MULTIPLY', I['Chips'], P['chips'] * .85))
     albedo = N.mix(albedo, (.62, .54, .42), chip)
     albedo = N.mix(albedo, N.v('ADD', N.v('SCALE', albedo, scale=1.6), tuple(c * .11 for c in L['edge'])), N.m('MULTIPLY', high, P['edgeGain']))
+
+    f = next(q for q in P['pictures'] if 'cells' in q); metal = [to_lin(c) for c in raw(f['frameColour'])]     # the clean metal round a solar panel (GDPaint)
+    at = new('ShaderNodeAttribute'); at.attribute_type = 'GEOMETRY'; at.attribute_name = SIDES; s1, s2, s3 = split(at.outputs['Color'])
+    side = N.m('MINIMUM', N.m('MINIMUM', s1, s2), N.m('MINIMUM', s3, at.outputs['Alpha'])); wide = N.m('MAXIMUM', N.m('MULTIPLY', px, 1.1), f['frame'])
+    seen = N.m('MULTIPLY', N.m('MINIMUM', N.m('DIVIDE', f['frame'] * 1.5, N.m('MAXIMUM', px, 1e-5)), 1.0), I['Panel'])       # thinner than a pixel: fainter, not wider
+    frame = N.m('MULTIPLY', N.m('SUBTRACT', 1.0, N.smooth(wide, N.m('ADD', wide, px), side)), seen)
+    albedo = N.v('SCALE', albedo, scale=N.lerp(1.0, N.lerp(.55, 1.0, N.smooth(wide, N.m('MULTIPLY_ADD', wide, 1.5, px), side)), seen))
+    albedo = N.mix(albedo, N.v('SCALE', tuple(metal), scale=N.m('MULTIPLY_ADD', N.m('SUBTRACT', patch, .5), P['brush'], 1.0)), frame)
+    gloss = N.mix(I['Shine'], tuple(P['shineMetal'] * min(1.0, c * P['shineOwn']) for c in metal), frame)
 
     # the light on it (GDLight)
     turned = N.m('POWER', N.m('MULTIPLY_ADD', N.v('DOT_PRODUCT', nrm, L['key_dir']), .5, .5, clamp=True), 1.7)
@@ -510,7 +521,7 @@ def _model_group():
     color = N.v('ADD', color, N.v('SCALE', L['rim'], scale=rim))
     shine = N.sat(N.v('DOT_PRODUCT', nrm, N.v('NORMALIZE', N.v('ADD', view, L['key_dir']))))
     worn = N.m('MAXIMUM', 0.0, N.m('MULTIPLY_ADD', N.m('MULTIPLY', N.m('SUBTRACT', I['Pic'], .5), I['PicShine']), I['PicOn'], 1.0))
-    color = N.v('ADD', color, N.v('SCALE', N.v('MULTIPLY', L['shine'], I['Shine']), scale=N.m('MULTIPLY', N.m('MULTIPLY', N.m('POWER', shine, 28.0), free), worn)))
+    color = N.v('ADD', color, N.v('SCALE', N.v('MULTIPLY', L['shine'], gloss), scale=N.m('MULTIPLY', N.m('MULTIPLY', N.m('POWER', shine, 28.0), free), worn)))
     sky = N.sat(N.m('ADD', N.v('DOT_PRODUCT', nrm, (.4, .9, 0.0)), N.m('MULTIPLY_ADD', N.m('SUBTRACT', stroke, .5), .2, .55)))
     pane = N.v('ADD', N.mix((.004, .012, .034), (.11, .5, .66), N.smooth(.25, .9, sky)), N.v('SCALE', (.9, .9, .9), scale=N.m('MULTIPLY', N.smooth(.9, .96, shine), N.m('SUBTRACT', 1.0, calm))))
     color = N.mix(color, pane, glass)
@@ -553,7 +564,7 @@ def unity_materials():
         pic = _picture(m.name)
         if pic and 'GD pic' not in nt.nodes:
             lay = nt.nodes.new('ShaderNodeGroup'); lay.name = 'GD pic'; lay.node_tree = pic[1]; nt.links.new(lay.outputs[0], g.inputs['Pic'])
-            g.inputs['PicOn'].default_value = 1.0; g.inputs['PicGain'].default_value = pic[0]['gain']; g.inputs['PicShine'].default_value = pic[0]['shine']
+            g.inputs['PicOn'].default_value = 1.0; g.inputs['PicGain'].default_value = pic[0]['gain']; g.inputs['PicShine'].default_value = pic[0]['shine']; g.inputs['Panel'].default_value = float('cells' in pic[0])
         out = nt.nodes.get('GD out') or nt.nodes.new('ShaderNodeOutputMaterial'); out.name = 'GD out'; out.target = 'EEVEE'
         for o in nt.nodes:
             if o.type == 'OUTPUT_MATERIAL' and o.name != out.name: o.target = 'CYCLES'
@@ -607,11 +618,13 @@ def mark_edges(me):
         far = area / np.maximum(np.linalg.norm(tri[:, (k + 1) % 3] - tri[:, (k + 2) % 3], axis=1), 1e-9)
         out[on[:, k], :, k] = 0.0; out[on[:, k], k, k] = far[on[:, k]]
     names = [m.name.split('.')[0] if m else '' for m in me.materials]; slot = np.empty(n, np.int32); me.polygons.foreach_get('material_index', slot)
-    cell = np.zeros((n * 3, 3), np.float32)
+    cell, sides = np.zeros((n * 3, 3), np.float32), np.full((n * 3, 4), 99, np.float32)
     for k, name in enumerate(names):
         mine = np.repeat(slot == k, 3)
-        if name in edges.CELLS and mine.any(): cell[mine, :2] = edges.panels(pos[mine], edges.CELLS[name])
-    if cell.any(): me.attributes.new(CELL_NAME, 'FLOAT_VECTOR', 'CORNER').data.foreach_set('vector', cell.ravel())
+        if name in edges.CELLS and mine.any(): uv = edges.panels(pos[mine], edges.CELLS[name]); cell[mine, :2], sides[mine] = uv[:, :2], uv[:, 2:]
+    if cell.any():
+        me.attributes.new(CELL_NAME, 'FLOAT_VECTOR', 'CORNER').data.foreach_set('vector', cell.ravel())
+        me.color_attributes.new(SIDES, 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', sides.ravel())
     kept = me.color_attributes.active_color_name
     me.color_attributes.new(EDGE_NAME, 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', out.ravel())
     me.color_attributes.active_color_name = kept            # the baked AO stays the one a glTF export takes

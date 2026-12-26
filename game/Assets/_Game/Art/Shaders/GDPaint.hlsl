@@ -16,6 +16,7 @@
 TEXTURE2D(_GDBrush); SAMPLER(sampler_GDBrush);   // r broad patches, g strokes, b warm to cool drift, a fine grain; 8 units a tile, made once
 TEXTURE2D_ARRAY(_GDPictures); SAMPLER(sampler_GDPictures);   // tone and wear of whole families of materials (art/matpics.py); .5 leaves the colour as it is
 float4 _GDPicture[8];   // each picture: tiles a unit, strength on the colour, strength on the shine, tiles a cell of the model's UVs (0: laid on by position)
+float4 _GDFrame;        // the metal round a solar panel: its colour, how wide it is
 float4 _GDKeyDir, _GDKey, _GDMid, _GDShadow, _GDDeep, _GDRimDir, _GDRim, _GDEdge, _GDSpec, _GDAir;   // colours are linear and hold their strength
 float4 _GDGrain;   // brush, warm to cool, chips, lighter with height
 float4 _GDLine;    // edge width in units, edge strength, calm, how much glass and glows keep of their brightness
@@ -34,6 +35,7 @@ struct GDPainting
     int kind;
     int picture;            // the material picture it carries, 0 none
     float2 uv;              // solar cells: the place on its panel, counted in cells
+    float4 sides;           // and how far the panel's four sides are
     float3 positionWS, normalWS, viewWS;
     float3 pattern, face;   // the place and the normal on the model itself, so the brush turns with it
     float height;           // units above the model's own origin
@@ -176,8 +178,22 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
 
 half3 GDPaint(GDPainting i)
 {
+    bool panel = i.picture > 0 && _GDPicture[max(i.picture, 1) - 1].w > 0.0;
+    if (panel) i.chips = 0.0;
     GDStroke t = GDStrokeOf(i);
-    return GDLight(i, t, GDCoat(i, t));
+    if (panel) t.edge = 1000.0;   // no light edge: the frame is there
+    float3 coat = GDCoat(i, t);
+    UNITY_BRANCH if (panel)
+    {
+        float side = min(min(i.sides.x, i.sides.y), min(i.sides.z, i.sides.w)), px = GDPixel(i.positionWS), wide = max(_GDFrame.w, px * 1.1);
+        float seen = saturate(1.5 * _GDFrame.w / px);   // thinner than a pixel: fainter, not wider
+        float frame = (1.0 - smoothstep(wide, wide + px, side)) * seen;
+        coat *= lerp(1.0, lerp(0.55, 1.0, smoothstep(wide, wide * 1.5 + px, side)), seen);   // the cells lie a little deeper than the frame
+        coat = lerp(coat, _GDFrame.rgb * (1.0 + (t.brush.r - 0.5) * _GDGrain.x), frame);
+        i.gloss = lerp(i.gloss, _GDGloss.y * saturate(_GDFrame.rgb * _GDGloss.z), frame);
+        t.wear = lerp(t.wear, 1.0, frame);
+    }
+    return GDLight(i, t, coat);
 }
 
 #endif
