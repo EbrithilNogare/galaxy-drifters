@@ -262,7 +262,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-25 — The Trade screen's room is the Crane line: the goods on platforms hanging from the dock's crane, the planet far below. — User
 - 2026-12-25 — Every system has its own painted sky (`data/skies.json`), dim enough that ships and ores stand out. — User
 - 2026-12-26 — Hull paint, bare metal, rock, decks and solar panels each share one grey picture of tone and wear, all five. — User
-- 2026-12-26 — The 3D pictures in the menus get the Showroom look (a dark stage, one big lamp, a mirror floor), and the models in them keep the painted look. — User
+- 2026-12-26 — The 3D pictures in the menus get the Showroom look (a dark stage, one big lamp, a mirror floor), and the models in them keep the painted look. The floor mirrors only from Medium quality up. — User
 - 2026-12-25 — As much of a look as possible is baked or made ahead (Blender), so that it is almost free while playing. — User
 - 2026-12-18 — One Forward+ renderer for the whole game, flight included: its cluster setup costs about 0.05 ms a frame with no lamps, cheaper in bytes than a second renderer with both shader versions. — User
 - 2026-12-13 — No shadow pass in flight (the Garage and the Lab have one lamp with shadows since 2026-12-26): about 20% of the light comes from the sun, the rest is ambient gradient. Neutral tone mapping, soft glow (bloom) on what shines, switchable by the player (2026-12-20), colour grade always on; each material's finish (metal, smoothness, glow) is in `data/light.json`. — User; AI

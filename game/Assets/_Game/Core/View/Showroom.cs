@@ -13,6 +13,9 @@ namespace GD.Core.View
         static readonly int StageId = Shader.PropertyToID("_GDStage"), ShadeId = Shader.PropertyToID("_GDStageShade"), PoolId = Shader.PropertyToID("_GDStagePool"), FloorId = Shader.PropertyToID("_GDStageFloor"),
             LampId = Shader.PropertyToID("_GDStageLamp"), MapId = Shader.PropertyToID("_GDStageMap"), MirrorId = Shader.PropertyToID("_GDStageMirror");
 
+        /// <summary>Whether floors mirror: off at the lowest 3D quality (Settings), which saves the third drawing of the room.</summary>
+        public static bool Mirrors { get; set; } = true;
+
         readonly Camera camera, lamp, mirror;
         readonly RenderTexture map, glass;
         readonly StageTuning stage;
@@ -47,7 +50,7 @@ namespace GD.Core.View
             glass = new RenderTexture(Mathf.Max(64, picture.Texture.width / 2), Mathf.Max(64, picture.Texture.height / 2), 24, RenderTextureFormat.DefaultHDR) { name = "Showroom floor", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             mirror = Eye("Showroom mirror", glass);
 
-            PictureStudio.Around(camera, () => Light(stage.Mirror), Dark);
+            PictureStudio.Around(camera, () => Light(Mirrors ? stage.Mirror : 0f), Dark);
             PictureStudio.Around(mirror, () => { GL.invertCulling = true; Light(0f); }, () => { GL.invertCulling = false; Dark(); });
         }
 
@@ -69,6 +72,12 @@ namespace GD.Core.View
         public void Draw()
         {
             lamp.Render();
+            if (Mirrors) Reflect();
+            camera.Render();
+        }
+
+        void Reflect()
+        {
             var turned = Matrix4x4.identity;
             turned.m11 = -1f; turned.m13 = 2f * floor;
             var place = camera.transform.position;
@@ -79,7 +88,6 @@ namespace GD.Core.View
             mirror.projectionMatrix = camera.projectionMatrix;
             mirror.projectionMatrix = mirror.CalculateObliqueMatrix(new Vector4(up.x, up.y, up.z, -Vector3.Dot(on, up)));   // nothing under the floor
             mirror.Render();
-            camera.Render();
         }
 
         void Light(float mirrors)

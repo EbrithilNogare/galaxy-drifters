@@ -117,6 +117,7 @@ namespace GD.Features.Settings.View
         {
             if (tuning == null || !Application.isPlaying) return;
             WorldLook.SetGlow(Glow);
+            Showroom.Mirrors = Detail != Quality.Low;
             if (copy == null && Pipeline() is { } source) copy = UnityEngine.Object.Instantiate(source);
             if (copy != null)
             {
