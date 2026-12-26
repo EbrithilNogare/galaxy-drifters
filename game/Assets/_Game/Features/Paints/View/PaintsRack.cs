@@ -62,7 +62,7 @@ namespace GD.Features.Paints.View
             var p = Paint.Find(view.Data, tried.Of(ship) ?? worn);
             var now = new Now { Shown = p, Has = PaintsFeature.Owns(view.Data, world, view.Player, p.Id), Worn = p.Id == worn };
             now.Short = !now.Has && p.Price > Wallet.FreeOf(world, view.Player);
-            now.Why = now.Worn ? null : !now.Has && p.Achievement != null ? (view.Hud.DeedAsks?.Invoke(p.Achievement) ?? "Earned with an achievement") + "." : !now.Has && p.Price <= 0 ? "Earned in the " + Capital(p.From) + " thread." : !docked ? "Only at a station." : now.Has && flown.Class != ship ? "Paints go on the ship you fly."
+            now.Why = now.Worn ? null : !now.Has && p.Achievement != null ? (view.Hud.DeedAsks?.Invoke(p.Achievement) ?? "Earned with an achievement") + "." : !now.Has && p.Price <= 0 ? "Earned in the " + Capital(p.From) + " thread." : !now.Has && p.NotHere(docked ? dock.Name : null) is { } where ? where : !docked ? "Only at a station." : now.Has && flown.Class != ship ? "Paints go on the ship you fly."
                 : !now.Has && docked && Speech.WhyNot(world, view.Player, dock) is { } speech ? speech
                 : now.Has && sim.Tick < flown.CombatUntil ? "Not during combat." : null;
             now.May = !now.Worn && now.Why == null && !now.Short;

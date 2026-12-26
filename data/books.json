@@ -41,8 +41,13 @@
       { "id": "scar-oolm-3", "system": "scar", "x": 214, "y": -204 },
       { "id": "scar-oolm-4", "system": "scar", "x": -192, "y": -206 }
     ] },
-  { "id": "tesk", "name": "Tesk", "color": "#a0c0ff", "wreckModel": "tesk_worker", "archiveModel": "tesk_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "foes": ["tesk_scout", "tesk_warship"],
+  { "id": "tesk", "name": "Tesk", "color": "#a0c0ff", "wreckModel": "tesk_worker", "archiveModel": "tesk_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "giftEvent": "mission.done:tesk-ledger", "gift": 20, "foes": ["tesk_scout", "tesk_warship"],
     "places": [
+      { "id": "setik-1", "system": "setik", "x": 250, "y": -210 },
+      { "id": "setik-2", "system": "setik", "x": 210, "y": 240 },
+      { "id": "setik-3", "system": "setik", "x": -250, "y": 220 },
+      { "id": "setik-4", "system": "setik", "x": -250, "y": -200 },
+      { "id": "setik-archive", "system": "setik", "x": -470, "y": 300, "archive": true },
       { "id": "tessar-1", "system": "tessar", "x": -260, "y": -50 },
       { "id": "tessar-2", "system": "tessar", "x": 210, "y": 240 },
       { "id": "tessar-3", "system": "tessar", "x": 80, "y": -190 },

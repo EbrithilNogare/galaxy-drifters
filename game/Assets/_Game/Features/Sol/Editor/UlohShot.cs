@@ -19,7 +19,7 @@ namespace GD.Features.Sol.Editor
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var root = Object.FindAnyObjectByType<GameRoot>();
-            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, Kitted(new SaveData { System = "uloh", Level = 40, Xp = 220000, Missions = new MissionsSave { Track = "m", Done = new List<string> { "night-shift", "past-mars", "copper", "impossible-star", "sieve", "pulse", "other-side", "home-aurelite", "three-four", "slowly-wehla", "burn", "map-wrecks", "out-dark", "lights-off" } } }));
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, Kitted(new SaveData { System = "uloh", Level = 40, Xp = 220000, Missions = new MissionsSave { Track = "m", Done = new List<string> { "night-shift", "past-mars", "copper", "impossible-star", "sieve", "pulse", "other-side", "home-aurelite", "three-four", "slowly-wehla", "burn", "map-wrecks", "out-dark", "lights-off", "tesk-ledger" } } }));
             var cam = root.Show();
             root.Driver.Freeze();
             root.Driver.Step(2);

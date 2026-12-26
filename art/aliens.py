@@ -462,8 +462,8 @@ WORK_R, WORK_W, WORK_N, WORK_C = 26.0, 4.08, 5, 5.5      # from the star to the 
 
 def _square(h, x=0.0, y=0.0): return [(x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)]
 
-def _block(b, tower=False):
-    """One finished block of the ring: squares inside squares, every second one turned on its corner; outside toward +y, the star toward -y. tower: a corner's, wider and taller."""
+def _block(b, tower=False, plain=False):
+    """One finished block of the ring: squares inside squares, every second one turned on its corner; outside toward +y, the star toward -y. tower: a corner's, wider and taller. plain: without its pylons and with one light, for a ring with many blocks."""
     w = WORK_C if tower else WORK_W - .14
     b.prism(_square(w), -3.0, -1.7, 'tesk_1', top='tesk_2', bevel=.22)
     b.prism(_square(w - .95), -1.7, -1.1, 'tesk_1')
@@ -475,8 +475,8 @@ def _block(b, tower=False):
         b.prism(_square(h * .38), .8, 1.9, 'tesk_1', top='tesk_3')
         b.prism(diamond(h * .3), 1.9, 2.1, 'tesk_1', top='tesk_glow')
     q = w - .5
-    for x in (-q, q): b.prism(diamond(.34, x, q), -1.7, -1.1, 'tesk_1', top='tesk_3')              # a pylon on each outer corner
-    for i in (-1, 0, 1): b.prism(diamond(.36, i * 2.1, -q), -1.7, -1.55, 'tesk_1', top='tesk_glow')      # the lights toward the star
+    for x in () if plain else (-q, q): b.prism(diamond(.34, x, q), -1.7, -1.1, 'tesk_1', top='tesk_3')              # a pylon on each outer corner
+    for i in (0,) if plain else (-1, 0, 1): b.prism(diamond(.36, i * 2.1, -q), -1.7, -1.55, 'tesk_1', top='tesk_glow')      # the lights toward the star
 
 def _frame(b, w=WORK_W - .14, z=-3.0):
     """A block that is only begun: the outlines of its squares."""
@@ -522,6 +522,33 @@ def work_half(b):
                 for i in range(3):
                     for j in range(2): b.prism(_square(1.3, x + s * (7.0 + i * 3.2), 8.8 + j * 3.2), -2.4, -1.8, 'tesk_1', top='tesk_3' if (i + j) % 2 else 'tesk_2')
 
+INNER_R, INNER_W = 13.4, 1.5               # the inner square: from the star to the middle of a side, half its wall
+
+def work_whole(b):
+    """The finished one: the square on its corner, all blocks and towers, and a slimmer straight one inside it whose corner towers touch the middle of each side (spec art/specs/ringwork_whole.md)."""
+    b.radial = None
+    step, r = 2 * WORK_W, WORK_R * math.sqrt(2)
+    with b.flat():
+        for k in range(4):
+            a = math.radians(45 + 90 * k)
+            with b.at((WORK_R * math.cos(a), WORK_R * math.sin(a), 0), rz=a - math.pi / 2):
+                for i in range(WORK_N):
+                    with b.at(((i - (WORK_N - 1) / 2) * step, 0, 0)): _block(b, plain=True)
+            c = math.radians(90 * k)
+            with b.at((r * math.cos(c), r * math.sin(c), 0), rz=c - math.pi / 4): _block(b, tower=True, plain=True)
+            with b.at((INNER_R * math.cos(c), INNER_R * math.sin(c), 0), rz=c - math.pi / 2):       # a straight side: a stepped wall, a row of squares on it, lights toward the star
+                e = INNER_R - 2.6
+                b.box(0, 0, -2.7, 2 * e, 2 * INNER_W, 1.0, 'tesk_1', top='tesk_2')
+                b.box(0, .15, -1.7, 2 * e - .6, 1.7, .5, 'tesk_1', top='tesk_3')
+                for i in range(-2, 3): b.prism(diamond(.72, i * 4.1, .15), -1.2, -.7, 'tesk_1', top='tesk_2')
+                for i in range(-2, 3): b.prism(diamond(.3, i * 4.1, -INNER_W + .38), -1.7, -1.55, 'tesk_1', top='tesk_glow')
+            with b.at((INNER_R * math.sqrt(2) * math.cos(a), INNER_R * math.sqrt(2) * math.sin(a), 0), rz=a - math.pi / 4):       # its corner: a small tower that touches the great square
+                w = 2.45
+                b.prism(_square(w), -2.9, -1.4, 'tesk_1', top='tesk_2', bevel=.18)
+                b.prism(diamond(w - .3), -1.4, -.8, 'tesk_1', top='tesk_3')
+                b.prism(_square(.95), -.8, -.1, 'tesk_1', top='tesk_2')
+                b.prism(diamond(.6), -.1, .1, 'tesk_1', top='tesk_glow')
+
 SPECIES = {'krett': (krett, krett_station), 'wenna': (wenna, wenna_station), 'oolm': (oolm, oolm_station), 'tesk': (tesk, tesk_station)}
 for sp, (ship, station) in SPECIES.items():
     for role in ROLES:
@@ -546,3 +573,4 @@ for sp, (ship, station) in SPECIES.items():
         return station(b)
     draw('astation_' + sp, 'astation', flat_station)
 draw('ringwork_half', 'ringwork', work_half)
+draw('ringwork_whole', 'ringwork', work_whole)

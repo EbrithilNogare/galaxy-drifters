@@ -721,11 +721,44 @@ window.GDD_DATA = {
    "ship": 2,
    "archive": 10,
    "backMinutes": 60,
+   "giftEvent": "mission.done:tesk-ledger",
+   "gift": 20,
    "foes": [
     "tesk_scout",
     "tesk_warship"
    ],
    "places": [
+    {
+     "id": "setik-1",
+     "system": "setik",
+     "x": 250,
+     "y": -210
+    },
+    {
+     "id": "setik-2",
+     "system": "setik",
+     "x": 210,
+     "y": 240
+    },
+    {
+     "id": "setik-3",
+     "system": "setik",
+     "x": -250,
+     "y": 220
+    },
+    {
+     "id": "setik-4",
+     "system": "setik",
+     "x": -250,
+     "y": -200
+    },
+    {
+     "id": "setik-archive",
+     "system": "setik",
+     "x": -470,
+     "y": 300,
+     "archive": true
+    },
     {
      "id": "tessar-1",
      "system": "tessar",
@@ -1166,6 +1199,15 @@ window.GDD_DATA = {
       "pyrax",
       "aurelite"
      ]
+    },
+    {
+     "system": "setik",
+     "name": "Setik",
+     "zone": "frontier",
+     "resources": [
+      "aurelite",
+      "cryonite"
+     ]
     }
    ],
    "lines": [
@@ -1448,6 +1490,7 @@ window.GDD_DATA = {
     "three-four",
     "out-dark",
     "lights-off",
+    "tesk-ledger",
     "voice-dark",
     "their-harbour",
     "the-listener"
@@ -5310,6 +5353,31 @@ window.GDD_DATA = {
    "learn": "The Oolm grew in the dark at the rim of the light. They never wanted it brighter."
   },
   {
+   "id": "tesk-ledger",
+   "xp": 60,
+   "rec": 27,
+   "bestShip": "Max",
+   "thread": "shroud",
+   "name": "A book for the lab",
+   "kind": "find",
+   "lode": 55000,
+   "antimatter": 30,
+   "extra": "20 pieces of Tesk books",
+   "to": {
+    "system": "setik",
+    "where": "Setik",
+    "x": 484,
+    "y": 300,
+    "radius": 14,
+    "who": "the lost Tesk ship"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "The Tesk write everything down, and now and then they lose a ship. Find a ledger. The lab will do the rest.",
+   "learn": "The Tesk keep accounts of everyone. Their oldest page is about somebody who left."
+  },
+  {
    "id": "voice-dark",
    "xp": 60,
    "rec": 28,
@@ -6420,6 +6488,29 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "setik",
+   "system": "setik",
+   "size": 0.9,
+   "rimGap": 50,
+   "count": 50,
+   "beltRadius": 205,
+   "beltShare": 0.8,
+   "ores": [
+    "aurelite",
+    "cryonite"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -6461,7 +6552,11 @@ window.GDD_DATA = {
    "color": "#6e5f4a",
    "accent": "#5a3626",
    "price": 100000,
-   "from": ""
+   "from": "",
+   "only": {
+    "station": "Folio Station",
+    "where": "Setik"
+   }
   },
   {
    "id": "night",
@@ -7915,6 +8010,46 @@ window.GDD_DATA = {
    "x": -330,
    "y": -52,
    "rich": 2
+  },
+  {
+   "id": "setik-1",
+   "system": "setik",
+   "ore": "aurelite",
+   "x": 408,
+   "y": -420,
+   "rich": 1.5
+  },
+  {
+   "id": "setik-2",
+   "system": "setik",
+   "ore": "cryonite",
+   "x": 424,
+   "y": -474,
+   "rich": 1.5
+  },
+  {
+   "id": "setik-3",
+   "system": "setik",
+   "ore": "aurelite",
+   "x": -70,
+   "y": 76,
+   "rich": 1.5
+  },
+  {
+   "id": "setik-4",
+   "system": "setik",
+   "ore": "cryonite",
+   "x": -46,
+   "y": 68,
+   "rich": 1.5
+  },
+  {
+   "id": "setik-5",
+   "system": "setik",
+   "ore": "aurelite",
+   "x": -52,
+   "y": 44,
+   "rich": 1.5
   }
  ],
  "ships": [
@@ -8562,6 +8697,44 @@ window.GDD_DATA = {
      "mark": 2
     }
    ]
+  },
+  {
+   "id": "folio",
+   "station": "Folio Station",
+   "items": [
+    {
+     "module": "shield",
+     "mark": 3
+    },
+    {
+     "module": "generator",
+     "mark": 3
+    },
+    {
+     "module": "cargo",
+     "mark": 3
+    },
+    {
+     "module": "thruster",
+     "mark": 3
+    },
+    {
+     "module": "laser",
+     "mark": 3
+    },
+    {
+     "module": "heavy",
+     "mark": 3
+    },
+    {
+     "module": "repair",
+     "mark": 3
+    },
+    {
+     "module": "pickup",
+     "mark": 3
+    }
+   ]
   }
  ],
  "skies": [
@@ -9111,6 +9284,46 @@ window.GDD_DATA = {
      "strength": 0.5,
      "stretch": 1.6,
      "turn": 146
+    }
+   ]
+  },
+  {
+   "id": "setik",
+   "look": "Two straight bands of slate blue, one under the other, with a thin line of warm straw between them: a sky ruled like a page.",
+   "space": "#07080c",
+   "dust": 0.35,
+   "seed": 326,
+   "grain": 0.6,
+   "clouds": [
+    {
+     "colour": "#33405e",
+     "x": 0.5,
+     "y": 0.26,
+     "size": 0.2,
+     "strength": 0.42,
+     "stretch": 6,
+     "turn": 178,
+     "threads": 0.3
+    },
+    {
+     "colour": "#5a4c26",
+     "x": 0.4,
+     "y": 0.5,
+     "size": 0.12,
+     "strength": 0.45,
+     "stretch": 6,
+     "turn": 178,
+     "threads": 0.2
+    },
+    {
+     "colour": "#2c3a58",
+     "x": 0.5,
+     "y": 0.76,
+     "size": 0.22,
+     "strength": 0.42,
+     "stretch": 6,
+     "turn": 178,
+     "threads": 0.3
     }
    ]
   },
@@ -11375,6 +11588,36 @@ window.GDD_DATA = {
    "steps": 0,
    "reach": 10,
    "exposure": 2.2,
+   "size": 1
+  },
+  {
+   "id": "ringed-yellow",
+   "seed": 23,
+   "name": "Yellow star",
+   "look": "A steady clear-yellow disc, butter in the middle and honey at the rim, without a spot, in a tight even glow: a star kept in good order.",
+   "core": "#ffe47a",
+   "edge": "#d99412",
+   "corona": "#ffc53a",
+   "limb": 1,
+   "grain": 0.07,
+   "grainScale": 16,
+   "spots": 0,
+   "facets": 0,
+   "coronaSize": 0.12,
+   "coronaStrength": 1,
+   "streamers": 0,
+   "haloSize": 0.6,
+   "haloStrength": 0.12,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 1.15,
    "size": 1
   }
  ],
@@ -17165,6 +17408,310 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "tesk_scout",
      "home": "tesk-south"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "setik",
+   "name": "Setik",
+   "star": "yellow",
+   "zone": "frontier",
+   "bodies": [
+    {
+     "name": "Column",
+     "type": "rocky",
+     "au": 0.6,
+     "period": 169.8,
+     "l0": 60,
+     "e": 0.01,
+     "peri": 20
+    },
+    {
+     "name": "Surplus",
+     "type": "gas",
+     "au": 1.3,
+     "period": 541.4,
+     "l0": 180,
+     "e": 0.01,
+     "peri": 110
+    },
+    {
+     "name": "The Margin",
+     "type": "belt",
+     "au": 2
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 440,
+   "startY": -440,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 450,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Folio Station",
+     "body": "Surplus",
+     "model": "astation_tesk",
+     "x": 500,
+     "y": -390,
+     "cells": 110,
+     "race": "tesk"
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "ringed-yellow",
+     "layer": "planets",
+     "x": -60,
+     "y": 34,
+     "depth": 190,
+     "size": 9
+    },
+    {
+     "id": "ring",
+     "model": "ringwork_whole",
+     "layer": "planets",
+     "x": -60,
+     "y": 34,
+     "depth": 190,
+     "size": 56,
+     "tint": "#a9b8dc",
+     "mute": 0.15,
+     "turn": 0
+    },
+    {
+     "id": "column",
+     "body": "Column",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 104,
+     "y": 40,
+     "depth": 160,
+     "size": 8,
+     "tint": "#8a8478",
+     "mute": 0.5
+    },
+    {
+     "id": "surplus",
+     "body": "Surplus",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 100,
+     "y": -22,
+     "depth": 130,
+     "size": 21,
+     "tint": "#b0a684",
+     "mute": 0.5
+    },
+    {
+     "id": "lost-ship",
+     "model": "tesk_warship",
+     "layer": "hole",
+     "x": 484,
+     "y": 303,
+     "depth": 7,
+     "size": 13,
+     "tint": "#7c8494",
+     "mute": 0.55,
+     "turn": 27,
+     "tilt": 22
+    },
+    {
+     "id": "lost-ship-2",
+     "model": "tesk_scout",
+     "layer": "hole",
+     "x": 471,
+     "y": 311,
+     "depth": 9,
+     "size": 4,
+     "tint": "#666c78",
+     "mute": 0.65,
+     "turn": 160,
+     "tilt": 28
+    },
+    {
+     "id": "lost-ship-3",
+     "model": "tesk_scout",
+     "layer": "hole",
+     "x": 497,
+     "y": 292,
+     "depth": 11,
+     "size": 4,
+     "tint": "#5a5f69",
+     "mute": 0.7,
+     "turn": 205,
+     "tilt": 12
+    }
+   ],
+   "homes": [
+    {
+     "id": "great-ledger",
+     "x": -60,
+     "y": 60,
+     "radius": 30
+    },
+    {
+     "id": "ledger-north",
+     "x": 120,
+     "y": 380,
+     "radius": 25
+    },
+    {
+     "id": "ledger-west",
+     "x": -400,
+     "y": -40,
+     "radius": 25
+    },
+    {
+     "id": "ledger-south",
+     "x": -120,
+     "y": -340,
+     "radius": 25
+    },
+    {
+     "id": "ledger-east",
+     "x": 330,
+     "y": 40,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "great-ledger"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "great-ledger"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "great-ledger"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "great-ledger"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "great-ledger"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "great-ledger"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "great-ledger"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "ledger-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-north"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "ledger-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-west"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "ledger-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "ledger-east"
     }
    ],
    "encounters": []

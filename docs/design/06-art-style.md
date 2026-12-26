@@ -88,7 +88,7 @@ Change order: spec → code → export → render. A new model starts with its s
 Everything solid is painted (Built → Camera and light). Still to do: the frame time measured on a phone.
 
 ### Models and art
-- Models that exist but are not placed in the game yet: the Tesk station (their boss lies in the Scar as an old hulk) and most of the Hush (`11-models.md`, `13-races.md`).
+- Models that exist but are not placed in the game yet: the Tesk boss (it only lies in the Scar as an old hulk) and most of the Hush (`11-models.md`, `13-races.md`).
 - The six candidate races' models are not exported into the game (`export.py -- <dir> races` would).
 - `art/check_baseline.txt` shrinks to nothing as models are fixed.
 - PixelLab may come back for music and for concept art that models are built from.

@@ -23,7 +23,8 @@
       { "system": "lohun",     "name": "Lohun",        "zone": "badlands", "resources": ["voidglass", "cryonite"] },
       { "system": "uloh",      "name": "Uloh",         "zone": "badlands", "resources": ["cryonite", "pyrax"] },
       { "system": "tessar",    "name": "Tessar",       "zone": "frontier", "resources": ["pyrax", "cryonite"] },
-      { "system": "scar",      "name": "The Scar",     "zone": "badlands", "resources": ["pyrax", "aurelite"] }
+      { "system": "scar",      "name": "The Scar",     "zone": "badlands", "resources": ["pyrax", "aurelite"] },
+      { "system": "setik",     "name": "Setik",        "zone": "frontier", "resources": ["aurelite", "cryonite"] }
     ],
     "lines": [
       "{n} {ore} for the cities on the water. They will not say thank you. We will.",

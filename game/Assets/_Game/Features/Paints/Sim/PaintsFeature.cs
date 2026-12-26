@@ -53,7 +53,7 @@ namespace GD.Features.Paints.Sim
     }
 
     /// <summary>A paint of data/paints.json: its name, its colour (the big outside panels, channel 1) and accent (the small ones, channel 2) as #rrggbb, its price in lode (0: not for sale) and, for a paint a side thread gives,
-    /// that thread's id (<c>from</c>, empty for the others; tools/check/data.js checks it names a thread). Exactly one paint is free from the start (<see cref="FreeId"/>).</summary>
+    /// that thread's id (<c>from</c>, empty for the others; tools/check/data.js checks it names a thread). Exactly one paint is free from the start (<see cref="FreeId"/>). A paint with <c>only</c> is sold at that one station (<see cref="NotHere"/>).</summary>
     public sealed class Paint : IEntry
     {
         public string Id { get; }
@@ -62,6 +62,9 @@ namespace GD.Features.Paints.Sim
         public string Accent { get; }
         public int Price { get; }
         public string From { get; }
+        /// <summary>The one station that sells it (data "only": the station's name and, for the player, its system's); null: every station does.</summary>
+        public string Station { get; }
+        public string Where { get; }
 
         public Paint(Fields f)
         {
@@ -71,7 +74,14 @@ namespace GD.Features.Paints.Sim
             if (!IsHex(Accent)) throw f.Bad("accent", $"is \"{Accent}\", must be #rrggbb");
             if (Price < 0 || Price > Save.MaxSingle) throw f.Bad("price", $"is {Price}, must be 0 to {Save.MaxSingle}");
             if (Price > 0 && From.Length > 0) throw f.Bad("from", $"is \"{From}\" but the paint has a price: it is bought or earned, not both");
+            if (!f.Has("only")) return;
+            (Station, Where) = f.Object("only", g => (g.String("station"), g.String("where")));
+            if (Station.Length == 0 || Where.Length == 0) throw f.Bad("only", $"needs a station and where it is");
+            if (Price == 0) throw f.Bad("only", $"is set but the paint has no price: no station sells it");
         }
+
+        /// <summary>Why the station of that name does not sell this paint, or null when it does.</summary>
+        public string NotHere(string station) => Station == null || Station == station ? null : "Only at " + Station + ", " + Where + ".";
 
         /// <summary>The achievement that gives this paint, or null (<see cref="From"/> is "achievement:" and its id: also the event that says it is earned).</summary>
         public string Achievement => From.StartsWith(Deed, System.StringComparison.Ordinal) ? From.Substring(Deed.Length) : null;

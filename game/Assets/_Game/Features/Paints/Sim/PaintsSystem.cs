@@ -74,7 +74,7 @@ namespace GD.Features.Paints.Sim
             var paint = Paint.Find(data, id);
             if (!Dock.At(world, world.Bodies.Get(c.Entity).Pos, out var dock)) return "Only at a station.";   // buying and painting both need the dock
             if (paint == null) return "There is no such paint.";
-            if (verb == PaintsFeature.Buy) return Speech.WhyNot(world, c.Entity, dock) ?? Buy(sim, c.Entity, paint, ref w);
+            if (verb == PaintsFeature.Buy) return Speech.WhyNot(world, c.Entity, dock) ?? Buy(sim, c.Entity, paint, dock.Name, ref w);
             var ship = world.Ships.Get(c.Entity);
             if (sim.Tick < ship.CombatUntil) return "Not during combat.";
             if (!w.Owns(paint.Id)) return paint.Achievement != null ? "You earn this paint with an achievement." : paint.From.Length > 0 ? "You earn this paint with a side mission." : "Buy this paint first.";
@@ -83,10 +83,11 @@ namespace GD.Features.Paints.Sim
             return null;
         }
 
-        string Buy(Simulation sim, int player, Paint paint, ref Wardrobe w)
+        string Buy(Simulation sim, int player, Paint paint, string station, ref Wardrobe w)
         {
             if (w.Owns(paint.Id)) return "You own this paint already.";
             if (paint.Price <= 0) return "This paint is not for sale.";
+            if (paint.NotHere(station) is { } where) return where;
             var wallets = sim.World.Find<Wallet>();   // Trade keeps the lode; without it nobody here takes money
             if (wallets == null || !wallets.Has(player)) return "Nobody here takes lode.";
             if (!wallets.Get(player).TryPay(paint.Price)) return "Not enough lode.";

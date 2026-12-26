@@ -195,6 +195,9 @@ namespace GD.Features.Paints.View.Tests
             Assert.IsTrue(Says("EARNED IN THE WAKEFUL THREAD."));
             Press();
             Assert.IsFalse(PaintsFeature.Owns(GameData.Load(), sim.World, 1, "red"), "a locked paint is not for sale");
+            Tap("sand");
+            Assert.IsTrue(Says("ONLY AT FOLIO STATION, SETIK."), "where it is sold");
+            Assert.IsTrue(Says("100 000" + UiWords.LD));
             Tap("green");
             Assert.IsFalse(Deed().Interactable, "too little lode");
             Press();

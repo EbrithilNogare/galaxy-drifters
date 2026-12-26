@@ -131,5 +131,10 @@
   { "id": "tessar-4", "system": "tessar", "ore": "cryonite", "x": 74, "y": 48, "rich": 1.75 },
   { "id": "tessar-5", "system": "tessar", "ore": "pyrax", "x": 70, "y": 26, "rich": 1.75 },
   { "id": "scar-1", "system": "scar", "ore": "pyrax", "x": -318, "y": 36, "rich": 2.0 },
-  { "id": "scar-2", "system": "scar", "ore": "aurelite", "x": -330, "y": -52, "rich": 2.0 }
+  { "id": "scar-2", "system": "scar", "ore": "aurelite", "x": -330, "y": -52, "rich": 2.0 },
+  { "id": "setik-1", "system": "setik", "ore": "aurelite", "x": 408, "y": -420, "rich": 1.5 },
+  { "id": "setik-2", "system": "setik", "ore": "cryonite", "x": 424, "y": -474, "rich": 1.5 },
+  { "id": "setik-3", "system": "setik", "ore": "aurelite", "x": -70, "y": 76, "rich": 1.5 },
+  { "id": "setik-4", "system": "setik", "ore": "cryonite", "x": -46, "y": 68, "rich": 1.5 },
+  { "id": "setik-5", "system": "setik", "ore": "aurelite", "x": -52, "y": 44, "rich": 1.5 }
 ]

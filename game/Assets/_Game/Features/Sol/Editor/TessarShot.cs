@@ -66,8 +66,8 @@ namespace GD.Features.Sol.Editor
             return 0;
         }
 
-        /// <summary>A game in that system, the ship in the arc to <paramref name="to"/>, the start kit fitted; <paramref name="arriving"/>: the jump's line is waiting for it.</summary>
-        internal static (GameRoot, Camera, HudView, JumpView) Game(string system, string to, int lode, bool arriving = false)
+        /// <summary>A game in that system, the ship in the arc to <paramref name="to"/>, the start kit fitted; <paramref name="arriving"/>: the jump's line is waiting for it; <paramref name="more"/>: what else its save holds.</summary>
+        internal static (GameRoot, Camera, HudView, JumpView) Game(string system, string to, int lode, bool arriving = false, System.Action<SaveData> more = null)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var root = Object.FindAnyObjectByType<GameRoot>();
@@ -76,6 +76,7 @@ namespace GD.Features.Sol.Editor
             save.Ships[0].Id = kit.Ship;
             foreach (var (module, mark, count) in kit.Modules) save.Stock.Add(new Stocked(module, mark, count));
             save.Setups.Add(new GD.Core.Sim.ShipSetup { Ship = kit.Ship, Fitting = new List<Placed>(kit.Fitting) });
+            more?.Invoke(save);
             typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
             var cam = root.Show();
             root.Driver.Freeze();
@@ -108,7 +109,7 @@ namespace GD.Features.Sol.Editor
         }
 
         /// <summary>Steps with the ship and others held in their places.</summary>
-        static void Hold(GameRoot root, Vec2 at, int ticks, params (int id, Vec2 off)[] others)
+        internal static void Hold(GameRoot root, Vec2 at, int ticks, params (int id, Vec2 off)[] others)
         {
             for (var i = 0; i < ticks; i++)
             {

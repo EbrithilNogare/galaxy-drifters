@@ -53,7 +53,7 @@ namespace GD.App.Sim.Tests
         {
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             Assert.That((Tessar.Name, Tessar.Zone, Tessar.Stationless, Travel.Rule(Data, Id)), Is.EqualTo(("Tessar", "frontier", true, "")));
-            Assert.That(Travel.Gates(Data, Id).Select(g => g.Target), Is.EquivalentTo(new[] { "leaving", "scar" }), "Setik is not built yet");
+            Assert.That(Travel.Gates(Data, Id).Select(g => g.Target), Is.EquivalentTo(new[] { "leaving", "scar", "setik" }));
             Assert.That(Data.Get(OreField.Topic()).Single(o => o.System == Id).Ores, Is.EqualTo(new[] { "pyrax", "cryonite" }));
             var star = Tessar.Backdrop.Single(b => b.Sun != null);
             var ring = Tessar.Backdrop.Single(b => b.Model != null && b.Model.StartsWith("ringwork", System.StringComparison.Ordinal));
@@ -131,7 +131,7 @@ namespace GD.App.Sim.Tests
         public void EveryJumpInAndEveryJumpOutCostsTheTollAndNoOtherJumpDoes()
         {
             InArc("leaving", Id, 5000);
-            Assert.That(JumpFeature.Of(sim).Gates.ToDictionary(g => g.Target, g => g.Toll), Is.EquivalentTo(new System.Collections.Generic.Dictionary<string, int> { [Id] = Toll, ["lohun"] = 0, ["uloh"] = 0, ["scar"] = 0 }));
+            Assert.That(JumpFeature.Of(sim).Gates.ToDictionary(g => g.Target, g => g.Toll), Is.EquivalentTo(new System.Collections.Generic.Dictionary<string, int> { [Id] = Toll, ["lohun"] = 0, ["uloh"] = 0, ["scar"] = 0, ["setik"] = 0 }));
             var there = Jump();
             Assert.That((there.System, there.Lode, there.Lab.Cells, Drive.Toll, Drive.Paid), Is.EqualTo((Id, 5000 - Toll, 2, Toll, Toll)));
             InArc(Id, "leaving", 0, Save.Read(Save.Write(there, GameSave.Rules(Data)), GameSave.Rules(Data)));

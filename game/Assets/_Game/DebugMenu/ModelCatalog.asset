@@ -280,6 +280,11 @@ MonoBehaviour:
     model: {fileID: 749607590764703532, guid: 5d00ff3cecb6a4e89a7ba996a70ad603, type: 3}
     parts: {fileID: 0}
   - group: Aliens
+    name: Ringwork Whole
+    path: Aliens/ringwork_whole.glb
+    model: {fileID: 2773196261757116369, guid: aec1c31932468405d9b5b0fd776f8bb1, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
     name: Tesk Boss
     path: Aliens/tesk_boss.glb
     model: {fileID: 8531424897183643853, guid: 6a2b7eccb07b3f749b0fa72ae4124c38, type: 3}

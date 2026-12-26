@@ -89,7 +89,7 @@ namespace GD.App.Sim.Tests
         {
             var races = Data.Get(BookRace.Topic());
             var locked = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Where(s => s.Race != null).ToArray();
-            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Loom Station", "Splinter Station", "Skein Station", "Bloom Station", "Hark Station" }));
+            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Loom Station", "Splinter Station", "Skein Station", "Bloom Station", "Hark Station", "Folio Station" }));
             foreach (var s in locked)
             {
                 if (s.Opens != null)   // no language: a mission opens it (the Umbra)

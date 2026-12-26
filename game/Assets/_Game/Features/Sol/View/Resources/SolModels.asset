@@ -98,6 +98,10 @@ MonoBehaviour:
     model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}
   - id: oolm_boss
     model: {fileID: -7452404480742338186, guid: 358f7ad70fc3ec546aa0777086e94d19, type: 3}
+  - id: astation_tesk
+    model: {fileID: -3636324352418395955, guid: a32f5d6b381b966478ead1525e0b190e, type: 3}
+  - id: ringwork_whole
+    model: {fileID: 2773196261757116369, guid: aec1c31932468405d9b5b0fd776f8bb1, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: ringed_gas

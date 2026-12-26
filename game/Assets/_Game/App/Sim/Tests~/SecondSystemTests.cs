@@ -57,7 +57,7 @@ namespace GD.App.Sim.Tests
         public void ADataSetWithTheSecondSystemLoadsAndSolIsStillTheStart()
         {
             var data = Data();
-            Assert.That(data.Get(StarSystem.Topic()).Select(s => s.Id), Is.EqualTo(new[] { "sol", "narrows", "sieve", "fence", "drain", "swallow", "kilns", "trikk", "burn", "wehla", "kett", "skarr", "ulwen", "senn", "leaving", "lohun", "uloh", "tessar", "scar", "shallows", "greyfield", "breakers", "lastlight", Id }));
+            Assert.That(data.Get(StarSystem.Topic()).Select(s => s.Id), Is.EqualTo(new[] { "sol", "narrows", "sieve", "fence", "drain", "swallow", "kilns", "trikk", "burn", "wehla", "kett", "skarr", "ulwen", "senn", "leaving", "lohun", "uloh", "tessar", "scar", "setik", "shallows", "greyfield", "breakers", "lastlight", Id }));
             Assert.That(SolFeature.Home(data).Id, Is.EqualTo("sol"));
             Assert.That(StarSystem.Find(data, Id).Stationless, Is.False);
         }

@@ -65,6 +65,8 @@ namespace GD.Features.Paints.Tests
         [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":-1,\"from\":\"\"}]", "price")]
         [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":5,\"from\":\"hush\"}]", "bought or earned")]
         [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":0}]", "from")]
+        [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":0,\"from\":\"\",\"only\":{\"station\":\"S\",\"where\":\"W\"}}]", "no station sells it")]
+        [TestCase("[{\"id\":\"a\",\"name\":\"A\",\"color\":\"#4a4f57\",\"accent\":\"#b0602c\",\"price\":5,\"from\":\"\",\"only\":{\"station\":\"\",\"where\":\"W\"}}]", "needs a station")]
         public void ABadPaintFileIsRefusedWithAReason(string file, string says) => Assert.That(Refused(file), Does.Contain(says));
 
         [Test]
@@ -147,19 +149,19 @@ namespace GD.Features.Paints.Tests
             Dock(sim, player, true);
             Rich(sim, player, 500000);
             Do(sim, PaintsFeature.BuyOf("blue"), player);
-            Do(sim, PaintsFeature.BuyOf("sand"), player);
-            Do(sim, PaintsFeature.SetOf("sand"), player);
+            Do(sim, PaintsFeature.BuyOf("green"), player);
+            Do(sim, PaintsFeature.SetOf("green"), player);
             var save = GameSave.Capture(sim, player, null, 0);
-            Assert.That(save.Paints, Is.EqualTo(new[] { "steel", "blue", "sand" }));
-            Assert.That(save.Ships.Single(s => s.Id == "nano").Paint, Is.EqualTo("sand"));
+            Assert.That(save.Paints, Is.EqualTo(new[] { "steel", "blue", "green" }));
+            Assert.That(save.Ships.Single(s => s.Id == "nano").Paint, Is.EqualTo("green"));
             var rules = GameSave.Rules(Data);
             var text = Save.Write(save, rules);
-            Assert.That(Json.Parse(text).Need("paints").AsString(), Is.EqualTo("steel blue sand"));
+            Assert.That(Json.Parse(text).Need("paints").AsString(), Is.EqualTo("steel blue green"));
             var again = NewGame.Create(1, Data, out var p2, Save.Read(text, rules), 0);
             again.Step(2);
-            Assert.That(Wardrobe(again, p2).Owned, Is.EqualTo(new[] { "steel", "blue", "sand" }));
-            Assert.That(Wears(again, p2), Is.EqualTo("sand"));
-            Assert.That(Save.Write(GameSave.Capture(again, p2, Save.Read(text, rules), 0), rules).Contains("\"paint\":\"sand\""), Is.True);
+            Assert.That(Wardrobe(again, p2).Owned, Is.EqualTo(new[] { "steel", "blue", "green" }));
+            Assert.That(Wears(again, p2), Is.EqualTo("green"));
+            Assert.That(Save.Write(GameSave.Capture(again, p2, Save.Read(text, rules), 0), rules).Contains("\"paint\":\"green\""), Is.True);
         }
 
         [Test]

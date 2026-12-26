@@ -68,7 +68,7 @@ window.GDD = {
   // Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the floors, always under the bottom row.
   // level = needed to buy it (not to get a lost one back). outer = laser slots. mass = what the engines move: a ship's speed (px per second on Full HD) is its fitted thrust ÷ mass, so a class has no speed of its own and no engine means no flight (docs/design/01-ship.md → Engines).
 
-  // Paints for all your ships: data/paints.json (price = bought at a station, from = the side thread whose last mission gives it; GDD.paints).
+  // Paints for all your ships: data/paints.json (price = bought at a station, only = the one station that sells it, from = the side thread whose last mission gives it; GDD.paints).
 
   // shipRules: hullRepair, laserRange, enemyForgets, shieldPause, combatSeconds (data/combat.json), loot.asteroid (data/mining.json perRock), corePower, coreEnergy, minPower (data/fit.json),
   // resourceValue, sellShare (data/trade.json), xp (data/levels.json perLevel + data/xp.json) and start (data/start.json) are merged in at the end of this file.
@@ -278,7 +278,7 @@ window.GDD = {
       { id: "planet",   family: "space",    kinds: ["rocky", "terran", "gas", "moon"],     size: [2, 10],    budget: "planet", note: "background, not to scale" },
       { id: "ringed",   family: "space",    kinds: ["gas"],                                size: [8, 16],    budget: "ringed" },
       { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },
-      { id: "ringwork", family: "space",    kinds: ["broken", "half"],                     size: [76, 92],   budget: "planet", note: "built round a star: by the Sunlighters round the black hole of the Leaving (broken), by the Tesk round Tessar's star (half: not finished)" },
+      { id: "ringwork", family: "space",    kinds: ["broken", "half", "whole"],            size: [76, 92],   budget: "planet", note: "built round a star: by the Sunlighters round the black hole of the Leaving (broken), by the Tesk round Tessar's star (half: not finished) and Setik's (whole)" },
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
       { id: "lab",      family: "lab",      kinds: [],                                      size: [2.4, 2.8], budget: "labroom", note: "the Lab screen's room (the Cellar) with every machine at each of its levels; the small lab inside each ship is the ship's own part" },
