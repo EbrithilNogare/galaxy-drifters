@@ -247,8 +247,12 @@ namespace GD.Features.Garage.View
             if (dock == null || !dock.Alive) return;
             dock.Wear(Hangar.HasLost(chosen) ? 0f : working ? seconds / repairSeconds : 1f);
             dock.Work(working, seconds, repairSeconds);
+            if (posed < 0f) Breathe(Time.unscaledDeltaTime);
             dock.Draw(working);
         }
+
+        /// <summary>The resting drones, <paramref name="dt"/> seconds further (tests call it too).</summary>
+        public void Breathe(float dt) => dock?.Rest(dt);
 
         void Update() => Next();
 

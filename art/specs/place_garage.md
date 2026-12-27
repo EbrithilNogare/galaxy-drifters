@@ -28,7 +28,7 @@ Metres, x right, y toward the back wall, floor at z = 0, the dock's centre at 0:
 | `garage_screen_paint` | the paint monitor's face on the right wall, 46 x 24 m | no |
 
 ## Anchors
-`ship_dock` (the dock's centre on the cradles' pads), `robot_arm_<n>` (4, the dock's corners), `robot_drone_<n>` (2, in the air beside the dock), `light_warm_0` (the booth). The hall itself is lit by the Showroom, so no lamp hangs on its walls: a lamp that close to a wall leaves a bright spot.
+`ship_dock` (the dock's centre on the cradles' pads), `robot_arm_<n>` (2, the dock's two corners at the back wall), `robot_drone_<n>` (2, in the air beside the dock), `light_warm_0` (the booth). The hall itself is lit by the Showroom, so no lamp hangs on its walls: a lamp that close to a wall leaves a bright spot.
 
 ## Never
 People, a ceiling (the camera looks in from above), glow brighter than the monitors, the player's paint colours anywhere but on the canisters.
@@ -39,7 +39,7 @@ People, a ceiling (the camera looks in from above), glow brighter than the monit
 - Size: 44.05 x 22.97 x 8.87 cells (across x along x height); lowest z -0.07, highest z 8.8.
 - Triangles: 8720.
 - Materials by surface area: `runway` 27%, `furn_dark` 24%, `metal_black` 13%, `metal_dark` 9%, `deck_plate` 7%, `hazard` 7%, `window_glass` 3%, `hull_light` 3%.
-- Anchors:  x1, light_warm x1, robot_arm x4, robot_drone x2, ship_dock x1.
+- Anchors:  x1, light_warm x1, robot_arm x2, robot_drone x2, ship_dock x1.
 ### Top view (front = top row, one character = 3.67 x 3.83 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -0.07 up in steps of 0.99.
 ```
@@ -64,10 +64,8 @@ Key: `a` = `runway`, `c` = `metal_black`, `d` = `hazard`, `g` = `metal_dark`, `h
 ### Anchors (x, y, z in cells)
 - `light_warm_0` at (-15.97, 5.49, 3.03)
 - `` at (0.00, 0.00, 0.00)
-- `robot_arm_0` at (-8.12, -6.05, 0.01)
-- `robot_arm_1` at (8.12, -6.05, 0.01)
-- `robot_arm_2` at (-8.12, 6.05, 0.01)
-- `robot_arm_3` at (8.12, 6.05, 0.01)
+- `robot_arm_0` at (-8.12, 6.05, 0.01)
+- `robot_arm_1` at (8.12, 6.05, 0.01)
 - `robot_drone_0` at (-5.23, -4.13, 3.03)
 - `robot_drone_1` at (5.50, 2.75, 3.85)
 - `ship_dock` at (0.00, 0.00, 0.61)

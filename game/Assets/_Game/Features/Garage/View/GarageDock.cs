@@ -103,7 +103,8 @@ namespace GD.Features.Garage.View
             if (WorldLook.Grades) cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             var cell = room.lossyScale.x;
             var corners = new List<Vector3>(Corners(new Bounds(Centre(), Vector3.one * cell)));
-            for (var i = 0; i < 4; i++) if (Node("robot_arm_" + i) is { } a) { corners.Add(a.position); corners.Add(a.position + Vector3.up * (2.5f * cell)); }
+            for (var i = 0; Node("robot_arm_" + i) is { } a; i++)   // the dock's corners: the arms stand at the two behind, the two in front are as far on the viewer's side
+                foreach (var p in new[] { a.position, a.position - Back() * (2f * Vector3.Dot(a.position - Centre(), Back())) }) { corners.Add(p); corners.Add(p + Vector3.up * (2.5f * cell)); }
             foreach (var name in new[] { "garage_screen_main", "garage_screen_left", "garage_screen_right", "garage_screen_paint", "garage_rack" })
                 if (Node(name) is { } s && s.GetComponentInChildren<Renderer>() is { } r) corners.AddRange(Corners(r.bounds));
             var box = new Bounds(corners[0], Vector3.zero);
@@ -235,6 +236,21 @@ namespace GD.Features.Garage.View
             if (robots == null) return;
             if (working || robots.Working) dirty = 2;
             robots.Pose(working, seconds, total);
+        }
+
+        /// <summary>How often the resting room is drawn again for the drones: they move a few pixels a second, so a phone need not draw it every frame.</summary>
+        const float HoverDraws = 15f;
+        float hover, hoverDrawn;
+
+        /// <summary>The drones breathe while they rest (user, 2026-12-27): a slow, small rise and fall, each in its own time.</summary>
+        public void Rest(float dt)
+        {
+            if (robots == null || robots.Working || !robots.Hovers) return;
+            hover += dt;
+            if (hover - hoverDrawn < 1f / HoverDraws) return;
+            hoverDrawn = hover;
+            robots.Hover(hover);
+            dirty = Mathf.Max(dirty, 1);
         }
 
         /// <summary>How wide a monitor's face is in the picture, as a share of its width (0: no such face).</summary>

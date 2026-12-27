@@ -300,7 +300,7 @@ def build_garage(name='place_garage'):
     _mesh('garage_hook', root, hook, (TROLLEY_X, CRANE_Y, 24.2))
     _empty('ship_dock', root, (0, 0, .05 + CRADLE_TOP))
     dx, dy = DOCK
-    for n, (sx, sy) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]): _empty('robot_arm_%d' % n, root, (sx * (dx - 6), sy * (dy - 6), .05))
+    for n, sx in enumerate((-1, 1)): _empty('robot_arm_%d' % n, root, (sx * (dx - 6), dy - 6, .05))        # only behind the ship: nothing stands between it and the player
     for n, (x, y, z) in enumerate([(-38, -30, 22), (40, 20, 28)]): _empty('robot_drone_%d' % n, root, (x, y, z))
     _empty('light_warm_0', root, (-GSX + 34, GSY + 30, 22))
     return root
@@ -598,7 +598,7 @@ def _robot(mid, at, rz):
 def pose_garage(root):
     kids = {o.name: o for o in root.children}
     _glb(os.path.join(MODELS_DIR, 'Ships', 'mids.glb'), kids['ship_dock'], -.6)
-    for n in range(4):
+    for n in range(2):
         a = kids['robot_arm_%d' % n]; _robot('robot_arm', a, math.atan2(-a.location.y, -a.location.x) - pi / 2)
     for n in range(2): _robot('robot_drone', kids['robot_drone_%d' % n], n * 2.0)
 

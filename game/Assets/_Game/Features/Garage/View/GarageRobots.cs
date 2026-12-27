@@ -167,6 +167,19 @@ namespace GD.Features.Garage.View
             hull = ship;
         }
 
+        public bool Hovers => drones.Count > 0;
+
+        /// <summary>Where the resting drones are at a moment: up and down by an eighth of a cell, one breath in about four seconds, never in step, with a trace of roll.</summary>
+        public void Hover(float seconds)
+        {
+            for (var i = 0; i < drones.Count; i++)
+            {
+                var d = drones[i];
+                var breath = seconds * (1.5f + .23f * i) + i * 2.1f;
+                d.Root.SetPositionAndRotation(d.Rest + Vector3.up * (.125f * cell * Mathf.Sin(breath)), Quaternion.Euler(1.6f * Mathf.Sin(breath * .7f + 1f), 0f, 1.6f * Mathf.Cos(breath * .6f)) * d.Turn);
+            }
+        }
+
         /// <summary>The robots at rest (<paramref name="working"/> false) or <paramref name="seconds"/> into a repair of <paramref name="total"/> seconds.</summary>
         public void Pose(bool working, float seconds, float total)
         {
