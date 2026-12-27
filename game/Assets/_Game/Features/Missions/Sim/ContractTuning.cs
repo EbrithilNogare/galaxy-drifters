@@ -64,11 +64,14 @@ namespace GD.Features.Missions.Sim
         public string System { get; }
         public string Name { get; }
         public string Zone { get; }
+        /// <summary>How many seconds Earth's words need to a ship there (data "relay"): slower the further you go.</summary>
+        public float Relay { get; }
         public string[] Resources { get; }
 
         internal SystemOres(Fields f)
         {
-            System = f.String("system"); Name = f.String("name"); Zone = f.String("zone"); Resources = f.Strings("resources");
+            System = f.String("system"); Name = f.String("name"); Zone = f.String("zone"); Relay = f.Float("relay"); Resources = f.Strings("resources");
+            if (!(Relay > 0 && Relay <= 2592000)) throw f.Bad("relay", $"is {Relay}, must be above 0 and at most 2592000 seconds (30 days)");
             if (Name.Length == 0 || Name.Length > 24) throw f.Bad("name", $"has {Name.Length} characters, must be 1 to 24");
             if (System.Length == 0 || System.Length > 32) throw f.Bad("system", $"is \"{System}\", must be 1 to 32 characters");
             if (Resources.Length == 0) throw f.Bad("resources", $"is empty");

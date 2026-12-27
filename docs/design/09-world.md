@@ -39,7 +39,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **Krett** | Ember Reach | built: crystal triangles | hostile in their space | packs call the next pack |
 | **Wenna** | Ember Reach | grown: webs | hostile in their space; snipe from far | close the distance |
 | **Oolm** | Shroud | grown: jellies | cloaked in the dark until they fire | lights off, watch for the first shot |
-| **Tesk** | Shroud | built: turned squares | calm until you shoot, then they keep their longest reach; the best market | prices move |
+| **Tesk** | Shroud | built: turned squares | calm until you shoot, then they keep their longest reach | they write everything down; Tessar takes a toll |
 | **The Hush** | Shroud, the Halo | other ships stuck together | always hostile; cannot be killed, only driven off | stay unseen |
 - 5 ships each (scout, worker, warship, carrier, boss), no grid inside.
 - 2 alien modules each for now (3 for Oolm, Tesk and Umbra), later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each home system sells them for Lode and its drop (`02-resources.md`).

@@ -185,7 +185,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-19 — The Narrows (user: 'you decide'): a dim red dwarf, two rocky planets and an ice giant, Rime Station in the ice giant's orbit; Copper and Cobalt; its feature is an ice field, rocks that slow a ship on contact; the station sells Mark 1-2 modules, fuel cells and paints; Earth traffic, two friendly pilots and one lone Wakeful raider. — AI
 - 2026-12-19 — The Narrows is built as data plus one small feature (IceField): its station is Rime Station (named after its ice giant, like Earth Station), a ship touching an ice rock keeps at most 30 % of its top speed (player and pilots alike; ice is no ore). — AI
 - 2026-12-24 — The ice of the Narrows is a closed thin ring round its star, not a lane, with no gaps: every crossing costs a short slowdown. — User
-- 2026-12-19 — An ore costs the same at every station, everywhere: no price per station or system, also not planned. — User
+- 2026-12-27 — Final: no price depends on place or time. An ore costs the same at every station, everywhere, and prices never move; the Tesk too. — User
 
 ## Progress, economy and balance
 - 2026-12-16 — Currency is Lode (purple crystal, LD). Antimatter is the premium currency, not sold for money for now: earned in small amounts (1–10 a kill by enemy tier, 2–100 a boss, more from missions, e.g. 1M Lode and 200 Antimatter, and the daily reward) and spent on part of the price of M4 modules and the Max-size ships, Sunlighter research in the Halo, lab level 9 and 10 upgrades, extra fuel cells in the Halo, and skill respec, so it paces the end and pulls players into missions. Replaces "used for nothing yet". — User

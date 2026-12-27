@@ -107,6 +107,9 @@ namespace GD.Features.Missions.View
         /// <summary>The five blocks, from the top of Situation at <paramref name="y"/> down; returns the y under Payment.</summary>
         int Briefing(in Orders o, Brief b, int x, int y, int w) => Terms(o, b, x, Story(o, b, x, y, w), w);
 
+        /// <summary>The system an order leads to: Earth's words need longer the further it is.</summary>
+        string Leads(in Orders o, Brief b) => b.IsMain ? MissionsFeature.Leads(b.Main) : b.Carry ? b.Route?.System : MissionsView.Source(view, view.Data.Get(MainMission.Topic()), o, b.Resource)?.System;
+
         /// <summary>The first two blocks, Situation and Mission; returns the y under them.</summary>
         int Story(in Orders o, Brief b, int x, int y, int w)
         {
@@ -115,7 +118,7 @@ namespace GD.Features.Missions.View
             // 1 Situation
             y = Head(Blocks[0], x, y, w);
             var words = UiWords.WrapChars("\"" + (b.IsMain ? main.Ask : MissionsFeature.Line(view.Data, b.Tuning, o.Active[b.Index])) + "\"", (w - 4 * t) / (UiFont.Advance * t));
-            Kit.Text(Pane, "Earth Station Control / relay 0.4 s", x, y, Palette.Dim, t);
+            Kit.Text(Pane, "Earth Station Control / relay " + MissionsFeature.Delay(MissionsFeature.Relay(b.Tuning, Leads(o, b))), x, y, Palette.Dim, t);
             y += 11 * t;
             for (int i = 0; i < words.Count; i++) { Kit.Text(Pane, words[i], x, y, Palette.White, t); y += 11 * t; }
             y += 4 * t;

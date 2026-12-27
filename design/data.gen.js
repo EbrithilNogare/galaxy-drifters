@@ -998,6 +998,7 @@ window.GDD_DATA = {
      "system": "sol",
      "name": "Sol",
      "zone": "frontier",
+     "relay": 0.4,
      "resources": [
       "iron"
      ]
@@ -1006,6 +1007,7 @@ window.GDD_DATA = {
      "system": "narrows",
      "name": "The Narrows",
      "zone": "frontier",
+     "relay": 3,
      "resources": [
       "cobalt",
       "copper"
@@ -1015,6 +1017,7 @@ window.GDD_DATA = {
      "system": "sieve",
      "name": "The Sieve",
      "zone": "badlands",
+     "relay": 25,
      "resources": [
       "quartz",
       "titanium"
@@ -1024,6 +1027,7 @@ window.GDD_DATA = {
      "system": "fence",
      "name": "The Fence",
      "zone": "frontier",
+     "relay": 8,
      "resources": [
       "copper",
       "titanium"
@@ -1033,6 +1037,7 @@ window.GDD_DATA = {
      "system": "drain",
      "name": "The Drain",
      "zone": "frontier",
+     "relay": 15,
      "resources": [
       "titanium",
       "quartz"
@@ -1042,6 +1047,7 @@ window.GDD_DATA = {
      "system": "kilns",
      "name": "The Kilns",
      "zone": "frontier",
+     "relay": 900,
      "resources": [
       "aurelite",
       "cryonite"
@@ -1051,6 +1057,7 @@ window.GDD_DATA = {
      "system": "trikk",
      "name": "Trikk",
      "zone": "badlands",
+     "relay": 1500,
      "resources": [
       "aurelite",
       "copper"
@@ -1060,6 +1067,7 @@ window.GDD_DATA = {
      "system": "shallows",
      "name": "The Shallows",
      "zone": "haven",
+     "relay": 3,
      "resources": [
       "iron",
       "cobalt"
@@ -1069,6 +1077,7 @@ window.GDD_DATA = {
      "system": "greyfield",
      "name": "Greyfield",
      "zone": "frontier",
+     "relay": 40,
      "resources": [
       "iron",
       "quartz"
@@ -1078,6 +1087,7 @@ window.GDD_DATA = {
      "system": "breakers",
      "name": "The Breakers",
      "zone": "badlands",
+     "relay": 90,
      "resources": [
       "cobalt",
       "copper"
@@ -1087,6 +1097,7 @@ window.GDD_DATA = {
      "system": "lastlight",
      "name": "Last Light",
      "zone": "badlands",
+     "relay": 120,
      "resources": [
       "iron",
       "cobalt"
@@ -1096,6 +1107,7 @@ window.GDD_DATA = {
      "system": "swallow",
      "name": "The Swallow",
      "zone": "badlands",
+     "relay": 720,
      "resources": [
       "aurelite",
       "cryonite"
@@ -1105,6 +1117,7 @@ window.GDD_DATA = {
      "system": "burn",
      "name": "The Burn",
      "zone": "badlands",
+     "relay": 1080,
      "resources": [
       "cryonite",
       "quartz"
@@ -1114,6 +1127,7 @@ window.GDD_DATA = {
      "system": "wehla",
      "name": "Wehla",
      "zone": "frontier",
+     "relay": 1680,
      "resources": [
       "cryonite",
       "quartz"
@@ -1123,6 +1137,7 @@ window.GDD_DATA = {
      "system": "kett",
      "name": "Kett",
      "zone": "badlands",
+     "relay": 2700,
      "resources": [
       "aurelite",
       "titanium"
@@ -1132,6 +1147,7 @@ window.GDD_DATA = {
      "system": "skarr",
      "name": "Skarr",
      "zone": "badlands",
+     "relay": 3300,
      "resources": [
       "copper",
       "titanium"
@@ -1141,6 +1157,7 @@ window.GDD_DATA = {
      "system": "ulwen",
      "name": "Ulwen",
      "zone": "frontier",
+     "relay": 2400,
      "resources": [
       "titanium",
       "cryonite"
@@ -1150,6 +1167,7 @@ window.GDD_DATA = {
      "system": "senn",
      "name": "Senn",
      "zone": "frontier",
+     "relay": 3000,
      "resources": [
       "quartz",
       "copper"
@@ -1159,6 +1177,7 @@ window.GDD_DATA = {
      "system": "leaving",
      "name": "The Leaving",
      "zone": "void",
+     "relay": 14400,
      "resources": [
       "pyrax",
       "voidglass"
@@ -1168,6 +1187,7 @@ window.GDD_DATA = {
      "system": "lohun",
      "name": "Lohun",
      "zone": "badlands",
+     "relay": 25200,
      "resources": [
       "voidglass",
       "cryonite"
@@ -1177,6 +1197,7 @@ window.GDD_DATA = {
      "system": "uloh",
      "name": "Uloh",
      "zone": "badlands",
+     "relay": 50400,
      "resources": [
       "cryonite",
       "pyrax"
@@ -1186,6 +1207,7 @@ window.GDD_DATA = {
      "system": "tessar",
      "name": "Tessar",
      "zone": "frontier",
+     "relay": 108000,
      "resources": [
       "pyrax",
       "cryonite"
@@ -1195,6 +1217,7 @@ window.GDD_DATA = {
      "system": "scar",
      "name": "The Scar",
      "zone": "badlands",
+     "relay": 28800,
      "resources": [
       "pyrax",
       "aurelite"
@@ -1204,6 +1227,7 @@ window.GDD_DATA = {
      "system": "setik",
      "name": "Setik",
      "zone": "frontier",
+     "relay": 172800,
      "resources": [
       "aurelite",
       "cryonite"
@@ -11226,7 +11250,7 @@ window.GDD_DATA = {
    "kind": "domain",
    "own": "tesk",
    "zone": "frontier",
-   "only": "Tesk home: the best market, the Seal Key, their boss"
+   "only": "Tesk home: a star inside their ring, the Seal Key, their boss"
   },
   {
    "id": "tessar",

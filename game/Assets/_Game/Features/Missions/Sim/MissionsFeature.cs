@@ -103,6 +103,18 @@ namespace GD.Features.Missions.Sim
             return route == null ? text : text.Replace("{to}", route.Name).Replace("{station}", route.Station);
         }
 
+        /// <summary>The seconds the relay needs to a system (data/contracts.json ores "relay"); one the exchange does not know, or none: home's.</summary>
+        public static float Relay(ContractTuning t, string system) => (t.OresOf(system) ?? t.Ores[0]).Relay;
+
+        /// <summary>Where a main mission leads: the station that wants its goods, its place, or its goal; null when it stays at home.</summary>
+        public static string Leads(MainMission m) => m.StationSystem ?? m.PlaceSystem ?? m.Goal?.SystemId;
+
+        /// <summary>A relay delay in words: "0.4 s", "25 min", "7 h", "2 days".</summary>
+        public static string Delay(float seconds) =>
+            seconds < 10f ? seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s" : seconds < 60f ? Whole(seconds, 1f) + " s" : seconds < 5400f ? Whole(seconds, 60f) + " min" : seconds < 172800f ? Whole(seconds, 3600f) + " h" : Whole(seconds, 86400f) + " days";
+
+        static string Whole(float seconds, float unit) => ((int)System.Math.Round(seconds / unit)).ToString(CultureInfo.InvariantCulture);
+
         /// <summary>The lode a Deliver contract of <paramref name="n"/> pieces over <paramref name="jumps"/> jumps pays: pieces x jumps x <see cref="DeliverTuning.Rate"/>.</summary>
         public static int DeliverPay(DeliverTuning d, int n, int jumps) => (int)System.Math.Round((double)n * jumps * d.Rate);
 
