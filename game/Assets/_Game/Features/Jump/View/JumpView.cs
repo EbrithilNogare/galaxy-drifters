@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace GD.Features.Jump.View
 {
     /// <summary>The jump drive's View (docs/design/05-energy-flight.md → Jumps between systems): while the player's ship is in an arc of the jump ring the panel (<see cref="JumpPanel"/>) shows the neighbour and the Jump key, which sends
-    /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop, the strip fills and the seconds count down (JumpView.Charge.cs, with the rail in the world). A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
+    /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop, the strip fills and the seconds count down (JumpView.Charge.cs, with the light in the world). A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
     /// as the other refusals do. When a jump is done the ship flies off (<see cref="JumpFlight"/>); the game is saved and built again in the next system by App, half way.
     /// Near a black hole, while the Sim asks (<see cref="JumpDrive.Asking"/>), the panel is the hole's question instead (<see cref="JumpAskPanel"/>): its keys send <see cref="JumpFeature.Confirm"/> and <see cref="JumpFeature.NotNow"/>.
     /// It tells the Map why a jump cannot be made, where to fly for it and where the ring's arcs are (<see cref="HudSlots.JumpNote"/>, <see cref="HudSlots.JumpCourse"/>, <see cref="HudSlots.JumpArcs"/>; JumpView.Hud.cs, with the keyboard's J). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>

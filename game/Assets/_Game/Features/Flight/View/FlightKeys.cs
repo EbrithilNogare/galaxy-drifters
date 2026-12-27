@@ -43,6 +43,7 @@ namespace GD.Features.Flight.View
             if (view.Loss.Open) waits = true;   // a key pressed during the explosion only ends it
             if (waits) { waits = view.Loss.Open || x != 0 || y != 0; x = y = 0; }
             var body = sim.World.Bodies.Get(view.Player);
+            if (sim.World.Helms.Has(view.Player)) { steer.Forget(); return; }   // the helm is taken: a key still held steers as soon as it is back
             if (steer.Step(x, y, body.Pos, body.Vel, out var point)) sim.Send(new Command(Commands.MoveTo, view.Player, point));
         }
 

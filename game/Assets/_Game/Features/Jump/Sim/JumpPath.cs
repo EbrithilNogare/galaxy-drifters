@@ -44,6 +44,9 @@ namespace GD.Features.Jump.Sim
         /// <summary>How far the ship runs ahead of the camera, -1 (it falls back as it brakes) to 1.</summary>
         public float Lean(float t) => Smooth(t / (.3f * Up)) * (1f - Smooth((t - .73f * Up) / (.53f * Up))) - Smooth((t - Brake) / (.33f * Down)) * (1f - Smooth((t - Seconds + .47f * Down) / (.47f * Down)));
 
+        /// <summary>How dark the two systems are drawn, 0 to 1: the old one goes out in the first third of the flight, black in the middle (the next one is built at the half), the new one comes out of it in the last third.</summary>
+        public float Dark(float t) => Smooth(Math.Min(t, Seconds - t) / (Seconds / 3f));
+
         public static float Smooth(float x) { x = Math.Max(0f, Math.Min(1f, x)); return x * x * (3f - 2f * x); }
     }
 }

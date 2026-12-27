@@ -18,6 +18,9 @@ namespace GD.Features.Flight.Sim
         /// <summary>True from the first key pressed until everything is let go.</summary>
         public bool Active => active;
 
+        /// <summary>Nothing is pressed as far as it knows: what was sent came to nothing (the ship's helm was taken), so a key still down sends again at the next look, and letting go brakes nothing.</summary>
+        public void Forget() => active = false;
+
         /// <summary>The direction of the keys as a unit vector (zero for none, or for two opposite keys); diagonals are as long as the straight ones. x: -1 left (A), 1 right (D); y: -1 down (S), 1 up (W).</summary>
         public static Vec2 Direction(int x, int y)
         {

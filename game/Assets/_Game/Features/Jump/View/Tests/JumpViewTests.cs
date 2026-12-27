@@ -165,6 +165,30 @@ namespace GD.Features.Jump.View.Tests
             Assert.That(view.Arrive(), Is.False, "an unknown look hands nothing over");
         }
 
+        [Test]
+        public void TheFlightIsDarkRoundTheShipInItsMiddleAndGivesEverythingBack()
+        {
+            var ship = root.Bodies.Of(1);
+            Material[] Worn() => ship.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).ToArray();
+            var sky = Object.FindAnyObjectByType<GD.Core.View.Nebula>().GetComponent<Renderer>();
+            var was = Worn();
+            var flight = view.Begin(0f, 0f);
+            flight.Fly(.01f);
+            Assert.That(flight.Dark, Is.LessThan(.01f), "it starts in the system as it was");
+            flight.Fly(1.6f);
+            Assert.That(flight.Dark, Is.InRange(.4f, .6f), "about half gone after a sixth");
+            Assert.That(sky.enabled, Is.True);
+            flight.Fly(2.4f);
+            Assert.That((flight.Dark, sky.enabled), Is.EqualTo((1f, false)), "black, and the sky is not even drawn");
+            Assert.That(Worn().Select(m => m.renderQueue), Is.All.GreaterThanOrEqualTo(3100), "the ship is drawn over the dark");
+            flight.Stop();
+            Assert.That(Worn(), Is.EqualTo(was), "its own materials again");
+            Assert.That(sky.enabled, Is.True);
+            var into = view.Begin(0f, jumps.Tuning.Path.Half);
+            Assert.That(into.Dark, Is.EqualTo(1f), "the next system is covered from its first frame");
+            into.Stop();
+        }
+
         string[] Texts(Component of) => of.GetComponentsInChildren<UI.UiText>(true).Select(x => x.Text).ToArray();
 
         [Test]

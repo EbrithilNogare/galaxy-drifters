@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GD.Features.Jump.View
 {
-    /// <summary>The countdown of a charge: the rail in the world (<see cref="JumpCharge"/>) and the panel's number, which swells with every second. A black hole's crossing has neither.</summary>
+    /// <summary>The countdown of a charge: the light in the world (<see cref="JumpCharge"/>) and the panel's number, which swells with every second. A black hole's crossing has neither.</summary>
     public sealed partial class JumpView
     {
         JumpCharge charge;
@@ -13,8 +13,8 @@ namespace GD.Features.Jump.View
         bool chargeFar;
         float chargeHeading;
 
-        /// <summary>The rail in the world, null before the first charge.</summary>
-        public JumpCharge Rail => charge;
+        /// <summary>The charge's light in the world, null before the first charge.</summary>
+        public JumpCharge Charge => charge;
         /// <summary>The panel's big number while it counts, else null.</summary>
         public RectTransform Count => count ? count : null;
 
@@ -34,14 +34,14 @@ namespace GD.Features.Jump.View
             }
             else if (charge != null)
             {
-                if (state.Jumps != chargeJumps) charge.Leave(); else charge.Break();   // only a rail that still grows hears it
+                if (state.Jumps != chargeJumps) charge.Leave(); else charge.Cancel();   // only a charge that still grows hears it
             }
             charge?.Pass(Mathf.Min(dt, JumpFlight.LongestFrame));
         }
 
         void LateUpdate() => Draw();
 
-        /// <summary>The rail where the ship is drawn in this frame, after the features that put it there (tests and pictures call it).</summary>
+        /// <summary>The light where the ship is drawn in this frame, after the features that put it there (tests and pictures call it).</summary>
         public void Draw()
         {
             if (charge == null || charge.Now == JumpCharge.Phase.Off) return;

@@ -4,7 +4,7 @@ using GD.Data;
 namespace GD.Features.Flight.Sim
 {
     /// <summary>The flight feature (docs/design/05-energy-flight.md → Flight, 07-ui-controls.md → point to move): every ship flies to the
-    /// point of its last <see cref="Commands.MoveTo"/>, slows down near it, stops there and turns its nose where it flies.
+    /// point of its last <see cref="Commands.MoveTo"/>, slows down near it, stops there and turns its nose where it flies. A ship whose helm is taken (Core's <see cref="Helm"/>) takes no order: it brakes to rest as the helm says.
     /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is FlightView.</summary>
     public static class Flight
     {

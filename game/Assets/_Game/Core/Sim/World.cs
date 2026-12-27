@@ -58,6 +58,8 @@ namespace GD.Core.Sim
         public Store<Perks> Perks { get; }
         /// <summary>Who nobody sees now.</summary>
         public Store<Cloaked> Cloaks { get; }
+        /// <summary>Whose pilot does not steer now.</summary>
+        public Store<Helm> Helms { get; }
 
         public World()
         {
@@ -70,6 +72,7 @@ namespace GD.Core.Sim
             Conditions = AddStore<Conditions>(Sim.Conditions.Hash, Sim.Conditions.State);
             Perks = AddStore<Perks>(Sim.Perks.Hash, Sim.Perks.State);
             Cloaks = AddStore<Cloaked>(Cloaked.Hash, Cloaked.State);
+            Helms = AddStore<Helm>(Helm.Hash, Helm.State);
             Bodies = AddStore((ulong h, in Body b) => SimHash.Mix(SimHash.Mix(h, SimHash.Bits(b.Pos)), SimHash.Mix(SimHash.Bits(b.Prev), SimHash.Bits(b.Vel))),
                 (in Body b, Json e) => e.Add("pos", SimHash.ToJson(b.Pos)).Add("vel", SimHash.ToJson(b.Vel)));
             Ships = AddStore((ulong h, in Ship s) => SimHash.Mix(SimHash.Text(h, s.Class), (ulong)(uint)s.CombatUntil), (in Ship s, Json e) => e.Add("ship", Json.Of(s.Class ?? "")));

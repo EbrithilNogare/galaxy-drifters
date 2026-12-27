@@ -9,8 +9,8 @@ using UnityEngine;
 
 namespace GD.Features.Jump.Editor
 {
-    /// <summary>The countdown of a jump in pictures: about 8 s left (out/unity/jump-charge-early.png), about 2 s left (jump-charge-late.png, and on a phone jump-charge-late-phone.png) and just after a cancel (jump-charge-broken.png).
-    /// The ship stands in Sol's arc of the Narrows; afterwards the ship, the drive, the cells and the arcs are as before.</summary>
+    /// <summary>The countdown of a jump in pictures: flying away from the neighbour before the press (out/unity/jump-charge-before.png), then stopped and turned with about 8 s left (jump-charge-early.png), about 2 s left (jump-charge-late.png,
+    /// and on a phone jump-charge-late-phone.png) and just after a cancel (jump-charge-broken.png). The ship is in Sol's arc of the Narrows; afterwards the ship, the drive, the cells and the arcs are as before.</summary>
     public static class JumpChargeShot
     {
         [SnapshotShot(16)]
@@ -32,8 +32,11 @@ namespace GD.Features.Jump.Editor
             sim.World.Bodies.Get(1) = Body.At(place.Middle + JumpFeature.Direction(narrows.Degrees) * (0.9f * place.Radius));
             cells.Get(1).Count = 3;
             Send(root, JumpFeature.DebugGrant, 2);
+            sim.Send(new Command(Commands.MoveTo, 1, place.Middle));   // under way back toward the star when Jump is pressed
+            Wait(root, view, 45);
             HudShot.Crisp(() =>
             {
+                Picture("jump-charge-before", 1920, false);
                 Send(root, JumpFeature.Charge, 1);
                 Wait(root, view, 65);   // a little after the number changed: the beat still shows
                 Picture("jump-charge-early", 1920, false);

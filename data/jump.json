@@ -1,5 +1,5 @@
 [
-  { "id": "default", "chargeSeconds": 10, "ringStart": 0.8, "arrive": 0.9, "arcDegrees": 60,
+  { "id": "default", "chargeSeconds": 10, "ringStart": 0.8, "arrive": 0.9, "arcDegrees": 60, "brake": 3,
     "hitEvents": ["ship.struck", "laser.thrown"], "shotEvents": ["laser.shot"], "giveEvents": ["mission.gave:jump-drive"],
     "crossSeconds": 10, "crossEvents": ["mission.gave:crossing"], "lossEvents": ["ship.destroyed"],
     "noticeSeconds": 3, "flashSeconds": 0.6, "flySeconds": 10, "flyUp": 3, "flyDown": 3, "lookJump": "flight", "lookCross": "lens",

@@ -125,7 +125,11 @@ namespace GD.Features.Jump.Sim
             }
             if (Hole.Exists && sim.Tick >= 2) AtTheHole(sim);   // not in the first ticks: a loaded game says again what its missions gave only then
             for (int id = 1; id < world.NextId; id++)
-                if (drives.Has(id) && drives.Get(id).Charging) Run(sim, id, ref drives.Get(id));
+            {
+                if (!drives.Has(id)) continue;
+                if (drives.Get(id).Charging) Run(sim, id, ref drives.Get(id));
+                SteerHelm(world, id, drives.Get(id));
+            }
         }
 
         void Press(Simulation sim, int ship, ref JumpDrive d)

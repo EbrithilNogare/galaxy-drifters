@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.Features.Jump.Sim
 {
     /// <summary>The jump drive (docs/design/05-energy-flight.md → Jumps between systems, 03-universe-zones.md → Hierarchy and jumps; decisions 2026-12-15, 2026-12-19): in the outer ring of a system (from <see cref="JumpTuning.RingStart"/> of
-    /// the radius to the rim, Core's <see cref="Place"/>) an arc faces each neighbour (a <see cref="JumpGate"/>: centred on the direction the Map draws the line to it, in degrees from east toward north, north up). Inside one the player presses Jump (<see cref="Charge"/>: no pick, the arc says where), the drive charges for <see cref="JumpTuning.ChargeSeconds"/>, and a hit, leaving the arc or a second press cancels it; at the end one fuel cell
+    /// the radius to the rim, Core's <see cref="Place"/>) an arc faces each neighbour (a <see cref="JumpGate"/>: centred on the direction the Map draws the line to it, in degrees from east toward north, north up). Inside one the player presses Jump (<see cref="Charge"/>: no pick, the arc says where), the drive charges for <see cref="JumpTuning.ChargeSeconds"/> and holds the helm (the ship brakes and faces the neighbour, Core's <see cref="Helm"/>), and a hit, leaving the arc or a second press cancels it; at the end one fuel cell
     /// (Core's <see cref="Cells"/>, the lab's store) is spent and <see cref="Done"/> says where to: the game is saved and built again in that system (App). The drive is the pilot's (<see cref="SaveData.JumpDrive"/>), owned once, in every ship. A pilot who was given the crossing and flies into the black hole of a system (<see cref="JumpHole"/>, from data/systems.json "hole") and has said Cross to the question the hole asks once per approach (<see cref="Confirm"/>, in a ring <see cref="JumpTuning.WarnFactor"/> radii wide) is carried for <see cref="JumpTuning.CrossSeconds"/> by a crossing that nothing stops, then <see cref="Done"/> (value <see cref="Hole"/>) names the hole's system.
     /// Which systems border this one is not this feature's to know (the star map and the systems are other features' data): the game's composition root gives the gates (App/Sim Travel). Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>
     /// and <see cref="Systems"/>; its View is JumpView.</summary>
@@ -108,6 +108,19 @@ namespace GD.Features.Jump.Sim
                 best = to; bestFar = far; bestOff = off;
             }
             return place.Middle + best;
+        }
+
+        /// <summary>The point of a gate's arc nearest to <paramref name="pos"/> (by distance from the star and by direction), <paramref name="cells"/> inside the ring and <paramref name="degrees"/> inside the arc; <paramref name="pos"/> itself when it is there already.</summary>
+        public static Vec2 Within(JumpTuning t, in JumpGate gate, in Place place, Vec2 pos, float cells, float degrees)
+        {
+            var off = pos - place.Middle;
+            var far = off.Length;
+            var angle = Math.Atan2(off.Y, off.X) * 180.0 / Math.PI;
+            var half = t.ArcDegrees / 2.0 - degrees;
+            var turn = Between(angle, gate.Degrees);
+            var to = Math.Max(t.RingStart * place.Radius + cells, Math.Min(place.Radius - cells, far));
+            if (to == far && Math.Abs(turn) <= half) return pos;
+            return place.Middle + Direction(gate.Degrees + Math.Max(-half, Math.Min(half, turn))) * to;
         }
 
         /// <summary>The angle between two directions in degrees, -180 to 180.</summary>

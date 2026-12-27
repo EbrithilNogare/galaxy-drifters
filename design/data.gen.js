@@ -3181,6 +3181,7 @@ window.GDD_DATA = {
    "ringStart": 0.8,
    "arrive": 0.9,
    "arcDegrees": 60,
+   "brake": 3,
    "hitEvents": [
     "ship.struck",
     "laser.thrown"

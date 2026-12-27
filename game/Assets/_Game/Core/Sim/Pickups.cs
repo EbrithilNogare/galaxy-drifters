@@ -196,6 +196,7 @@ namespace GD.Core.Sim
                 if (e.Count == 0) { Stop(sim, ship); e.Active = false; }
                 return;
             }
+            if (world.Helms.Has(ship)) { Clear(ref e); return; }   // the helm is taken: a thing out of reach is not flown to, then or later
             if (world.Stats.Has(ship) && world.Stats.Get(ship).Speed <= 0f)
             {
                 Send(sim, ship, at);   // no engine (decisions 2026-12-19): flight refuses it and says so; the walk-up is dropped, or the queue would stay dead after the engine is fitted

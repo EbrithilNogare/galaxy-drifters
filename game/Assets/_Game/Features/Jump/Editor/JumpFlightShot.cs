@@ -1,6 +1,8 @@
 using System;
+using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
+using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.Editor;
 using GD.Features.Jump.Sim;
@@ -12,7 +14,8 @@ using Object = UnityEngine.Object;
 
 namespace GD.Features.Jump.Editor
 {
-    /// <summary>The flight between two systems in pictures (out/unity/fly-*.png): out of Sol toward the Narrows for the first half, into the Narrows for the second, a moment each.</summary>
+    /// <summary>The flight between two systems in pictures (out/unity/fly-*.png): out of Sol toward the Narrows for the first half, into the Narrows for the second, a moment each. With the environment variable
+    /// <c>GD_FLYHALF</c> set, a small picture every half second too (flyhalf-00.png to -20.png): the old system going black, the black, the new one coming out of it.</summary>
     public static class JumpFlightShot
     {
         static readonly float[] Moments = { .3f, 1.2f, 1.9f, 2.4f, 3f, 4.5f, 5.5f, 7f, 7.6f, 8.1f, 8.8f, 9.8f };
@@ -20,11 +23,12 @@ namespace GD.Features.Jump.Editor
         [SnapshotShot(226)]
         public static void Take(GameRoot old, Camera oldCam)
         {
-            Fly("sol", false);
-            Fly("narrows", true);
+            var halves = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GD_FLYHALF"));
+            Fly("sol", false, halves);
+            Fly("narrows", true, halves);
         }
 
-        static void Fly(string id, bool into)
+        static void Fly(string id, bool into, bool halves)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var root = Object.FindAnyObjectByType<GameRoot>();
@@ -42,17 +46,26 @@ namespace GD.Features.Jump.Editor
             HudShot.Crisp(() =>
             {
                 Snapshot.DrawAll(root);
-                JumpFlight flight = null;
-                foreach (var t in Moments)
+                Series(Moments.Where(t => t > path.Half == into).ToArray(), "fly-", 1920, t => Array.IndexOf(Moments, t));
+                if (halves) Series(Enumerable.Range(into ? 10 : 0, into ? 11 : 10).Select(i => i * .5f).ToArray(), "flyhalf-", 640, t => Mathf.RoundToInt(t * 2f));
+
+                void Series(float[] moments, string name, int width, Func<float, int> number)
                 {
-                    if (t > path.Half != into) continue;
-                    if (!flight) flight = jump.Begin(degrees * Mathf.Deg2Rad, into ? t : 0f);
-                    root.Bodies.Draw();
-                    flight.Fly(t - flight.Time);
-                    foreach (var sky in Object.FindObjectsByType<SolView>(FindObjectsSortMode.None)) sky.Draw();
-                    Snapshot.Render(cam, 1920, 1080, "fly-" + Array.IndexOf(Moments, t).ToString("00"));
+                    JumpFlight flight = null;
+                    foreach (var t in moments)
+                    {
+                        if (!flight) flight = jump.Begin(degrees * Mathf.Deg2Rad, into ? t : 0f);
+                        root.Bodies.Draw();
+                        flight.Fly(t - flight.Time);
+                        // what a frame of play would do after it
+                        foreach (var sky in Object.FindObjectsByType<SolView>(FindObjectsSortMode.None)) sky.Draw();
+                        foreach (var dust in Object.FindObjectsByType<Dust>(FindObjectsSortMode.None)) if (dust.enabled) dust.Draw();
+                        foreach (var fire in Object.FindObjectsByType<Exhaust>(FindObjectsSortMode.None)) fire.Refresh();
+                        Snapshot.Render(cam, width, width * 9 / 16, name + number(t).ToString("00"));
+                    }
+                    flight.Stop();
+                    Snapshot.DrawAll(root);
                 }
-                flight.Stop();
             });
         }
     }

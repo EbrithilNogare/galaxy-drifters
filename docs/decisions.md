@@ -105,6 +105,9 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 
 ## Flight and controls
 - 2026-12-23 — The jump is a flight, not a teleport: 10 s seen from far away (the camera rises, suns pass below), after the charge. — User
+- 2026-12-27 — While a jump charges, the ship brakes to a stop inside the arc and faces the neighbour; nothing steers it until the charge is over or cancelled. — User
+- 2026-12-27 — The charge is shown by lines of light past the ship and a glow at its stern; no clamps round the ship. — User
+- 2026-12-27 — In the jump flight the old system goes black in the first third and the next one comes out of black in the last third; the ship, its trail and the flight's stars and suns stay. — User
 - 2026-12-15 — Point-to-move: hold = steer toward the pointer, tap = fly to the spot; the ship stays centred; no stick. WASD on desktop flies in screen directions (W = up the screen) next to it. The ship brakes to stop on a tapped point; no destination marker or course line in flight (2026-12-04). — User
 - 2026-12-23 — The tracked quest on the HUD is short: its name, then a line per goal with the count first ("125/200 Copper"); no instructions and no way there. — User
 - 2026-12-22 — A collect order counts picking up and delivering apart: the HUD counts what you pick up at once, not only what is handed in. A press on the cargo bar opens a window with the hold on a hexagon grid. — User (details: AI)

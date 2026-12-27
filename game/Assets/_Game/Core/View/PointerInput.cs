@@ -38,7 +38,7 @@ namespace GD.Core.View
         public void AddClaim(IPointerClaim claim) => claims.Add(claim);
 
         /// <summary>The press that is down steers nothing more (the ship it steered was lost: the new one must stay in its dock); the next press does.</summary>
-        public void LetGo() => held = false;
+        public void LetGo() => held = owed = false;
 
         /// <summary>How high things are drawn (data/heights.json): a press lands on the plane of what it points at, so a ship drawn above the rocks is steered and picked where it looks to be.</summary>
         HeightTuning heights;
@@ -63,12 +63,19 @@ namespace GD.Core.View
             if (fresh) held = !OverGui(at) && !Claimed(at);
             if (!held) return;
             var up = press.wasReleasedThisFrame || !press.isPressed;
-            if (view.ToPlane(at, out var point, heights?.Player ?? 0f))
-            {
-                var moved = (point - sent).Length >= MinMove;
-                if (fresh || (up && moved) || (moved && driver.Sim.Tick != sentTick)) Send(point);
-            }
+            if (view.ToPlane(at, out var point, heights?.Player ?? 0f)) Steer(point, fresh, up);
             if (up) held = false;
+        }
+
+        bool owed;   // the pointer was held while the ship's helm was taken: it steers as soon as the helm is back
+
+        /// <summary>One look at a held press that lands on <paramref name="point"/> of the plane: a fresh one and a moved one send the move order. While the ship's helm is taken (Core's <see cref="Helm"/>) nothing is sent.</summary>
+        public void Steer(Vec2 point, bool fresh, bool up)
+        {
+            if (driver.Sim.World.Helms.Has(Entity)) { owed = !up; return; }
+            var moved = (point - sent).Length >= MinMove;
+            if (fresh || (owed && !up) || (up && moved) || (moved && driver.Sim.Tick != sentTick)) Send(point);
+            owed = false;
         }
 
         /// <summary>A new press: counts the taps, then offers it to the claims and the pickups.</summary>

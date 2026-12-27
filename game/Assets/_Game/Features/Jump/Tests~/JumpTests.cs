@@ -168,13 +168,14 @@ namespace GD.Features.Jump.Tests
             Press(sim, player);
             Run(sim, 60);
             Assert.That(Drive(sim, player).Charging, Is.True);
+            Assert.That(sim.World.Helms.Has(player), Is.True, "the drive holds the helm");
             if (how == "hit") { stage.Say = ShipEvents.Struck; stage.Entity = player; }
             if (how == "shot") { stage.Say = T.ShotEvents[0]; stage.Entity = 99; stage.Other = player; }
             if (how == "left") Put(sim, player, 120, 0.7f);
             if (how == "again") sim.Send(new Command(JumpFeature.Charge, player));
             Run(sim, 1);
             var why = how == "left" ? JumpFeature.LeftArc : how == "again" ? JumpFeature.Stopped : JumpFeature.WasHit;
-            Assert.That((Drive(sim, player).Charging, Drive(sim, player).Notice), Is.EqualTo((false, why)));
+            Assert.That((Drive(sim, player).Charging, Drive(sim, player).Notice, sim.World.Helms.Has(player)), Is.EqualTo((false, why, false)), "and gives it back at once");
             Run(sim, T.ChargeTicks);
             Assert.That((Drive(sim, player).Jumps, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((0, 4)), "no jump, no cell spent");
             Assert.That((sim.World.Find<Wallet>().Get(player).Free, Drive(sim, player).Toll), Is.EqualTo((2000, 0)), "and no toll, though this arc asks one");

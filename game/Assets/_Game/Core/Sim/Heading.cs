@@ -27,12 +27,17 @@ namespace GD.Core.Sim
         public static void Follow(ref float previous, ref float heading, Vec2 velocity, float turn, float turnFrom)
         {
             previous = heading;
-            if (velocity.Length > turnFrom)
-            {
-                var off = Wrap(MathF.Atan2(velocity.Y, velocity.X) - heading);
-                heading = Wrap(heading + off * Math.Min(1f, Simulation.Dt * turn));
-            }
+            if (velocity.Length > turnFrom) Turn(ref heading, MathF.Atan2(velocity.Y, velocity.X), turn);
         }
+
+        /// <summary>One tick of the nose turning to <paramref name="to"/> by the same share, whatever the ship's speed (a ship whose helm is taken).</summary>
+        public static void Toward(ref float previous, ref float heading, float to, float turn)
+        {
+            previous = heading;
+            Turn(ref heading, to, turn);
+        }
+
+        static void Turn(ref float heading, float to, float turn) => heading = Wrap(heading + Wrap(to - heading) * Math.Min(1f, Simulation.Dt * turn));
 
         /// <summary>The heading drawn between two ticks: <paramref name="alpha"/> of the way from <paramref name="previous"/> to <paramref name="heading"/>, the short way round.</summary>
         public static float Blend(float previous, float heading, float alpha) => previous + Wrap(heading - previous) * alpha;

@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GD.Features.Jump.View.Tests
 {
-    /// <summary>The countdown of a jump on the real game: the rail starts with the charge at the ship, grows with it, breaks when the charge is cancelled, is left standing when the jump is done, and the panel's number beats.</summary>
+    /// <summary>The countdown of a jump on the real game: the light starts with the charge at the ship, grows with it, fades when the charge is cancelled, is left where it is when the jump is done, and the panel's number beats.</summary>
     public class JumpChargeTests
     {
         GameRoot root;
@@ -50,48 +50,68 @@ namespace GD.Features.Jump.View.Tests
         void Look(float dt = 0f) { view.Refresh(dt); root.Bodies.Draw(); view.Draw(); }
 
         [Test]
-        public void TheRailStartsWithTheChargeAndGrowsWithItAtTheShipTowardTheNeighbour()
+        public void TheLightStartsWithTheChargeAndGrowsWithItAtTheShipTowardTheNeighbour()
         {
-            Assert.That((view.Rail, view.Count), Is.EqualTo(((JumpCharge)null, (RectTransform)null)), "nothing before the press");
+            Assert.That((view.Charge, view.Count), Is.EqualTo(((JumpCharge)null, (RectTransform)null)), "nothing before the press");
             Send(JumpFeature.Charge);
             Look();
-            Assert.That((view.Rail.Now, view.Rail.Shown), Is.EqualTo((JumpCharge.Phase.Charging, true)));
-            Assert.That(view.Rail.Grown, Is.LessThan(.1f));
+            Assert.That((view.Charge.Now, view.Charge.Shown), Is.EqualTo((JumpCharge.Phase.Charging, true)));
+            Assert.That(view.Charge.Grown, Is.LessThan(.01f));
             Assert.That(view.Count, Is.Not.Null, "the panel counts");
             root.Driver.Step(jumps.ChargeTicks / 2);
             Look();
-            Assert.That(view.Rail.Grown, Is.EqualTo(JumpCharge.Pairs / 2f).Within(.1f), "half the time, half the pairs");
-            Assert.That(Vector3.Distance(view.Rail.Centre, root.Bodies.Of(1).position), Is.LessThan(.001f), "at the ship");
-            Assert.That(Vector3.Distance(view.Rail.Way, Vector3.forward), Is.LessThan(.001f), "north, where the neighbour lies");
+            Assert.That(view.Charge.Grown, Is.EqualTo(.5f).Within(.01f), "half the time, half grown");
+            Assert.That(Vector3.Distance(view.Charge.Centre, root.Bodies.Of(1).position), Is.LessThan(.001f), "at the ship");
+            Assert.That(Vector3.Distance(view.Charge.Way, Vector3.forward), Is.LessThan(.001f), "north, where the neighbour lies");
         }
 
         [Test]
-        public void ACancelledChargeBreaksTheRailWhichIsGoneSoonAndTheNextChargeStartsAgain()
+        public void ACancelledChargeFadesOutSoonAndTheNextChargeStartsAgain()
         {
             Send(JumpFeature.Charge);
             root.Driver.Step(jumps.ChargeTicks / 2);
             Look();
             Send(JumpFeature.Charge);
             Look(.05f);
-            Assert.That((view.Rail.Now, view.Rail.Shown, view.Count), Is.EqualTo((JumpCharge.Phase.Broken, true, (RectTransform)null)));
-            for (var t = 0f; t < JumpCharge.BreakSeconds + .1f; t += .1f) Look(.1f);
-            Assert.That((view.Rail.Now, view.Rail.Shown), Is.EqualTo((JumpCharge.Phase.Off, false)));
+            Assert.That((view.Charge.Now, view.Charge.Shown, view.Count), Is.EqualTo((JumpCharge.Phase.Cancelled, true, (RectTransform)null)));
+            for (var t = 0f; t < JumpCharge.CancelSeconds + .1f; t += .1f) Look(.1f);
+            Assert.That((view.Charge.Now, view.Charge.Shown), Is.EqualTo((JumpCharge.Phase.Off, false)));
             Send(JumpFeature.Charge);
             Look();
-            Assert.That(view.Rail.Now, Is.EqualTo(JumpCharge.Phase.Charging));
-            Assert.That(view.Rail.Grown, Is.LessThan(.1f));
+            Assert.That(view.Charge.Now, Is.EqualTo(JumpCharge.Phase.Charging));
+            Assert.That(view.Charge.Grown, Is.LessThan(.01f));
         }
 
         [Test]
-        public void ADoneJumpLeavesTheRailWholeAndItFades()
+        public void ADoneJumpLeavesTheLightWhereItWasAndItFades()
         {
             Send(JumpFeature.Charge);
             Look();
             for (var i = 0; i < jumps.ChargeTicks; i++) root.Driver.Sim.Step();   // not through the driver: App would hold the device's save for the next system
             Look(.05f);
-            Assert.That((view.Rail.Now, view.Rail.Shown), Is.EqualTo((JumpCharge.Phase.Leaving, true)), "left standing, not broken");
+            Assert.That((view.Charge.Now, view.Charge.Shown), Is.EqualTo((JumpCharge.Phase.Leaving, true)), "left, not cancelled");
             for (var t = 0f; t < JumpCharge.LeaveSeconds + .1f; t += .1f) Look(.1f);
-            Assert.That(view.Rail.Shown, Is.False);
+            Assert.That(view.Charge.Shown, Is.False);
+        }
+
+        [Test]
+        public void APressHeldOrFreshSteersNothingWhileItChargesAndTheHeldOneSteersAsSoonAsItIsCancelled()
+        {
+            var sim = root.Driver.Sim;
+            var pointer = Object.FindAnyObjectByType<GD.Core.View.PointerInput>();
+            var at = sim.World.Bodies.Get(1).Pos;
+            var far = at + new Vec2(60f, -40f);
+            float Gone() => (sim.World.Bodies.Get(1).Pos - at).Length;
+            Send(JumpFeature.Charge);
+            pointer.Steer(far, true, false);
+            root.Driver.Step(10);
+            pointer.Steer(far, false, false);
+            root.Driver.Step(10);
+            Assert.That(Gone(), Is.LessThan(.1f), "a held press steers nothing");
+            Send(JumpFeature.Charge);
+            pointer.Steer(far, false, false);   // the same press, the pointer not moved
+            root.Driver.Step(20);
+            Assert.That(Gone(), Is.GreaterThan(2f), "still held when the helm is back: it flies there");
         }
 
         [Test]

@@ -52,7 +52,7 @@ namespace GD.Features.Flight.Sim
 
             foreach (var c in sim.Commands)
             {
-                if ((c.Type != Commands.MoveTo && c.Type != Commands.Stop) || !flying.Has(c.Entity)) continue;
+                if ((c.Type != Commands.MoveTo && c.Type != Commands.Stop) || !flying.Has(c.Entity) || world.Helms.Has(c.Entity)) continue;   // a taken helm hears no order, and remembers none
                 ref var f = ref flying.Get(c.Entity);
                 if (c.Type == Commands.Stop) { f.Going = false; continue; }   // the drag brings it to rest, its nose stays the way it goes
                 if (world.Ships.Has(c.Entity) && Top(world, c.Entity) <= 0f) { f.Going = false; f.Refused++; continue; }   // no engine: the ship cannot fly (the View says so)
@@ -69,6 +69,7 @@ namespace GD.Features.Flight.Sim
 
         void Fly(Simulation sim, int id, ref Flying f, ref Body b, float top)
         {
+            if (sim.World.Helms.Has(id)) { Held(sim, id, ref f, ref b); return; }
             var accel = b.Vel * -drag;
             if (top <= 0f) f.Going = false;   // the engines went (or were never there) while it flew: the course ends, the ship drifts to a stop
             if (f.Going)
@@ -89,6 +90,17 @@ namespace GD.Features.Flight.Sim
             b.Vel += accel * Simulation.Dt;
 
             Heading.Follow(ref f.PrevHeading, ref f.Heading, b.Vel, turn * Perks.Of(sim.World, id, Perk.Turning), turnFrom);
+        }
+
+        /// <summary>A ship whose helm is taken: its course is forgotten, it brakes to rest where the helm says (the speed is the way left times the brake) and turns its nose.</summary>
+        void Held(Simulation sim, int id, ref Flying f, ref Body b)
+        {
+            var helm = sim.World.Helms.Get(id);
+            f.Going = false;
+            b.Vel = (helm.Rest - b.Pos) * helm.Brake;
+            var rate = turn * Perks.Of(sim.World, id, Perk.Turning);
+            if (helm.Turns) Heading.Toward(ref f.PrevHeading, ref f.Heading, helm.Heading, rate);
+            else Heading.Follow(ref f.PrevHeading, ref f.Heading, b.Vel, rate, turnFrom);
         }
 
         /// <summary>The speed a ship wants: its top speed, less as the point gets near (distance × approach). The Flight View sizes the engine fire by it.</summary>

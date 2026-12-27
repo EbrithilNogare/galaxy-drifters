@@ -16,6 +16,8 @@ namespace GD.Features.Jump.Sim
         public float RingStart { get; }
         public float Arrive { get; }
         public float ArcDegrees { get; }
+        /// <summary>How hard a charging ship brakes, a rate per second (Core's <see cref="GD.Core.Sim.Helm.Brake"/>).</summary>
+        public float Brake { get; }
         public string[] HitEvents { get; }
         public string[] ShotEvents { get; }
         public string[] GiveEvents { get; }
@@ -75,6 +77,7 @@ namespace GD.Features.Jump.Sim
             Arrive = Range(f, "arrive", 0.5f, 0.99f);
             if (Arrive <= RingStart) throw f.Bad("arrive", $"is {Arrive}: a jump must arrive inside the jump ring, past ringStart {RingStart}");
             ArcDegrees = Range(f, "arcDegrees", 10f, MostDegrees);
+            Brake = Range(f, "brake", .5f, 10f);
             HitEvents = Events(f, "hitEvents"); ShotEvents = Events(f, "shotEvents"); GiveEvents = Events(f, "giveEvents");
             CrossSeconds = Range(f, "crossSeconds", 1f, 60f); CrossEvents = Events(f, "crossEvents"); LossEvents = Events(f, "lossEvents");
             NoticeSeconds = Range(f, "noticeSeconds", 0.5f, 10f);

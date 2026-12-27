@@ -1,10 +1,10 @@
-// All the lights of the flight between two systems (Features/Jump/View/JumpLights.cs), one mesh and one draw call: stars that stretch into lines with the speed, suns that pass far below, the ship's trail and the point it is
+// All the lights of the flight between two systems (Features/Jump/View/JumpLights.cs), drawn after its dark (JumpDark), one mesh and one draw call: stars that stretch into lines with the speed, suns that pass far below, the ship's trail and the point it is
 // from up there. Every light is a strip or a square placed here from the way flown, so nothing moves on the processor. Kind (position.z): 0 star, 1 sun, 2 the ship's glow, 3 its trail.
 Shader "GD/JumpLights"
 {
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "Queue" = "Transparent+40" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent+200" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
         Pass
         {
             Name "Lights"
