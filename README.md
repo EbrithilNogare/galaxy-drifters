@@ -16,6 +16,8 @@ A single-player top-down space game for phone and desktop browsers: dark industr
 
 ### [▶ Open the current web build](https://ebrithilnogare.github.io/galaxy-drifters/)
 
+### [⬇ Download the latest Android APK](https://github.com/EbrithilNogare/galaxy-drifters/releases/latest/download/galaxy-drifters.apk)
+
 <img src="design/renders/station.webp" alt="A ring-shaped space station seen from above" width="720">
 
 </div>

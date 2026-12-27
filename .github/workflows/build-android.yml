@@ -1,6 +1,7 @@
 # Purpose: an Android APK, signed with the one key of the secrets ANDROID_KEYSTORE_* (tools/android-key.js) so a phone can update the game, started by hand when the game is in good shape. Upload to Google Play
 # joins at the first store release. versionCode = the number of commits.
-# "release" also makes a GitHub release `vX.Y.N` (a 3-part tag: version.js and deploy-server.yml ignore it) with the APK attached.
+# "release" also makes a GitHub release `vX.Y.N` (a 3-part tag: version.js and deploy-server.yml ignore it) with the APK attached
+# as galaxy-drifters.apk: the download link in the README needs the same name in every release.
 name: Build Android
 on:
   workflow_dispatch:
@@ -104,4 +105,5 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${TAG#v}" \
                  --notes "Android APK, built by hand from ${GITHUB_SHA::7}."
-          gh release upload "$TAG" apk/*.apk --repo "$GITHUB_REPOSITORY" --clobber
+          mv apk/*.apk apk/galaxy-drifters.apk
+          gh release upload "$TAG" apk/galaxy-drifters.apk --repo "$GITHUB_REPOSITORY" --clobber
