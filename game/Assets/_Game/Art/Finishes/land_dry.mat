@@ -52,8 +52,9 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 0
-    - kind: 3
+    - kind: 5
     - metallicFactor: 0.05
+    - picture: 0
     - roughnessFactor: 0.45
     m_Colors:
     - baseColorFactor: {r: 0.5960784, g: 0.51764697, b: 0.40784305, a: 1}

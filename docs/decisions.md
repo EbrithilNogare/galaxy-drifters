@@ -250,6 +250,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-23 — The Lab's upgrades cost a quarter of their first prices, so the year stays 365 hours (User); the ships from the Mili on are 2 to 9 % cheaper to make room for them (AI).
 - 2026-12-22 — Picked, being built: the Lab is the Cellar (lying tanks, research round a table with the research tree); the Garage's paints lie in a rack leaning at 45°, their caps in the paint's colour, price and name on a wall screen; the map's system info is Four answers with Set course; ships explode as a shock disc and an ember cloud together. — User
 - 2026-12-21 — Stations are drawn with the models' own materials on the model shader, like ships (as the debug Models tab shows them); the plate shader stays a row of the Materials tab only (replaces 2026-12-20). — User
+- 2026-12-27 — Only Earth has an atmosphere; no other planet, moon or gas giant has a blue rim, and none shines (`air` in `data/light.json` kinds). — User
 - 2026-12-13 — Earth (`planet_terran`) has the real continent shapes (Natural Earth), Africa and Europe facing the camera, north up, about 1,900 triangles; other planets are detailed too (budget 2,000). Lasers are beams: no bolt models. — User
 - 2026-12-13 — Dust and rocks are chunked meshes fixed in the world, so only the camera moves them. — User
 - 2026-12-10 — The Debug model viewer keeps every model, aliens and the Hush included; in released web builds only an admin reaches it (2026-12-23). — User

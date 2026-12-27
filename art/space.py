@@ -96,7 +96,7 @@ def rocky(b):
     spots = _spots(11, 7, 7, 16)
     def face(c, n, i):
         v = c.normalized()
-        if v.y > .94: return 'ice'
+        if v.y > .94: return 'mars_ice'
         k = _craters(v, spots)
         if k: return 'mars_2' if k == 'floor' else 'mars_3'
         if noise.noise(v * 1.1 + off2) > .22: return 'mars_2'                       # dark plains

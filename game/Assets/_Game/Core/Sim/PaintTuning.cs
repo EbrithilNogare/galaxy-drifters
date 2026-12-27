@@ -4,7 +4,7 @@ using GD.Data;
 namespace GD.Core.Sim
 {
     /// <summary>What the painted light does with a material (data/light.json → paint.kinds; every other material is <see cref="Painted"/>). The numbers are the shader's (Art/Shaders/GDPaint.hlsl).</summary>
-    public enum PaintKind { Painted = 0, Glass = 1, Rock = 2, Planet = 3, Vein = 4 }
+    public enum PaintKind { Painted = 0, Glass = 1, Rock = 2, Planet = 3, Vein = 4, Air = 5 }
 
     /// <summary>One shared picture of tone and wear (data/light.json → paint.pictures, painted by art/matpics.py): the cells one tile covers, how strongly it changes the colour and the shine, and the materials that carry it.</summary>
     public sealed class PaintPicture
@@ -113,7 +113,7 @@ namespace GD.Core.Sim
         static Dictionary<string, PaintKind> Kinds(Fields f)
         {
             var all = new Dictionary<string, PaintKind>();
-            foreach (var (name, kind) in new[] { ("glass", PaintKind.Glass), ("rock", PaintKind.Rock), ("planet", PaintKind.Planet), ("vein", PaintKind.Vein) })
+            foreach (var (name, kind) in new[] { ("glass", PaintKind.Glass), ("rock", PaintKind.Rock), ("planet", PaintKind.Planet), ("vein", PaintKind.Vein), ("air", PaintKind.Air) })
                 foreach (var material in f.Strings(name))
                     if (!all.TryAdd(material, kind)) throw f.Bad(name, $"names \"{material}\" twice");
             return all;

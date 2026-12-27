@@ -21,6 +21,15 @@ namespace GD.App.Sim.Tests
             Assert.That(look.Of("paint_1"), Is.Null, "paint is not listed: it keeps the default finish");
         }
 
+        /// <summary>The user, 2026-12-27: only Earth has air; every other planet, moon and gas giant is bare ground without a rim.</summary>
+        [Test]
+        public void OnlyEarthsGroundHasAir()
+        {
+            var paint = LightTuning.Of(AppSimTests.RepoData()).Paint;
+            foreach (var earth in new[] { "ocean", "ocean_deep", "land", "land_high", "ice" }) Assert.That(paint.Of(earth), Is.EqualTo(PaintKind.Air), earth);
+            foreach (var bare in new[] { "sand_1", "sand_4", "ring_1", "moon_1", "mars_1", "mars_ice" }) Assert.That(paint.Of(bare), Is.EqualTo(PaintKind.Planet), bare);
+        }
+
         [Test]
         public void EachMaterialCarriesAtMostOnePictureAndPlainOnesNone()
         {

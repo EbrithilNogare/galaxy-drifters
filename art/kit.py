@@ -446,7 +446,7 @@ def _model_group():
     the value node 'GD pixel' (render sets it for the camera)."""
     L = look(); P = light('paint')
     g, I, O, N = _group('GD_Model', [('Base', 'NodeSocketColor'), ('Glow', 'NodeSocketColor'), ('Shine', 'NodeSocketColor')]
-                        + [(k, 'NodeSocketFloat') for k in ('Glows', 'Stone', 'Glass', 'Planet', 'Calm', 'Chips', 'Alpha', 'Pic', 'PicOn', 'PicGain', 'PicShine', 'Panel')], [('Shader', 'NodeSocketShader')])
+                        + [(k, 'NodeSocketFloat') for k in ('Glows', 'Stone', 'Glass', 'Planet', 'Air', 'Calm', 'Chips', 'Alpha', 'Pic', 'PicOn', 'PicGain', 'PicShine', 'Panel')], [('Shader', 'NodeSocketShader')])
     new = g.nodes.new
     geo = new('ShaderNodeNewGeometry'); nrm, view = geo.outputs['Normal'], geo.outputs['Incoming']
     def attribute(name):
@@ -509,7 +509,7 @@ def _model_group():
     free = N.lerp(N.smooth(.12, 1.0, shade), 1.0, N.m('MULTIPLY', calm, .5))
     color = N.v('MULTIPLY', albedo, N.mix(L['deep'], lit, free))
     grazing = N.m('SUBTRACT', 1.0, N.sat(N.v('DOT_PRODUCT', nrm, view)))
-    rim = N.m('MULTIPLY', N.m('MULTIPLY', N.smooth(.2, .9, N.m('ADD', grazing, .2)), N.sat(N.v('DOT_PRODUCT', nrm, L['rim_dir']))), N.m('MULTIPLY', free, N.lerp(.7, .25, stone)))
+    rim = N.m('MULTIPLY', N.m('MULTIPLY', N.smooth(.2, .9, N.m('ADD', grazing, .2)), N.sat(N.v('DOT_PRODUCT', nrm, L['rim_dir']))), N.m('MULTIPLY', free, N.lerp(N.lerp(.7, .25, stone), 0.0, planet)))
     color = N.v('ADD', color, N.v('SCALE', L['rim'], scale=rim))
     shine = N.sat(N.v('DOT_PRODUCT', nrm, N.v('NORMALIZE', N.v('ADD', view, L['key_dir']))))
     worn = N.m('MAXIMUM', 0.0, N.m('MULTIPLY_ADD', N.m('MULTIPLY', N.m('SUBTRACT', I['Pic'], .5), I['PicShine']), I['PicOn'], 1.0))
@@ -517,7 +517,7 @@ def _model_group():
     sky = N.sat(N.m('ADD', N.v('DOT_PRODUCT', nrm, (.4, .9, 0.0)), N.m('MULTIPLY_ADD', N.m('SUBTRACT', stroke, .5), .2, .55)))
     pane = N.v('ADD', N.mix((.004, .012, .034), (.11, .5, .66), N.smooth(.25, .9, sky)), N.v('SCALE', (.9, .9, .9), scale=N.m('MULTIPLY', N.smooth(.9, .96, shine), N.m('SUBTRACT', 1.0, calm))))
     color = N.mix(color, pane, glass)
-    color = N.v('ADD', color, N.v('SCALE', L['air'], scale=N.m('MULTIPLY', N.m('POWER', grazing, 2.5), planet)))
+    color = N.v('ADD', color, N.v('SCALE', L['air'], scale=N.m('MULTIPLY', N.m('POWER', grazing, 2.5), I['Air'])))
     color = N.mix(color, N.v('ADD', I['Glow'], N.v('SCALE', albedo, scale=.3)), I['Glows'])
 
     gr = new('ShaderNodeGroup'); gr.node_tree = bpy.data.node_groups.get('GD_Grade') or _grade_group()
@@ -547,11 +547,11 @@ def unity_materials():
         if not m.get('gd_tint'):
             base = [to_lin(to_gamma(c) * f['shade']) for c in base]
             glow = [c * f['glow'] for c in glow]                                       # an HDR colour: Unity keeps it linear
-        shine = [0.0] * 3 if kind in ('rock', 'planet') else [p['shineMetal'] * min(1.0, c * p['shineOwn']) for c in base] if f['metal'] > .5 else [p['shinePaint']] * 3
+        shine = [0.0] * 3 if kind in ('rock', 'planet', 'air') else [p['shineMetal'] * min(1.0, c * p['shineOwn']) for c in base] if f['metal'] > .5 else [p['shinePaint']] * 3
         keep = 1.0 if kind == 'vein' else p['glow']
         g = nt.nodes.get('GD') or nt.nodes.new('ShaderNodeGroup'); g.name = 'GD'; g.node_tree = grp
-        vals = dict(Base=(*base, 1), Glow=(*[c * keep for c in glow], 1), Shine=(*shine, 1), Glows=float(sum(glow) > 0), Stone=float(kind in ('rock', 'planet')), Glass=float(kind == 'glass'),
-                    Planet=float(kind == 'planet'), Calm=0.0 if kind in ('planet', 'vein') else p['calm'], Chips=float(kind == 'painted'), Alpha=b.inputs['Alpha'].default_value)
+        vals = dict(Base=(*base, 1), Glow=(*[c * keep for c in glow], 1), Shine=(*shine, 1), Glows=float(sum(glow) > 0), Stone=float(kind in ('rock', 'planet', 'air')), Glass=float(kind == 'glass'),
+                    Planet=float(kind in ('planet', 'air')), Air=float(kind == 'air'), Calm=0.0 if kind in ('planet', 'vein', 'air') else p['calm'], Chips=float(kind == 'painted'), Alpha=b.inputs['Alpha'].default_value)
         for k, v in vals.items(): g.inputs[k].default_value = v
         pic = _picture(m.name)
         if pic and 'GD pic' not in nt.nodes:

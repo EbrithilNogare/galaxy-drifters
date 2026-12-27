@@ -18,7 +18,7 @@ Detail that competes with ships, glow.
 
 - Size: 5.24 x 5.33 x 5.24 cells (across x along x height); lowest z -2.64, highest z 2.6.
 - Triangles: 1280.
-- Materials by surface area: `mars_2` 47%, `mars_1` 32%, `mars_3` 18%, `ice` 3%.
+- Materials by surface area: `mars_2` 47%, `mars_1` 32%, `mars_3` 18%, `mars_ice` 3%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.44 x 0.44 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -2.64 up in steps of 0.58.
@@ -51,5 +51,5 @@ aaaaabbaaaa.
 ..baaaaabbb.
 ....caacc...
 ```
-Key: `a` = `mars_2`, `b` = `mars_1`, `c` = `mars_3`, `d` = `ice`.
+Key: `a` = `mars_2`, `b` = `mars_1`, `c` = `mars_3`, `d` = `mars_ice`.
 <!-- measured:end -->

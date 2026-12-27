@@ -236,7 +236,7 @@ window.GDD = {
       planet: { note: "Planets and suns, muted so they stay background",
         sand_1: ["dune"], sand_2: ["sand"], sand_3: ["umber"], sand_4: ["dune"], ring_1: ["sand"], ring_2: ["umber"], ring_3: ["dune"],
         ocean: ["ocean"], ocean_deep: ["navy"], ocean_shallow: ["ocean"], land: ["moss"], land_dark: ["moss"], land_dry: ["dune"], land_high: ["sand"], ice: ["pale"], cloud: ["white", 0, 0, .9, .35],
-        moon_1: ["rock"], moon_2: ["plate"], moon_3: ["metal"], mars_1: ["rust_dark"], mars_2: ["rust_dark"], mars_3: ["sand"],
+        moon_1: ["rock"], moon_2: ["plate"], moon_3: ["metal"], mars_1: ["rust_dark"], mars_2: ["rust_dark"], mars_3: ["sand"], mars_ice: ["pale"],
         sun: ["warm", 3], sun_hot: ["warm", 3.5], sun_dark: ["amber", 2.6],
         star_crust: ["black"], star_crust_light: ["iron"], star_crack: ["rust_dark", 1.3], star_ember: ["rust", 1.6] }, // a burned-out star of the Hollow: the game raises the cracks before a swarm
     },

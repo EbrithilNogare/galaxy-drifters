@@ -27,7 +27,8 @@
       "kinds": {
         "glass": ["window_glass", "glass", "glass_dark"],
         "rock": ["rock", "rock_dark", "rock_light", "rock_plain", "rock_plain_dark", "wreck", "star_crust", "star_crust_light"],
-        "planet": ["ocean", "ocean_deep", "ocean_shallow", "land", "land_dark", "land_dry", "land_high", "ice", "moon_1", "moon_2", "moon_3", "mars_1", "mars_2", "mars_3", "sand_1", "sand_2", "sand_3", "sand_4", "ring_1", "ring_2", "ring_3"],
+        "air": ["ocean", "ocean_deep", "ocean_shallow", "land", "land_dark", "land_dry", "land_high", "ice"],
+        "planet": ["mars_ice", "moon_1", "moon_2", "moon_3", "mars_1", "mars_2", "mars_3", "sand_1", "sand_2", "sand_3", "sand_4", "ring_1", "ring_2", "ring_3"],
         "vein": ["vein", "vein_dark", "vein_hot"]
       } },
     "finishes": [

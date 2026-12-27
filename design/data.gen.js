@@ -4241,7 +4241,7 @@ window.GDD_DATA = {
       "star_crust",
       "star_crust_light"
      ],
-     "planet": [
+     "air": [
       "ocean",
       "ocean_deep",
       "ocean_shallow",
@@ -4249,7 +4249,10 @@ window.GDD_DATA = {
       "land_dark",
       "land_dry",
       "land_high",
-      "ice",
+      "ice"
+     ],
+     "planet": [
+      "mars_ice",
       "moon_1",
       "moon_2",
       "moon_3",

@@ -12,6 +12,7 @@
 #define GD_ROCK 2
 #define GD_PLANET 3
 #define GD_VEIN 4
+#define GD_AIR 5   // a planet with air round it: only Earth (data/light.json kinds)
 
 TEXTURE2D(_GDBrush); SAMPLER(sampler_GDBrush);   // r broad patches, g strokes, b warm to cool drift, a fine grain; 8 units a tile, made once
 TEXTURE2D_ARRAY(_GDPictures); SAMPLER(sampler_GDPictures);   // tone and wear of whole families of materials (art/matpics.py); .5 leaves the colour as it is
@@ -55,7 +56,8 @@ struct GDStroke
     float edge;     // units to the nearest sharp edge
 };
 
-bool GDStone(int kind) { return kind == GD_ROCK || kind == GD_PLANET; }
+bool GDWorld(int kind) { return kind == GD_PLANET || kind == GD_AIR; }
+bool GDStone(int kind) { return kind == GD_ROCK || GDWorld(kind); }
 
 // The calm and the shine of a model's material of this kind.
 float GDCalm(int kind) { return kind >= GD_PLANET ? 0.0 : _GDLine.z; }
@@ -107,7 +109,7 @@ float3 GDCoat(GDPainting i, GDStroke t)
     base *= min(quiet * quiet / light, 6.0);
     float3 albedo = base * (1.0 + (brush.r - 0.5) * _GDGrain.x * 1.5 + t.tone);
     albedo *= lerp(float3(1.0 - _GDGrain.y * 0.7, 1.0, 1.0 + _GDGrain.y), float3(1.0 + _GDGrain.y, 1.0, 1.0 - _GDGrain.y), smoothstep(0.3, 0.7, brush.b));
-    albedo *= 1.0 + _GDGrain.w * ((i.kind == GD_PLANET ? -0.6 : clamp(i.height * 0.45, -0.6, 1.0)) - 0.35);
+    albedo *= 1.0 + _GDGrain.w * ((GDWorld(i.kind) ? -0.6 : clamp(i.height * 0.45, -0.6, 1.0)) - 0.35);
 
     float high = (1.0 - smoothstep(t.width * 0.35, t.width, t.edge)) * (i.kind == GD_GLASS ? 0.0 : GDStone(i.kind) ? 0.4 : 1.0);
     if (i.chips > 0.0) albedo = lerp(albedo, float3(0.62, 0.54, 0.42), smoothstep(0.56, 0.68, brush.a) * (1.0 - smoothstep(0.0, t.width * 3.0, t.edge)) * _GDGrain.z * i.chips * 0.85);
@@ -146,13 +148,13 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
     float3 color = albedo * lerp(_GDDeep.rgb * _GDDim.x, lit, open);
 
     float grazing = 1.0 - saturate(dot(n, i.viewWS));
-    color += _GDRim.rgb * ((polished ? 0.0 : stage ? smoothstep(0.45, 1.0, grazing) : smoothstep(0.2, 0.9, grazing + 0.2)) * saturate(dot(n, _GDRimDir.xyz)) * open * (stone ? 0.25 : 0.7) * _GDDim.x);
+    color += _GDRim.rgb * ((polished ? 0.0 : stage ? smoothstep(0.45, 1.0, grazing) : smoothstep(0.2, 0.9, grazing + 0.2)) * saturate(dot(n, _GDRimDir.xyz)) * open * (GDWorld(i.kind) ? 0.0 : stone ? 0.25 : 0.7) * _GDDim.x);
     float shine = saturate(dot(n, normalize(_GDKeyDir.xyz + i.viewWS)));
     color += _GDSpec.rgb * (pow(shine, i.sharp) * open * _GDDim.y * t.wear * lamplit) * i.gloss;
     if (i.kind == GD_GLASS)
         color = (lerp(float3(0.004, 0.012, 0.034), float3(0.11, 0.5, 0.66), smoothstep(0.25, 0.9, saturate(n.z * 0.9 + n.x * 0.4 + 0.55 + (t.stroke - 0.5) * 0.2)))
             + 0.9 * smoothstep(0.9, 0.96, shine) * (1.0 - calm)) * lerp(_GDDim.x, 1.0, 0.3);
-    if (i.kind == GD_PLANET) color += _GDAir.rgb * pow(grazing, 2.5);
+    if (i.kind == GD_AIR) color += _GDAir.rgb * pow(grazing, 2.5);
 
 #if defined(_ADDITIONAL_LIGHTS)
     InputData inputData = (InputData)0;   // the name LIGHT_LOOP_BEGIN reads
