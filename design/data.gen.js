@@ -1204,6 +1204,16 @@ window.GDD_DATA = {
      ]
     },
     {
+     "system": "hollow",
+     "name": "The Hollow",
+     "zone": "void",
+     "relay": 72000,
+     "resources": [
+      "voidglass",
+      "aurelite"
+     ]
+    },
+    {
      "system": "tessar",
      "name": "Tessar",
      "zone": "frontier",
@@ -2044,6 +2054,46 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.6,
    "pack": "clerk"
+  },
+  {
+   "id": "hush_scout",
+   "class": "nano",
+   "name": "Hush",
+   "color": "#e04fc0",
+   "hull": 2000,
+   "shield": 0,
+   "hides": true,
+   "near": 520,
+   "wake": true,
+   "sensors": 1200,
+   "mends": 40,
+   "dps": 62,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.45,
+   "pack": "hush"
+  },
+  {
+   "id": "hush_worker",
+   "class": "mili",
+   "name": "Hush hulk",
+   "color": "#e04fc0",
+   "hull": 9000,
+   "shield": 0,
+   "hides": true,
+   "near": 520,
+   "wake": true,
+   "sensors": 1200,
+   "mends": 40,
+   "dps": 80,
+   "guns": [
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.45,
+   "pack": "hush"
   }
  ],
  "galaxies": [
@@ -2149,7 +2199,7 @@ window.GDD_DATA = {
    "presetAa": [
     "off",
     "msaa2",
-    "msaa4",
+    "msaa2",
     "msaa4"
    ],
    "presetQuality": [
@@ -2160,11 +2210,11 @@ window.GDD_DATA = {
    ],
    "presetGlow": [
     "off",
-    "low",
-    "low",
-    "high"
+    "on",
+    "on",
+    "on"
    ],
-   "presetDesktop": "high",
+   "presetDesktop": "ultra",
    "presetPhone": "medium"
   }
  ],
@@ -2209,6 +2259,96 @@ window.GDD_DATA = {
    "id": "default",
    "mapRange": 250,
    "phoneTapMin": 56
+  }
+ ],
+ "hush": [
+  {
+   "id": "hollow",
+   "system": "hollow",
+   "model": "sun_burnt",
+   "reach": 90,
+   "ore": 52,
+   "firstSeconds": 50,
+   "warnSeconds": 20,
+   "huntSeconds": 75,
+   "calmSeconds": 150,
+   "stars": [
+    {
+     "name": "Snuff",
+     "x": -70,
+     "y": 270,
+     "cells": 52,
+     "turn": -28
+    },
+    {
+     "name": "Tallow",
+     "x": 275,
+     "y": -110,
+     "cells": 58,
+     "turn": 34
+    },
+    {
+     "name": "Stub",
+     "x": -235,
+     "y": -185,
+     "cells": 46,
+     "turn": 6
+    }
+   ],
+   "swarm": [
+    {
+     "foe": "hush_scout",
+     "class": "nano",
+     "model": "hush_scout",
+     "count": 5
+    },
+    {
+     "foe": "hush_worker",
+     "class": "mili",
+     "model": "hush_worker",
+     "count": 2
+    }
+   ]
+  }
+ ],
+ "hushtuning": [
+  {
+   "id": "default",
+   "pace": 7,
+   "chase": 10,
+   "drift": 6,
+   "backOff": 0.5,
+   "gap": 0.5,
+   "circle": 35,
+   "steer": 1.2,
+   "approach": 0.6,
+   "turn": 2.5,
+   "turnFrom": 0.5,
+   "apart": 9,
+   "push": 3,
+   "everySeconds": 0.5,
+   "passFrom": 13,
+   "passTo": 30,
+   "arrive": 4,
+   "homeSeconds": 40,
+   "unseen": 45,
+   "look": {
+    "deep": 3,
+    "reach": 130,
+    "crust": 0.14,
+    "crackIdle": 0.07,
+    "crackAwake": 5,
+    "emberIdle": 0.12,
+    "emberAwake": 4,
+    "through": 0.85,
+    "fadeSeconds": 9,
+    "ripple": 19,
+    "rippleLight": 0.2,
+    "rippleColour": "#8f86c8",
+    "rippleFrom": 30,
+    "rippleFade": 4,
+    "lineSeconds": 6
+   }
   }
  ],
  "icefields": [
@@ -4052,7 +4192,9 @@ window.GDD_DATA = {
       "materials": [
        "rock",
        "rock_dark",
-       "rock_light"
+       "rock_light",
+       "star_crust",
+       "star_crust_light"
       ]
      },
      {
@@ -4095,7 +4237,9 @@ window.GDD_DATA = {
       "rock_light",
       "rock_plain",
       "rock_plain_dark",
-      "wreck"
+      "wreck",
+      "star_crust",
+      "star_crust_light"
      ],
      "planet": [
       "ocean",
@@ -4183,7 +4327,9 @@ window.GDD_DATA = {
       "rock_light",
       "rock_plain",
       "rock_plain_dark",
-      "wreck"
+      "wreck",
+      "star_crust",
+      "star_crust_light"
      ],
      "metal": 0,
      "smooth": 0.05
@@ -4704,6 +4850,36 @@ window.GDD_DATA = {
      "max": 3
     }
    ]
+  },
+  {
+   "id": "hush_scout",
+   "drops": [
+    {
+     "resource": "voidglass",
+     "min": 1,
+     "max": 1
+    },
+    {
+     "resource": "scrap",
+     "min": 0,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "hush_worker",
+   "drops": [
+    {
+     "resource": "voidglass",
+     "min": 1,
+     "max": 2
+    },
+    {
+     "resource": "scrap",
+     "min": 0,
+     "max": 1
+    }
+   ]
   }
  ],
  "maptuning": [
@@ -4849,6 +5025,14 @@ window.GDD_DATA = {
     {
      "id": "tesk_clerk",
      "text": "Tesk clerk"
+    },
+    {
+     "id": "hush_scout",
+     "text": "Hush"
+    },
+    {
+     "id": "hush_worker",
+     "text": "Hush hulk"
     },
     {
      "id": "wenna_spinner",
@@ -6747,6 +6931,36 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "hollow",
+   "system": "hollow",
+   "size": 0.9,
+   "rimGap": 50,
+   "count": 46,
+   "beltRadius": 205,
+   "beltShare": 0.8,
+   "ores": [
+    "voidglass",
+    "aurelite"
+   ],
+   "weights": [
+    1,
+    2
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9,
+   "sites": {
+    "event": "hush.star",
+    "rocks": 8,
+    "reach": 1,
+    "ore": "voidglass",
+    "rich": 2
+   }
   },
   {
    "id": "tessar",
@@ -9529,6 +9743,40 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "hollow",
+   "look": "A black sky with three holes in its thin grey dust, where the light went out.",
+   "space": "#030305",
+   "dust": 0.5,
+   "seed": 291,
+   "grain": 0.8,
+   "clouds": [
+    {
+     "colour": "#23222c",
+     "x": 0.34,
+     "y": 0.68,
+     "size": 0.5,
+     "strength": 0.5,
+     "shell": 0.16
+    },
+    {
+     "colour": "#26202a",
+     "x": 0.76,
+     "y": 0.42,
+     "size": 0.58,
+     "strength": 0.45,
+     "shell": 0.13
+    },
+    {
+     "colour": "#1e2028",
+     "x": 0.24,
+     "y": 0.22,
+     "size": 0.42,
+     "strength": 0.45,
+     "shell": 0.14
+    }
+   ]
+  },
+  {
    "id": "tessar",
    "look": "Thin cold-blue threads high up, and a low amber glow under them where the star has warmed the dust.",
    "space": "#07090f",
@@ -10764,6 +11012,27 @@ window.GDD_DATA = {
    "ready": 0.35
   },
   {
+   "id": "waking",
+   "group": "effects",
+   "files": [
+    "jump"
+   ],
+   "loop": "event",
+   "on": [
+    "hush.waking"
+   ],
+   "off": [
+    "hush.out",
+    "hush.gone"
+   ],
+   "volume": 1,
+   "rise": 16,
+   "fall": 5,
+   "low": 0.5,
+   "high": 0.62,
+   "hold": 30
+  },
+  {
    "id": "blast",
    "group": "effects",
    "files": [
@@ -10771,7 +11040,8 @@ window.GDD_DATA = {
    ],
    "on": [
     "ship.destroyed",
-    "lair.blast"
+    "lair.blast",
+    "ship.apart"
    ],
    "volume": 1,
    "gap": 0.2,
@@ -16790,6 +17060,56 @@ window.GDD_DATA = {
      "home": "drift-south"
     }
    ],
+   "encounters": []
+  },
+  {
+   "id": "hollow",
+   "name": "The Hollow",
+   "star": "burned out",
+   "zone": "void",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Wick",
+     "type": "rocky",
+     "au": 0.6,
+     "period": 402.8,
+     "l0": 140,
+     "e": 0.03,
+     "peri": 30
+    },
+    {
+     "name": "The Soot",
+     "type": "belt",
+     "au": 0.95
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 10,
+   "startY": 0,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "wick",
+     "body": "Wick",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 92,
+     "y": 38,
+     "depth": 150,
+     "size": 9,
+     "tint": "#33333c",
+     "mute": 0.9
+    }
+   ],
+   "homes": [],
+   "cast": [],
    "encounters": []
   },
   {

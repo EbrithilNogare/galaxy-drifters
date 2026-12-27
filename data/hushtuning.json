@@ -1,0 +1,8 @@
+[
+  { "id": "default", "pace": 7, "chase": 10, "drift": 6, "backOff": 0.5, "gap": 0.5, "circle": 35, "steer": 1.2, "approach": 0.6, "turn": 2.5, "turnFrom": 0.5, "apart": 9, "push": 3,
+    "everySeconds": 0.5, "passFrom": 13, "passTo": 30, "arrive": 4, "homeSeconds": 40, "unseen": 45,
+    "look": {
+      "deep": 3, "reach": 130, "crust": 0.14, "crackIdle": 0.07, "crackAwake": 5, "emberIdle": 0.12, "emberAwake": 4, "through": 0.85, "fadeSeconds": 9,
+      "ripple": 19, "rippleLight": 0.2, "rippleColour": "#8f86c8", "rippleFrom": 30, "rippleFade": 4, "lineSeconds": 6
+    } }
+]

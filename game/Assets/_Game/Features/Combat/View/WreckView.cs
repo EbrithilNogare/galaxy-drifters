@@ -20,6 +20,7 @@ namespace GD.Features.Combat.View
         WreckHull own;
         Quaternion turned;
         float born;
+        float ash = WreckHull.AshFrom;   // seconds until its canisters are seen
         bool built;
 
         public Transform Root => root;
@@ -40,6 +41,10 @@ namespace GD.Features.Combat.View
             var hull = new WreckHull(ship, root, id);
             return new WreckView(id, root, hull.Root, hull.Size, bands, piece) { own = hull, turned = hull.Root.localRotation, born = born };
         }
+
+        /// <summary>Only what fell off a ship that is not dead (<see cref="GD.Features.Combat.Sim.Wreck.Shed"/>): its canisters, there from the first moment.</summary>
+        public static WreckView Shed(int id, float cells, float born, List<Color> bands, GameObject piece) =>
+            new WreckView(id, new GameObject("Shed " + id).transform, null, cells, bands, piece) { born = born, ash = 0f };
 
         /// <summary>Lets go of what was made for it (its object goes with its body; a hull that left it goes here).</summary>
         public void Destroy()
@@ -81,7 +86,7 @@ namespace GD.Features.Combat.View
             if (taken >= 0f && hull && hull.parent == root) hull.SetParent(root.parent, true);   // the Sim takes the wreck away when the loot is in: the hull burns on without it
             if (taken < 0f)
             {
-                var left = Mathf.Clamp01(((now - born) / GD.Core.Sim.Simulation.TickRate - WreckHull.AshFrom) / 2f);
+                var left = Mathf.Clamp01(((now - born) / GD.Core.Sim.Simulation.TickRate - ash) / 2f);
                 if (left <= 0f) return;
                 if (!built) Build();
                 for (int i = 0; i < pieces.Count; i += Every)   // what is left when the hull is ash: a few of its canisters, still to be picked up

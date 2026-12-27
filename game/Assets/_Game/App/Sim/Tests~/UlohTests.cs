@@ -53,7 +53,7 @@ namespace GD.App.Sim.Tests
         [Test]
         public void ItIsDarkAndLeadsToLohunAndTheLeaving()
         {
-            Assert.That(Travel.Gates(Data, "uloh").Select(g => g.Target), Is.EquivalentTo(new[] { "lohun", "leaving" }));
+            Assert.That(Travel.Gates(Data, "uloh").Select(g => g.Target), Is.EquivalentTo(new[] { "lohun", "leaving", "hollow" }));
             Game(Uloh.Start, "voice-dark");
             Assert.That(sim.World.Conditions.Get(player).View, Is.GreaterThan(0f));
         }

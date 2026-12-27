@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GD.Core.View
 {
     /// <summary>What a map mark is: a ship in a colour, the station, or a <see cref="Goal"/> (a place an order sends the player to, with a name: the Map's System level draws it as a small named mark).</summary>
-    public enum MapKind { Ship, Angry, Station, Ally, Goal }
+    public enum MapKind { Ship, Angry, Station, Ally, Goal, DeadStar }
 
     /// <summary>Something the map shows: where it is, how big (cells, from its middle), what it is and, for a <see cref="MapKind.Goal"/>, its name.</summary>
     public struct MapMark
@@ -54,6 +54,8 @@ namespace GD.Core.View
         public float Radius;
         /// <summary>The middle is a black hole, not a star: the Map draws a dark disc with a lit rim there.</summary>
         public bool Hole;
+        /// <summary>There is no sun and no black hole in the middle: the Map draws nothing there.</summary>
+        public bool Sunless;
         /// <summary>The light of the system's sun: its middle and its glow (alpha 0: not said, a warm yellow star).</summary>
         public Color32 StarCore, StarGlow;
         public SketchBody[] Bodies = System.Array.Empty<SketchBody>();

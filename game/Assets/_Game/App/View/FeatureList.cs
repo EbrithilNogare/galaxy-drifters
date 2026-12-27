@@ -35,6 +35,7 @@ namespace GD.App.View
             GD.Features.Webs.View.WebsView.Start(view);
             GD.Features.Books.View.BooksView.Start(view);
             GD.Features.Lairs.View.LairsView.Start(view);   // after Paints (its ships ask for a paint by name) and Combat (it draws their blasts)
+            GD.Features.Hush.View.HushView.Start(view);   // after Sol (it adds to who lives in a system)
             GD.Features.SystemRules.View.SystemRulesView.Start(view, RuleText(view));   // after Sol: it says which system this is
             GD.Features.Intro.View.IntroView.Start(view);   // the film of a first new game, over everything (it holds the clock while it plays)
             GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now

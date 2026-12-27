@@ -20,13 +20,13 @@
       "pictures": [
         { "id": "paint", "tile": 4.8, "gain": 1.3, "shine": 1.5, "materials": ["paint_1", "paint_1_dark", "paint_2", "paint_2_dark", "paint_base", "paint_base_dark", "crew_1", "crew_1_dark", "crew_2", "station_white", "station_grey", "station_hull"] },
         { "id": "metal", "tile": 2.8, "gain": 1.2, "shine": 3.0, "materials": ["metal", "metal_light", "metal_mid", "metal_dark", "metal_black"] },
-        { "id": "rock", "tile": 3.6, "gain": 1.45, "shine": 0, "materials": ["rock", "rock_dark", "rock_light"] },
+        { "id": "rock", "tile": 3.6, "gain": 1.45, "shine": 0, "materials": ["rock", "rock_dark", "rock_light", "star_crust", "star_crust_light"] },
         { "id": "deck", "tile": 6.0, "lines": 4, "gain": 1.4, "shine": 1.5, "materials": ["runway", "station_dark", "deck", "deck_plate", "tile"] },
         { "id": "solar", "tile": 3.0, "cells": 6, "frame": 0.11, "frameColour": "#565e66", "gain": 1.8, "shine": 2.0, "materials": ["solar", "solar_dark"] }
       ],
       "kinds": {
         "glass": ["window_glass", "glass", "glass_dark"],
-        "rock": ["rock", "rock_dark", "rock_light", "rock_plain", "rock_plain_dark", "wreck"],
+        "rock": ["rock", "rock_dark", "rock_light", "rock_plain", "rock_plain_dark", "wreck", "star_crust", "star_crust_light"],
         "planet": ["ocean", "ocean_deep", "ocean_shallow", "land", "land_dark", "land_dry", "land_high", "ice", "moon_1", "moon_2", "moon_3", "mars_1", "mars_2", "mars_3", "sand_1", "sand_2", "sand_3", "sand_4", "ring_1", "ring_2", "ring_3"],
         "vein": ["vein", "vein_dark", "vein_hot"]
       } },
@@ -36,7 +36,7 @@
       { "materials": ["hull_light", "furn_light"], "metal": 0.05, "smooth": 0.5, "shade": 0.62 },
       { "materials": ["station_white"], "shade": 0.62 },
       { "materials": ["sl_stone_light", "sl_stone", "sl_stone_dark"], "metal": 0, "smooth": 0.12, "shade": 0.5 },
-      { "materials": ["rock", "rock_dark", "rock_light", "rock_plain", "rock_plain_dark", "wreck"], "metal": 0, "smooth": 0.05 },
+      { "materials": ["rock", "rock_dark", "rock_light", "rock_plain", "rock_plain_dark", "wreck", "star_crust", "star_crust_light"], "metal": 0, "smooth": 0.05 },
       { "materials": ["engine_glow", "laser_glow", "vein", "vein_hot", "shield_glow", "core_glow", "lamp", "lamp_y", "lamp_r", "lamp_g", "lamp_b", "window", "window_cool", "station_window", "light_orange", "light_blue", "light_red", "salvage_glow", "wreck_burn", "trim_glow", "trim_yellow", "screen", "mod_power_glow", "mod_boost_glow", "lab_bubble", "lab_specimen", "lab_creature", "lab_liquid", "lab_liquid_top", "lab_gas_lit"], "metal": 0, "smooth": 0.3, "glow": 1.2 }
     ] }
 ]

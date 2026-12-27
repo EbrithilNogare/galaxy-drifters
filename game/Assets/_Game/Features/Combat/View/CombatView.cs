@@ -46,6 +46,7 @@ namespace GD.Features.Combat.View
         Effects effects;
         Silk silk;
         Gel gel;
+        Apart apart;
         System.Func<int, Transform> bodyOf;   // made once: a lambda that captures `this` would be allocated every frame
         System.Func<int, bool> shieldUp;
         PickupTuning pickup;
@@ -82,6 +83,7 @@ namespace GD.Features.Combat.View
             var look = BeamLook.Of(view.Data);
             self.silk = new Silk(self.transform);
             self.gel = new Gel(self.transform);
+            self.apart = new Apart();
             self.effects = new Effects(self.transform, look) { Cover = id => self.silk.Has(id) ? Silk.Torn : self.gel.Has(id) ? Gel.Torn : (Color?)null };
             ColorUtility.TryParseHtmlString(look.Yours, out self.yours);
             ColorUtility.TryParseHtmlString(look.Theirs, out self.theirs);
@@ -150,6 +152,7 @@ namespace GD.Features.Combat.View
             effects.EndFrame();
             silk.EndFrame();
             gel.EndFrame(now / Simulation.TickRate);
+            apart.EndFrame();
             Unveil();
             Listen(sim, fighters, now);
             Lines(sim, fighters);
@@ -173,6 +176,7 @@ namespace GD.Features.Combat.View
                 ships[id] = ship;
             }
             Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
+            if (InPieces(sim, id, model, ship, now)) return;
             if (id != view.Player && Cloaked.Is(sim.World, id)) { Hidden(sim, id, model, ship); return; }
             var shell = sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).Shell;
             if ((f.Silk || shell || silk.Has(id)) && silk.Draw(id, model, ship.Radius, shell ? 1f : f.Silk ? Share(f.Shield, f.ShieldMax) : 0f) is var torn && torn > 0) effects.Tear(model.position, ship.Radius, torn, now, Silk.Torn);

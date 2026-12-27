@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Hush.View",
+    "rootNamespace": "GD.Features.Hush.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Hush.Sim"],
+    "autoReferenced": true
+}

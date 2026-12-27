@@ -85,7 +85,7 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void EnemiesPayOneToTenByTierADroneNothingAndALairsBossIsPaidByItsLairOnly()
+        public void EnemiesPayOneToTenByTierADroneAndWhoCannotBeKilledNothingAndALairsBossIsPaidByItsLairOnly()
         {
             var data = AppSimTests.RepoData();
             var bosses = new HashSet<string>();
@@ -95,7 +95,7 @@ namespace GD.App.Sim.Tests
                 Assert.That(l.Antimatter, Is.InRange(2, 100), l.Id);
             }
             foreach (var f in data.Get(Foe.Topic()))
-                if (f.Id == "drone" || bosses.Contains(f.Id)) Assert.That(f.Antimatter, Is.Zero, f.Id);
+                if (f.Id == "drone" || f.Mends > 0f || bosses.Contains(f.Id)) Assert.That(f.Antimatter, Is.Zero, f.Id);
                 else Assert.That(f.Antimatter, Is.InRange(1, 10), f.Id);
         }
     }

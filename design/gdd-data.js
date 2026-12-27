@@ -24,6 +24,7 @@ window.GDD = {
       { id: "systemrules", deps: ["flight", "combat"],   milestone: "M6", desc: "The rules of whole systems (data/systemrules.json; which system: starmap.json): heat slows the player's top speed, radiation drains its shield and stops the recharge, dark makes enemies see it and follow it less far; a system without a rule is untouched" },
       { id: "webs",       deps: ["sol"],              milestone: "M8", desc: "The webs of the Wenna round rich rocks (data/webs.json): a ship inside flies slower, theirs do not; and the web a Web Spinner spins round the player's ship, which holds enemies" },
       { id: "lairs",      deps: ["combat"],            milestone: "M6", desc: "The lairs of the named bosses (data/lairs.json, keyed by the system, and lairtuning.json): Oru with his raiders in a mine field, the Quiet One silent in a storm where no shield recharges, her drones; a boss is back an hour of real time after its death, with the same loot" },
+      { id: "hush",       deps: ["combat"],            milestone: "M9", desc: "Burned-out stars and the Hush (data/hush.json, keyed by the system, and hushtuning.json): on a timer the star nearest to the player wakes, warns, sends out a swarm that looks for the ship and takes it back; a ripple in the dark shows where one moves" },
       { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, the Sun, Earth, the Moon and the planets behind where they are today, friendly Earth pilots with call signs and ranks, traffic that docks and leaves (data/systems.json, pilotflight.json, crews.json, callsigns.json, zones.json, sun.json)" },
       { id: "hud",        deps: [],                    milestone: "M1", desc: "The in-flight GUI, View only: status, map, menu row and screen frames; each feature puts its part on it (HudSlots), so none is known to it" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },
@@ -236,7 +237,8 @@ window.GDD = {
         sand_1: ["dune"], sand_2: ["sand"], sand_3: ["umber"], sand_4: ["dune"], ring_1: ["sand"], ring_2: ["umber"], ring_3: ["dune"],
         ocean: ["ocean"], ocean_deep: ["navy"], ocean_shallow: ["ocean"], land: ["moss"], land_dark: ["moss"], land_dry: ["dune"], land_high: ["sand"], ice: ["pale"], cloud: ["white", 0, 0, .9, .35],
         moon_1: ["rock"], moon_2: ["plate"], moon_3: ["metal"], mars_1: ["rust_dark"], mars_2: ["rust_dark"], mars_3: ["sand"],
-        sun: ["warm", 3], sun_hot: ["warm", 3.5], sun_dark: ["amber", 2.6] },
+        sun: ["warm", 3], sun_hot: ["warm", 3.5], sun_dark: ["amber", 2.6],
+        star_crust: ["black"], star_crust_light: ["iron"], star_crack: ["rust_dark", 1.3], star_ember: ["rust", 1.6] }, // a burned-out star of the Hollow: the game raises the cracks before a swarm
     },
     // Most triangles one model may have (measured on the prototype, rounded up).
     budget: [
@@ -273,7 +275,7 @@ window.GDD = {
       { id: "drop",     family: "loot",     kinds: ["teeth", "silk", "gel", "glyphs"],     size: [0.3, 0.5], budget: "small" },
       { id: "station",  family: "stations", kinds: ["sunflower", "town", "mast", "gate", "snail", "disc", "rings", "piers"],    size: [100, 160], budget: "station", note: "Earth Station (disc) is built at its game size, 105" },
       { id: "base",     family: "stations", kinds: ["sunlighter"],                         size: [190, 210], budget: "station" },
-      { id: "sun",      family: "space",    kinds: ["star"],                               size: [8, 12],    budget: "planet", note: "background, not to scale" },
+      { id: "sun",      family: "space",    kinds: ["star", "burnt"],                      size: [8, 13],    budget: "planet", note: "background, not to scale" },
       { id: "planet",   family: "space",    kinds: ["rocky", "terran", "gas", "moon"],     size: [2, 10],    budget: "planet", note: "background, not to scale" },
       { id: "ringed",   family: "space",    kinds: ["gas"],                                size: [8, 16],    budget: "ringed" },
       { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },

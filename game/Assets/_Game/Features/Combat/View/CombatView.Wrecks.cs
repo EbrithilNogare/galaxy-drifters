@@ -42,8 +42,27 @@ namespace GD.Features.Combat.View
             return bands;
         }
 
+        /// <summary>What a ship that cannot be killed (<see cref="Foe.Mends"/>) loses when it falls apart.</summary>
+        static readonly Color Growth = new Color(.52f, .2f, .5f);
+
+        /// <summary>The ships drawn in pieces (the tests).</summary>
+        public Apart Pieces => apart;
+
+        /// <summary>One that lies in pieces is drawn so, without a name, guns or a beam; false: it is whole.</summary>
+        bool InPieces(Simulation sim, int id, Transform model, Ship ship, float now)
+        {
+            if (!sim.World.Npcs.Has(id) || sim.World.Npcs.Get(id).Apart <= 0) return false;
+            var n = sim.World.Npcs.Get(id);
+            var all = foes.TryGetValue(n.FoeId, out var foe) ? foe.Mends : 1f;
+            var left = Mathf.Max(0f, (n.Apart - view.Driver.Alpha) / Simulation.TickRate);
+            ship.Since = -1f;
+            if (apart.Draw(id, model, all - left, left, now / Simulation.TickRate) && all - left < .5f) effects.Tear(model.position, ship.Radius, 5, now, Growth);
+            return true;
+        }
+
         void DrawWreck(Simulation sim, int id, ref Wreck data, float now)
         {
+            if (data.Shed && WreckOf(id) == null) Show(id, WreckView.Shed(id, data.Size, sim.Tick, Bands(data), set.Find("salvage_crate")));
             if (WreckOf(id) is not { } wreck)
             {
                 var model = set.Find("wreck_fresh");

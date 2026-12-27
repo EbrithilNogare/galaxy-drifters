@@ -66,6 +66,7 @@ namespace GD.Features.Combat.Sim
         {
             var world = sim.World;
             ref readonly var mind = ref world.Npcs.Get(id);
+            if ((mind.Asleep || mind.Silent) && f.Angry) { Calm(world, id, ref f); return; }   // whoever flies it called it off
             if (mind.Asleep || mind.Silent) { f.Alert = 0; return; }   // asleep or silent (Core's Npc.Asleep, Npc.Silent): it sees nothing until a hit, or the feature that flies it, wakes it
             if (f.Angry)
             {
@@ -83,7 +84,6 @@ namespace GD.Features.Combat.Sim
         /// <summary>The nearest watched ship inside the sensors' range, or 0.</summary>
         static int Seen(World world, int[] ships, int count, Vec2 here, in Fighter f)
         {
-            var sensors = f.Sensors;
             int best = 0;
             var bestDistance = float.MaxValue;
             for (int i = 0; i < count; i++)
@@ -91,18 +91,24 @@ namespace GD.Features.Combat.Sim
                 if (Cloaked.Is(world, ships[i]) && !f.Hears) continue;
                 var d = world.Bodies.Get(ships[i]).Pos - here;
                 var d2 = d.X * d.X + d.Y * d.Y;
-                float reach;
-                if (f.Hears) reach = sensors * Noise.Of(world, ships[i]);
-                else
-                {
-                    reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer
-                    reach *= Perks.Of(world, ships[i], Perk.Hidden) * LightsOut.Of(world, ships[i]);
-                    if (world.Stats.Has(ships[i])) reach *= 1f - world.Stats.Get(ships[i]).Dim;   // a Lightless Drive
-                }
+                var reach = Senses(world, ships[i], f);
                 if (d2 <= reach * reach && d2 <= bestDistance) { best = ships[i]; bestDistance = d2; }
             }
             return best;
         }
+
+        /// <summary>From how far (cells) it finds that ship now.</summary>
+        static float Senses(World world, int ship, in Fighter f)
+        {
+            if (f.Hears) return f.Sensors * Noise.Of(world, ship);
+            var reach = world.Conditions.Has(ship) ? f.Sensors * world.Conditions.Get(ship).Sensors : f.Sensors;   // a dark system: they see it from nearer
+            reach *= Perks.Of(world, ship, Perk.Hidden) * LightsOut.Of(world, ship);
+            if (world.Stats.Has(ship)) reach *= 1f - world.Stats.Get(ship).Dim;   // a Lightless Drive
+            return f.Wake ? reach * Noise.Of(world, ship) : reach;
+        }
+
+        /// <summary>One that hunts by the engines keeps a ship it hunts from this many times as far as it would find it: who lies still long enough is lost.</summary>
+        const float WakeKeeps = 1.5f;
 
         /// <summary>The enemy turns on that ship: it follows it at <see cref="CombatTuning.KeepShare"/> of its reach and fires.</summary>
         void Attack(World world, int id, int enemy, ref Fighter f)
@@ -130,6 +136,7 @@ namespace GD.Features.Combat.Sim
             if (world.Alive(hunted) && world.Bodies.Has(hunted))
             {
                 var reach = world.Conditions.Has(hunted) ? forgets * world.Conditions.Get(hunted).Forgets : forgets;
+                if (f.Wake && world.Ships.Has(hunted)) reach = Math.Min(reach, Senses(world, hunted, f) * WakeKeeps);
                 if ((world.Bodies.Get(hunted).Pos - here).Length <= reach) { f.Away = 0; return true; }
                 if (++f.Away < forgetTicks) return true;
             }

@@ -1,0 +1,12 @@
+[
+  { "id": "hollow", "system": "hollow", "model": "sun_burnt", "reach": 90, "ore": 52, "firstSeconds": 50, "warnSeconds": 20, "huntSeconds": 75, "calmSeconds": 150,
+    "stars": [
+      { "name": "Snuff",  "x": -70,  "y": 270,  "cells": 52, "turn": -28 },
+      { "name": "Tallow", "x": 275,  "y": -110, "cells": 58, "turn": 34 },
+      { "name": "Stub",   "x": -235, "y": -185, "cells": 46, "turn": 6 }
+    ],
+    "swarm": [
+      { "foe": "hush_scout",  "class": "nano",  "model": "hush_scout",  "count": 5 },
+      { "foe": "hush_worker", "class": "mili",  "model": "hush_worker", "count": 2 }
+    ] }
+]

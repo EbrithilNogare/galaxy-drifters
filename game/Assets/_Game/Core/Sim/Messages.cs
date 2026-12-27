@@ -89,5 +89,7 @@ namespace GD.Core.Sim
         /// <summary>An enemy is told to attack (entity = the <see cref="Npc"/>, other = the ship it shall hunt): one of its group hunts already (a boss's lair). Whoever fights (Combat) turns it on that ship as a hit would; the feature that sends it runs
         /// before that one in the tick.</summary>
         public const string Alarm = "npc.alarm";
+        /// <summary>A ship that cannot be killed fell apart (entity = it, other = the pickup with what fell off, point = where), and knitted itself together again (entity = it). Neither is a kill: nobody is paid and nothing counts it.</summary>
+        public const string FellApart = "ship.apart", Knitted = "ship.knit";
     }
 }

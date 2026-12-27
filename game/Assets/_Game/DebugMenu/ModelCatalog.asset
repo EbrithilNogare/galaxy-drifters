@@ -135,6 +135,11 @@ MonoBehaviour:
     model: {fileID: 363888930383534960, guid: df7ae34173e874843a7f5cad9d6def5d, type: 3}
     parts: {fileID: 0}
   - group: Space
+    name: Sun Burnt
+    path: Space/sun_burnt.glb
+    model: {fileID: 5179212259338258309, guid: 5803fb52c129c47dfa3b20ca65d90201, type: 3}
+    parts: {fileID: 0}
+  - group: Space
     name: Sun Star
     path: Space/sun_star.glb
     model: {fileID: 5327663670866562866, guid: 8b844b08d448b7e4ea58e2fc6572cd0f, type: 3}

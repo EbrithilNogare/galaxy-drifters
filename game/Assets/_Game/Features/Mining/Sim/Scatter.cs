@@ -203,7 +203,7 @@ namespace GD.Features.Mining.Sim
             {
                 var at = middle + new Vec2(rng.Range(-radius, radius), rng.Range(-radius, radius));
                 if ((at - middle).Length > radius || !disc.Holds(at) || InBelt(at) != belt || !Clear(world, at)) continue;
-                Make(world, at, rng);
+                Make(world, at, rng, true);
                 return true;
             }
             return false;
@@ -225,14 +225,15 @@ namespace GD.Features.Mining.Sim
             return false;
         }
 
-        /// <summary>A rock at <paramref name="at"/>: its richness and ore from <paramref name="random"/> (the field's own, or the load test's).</summary>
-        int Make(World world, Vec2 at, Rng random)
+        /// <summary>A rock at <paramref name="at"/>: its richness and ore from <paramref name="random"/> (the field's own, or the load test's), or what the field's sites say <paramref name="atSite"/>.</summary>
+        int Make(World world, Vec2 at, Rng random, bool atSite = false)
         {
-            var rich = field.RichMin + (field.RichMax - field.RichMin) * random.NextFloat();
+            var own = atSite && field.Sites.Ore != null;
+            var rich = own ? field.Sites.Rich : field.RichMin + (field.RichMax - field.RichMin) * random.NextFloat();
             float full = tuning.CellsAtX1 * rich, cells = full * field.Size;
-            var ore = field.Ores[0];
-            var roll = random.Next(totalWeight);
-            for (int i = 0; i < field.Ores.Length; i++) { roll -= field.Weights[i]; if (roll < 0) { ore = field.Ores[i]; break; } }
+            var ore = own ? field.Sites.Ore : field.Ores[0];
+            var roll = own ? -1 : random.Next(totalWeight);
+            for (int i = 0; roll >= 0 && i < field.Ores.Length; i++) { roll -= field.Weights[i]; if (roll < 0) { ore = field.Ores[i]; break; } }
             var id = world.Create();
             world.Bodies.Set(id, Body.At(at));
             rocks.Set(id, new Rock { Ore = ore, Left = (int)(tuning.PerRock * rich + 0.5f), Cells = cells, Full = full });

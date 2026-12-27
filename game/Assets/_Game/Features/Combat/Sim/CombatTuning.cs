@@ -125,6 +125,13 @@ namespace GD.Features.Combat.Sim
         public bool Hides { get; }
         /// <summary>It hears ships instead of seeing them (the key "hears": true; the Umbra): the dark, a cloak and lights turned off hide nobody from it, but who drifts it hears only from near (CombatSystem.Hearing).</summary>
         public bool Hears { get; }
+        /// <summary>A ship that hides is seen after all by a ship nearer than this, pixels (the key "near"; 0: only its shots give it away).</summary>
+        public float Near { get; }
+        /// <summary>It finds a ship by its engines (the key "wake": true; the Hush): its sensors reach a ship at full speed or with its guns on as far as anybody's, one that lies still a fifth of that (<see cref="Noise"/>), on top of what the dark, a cloak
+        /// or a Lightless Drive do; and it loses one that lies still while it hunts it.</summary>
+        public bool Wake { get; }
+        /// <summary>It cannot be killed (the key "mends", seconds; 0: it can): with an empty hull it falls apart, drops its loot and is whole again after this long (CombatSystem.Mends).</summary>
+        public float Mends { get; }
         /// <summary>How far its guns reach, pixels (the key "reach"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.LaserRange"/>). A sniper has one.</summary>
         public float Reach { get; }
         public float Dps { get; }
@@ -171,6 +178,13 @@ namespace GD.Features.Combat.Sim
             if (Gel > 0 && Shield + Silk > 0) throw f.Bad("gel", $"is set beside a shield or silk: a ship has one of them");
             if (f.Has("hides")) Hides = f.Bool("hides");
             if (f.Has("hears")) Hears = f.Bool("hears");
+            if (f.Has("near")) Near = f.Float("near");
+            if (f.Has("near") && !(Near >= 1 && Near <= 2000 && Hides)) throw f.Bad("near", $"is {Near}, must be 1 to 2000, on a foe that hides");
+            if (f.Has("wake")) Wake = f.Bool("wake");
+            if (Wake && Hears) throw f.Bad("wake", $"is set on a foe that hears: it goes by sound alone");
+            if (f.Has("mends")) Mends = f.Float("mends");
+            if (f.Has("mends") && !(Mends >= 1 && Mends <= 600)) throw f.Bad("mends", $"is {Mends}, must be 1 to 600 seconds");
+            if (Mends > 0 && (Boss || Antimatter > 0)) throw f.Bad("mends", $"is set on a foe whose kill pays: nobody kills it");
             if (f.Has("reach")) Reach = f.Float("reach");
             if (f.Has("reach") && !(Reach >= 1 && Reach <= 2000)) throw f.Bad("reach", $"is {Reach}, must be 1 to 2000");
             if (f.Has("hull")) Hull = f.Float("hull");
@@ -214,7 +228,7 @@ namespace GD.Features.Combat.Sim
     }
 
     /// <summary>What the wreck of a ship class gives, one entry of data/loot.json (docs/design/02-resources.md → Salvage): its <see cref="Drops"/>, all of them every time. Its id is the class of the ship,
-    /// also those the game does not have yet (the Hush). Every <see cref="Foe"/> needs an entry (a wreck with nothing in it would be a bug); that a drop is salvage is checked when Combat starts.</summary>
+    /// also those the game does not have yet (the Hush). Every <see cref="Foe"/> needs an entry (a wreck with nothing in it would be a bug); that a drop is salvage or an ore (which goes into the hold) is checked when Combat starts.</summary>
     public sealed class LootTable : IEntry
     {
         public string Id { get; }

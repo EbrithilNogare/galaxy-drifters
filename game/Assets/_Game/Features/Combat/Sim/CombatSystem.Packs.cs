@@ -18,7 +18,7 @@ namespace GD.Features.Combat.Sim
             if (!fighters.Has(id) || !world.Bodies.Has(id) || PackOf(world, id) is not { } foe || foe.Pack != pack) return false;
             var f = fighters.Get(id);
             var n = world.Npcs.Get(id);
-            return !f.Angry && f.Hp > 0 && !n.Asleep && !n.Silent;
+            return !f.Angry && f.Hp > 0 && !n.Asleep && !n.Silent && n.Apart == 0;
         }
 
         /// <summary>The ones near <paramref name="id"/> hunt what it hunts. Only from ship to ship within reach of that one, so two packs near each other stay two.</summary>

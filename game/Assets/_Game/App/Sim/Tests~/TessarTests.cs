@@ -131,7 +131,7 @@ namespace GD.App.Sim.Tests
         public void EveryJumpInAndEveryJumpOutCostsTheTollAndNoOtherJumpDoes()
         {
             InArc("leaving", Id, 5000);
-            Assert.That(JumpFeature.Of(sim).Gates.ToDictionary(g => g.Target, g => g.Toll), Is.EquivalentTo(new System.Collections.Generic.Dictionary<string, int> { [Id] = Toll, ["lohun"] = 0, ["uloh"] = 0, ["scar"] = 0, ["setik"] = 0 }));
+            Assert.That(JumpFeature.Of(sim).Gates.ToDictionary(g => g.Target, g => g.Toll), Is.EquivalentTo(new System.Collections.Generic.Dictionary<string, int> { [Id] = Toll, ["lohun"] = 0, ["uloh"] = 0, ["scar"] = 0, ["setik"] = 0, ["hollow"] = 0 }));
             var there = Jump();
             Assert.That((there.System, there.Lode, there.Lab.Cells, Drive.Toll, Drive.Paid), Is.EqualTo((Id, 5000 - Toll, 2, Toll, Toll)));
             InArc(Id, "leaving", 0, Save.Read(Save.Write(there, GameSave.Rules(Data)), GameSave.Rules(Data)));

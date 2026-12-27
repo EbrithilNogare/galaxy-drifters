@@ -56,7 +56,7 @@ namespace GD.App.Sim.Tests
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             Assert.That((Setik.Name, Setik.Star, Setik.Zone, Setik.Stationless, Setik.Toll, Travel.Rule(Data, Id)), Is.EqualTo(("Setik", "yellow", "frontier", false, 0, "")));
             var toll = StarSystem.Find(Data, "tessar").Toll;
-            Assert.That(Travel.Gates(Data, Id).ToDictionary(g => g.Target, g => g.Toll), Is.EquivalentTo(new Dictionary<string, int> { ["leaving"] = 0, ["tessar"] = toll }));
+            Assert.That(Travel.Gates(Data, Id).ToDictionary(g => g.Target, g => g.Toll), Is.EquivalentTo(new Dictionary<string, int> { ["leaving"] = 0, ["hollow"] = 0, ["tessar"] = toll }));
             Assert.That(Travel.Gates(Data, "leaving").Single(g => g.Target == Id).Toll, Is.Zero);
             Assert.That(Travel.Gates(Data, "tessar").Single(g => g.Target == Id).Toll, Is.EqualTo(toll));
             Assert.That(Data.Get(OreField.Topic()).Single(o => o.System == Id).Ores, Is.EqualTo(new[] { "aurelite", "cryonite" }));

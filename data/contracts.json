@@ -22,6 +22,7 @@
       { "system": "leaving",   "name": "The Leaving",  "zone": "void", "relay": 14400,     "resources": ["pyrax", "voidglass"] },
       { "system": "lohun",     "name": "Lohun",        "zone": "badlands", "relay": 25200, "resources": ["voidglass", "cryonite"] },
       { "system": "uloh",      "name": "Uloh",         "zone": "badlands", "relay": 50400, "resources": ["cryonite", "pyrax"] },
+      { "system": "hollow",    "name": "The Hollow",   "zone": "void", "relay": 72000,     "resources": ["voidglass", "aurelite"] },
       { "system": "tessar",    "name": "Tessar",       "zone": "frontier", "relay": 108000, "resources": ["pyrax", "cryonite"] },
       { "system": "scar",      "name": "The Scar",     "zone": "badlands", "relay": 28800, "resources": ["pyrax", "aurelite"] },
       { "system": "setik",     "name": "Setik",        "zone": "frontier", "relay": 172800, "resources": ["aurelite", "cryonite"] }

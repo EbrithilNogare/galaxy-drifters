@@ -29,6 +29,7 @@ namespace GD.Features.Combat.View
             if (view.Driver) view.Driver.Ticked -= Kills;
             foreach (var f in felled) f.Ship.Destroy();
             felled.Clear();
+            apart?.Destroy();
             TidyWrecks(all: true);
         }
 

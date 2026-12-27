@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Hush.Editor",
+    "rootNamespace": "GD.Features.Hush.Editor",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Combat.Sim", "GD.Features.Hush.Sim", "GD.Features.Hush.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

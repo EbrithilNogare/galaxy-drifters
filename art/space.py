@@ -1,7 +1,8 @@
 # Space: suns, planets, the black hole (docs/design/11-models.md -> Space). Faceted balls with flat colour patches.
 # Suns and planets lie in the background layer (not to scale); the black hole lies in the play plane, 30 cells across.
 import math, random
-from mathutils import Vector, noise
+import bmesh
+from mathutils import Matrix, Vector, noise
 from catalog import draw
 
 def patches(mats, scale=1.2, seed=0, cut=None):
@@ -19,6 +20,62 @@ def patches(mats, scale=1.2, seed=0, cut=None):
 def sun(b):
     b.radial = (0, 0, 0)
     b.ico(3, 5, patches(['sun_dark', 'sun', 'sun', 'sun_hot'], 2.2, 1), jitter=.04, seed=2)
+
+def burnt(b):
+    """A star that went out (art/specs/sun_burnt.md): plates over a glowing layer, torn open toward +z, a last ember inside."""
+    with b.flat():
+        rnd = random.Random(23); R, UNDER = 4.75, 4.42
+        mouth = Vector((.26, -.34, .90)).normalized(); wide = math.radians(38)
+        seeds = []
+        while len(seeds) < 44:                                                                              # plates of uneven size: the seeds keep a little apart, no more
+            v = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized()
+            if all(v.angle(s) > .27 for s in seeds): seeds.append(v)
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1)
+        for v in bm.verts: v.co = (v.co + Vector([rnd.uniform(-.03, .03) for _ in range(3)])).normalized()
+        owner = {f: max(range(len(seeds)), key=lambda k: f.calc_center_median().normalized().dot(seeds[k])) for f in bm.faces}
+        rim = [e for e in bm.edges if len({owner[f] for f in e.link_faces}) > 1]; beside = {}
+        for e in rim: beside.setdefault(e.verts[0], []).append(e.verts[1]); beside.setdefault(e.verts[1], []).append(e.verts[0])
+        for _ in range(3):                                                                                  # the breaks run in long lines, not in the teeth of the triangles
+            new = {v: (v.co * .4 + sum((w.co for w in ws), Vector()) / len(ws) * .6).normalized() for v, ws in beside.items()}
+            for v, co in new.items(): v.co = co
+        seen = lambda c: c.z > -.62                                                                         # the game never looks at it from below
+        def ball(r, m, keep=lambda c: True, sub=3):                                                         # the glowing layer, the ember
+            g = bmesh.new(); bmesh.ops.create_icosphere(g, subdivisions=sub, radius=r); at = [b.vert(v.co) for v in g.verts]; g.verts.index_update()
+            for f in g.faces:
+                if keep(f.calc_center_median().normalized()): b.face([at[v.index] for v in f.verts], m if m != 'star_ember' or rnd.random() < .5 else 'star_crust')
+            g.free()
+        ball(UNDER + .16, 'star_crack', lambda c: c.angle(mouth) > wide * 1.02 and seen(c))
+        ball(1.7, 'star_ember', sub=2)                                                                   # a coal: half of it is cold already
+        ball(UNDER - .45, 'star_crust', lambda c: c.angle(mouth) > wide * .9, sub=2)                               # the shell's inner wall hides the glowing layer from inside
+        for k, mid in enumerate(seeds):
+            off = mid.angle(mouth); faces = [f for f in bm.faces if owner[f] == k]
+            if not faces or off < wide * .72 or not seen(mid): continue
+            lip = max(0.0, 1 - max(0.0, off - wide * .72) / .5)                                             # 1 at the hole, 0 away from it
+            up = rnd.uniform(.0, .22) + lip * rnd.uniform(.1, .75); gap = rnd.uniform(.06, .13) + .02 * lip; m = 'star_crust_light' if up > .14 and rnd.random() < .7 else 'star_crust'
+            away = (mid - mouth * mid.dot(mouth)); away = away.normalized() if away.length > 1e-3 else Vector((1, 0, 0)); lean = away * lip * rnd.uniform(.3, .8)
+            hinge = mid.cross(mouth); turn = Matrix.Rotation(-lip * rnd.uniform(.15, .7), 3, hinge.normalized()) if hinge.length > 1e-3 else Matrix.Identity(3)
+            def put(v, r):
+                p = v.lerp(mid, gap).normalized() * r; c = mid * R
+                return c + turn @ (p - c) + mid * up + lean
+            top, low = {}, {}
+            for f in faces:
+                for v in f.verts:
+                    if v not in top: top[v] = b.vert(put(v.co, R + rnd.uniform(-.04, .05))); low[v] = b.vert(put(v.co, UNDER - .1 - .25 * lip))
+            for f in faces: b.face([top[v] for v in f.verts], m)
+            for f in faces:
+                for e in f.loops:
+                    other = [g for g in e.edge.link_faces if g is not f]
+                    if other and owner[other[0]] == k: continue
+                    p, q = e.vert, e.link_loop_next.vert
+                    b.face([top[q], top[p], low[p], low[q]], 'star_crust')
+                if lip > .2: b.face([low[v] for v in reversed(f.verts)], 'star_crust')                       # a raised plate shows its underside
+        bm.free()
+        side = mouth.orthogonal().normalized(); across = mouth.cross(side)
+        for k in range(10):                                                                                  # what broke off floats over the hole and drifts away on one side
+            a = rnd.uniform(-1.5, 1.7); far = rnd.uniform(1.6, 4.4); s = rnd.uniform(.2, .85) * (1.15 - far * .13)
+            c = mouth * rnd.uniform(4.7, 6.3) + side * math.cos(a) * far + across * math.sin(a) * far
+            with b.at(tuple(c), rz=rnd.uniform(0, 6), rx=rnd.uniform(-.9, .9)):
+                b.prism([(-s, -s * .5), (s * .7, -s * .75), (s * 1.1, s * .25), (0, s * .8), (-s * .8, s * .45)], -.22 * s, .22 * s, 'star_crust', top=rnd.choice(('star_crust', 'star_crust_light')))
 
 def _craters(v, spots):
     """'floor', 'rim' or None for a direction: spots = (centre direction, angle in radians)."""
@@ -379,6 +436,7 @@ def ring_broken(b):
                 b.prism([(-s, -s * .5), (s * .8, -s * .6), (s, s * .3), (-s * .3, s * .7)], -.25 * s, .25 * s, 'sl_stone_dark', top=rnd.choice(('sl_stone', 'sl_stone_light')))
 
 draw('sun_star', 'sun', sun)
+draw('sun_burnt', 'sun', burnt)
 draw('planet_rocky', 'planet', rocky)
 draw('planet_terran', 'planet', terran)
 draw('planet_gas', 'planet', gas)

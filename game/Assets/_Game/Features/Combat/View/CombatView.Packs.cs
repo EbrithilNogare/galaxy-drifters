@@ -31,7 +31,7 @@ namespace GD.Features.Combat.View
             var strength = fighters.Get(id).HpMax;
             for (int other = 1; other < sim.World.NextId; other++)
             {
-                if (other == id || !fighters.Has(other) || !sim.World.Npcs.Has(other) || !view.Bodies.Of(other) || !foes.TryGetValue(sim.World.Npcs.Get(other).FoeId, out var kind) || kind.Pack != foe.Pack) continue;
+                if (other == id || !fighters.Has(other) || !sim.World.Npcs.Has(other) || !view.Bodies.Of(other) || Cloaked.Is(sim.World, other) || !foes.TryGetValue(sim.World.Npcs.Get(other).FoeId, out var kind) || kind.Pack != foe.Pack) continue;
                 if ((sim.World.Bodies.Get(other).Pos - here).Length > packReach) continue;
                 var theirs = fighters.Get(other).HpMax;
                 if (other == focused || theirs > strength || theirs == strength && other < id) return false;
@@ -49,6 +49,7 @@ namespace GD.Features.Combat.View
         {
             if (Locked(sim, fighters)) locked.End(true);
             else if (sim.Tick < packUntil && fighters.Has(view.Player)) locked.Say(PackText, Palette.Bad);
+            else if (sim.Tick < noRoomUntil) locked.Say(NoRoomText, Palette.Amber);
             else locked.End(false);
         }
     }

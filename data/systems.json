@@ -854,6 +854,23 @@
     "encounters": []
   },
   {
+    "id": "hollow", "name": "The Hollow", "star": "burned out", "zone": "void", "stationless": true,
+    "bodies": [
+      { "name": "Wick",     "type": "rocky", "au": 0.6, "period": 402.8, "l0": 140.0, "e": 0.03, "peri": 30.0 },
+      { "name": "The Soot", "type": "belt",  "au": 0.95 }
+    ],
+    "backdropBodies": [],
+    "startX": 10, "startY": 0, "starX": 0, "starY": 0, "crossSeconds": 440, "orbitsTo": 1.0,
+    "stations": [],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "wick", "body": "Wick", "model": "planet_moon", "layer": "planets", "x": 92, "y": 38, "depth": 150, "size": 9, "tint": "#33333c", "mute": 0.9 }
+    ],
+    "homes": [],
+    "cast": [],
+    "encounters": []
+  },
+  {
     "id": "tessar", "name": "Tessar", "star": "orange", "zone": "frontier", "stationless": true, "toll": 1000,
     "bodies": [
       { "name": "Tally",         "type": "rocky", "au": 0.5, "period": 154.3, "l0": 200.0, "e": 0.01, "peri": 40.0 },

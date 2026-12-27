@@ -36,6 +36,8 @@ namespace GD.App.Sim.Tests
             ["books.places[].x"] = "a place on the play plane: negative is left of or above the start",
             ["books.places[].y"] = "a place on the play plane: negative is left of or above the start",
             ["webs.x"] = "a place on the play plane, as in lairs", ["webs.y"] = "a place on the play plane, as in lairs",
+            ["hush.stars[].x"] = "a place on the play plane, as in lairs", ["hush.stars[].y"] = "a place on the play plane, as in lairs",
+            ["hush.stars[].turn"] = "a turn to either side, -40 to 40 degrees",
             ["lairs.x"] = "a place on the play plane: negative is left of or above the start",
             ["lairs.y"] = "a place on the play plane: negative is left of or above the start",
             ["rocks.x"] = "a place on the play plane: negative is left of or above the start",

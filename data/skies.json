@@ -52,6 +52,10 @@
       { "colour": "#3e1830", "x": 0.12, "y": 0.6, "size": 0.42, "strength": 0.6, "shell": 0.1 },
       { "colour": "#341630", "x": 0.12, "y": 0.6, "size": 0.78, "strength": 0.5, "shell": 0.07 },
       { "colour": "#2a1430", "x": 0.12, "y": 0.6, "size": 1.16, "strength": 0.42, "shell": 0.05 } ] },
+  { "id": "hollow", "look": "A black sky with three holes in its thin grey dust, where the light went out.", "space": "#030305", "dust": 0.5, "seed": 291, "grain": 0.8, "clouds": [
+      { "colour": "#23222c", "x": 0.34, "y": 0.68, "size": 0.5, "strength": 0.5, "shell": 0.16 },
+      { "colour": "#26202a", "x": 0.76, "y": 0.42, "size": 0.58, "strength": 0.45, "shell": 0.13 },
+      { "colour": "#1e2028", "x": 0.24, "y": 0.22, "size": 0.42, "strength": 0.45, "shell": 0.14 } ] },
   { "id": "tessar", "look": "Thin cold-blue threads high up, and a low amber glow under them where the star has warmed the dust.", "space": "#07090f", "dust": 0.4, "seed": 298, "grain": 0.8, "clouds": [
       { "colour": "#33466e", "x": 0.42, "y": 0.4, "size": 0.7, "strength": 0.36, "stretch": 3.4, "turn": 172, "threads": 1 },
       { "colour": "#5a3a1c", "x": 0.72, "y": 0.72, "size": 0.44, "strength": 0.5, "stretch": 2, "turn": 172 } ] },

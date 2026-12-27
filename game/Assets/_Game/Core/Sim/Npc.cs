@@ -31,6 +31,8 @@ namespace GD.Core.Sim
         public bool Shell;
         /// <summary>It holds its fire: it hunts as ever, but no beam burns while this is set (Combat; the Listener while he listens). In the hash and the state only when set.</summary>
         public bool Holds;
+        /// <summary>Ticks it still lies in pieces (0: whole). One that cannot be killed (the Hush) falls apart instead; Combat counts it down and then it is whole again. Until then it does nothing and nothing can aim at it. In the hash and the state only when set.</summary>
+        public int Apart;
 
         /// <summary>The id of its foe: <see cref="Foe"/>, else its class.</summary>
         public readonly string FoeId => Foe ?? Class;
@@ -42,6 +44,7 @@ namespace GD.Core.Sim
             if (n.Guard || n.Silent) h = SimHash.Mix(h, 0x6A00UL | (n.Guard ? 1UL : 0UL) | (n.Silent ? 2UL : 0UL));
             if (n.Shell) h = SimHash.Mix(h, 0x5E11UL);
             if (n.Holds) h = SimHash.Mix(h, 0x401DUL);
+            if (n.Apart != 0) h = SimHash.Mix(h, 0xA9A4700000000UL | (uint)n.Apart);
             return n.Asleep ? SimHash.Mix(h, 0x51EEB5UL) : h;
         }
 
@@ -56,6 +59,7 @@ namespace GD.Core.Sim
             if (n.Silent) e.Add("silent", Json.Of(true));
             if (n.Shell) e.Add("shell", Json.Of(true));
             if (n.Holds) e.Add("holds", Json.Of(true));
+            if (n.Apart != 0) e.Add("apart", Json.Of(n.Apart));
         }
     }
 }

@@ -12,6 +12,16 @@ namespace GD.Core.Sim
         /// <summary>How many pieces of a resource a ship carries: the one place that reads it (hand-ins, mission steps and their screens); 0 when no feature keeps a hold.</summary>
         public static int Count(World world, int ship, string resource) => world.Find<Hold>() is { } holds && holds.Has(ship) ? holds.Get(ship).Items.Of(resource) : 0;
 
+        /// <summary>Puts pieces of an ore into a ship's hold, as many as there is room for, and says how many that were (0 without a hold).</summary>
+        public static int Put(World world, int ship, string resource, int pieces)
+        {
+            if (!(world.Find<Hold>() is { } holds) || !holds.Has(ship)) return 0;
+            ref var hold = ref holds.Get(ship);
+            var n = System.Math.Min(pieces, System.Math.Max(0, hold.Capacity - hold.Items.Total));
+            if (n > 0) hold.Items.Add(resource, n);
+            return n;
+        }
+
         /// <summary>True when a ship's hold has no room left (false when there is no hold).</summary>
         public static bool IsFull(World world, int ship) => world.Find<Hold>() is { } holds && holds.Has(ship) && holds.Get(ship).Items.Total >= holds.Get(ship).Capacity;
 

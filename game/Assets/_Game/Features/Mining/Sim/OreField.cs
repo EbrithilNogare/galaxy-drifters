@@ -61,6 +61,7 @@ namespace GD.Features.Mining.Sim
         public IEnumerable<(string Topic, string Id)> Links()
         {
             foreach (var o in Ores) yield return ("resources", o);
+            if (Sites?.Ore != null) yield return ("resources", Sites.Ore);
         }
 
         public static Topic<OreField> Topic() => new Topic<OreField>("orefield", f => new OreField(f));
@@ -73,6 +74,9 @@ namespace GD.Features.Mining.Sim
         public string Event { get; }
         public int Rocks { get; }
         public float Reach { get; }
+        /// <summary>What the site's rocks hold and how rich they are, when it is not what the field scatters (the keys "ore" and "rich", both or none; <see cref="Ore"/> null: as the field).</summary>
+        public string Ore { get; }
+        public float Rich { get; }
 
         public WorkSites(Fields f)
         {
@@ -80,6 +84,8 @@ namespace GD.Features.Mining.Sim
             if (Event.Length == 0) throw f.Bad("event", $"is empty");
             if (Rocks < 0 || Rocks > 20) throw f.Bad("rocks", $"is {Rocks}, must be 0 to 20");
             if (!(Reach >= 0.1f && Reach <= 1f)) throw f.Bad("reach", $"is {Reach}, must be 0.1 to 1");
+            if (f.Has("ore")) { Ore = f.String("ore"); Rich = f.Float("rich"); }
+            if (Ore != null && !(Rich >= 1f && Rich <= 2f)) throw f.Bad("rich", $"is {Rich}, must be 1 to 2");
         }
     }
 

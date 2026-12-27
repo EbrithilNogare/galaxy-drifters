@@ -10,7 +10,7 @@ const PICTURE = /\.(glb|png|jpg|jpeg|tga|exr|psd|webp|svg|bmp|tif)$/;
 const WHOLE_FOLDER = /DebugMenu\/(Model|Material)Catalog\.asset$|\/WorldFinishes\.asset$/;
 const UNUSED = {};   // path under game/Assets/ or data/ → why it is kept although nothing uses it
 const keep = (reason, ...names) => { for (const n of names) UNUSED['game/Assets/_Game/Art/Models/' + n + '.glb'] = reason; };
-keep('a Hush class no crew flies yet', 'Hush/hush_carrier', 'Hush/hush_warship', 'Hush/hush_worker');
+keep('a Hush class no crew flies yet', 'Hush/hush_carrier', 'Hush/hush_warship');
 keep('a loot model no View draws yet', 'Loot/drop_gel', 'Loot/drop_glyphs', 'Loot/drop_silk', 'Loot/drop_teeth', 'Loot/wreck_old');
 keep('a look study of the Max, only in the model viewer', 'Ships/max_fable_medium', 'Ships/max_fighter_fable_high');
 keep('a station or body no system places yet', 'Space/sun_star', 'Stations/station_disc', 'Stations/station_piers', 'Stations/station_rings');

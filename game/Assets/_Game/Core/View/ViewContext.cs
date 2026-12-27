@@ -25,6 +25,8 @@ namespace GD.Core.View
         public ShipLoss Loss { get; }
         /// <summary>Where a feature that blows something up says so; whoever draws the explosions of the fights draws it.</summary>
         public Blasts Blasts { get; } = new Blasts();
+        /// <summary>What shows in the darkness of a dark system: ripples of what nobody sees, lights that shine through.</summary>
+        public DarkMarks Dark { get; } = new DarkMarks();
         /// <summary>True while the ship races between two systems, up to where it begins to slow down (the feature that flies it there says so): the sound of the flight swells and holds with it.</summary>
         public bool Rushing { get; set; }
         PickupNotes notes;

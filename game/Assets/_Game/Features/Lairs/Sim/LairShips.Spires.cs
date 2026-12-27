@@ -98,10 +98,10 @@ namespace GD.Features.Lairs.Sim
             var charge = l.SpiresUp == 0;
             if (charge) n.Keep = plan.Spires.ChargeKeep;
             var to = prey.Pos - l.At;
-            var want = charge ? Chase(Inside(n.Follow, prey.Pos) - b.Pos, n.Keep, top * plan.Spires.Charge)
+            var want = charge ? Pursuit.Chase(Inside(n.Follow, prey.Pos) - b.Pos, n.Keep, top * plan.Spires.Charge, t.BackOff, t.Approach)
                 : Toward(b.Pos, l.At + to * (Math.Min(plan.Radius, to.Length * .5f) / Math.Max(1f, to.Length)), top * t.Chase);
             b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
-            KeepApart(ref b, prey, charge ? plan.Spires.ChargeKeep * t.Gap : length[n.Class]);
+            Pursuit.KeepApart(ref b, prey, charge ? plan.Spires.ChargeKeep * t.Gap : length[n.Class]);
         }
     }
 }

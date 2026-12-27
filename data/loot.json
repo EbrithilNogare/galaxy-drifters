@@ -27,5 +27,7 @@
   { "id": "ullo_piece", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
   { "id": "listener", "drops": [ { "resource": "lens", "min": 5, "max": 5 }, { "resource": "core", "min": 4, "max": 4 }, { "resource": "relic", "min": 3, "max": 3 } ] },
   { "id": "auditor", "drops": [ { "resource": "glyphs", "min": 10, "max": 10 }, { "resource": "relic", "min": 5, "max": 5 } ] },
-  { "id": "tesk_clerk", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] }
+  { "id": "tesk_clerk", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
+  { "id": "hush_scout", "drops": [ { "resource": "voidglass", "min": 1, "max": 1 }, { "resource": "scrap", "min": 0, "max": 2 } ] },
+  { "id": "hush_worker", "drops": [ { "resource": "voidglass", "min": 1, "max": 2 }, { "resource": "scrap", "min": 0, "max": 1 } ] }
 ]

@@ -215,6 +215,7 @@ namespace GD.Features.Map.View
             foreach (var b in view.Hud.Here.Bodies) if (b.Station) name = b.Name.ToUpperInvariant() + " STATION";
             foreach (var m in list)
             {
+                if (m.Kind == MapKind.DeadStar) { DeadStar(m); continue; }
                 if (m.Kind != MapKind.Station) continue;
                 var p = Stage(m.Pos);
                 var d = StationMark;

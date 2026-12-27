@@ -32,6 +32,9 @@ namespace GD.Features.Combat.Sim
         /// <summary>A wreck was looted: entity = the player, other = the wreck, value = the pieces.</summary>
         public const string Looted = "wreck.looted";
 
+        /// <summary>What a wreck still holds did not fit into the hold: entity = the player, other = the wreck.</summary>
+        public const string NoRoom = "wreck.full";
+
         /// <summary>A pack of enemies calls the next one (a Krett pack not beaten in time): entity = the ship that calls, other = the nearest ship of the called pack.</summary>
         public const string Called = "pack.called";
 
@@ -71,6 +74,9 @@ namespace GD.Features.Combat.Sim
         public bool Gel, Hides;
         /// <summary>It hears ships instead of seeing them (the Umbra; CombatSystem.Hearing). Not hashed: it follows the foe.</summary>
         public bool Hears;
+        /// <summary>A ship that hides is seen by a ship nearer than this, cells (0: by nobody); <see cref="Wake"/>: it finds ships by their engines. Not hashed: they follow the foe.</summary>
+        public float Near;
+        public bool Wake;
         /// <summary>Ticks a ship that hides is still seen after its last shot or the last hit on it.</summary>
         public int Shown;
         /// <summary>Presses on Fire refused so far because weapons are locked here (a station's safe zone, a zone without weapons): the View shows the line when it grows.</summary>
@@ -116,6 +122,8 @@ namespace GD.Features.Combat.Sim
         public string[] Loot;
         public int[] Pieces;
         public float Size;
+        /// <summary>Only what fell off a ship that knits itself together again: there is no hull, only its loot lies here. In the hash only when set.</summary>
+        public bool Shed;
 
         /// <summary>The wreck of a ship of that class with all of its <paramref name="drops"/>, each rolled between its own least and most.</summary>
         public static Wreck Made(string cls, Drop[] drops, Rng rng, float size)
@@ -137,6 +145,7 @@ namespace GD.Features.Combat.Sim
             if (w.Loot != null) foreach (var l in w.Loot) h = SimHash.Text(h, l);
             if (w.Pieces != null) foreach (var p in w.Pieces) h = SimHash.Mix(h, (ulong)(uint)p);
             h = SimHash.Mix(h, SimHash.Bits(w.Size));
+            if (w.Shed) h = SimHash.Mix(h, 0x54EDUL);
             return w.Foe != null ? SimHash.Text(h, w.Foe) : h;
         }
 

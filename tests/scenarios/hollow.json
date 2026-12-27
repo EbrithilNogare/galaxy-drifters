@@ -1,0 +1,22 @@
+{
+ "version":1,"name":"hollow","note":"The Hollow (data/hush.json), seed 1: the start kit's Nano flies to the ore beside the star Snuff and lies still. The star wakes, warns, its swarm comes out, passes the ship by and flies home; calm again.","start":{"seed":1,"system":"hollow"},"steps":[
+  {"at":4,"expect":{"path":"entities[hush=hollow].phase","value":"calm"}},
+  {"at":4,"command":{"type":"move.to","entity":1,"point":[-70,232]}},
+  {"at":1400,"expect":{"path":"entities[id=1].pos[1]","value":232,"tolerance":2}},
+  {"at":1400,"expect":{"path":"entities[hush=hollow].phase","value":"calm"}},
+  {"at":1600,"expect":{"path":"entities[hush=hollow].phase","value":"waking"}},
+  {"at":1600,"expect":{"path":"entities[hush=hollow].star","value":0}},
+  {"at":2050,"expect":{"path":"entities[hush=hollow].out","value":0}},
+  {"at":2050,"snapshot":"waking"},
+  {"at":2400,"expect":{"path":"entities[hush=hollow].phase","value":"out"}},
+  {"at":2400,"expect":{"path":"entities[hush=hollow].out","value":7}},
+  {"at":2700,"snapshot":"passing"},
+  {"at":3000,"expect":{"path":"entities[foe=hush_scout].angry","value":false}},
+  {"at":3600,"expect":{"path":"entities[foe=hush_worker].angry","value":false}},
+  {"at":4300,"expect":{"path":"entities[id=1].hp","value":100}},
+  {"at":4360,"expect":{"event":"hush.home","count":1}},
+  {"at":5700,"expect":{"path":"entities[hush=hollow].phase","value":"calm"}},
+  {"at":5700,"expect":{"path":"entities[hush=hollow].out","value":0}},
+  {"at":5700,"expect":{"event":"hush.waking","count":1}},
+  {"at":5700,"expect":{"event":"hush.gone","count":1}}
+ ]}

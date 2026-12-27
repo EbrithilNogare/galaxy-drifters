@@ -17,6 +17,7 @@ namespace GD.Features.Combat.Sim
         readonly Dictionary<string, ShipClass> classes = new Dictionary<string, ShipClass>();
         readonly Dictionary<string, LootTable> loots = new Dictionary<string, LootTable>();
         readonly string[] salvageIds;
+        readonly string[] oreIds;   // what goes into the hold instead (Core's Hold): only what cannot be killed drops ore
         readonly int[] salvagePlaces;   // where each salvage resource sits in the save's cargo list
         readonly float range, forgets, shieldRegen, shieldOut, playerDps, sight, safeMargin, packReach, warReach;   // sight: the sensors' range of an enemy with none of its own, cells
         readonly int topMark;   // the top level of data/marks.json: a laser of it reaches farthest
@@ -36,18 +37,20 @@ namespace GD.Features.Combat.Sim
             foreach (var f in data.Get(Foe.Topic())) foes[f.Id] = f;
             foreach (var s in data.Get(Ships.Topic())) classes[s.Id] = s;
             var ids = new List<string>();
-            foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Salvage || r.Src == Resource.Drop) ids.Add(r.Id);   // alien drops lie with the salvage
-            salvageIds = ids.ToArray();
+            var ores = new List<string>();
+            foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Salvage || r.Src == Resource.Drop) ids.Add(r.Id); else if (r.Src == Resource.Asteroid) ores.Add(r.Id);   // alien drops lie with the salvage
+            salvageIds = ids.ToArray(); oreIds = ores.ToArray();
             salvagePlaces = GameSave.CargoPlaces(data, salvageIds);
             foreach (var l in data.Get(LootTable.Topic()))
             {
                 loots[l.Id] = l;
-                foreach (var d in l.Drops) if (Array.IndexOf(salvageIds, d.Resource) < 0) throw new DataException(new[] { $"loot.json: {l.Id} drops \"{d.Resource}\", which is not salvage in resources.json" });
+                foreach (var d in l.Drops) if (Array.IndexOf(salvageIds, d.Resource) < 0 && !IsOre(d.Resource)) throw new DataException(new[] { $"loot.json: {l.Id} drops \"{d.Resource}\", which is neither salvage nor an ore in resources.json" });
             }
             foreach (var f in foes.Values)
                 if (f.Sensors > t.EnemyForgets) throw new DataException(new[] { $"foes.json: {f.Id} sensors {f.Sensors} is more than combat.json enemyForgets {t.EnemyForgets}: it would forget a ship it still sees" });
             foreach (var f in foes.Values)
-                if (!loots.ContainsKey(f.Id)) throw new DataException(new[] { $"loot.json: no loot table for {f.Id}, a ship of foes.json (every enemy ship has one)" });
+                if (!loots.TryGetValue(f.Id, out var table)) throw new DataException(new[] { $"loot.json: no loot table for {f.Id}, a ship of foes.json (every enemy ship has one)" });
+                else if (f.Mends <= 0f && Array.Exists(table.Drops, d => IsOre(d.Resource))) throw new DataException(new[] { $"loot.json: {f.Id} drops ore: only a foe that mends does, a wreck holds salvage" });
             var guns = Foe.GunProblems(data);
             if (guns.Count > 0) throw new DataException(guns.ToArray());
             var shield = ModuleKind.Find(data, t.Shield);
@@ -102,7 +105,7 @@ namespace GD.Features.Combat.Sim
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = foe.Hull > 0 ? foe.Hull : classes[foe.ClassId].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Hides = foe.Hides, Hears = foe.Hears, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Hides = foe.Hides, Near = foe.Near / Ships.PixelsPerCell, Wake = foe.Wake, Hears = foe.Hears, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
             }
         }
 
@@ -145,7 +148,7 @@ namespace GD.Features.Combat.Sim
             salvage.Set(player, new Salvage { Items = GameSave.TakeCargo(salvageIds, salvagePlaces, from) });
         }
 
-        bool Fightable(World world, int id) => world.Alive(id) && fighters.Has(id) && !world.Ships.Has(id) && !Cloaked.Is(world, id);   // one that fell in this tick too: see Step
+        bool Fightable(World world, int id) => world.Alive(id) && fighters.Has(id) && !world.Ships.Has(id) && !Cloaked.Is(world, id) && !InPieces(world, id);   // one that fell in this tick too: see Step
 
         void Command(World world, in Command c)
         {
@@ -182,6 +185,7 @@ namespace GD.Features.Combat.Sim
         void Step(Simulation sim, int id, ref Fighter f)
         {
             var world = sim.World;
+            if (InPieces(world, id)) { Mend(sim, id, ref f); return; }
             float boost = 1f, bud = 0f;
             if (world.Ships.Has(id) && world.Ships.Get(id).Class != f.Class && classes.TryGetValue(world.Ships.Get(id).Class, out var flown)) { f.Class = flown.Id; f.HpMax = f.Hp = HullOf(world, id, flown.Id); }   // another class boarded at a station (the garage): its own hull, whole
             if (world.Ships.Has(id) && f.Class != null && HullOf(world, id, f.Class) is var full && full != f.HpMax) { f.Hp = Math.Min(full, f.Hp * full / f.HpMax); f.HpMax = full; }   // a hull skill learned or taken back: the same share of the hull is left
@@ -249,6 +253,7 @@ namespace GD.Features.Combat.Sim
             var cls = world.Npcs.Has(id) ? world.Npcs.Get(id).Class : null;
             var foe = world.Npcs.Has(id) ? world.Npcs.Get(id).FoeId : null;   // its wreck is of its class, its loot is its foe's
             var pos = world.Bodies.Get(id).Pos;
+            if (foe != null && foes.TryGetValue(foe, out var lasting) && lasting.Mends > 0f) { FallApart(sim, id, lasting, pos); return; }   // nobody kills it: no wreck of a ship, no event of a kill, no pay
             var wreck = world.Create();
             var size = t.WreckSize;
             if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;
@@ -258,8 +263,7 @@ namespace GD.Features.Combat.Sim
             var yours = hurtByPlayer.TryGetValue(id, out var killer);
             if (!yours) wrecks.Get(wreck).Halve();   // fallen to the other side in a battle: half of it burnt
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f, IsWreck = true });
-            for (int p = 1; p < world.NextId; p++)
-                if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }
+            Unaim(world, id);
             sim.Emit(new Event(Combat.Destroyed, id, wreck, pos));
             if (yours)   // only the player's kills pay (one event per death: Die runs once per ship)
             {
@@ -287,6 +291,7 @@ namespace GD.Features.Combat.Sim
         void Loot(Simulation sim, in Event e)
         {
             ref var w = ref wrecks.Get(e.Other);
+            if (w.Shed) { LootShed(sim, e, ref w); return; }
             for (int i = 0; i < w.Loot.Length; i++) { w.Pieces[i] = Perks.Pieces(sim.World, e.Entity, Perk.Salvage, w.Pieces[i], sim.Rng); salvage.Get(e.Entity).Items.Add(w.Loot[i], w.Pieces[i]); }
             sim.World.Pickups.Get(e.Other).Taken = sim.Tick;
             sim.Emit(new Event(Combat.Looted, e.Entity, e.Other, sim.World.Bodies.Get(e.Other).Pos, w.Total));

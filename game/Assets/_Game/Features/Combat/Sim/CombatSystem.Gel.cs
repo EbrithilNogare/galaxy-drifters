@@ -30,7 +30,20 @@ namespace GD.Features.Combat.Sim
         {
             if (f.Shown > 0) f.Shown--;
             if (!dark) { Cloaked.End(world, id); f.Shown = 0; }
+            else if (f.Near > 0f && Beside(world, id, f.Near + (Cloaked.Is(world, id) ? 0f : NearMore))) Cloaked.End(world, id);
             else if (f.Shown == 0 && !Cloaked.Is(world, id)) world.Cloaks.Set(id, new Cloaked { Left = int.MaxValue });
+        }
+
+        /// <summary>One that is seen from near stays seen for this many cells more: it does not come and go on the edge.</summary>
+        const float NearMore = 2f;
+
+        /// <summary>Is a player's ship within so many cells of it?</summary>
+        static bool Beside(World world, int id, float cells)
+        {
+            var here = world.Bodies.Get(id).Pos;
+            for (int p = 1; p < world.NextId; p++)
+                if (world.Ships.Has(p) && world.Bodies.Has(p) && (world.Bodies.Get(p).Pos - here).Length <= cells) return true;
+            return false;
         }
 
         static void Reveal(World world, int id, ref Fighter f)

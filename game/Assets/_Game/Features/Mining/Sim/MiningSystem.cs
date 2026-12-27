@@ -43,6 +43,7 @@ namespace GD.Features.Mining.Sim
                 if (!scenery || o.System != system) continue;
                 foreach (var ore in o.Ores)
                     if (Array.IndexOf(oreIds, ore) < 0 || looks[ore] == null) throw new DataException(new[] { $"orefield.json: {o.Id} scatters \"{ore}\", which is not a mineral with a rock model (\"look\") in resources.json" });
+                if (o.Sites?.Ore is { } own && Array.IndexOf(o.Ores, own) < 0) throw new DataException(new[] { $"orefield.json: {o.Id} has sites of \"{own}\", which is not one of its ores" });
                 field = o;
             }
         }
