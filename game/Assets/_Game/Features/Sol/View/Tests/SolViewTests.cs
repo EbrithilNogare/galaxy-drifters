@@ -146,7 +146,7 @@ namespace GD.Features.Sol.View.Tests
                 var model = root.Bodies.Of(id);
                 Assert.NotNull(model, $"pilot {id} is drawn");
                 Assert.AreEqual(Crew.ModelOf(GameData.Load(), pilots.Get(id).Class, pilots.Get(id).Kind), model.name, $"pilot {id} flies its crew model (data/crews.json)");
-                if (Crew.Of(GameData.Load(), pilots.Get(id).Class, pilots.Get(id).Kind)?.Paint == null) StringAssert.StartsWith("crew_", model.name, "humans of another company fly the Crew family (the Wakeful, who wear a paint, fly their class's own model)");
+                if (Crew.Of(GameData.Load(), pilots.Get(id).Class, pilots.Get(id).Kind)?.Model != pilots.Get(id).Class) StringAssert.StartsWith("crew_", model.name, "humans of another company fly the Crew family (the Wakeful, who wear their own red, fly their class's own model)");
                 seen++;
             }
             Assert.AreEqual(flying, seen);
@@ -194,8 +194,7 @@ namespace GD.Features.Sol.View.Tests
             root.Driver.Freeze();
             root.Driver.Step(90);
             Object.FindAnyObjectByType<SolView>().Draw();
-            var red = GD.Data.Json.Parse(DataBake.Files()["paints"]).Items.First(p => p["id"].AsString() == "red");   // Sol knows no paints feature: the colour is read from the data
-            ColorUtility.TryParseHtmlString(red["color"].AsString(), out var wakeful);
+            ColorUtility.TryParseHtmlString(Crew.Of(GameData.Load(), "mili", CastKind.Crew).Color, out var wakeful);
             Transform raider = null, friend = null;
             for (int id = 1; id < sim.World.NextId; id++)
             {
@@ -206,7 +205,7 @@ namespace GD.Features.Sol.View.Tests
             Assert.NotNull(friend, "a friendly Mili pilot is drawn");
             Assert.AreEqual("mili", raider.name, "the raider flies its own class model, not the hauler");
             Assert.AreEqual("crew_hauler", friend.name);
-            Assert.AreEqual((Color32?)(Color32)wakeful, Main(raider), "in the Wakeful paint (data/paints.json red)");
+            Assert.AreEqual((Color32?)(Color32)wakeful, Main(raider), "in the Wakeful red (data/crews.json)");
             Assert.AreNotEqual((Color32?)(Color32)wakeful, Main(friend), "a friendly pilot is not painted");
         }
 

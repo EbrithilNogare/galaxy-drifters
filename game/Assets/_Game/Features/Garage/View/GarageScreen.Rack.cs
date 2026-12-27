@@ -63,7 +63,7 @@ namespace GD.Features.Garage.View
         void RackPresses()
         {
             if (dock == null || !dock.Alive || Rack == null || items.Count == 0) return;
-            RackArea = Area("Rack", dock.Box("garage_rack"), PressRack);
+            RackArea = Area("Rack", dock.RackBox(), PressRack);
             if (rackKey.width <= 0f) return;
             float min = big ? view.Hud.TapMin : 0f, mx = Mathf.Max(4f, (min - rackKey.width * w) / 2f) / w, my = Mathf.Max(4f, (min - rackKey.height * h) / 2f) / h;   // a finger's margin
             rackKey = Rect.MinMaxRect(rackKey.xMin - mx, rackKey.yMin - my, rackKey.xMax + mx, rackKey.yMax + my);

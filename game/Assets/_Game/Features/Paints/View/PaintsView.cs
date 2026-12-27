@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GD.Features.Paints.View
 {
-    /// <summary>The paints' View: tells the ships which paint a class wears (<see cref="ShipPaint.Reader"/>: the free paint is the model as it was built, so it gives null) and fills the rack in the Garage's dock (<see cref="PaintsRack"/>).</summary>
+    /// <summary>The paints' View: tells the ships which paint a class wears (<see cref="ShipPaint.Reader"/>: a player's paint takes the roof too) and fills the rack in the Garage's dock (<see cref="PaintsRack"/>).</summary>
     public static class PaintsView
     {
         /// <summary>The id of the HUD's menu screen whose rack this feature fills (HudSlots.Screen lists them): the Garage's View does not know this feature, nor this feature the Garage's code.</summary>
@@ -20,7 +20,7 @@ namespace GD.Features.Paints.View
             var free = Paint.FreeId(view.Data);
             var colours = new Dictionary<string, PaintColours>();
             foreach (var p in Paint.All(view.Data))
-                if (p.Id != free) colours[p.Id] = new PaintColours(Palette.Hex(p.Color), Palette.Hex(p.Accent));
+                colours[p.Id] = new PaintColours(Palette.Hex(p.Color), Palette.Hex(p.Accent), roof: true);
             view.Hud.DeedGives = id => { foreach (var p in Paint.All(view.Data)) if (p.Achievement == id) return p.Name + " paint"; return null; };
             var tried = new PaintsTry();
             view.Paint.Reader = (sim, entity, shipClass) =>

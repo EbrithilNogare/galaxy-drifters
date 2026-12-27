@@ -40,14 +40,18 @@ namespace GD.Features.Paints.Tests
         static string Wears(Simulation sim, int player) => PaintsFeature.WornBy(Data, sim.World, player, sim.World.Ships.Get(player).Class);
 
         [Test]
-        public void TheDataHasEightPaintsWithExactlyOneFreeAndTheEarnedOnesNameTheirThreadOrAchievement()
+        public void TheDataHasTwelvePaintsWithExactlyOneFreeAndTheEarnedOnesNameTheirThreadOrAchievement()
         {
             var all = Paint.All(Data);
-            Assert.That(all.Select(p => p.Id), Is.EqualTo(new[] { "steel", "red", "blue", "green", "sand", "night", "copper", "bone" }));
+            Assert.That(all.Select(p => p.Id), Is.EqualTo(new[] { "steel", "yellow", "blue", "ice", "green", "sand", "pearl", "gold", "red", "night", "copper", "bone" }));
             Assert.That(Paint.FreeId(Data), Is.EqualTo("steel"));
-            Assert.That(all.Where(p => p.Price > 0).Select(p => p.Name + p.Price), Is.EqualTo(new[] { "Ocean20000", "Moss50000", "Sand100000" }));
+            Assert.That(all.Where(p => p.Price > 0).Select(p => p.Name + p.Price), Is.EqualTo(new[] { "Work Yellow10000", "Royal Blue20000", "Black Ice35000", "Fern50000", "Cocoa Cream100000", "Pearl Violet150000", "Black Gold300000" }));
             Assert.That(all.Where(p => p.From.Length > 0).Select(p => p.Id + "<" + p.From), Is.EqualTo(new[] { "red<wakeful", "night<hush", "copper<achievement:rock1k", "bone<achievement:kill1k" }));
-            Assert.That(Paint.Find(Data, "blue").Color + Paint.Find(Data, "blue").Accent, Is.EqualTo("#2c4560#a0442c"));
+            Assert.That(Paint.Find(Data, "blue").Color + Paint.Find(Data, "blue").Accent, Is.EqualTo("#234a9c#dfe5ec"));
+            Assert.That(Paint.Find(Data, "steel").Color + Paint.Find(Data, "steel").Accent, Is.EqualTo("#a4adb0#2c6b48"), "the old ids keep their saves' paint in the new colours");
+            var earned = all.Count(p => p.Price > 0 || p.From.Length > 0);
+            var goal = AppSimTests.RepoFiles()["achievements"];
+            Assert.That(goal, Does.Contain("\"counter\": \"paints\", \"goal\": " + earned + ","), "Every colour asks for every paint but the free one");
             Assert.That(all.Count, Is.LessThanOrEqualTo(Save.MaxPaints));
         }
 

@@ -4,6 +4,6 @@
     "discMetres": 4.0, "floatMetres": 0.45,
     "compress": 0.5, "inner": 0.46, "edge": 0.8, "apart": 0.46, "spread": 55, "things": 6,
     "station": 0.4, "ship": 0.38, "rock": 0.26, "marker": 0.11, "lead": 1.5,
-    "miner": "crew_miner", "foePaint": "red", "oreCells": 3
+    "miner": "crew_miner", "foeColor": "#5c2f2a", "foeAccent": "#8f8a80", "oreCells": 3
   }
 ]

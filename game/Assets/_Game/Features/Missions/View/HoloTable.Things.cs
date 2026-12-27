@@ -56,7 +56,7 @@ namespace GD.Features.Missions.View
             if (thing.Kind != TableKind.Station && thing.Kind != TableKind.Rock) ModelParts.Mount(go, set.parts, "engine_", "part:thruster");
             ModelParts.Show(go, Side.Outside, detail: true);
             WorldLook.Finish(go);
-            if (thing.Kind == TableKind.Foe) ShipPaint.Apply(go, view.Paint.Colours(tuning.FoePaint));
+            if (thing.Kind == TableKind.Foe && Hex(tuning.FoeColor, out var red) && Hex(tuning.FoeAccent, out var trim)) ShipPaint.Apply(go, new PaintColours(red, trim));
             if (thing.Kind == TableKind.Miners && Hex(thing.Colour, out var main) && Hex(thing.Accent, out var accent)) ShipPaint.Apply(go, new PaintColours(main, accent));
             if (thing.Kind == TableKind.Rock && Hex(thing.Colour, out var ore)) Veins(go, ore);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;

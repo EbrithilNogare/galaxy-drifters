@@ -126,13 +126,13 @@ namespace GD.App.Sim.Tests
         {
             var data = Repo();
             Assert.That(CastChecks.Problems(data), Is.Empty);
-            Assert.That(Crew.Of(data, "mili", CastKind.Crew).Paint, Is.EqualTo("red"));
+            Assert.That(Crew.Of(data, "mili", CastKind.Crew).Color, Is.EqualTo("#5c2f2a"), "the Wakeful wear their red, not a player's paint");
             Assert.That(Crew.ModelOf(data, "mili", CastKind.Crew), Is.EqualTo("mili"));
             Assert.That(Crew.ModelOf(data, "bigs", CastKind.Crew), Is.EqualTo("bigs"));
             Assert.That(Crew.ModelOf(data, "maxf", CastKind.Crew), Is.EqualTo("maxf"));
             Assert.That(Crew.ModelOf(data, "mili", CastKind.Pilot), Is.EqualTo("crew_hauler"), "a friendly pilot flies as before");
             Assert.That(Crew.ModelOf(data, "maxf", CastKind.Traffic), Is.EqualTo("crew_patrol"));
-            Assert.That(Crew.Of(data, "midt", CastKind.Crew).Paint, Is.Null, "the Mining crew keeps its look");
+            Assert.That(Crew.Of(data, "midt", CastKind.Crew).Model, Is.EqualTo("crew_miner"), "the Mining crew keeps its look");
             Assert.That(Crew.ModelOf(data, "midt", CastKind.Crew), Is.EqualTo("crew_miner"));
         }
 

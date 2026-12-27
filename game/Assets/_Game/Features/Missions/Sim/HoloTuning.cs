@@ -5,7 +5,7 @@ namespace GD.Features.Missions.Sim
     /// <summary>The holo table of the Missions screen, data/holotable.json (one entry, "default"): the camera (<see cref="Tilt"/> from the floor and <see cref="Fov"/>, degrees), how long the hologram takes to build
     /// (<see cref="RebuildSeconds"/>) and how often its running dashes are drawn (<see cref="DashFps"/>), the disc (<see cref="DiscMetres"/> in radius, floating <see cref="FloatMetres"/> over the model's anchor),
     /// how a system is laid on it (shares of the disc's radius: distances from the star to the power <see cref="Compress"/> between <see cref="Inner"/> and <see cref="Edge"/>, directions round the star <see cref="Spread"/> degrees and things <see cref="Apart"/> at least,
-    /// at most <see cref="Things"/> of them), how big each kind of thing is (shares of the radius; where the order goes next and where it ends <see cref="Lead"/> times that) and which models stand for a miners' ship, an enemy (painted <see cref="FoePaint"/>) and a rock.</summary>
+    /// at most <see cref="Things"/> of them), how big each kind of thing is (shares of the radius; where the order goes next and where it ends <see cref="Lead"/> times that) and which models stand for a miners' ship, an enemy (in the livery <see cref="FoeColor"/>, <see cref="FoeAccent"/>) and a rock.</summary>
     public sealed class HoloTuning : IEntry
     {
         public const string Default = "default";
@@ -29,7 +29,8 @@ namespace GD.Features.Missions.Sim
         public float Rock { get; }
         public float Marker { get; }
         public string Miner { get; }
-        public string FoePaint { get; }
+        public string FoeColor { get; }
+        public string FoeAccent { get; }
         public int OreCells { get; }
 
         public HoloTuning(Fields f)
@@ -44,9 +45,15 @@ namespace GD.Features.Missions.Sim
             Things = f.Int("things");
             if (Things < 2 || Things > 6) throw f.Bad("things", $"is {Things}, must be 2 to 6");
             Station = Within(f, "station", 0.05f, 0.8f); Ship = Within(f, "ship", 0.05f, 0.8f); Rock = Within(f, "rock", 0.05f, 0.8f); Marker = Within(f, "marker", 0.02f, 0.4f);
-            Miner = f.String("miner"); FoePaint = f.String("foePaint"); OreCells = f.Int("oreCells");
+            Miner = f.String("miner"); FoeColor = Colour(f, "foeColor"); FoeAccent = Colour(f, "foeAccent"); OreCells = f.Int("oreCells");
             if (Miner.Length == 0) throw f.Bad("miner", $"is empty");
             if (OreCells < 2 || OreCells > 4) throw f.Bad("oreCells", $"is {OreCells}, must be 2 to 4");
+        }
+
+        static string Colour(Fields f, string name)
+        {
+            var c = f.String(name);
+            return c.Length == 7 && c[0] == '#' && uint.TryParse(c.Substring(1), System.Globalization.NumberStyles.HexNumber, null, out _) ? c : throw f.Bad(name, $"is \"{c}\", must be #rrggbb");
         }
 
         static float Within(Fields f, string name, float min, float max)

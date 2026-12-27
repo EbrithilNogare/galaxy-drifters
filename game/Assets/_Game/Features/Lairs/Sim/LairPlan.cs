@@ -89,9 +89,9 @@ namespace GD.Features.Lairs.Sim
         public string Foe { get; }
         public string Class { get; }
         public int Count { get; } = 1;
-        /// <summary>How it looks: the model it is drawn as (default its class), the paint on it (an id of data/paints.json; null: as the model is built) and an accent of its own instead of that paint's (#rrggbb; null: the paint's). The Sim reads none of them.</summary>
+        /// <summary>How it looks: the model it is drawn as (default its class) and its livery, the colour and accent on it (#rrggbb, both or neither; null: as the model is built). The Sim reads none of them.</summary>
         public string Model { get; }
-        public string Paint { get; }
+        public string Color { get; }
         public string Accent { get; }
 
         internal LairMember(Fields f, bool counted = false)
@@ -100,9 +100,9 @@ namespace GD.Features.Lairs.Sim
             if (Foe.Length == 0) throw f.Bad("foe", $"is empty");
             if (Class.Length == 0) throw f.Bad("class", $"is empty");
             Model = f.Has("model") ? f.String("model") : Class;
-            Paint = f.Has("paint") ? f.String("paint") : null;
+            Color = f.Has("color") ? LairLook.Colour(f, "color") : null;
             Accent = f.Has("accent") ? LairLook.Colour(f, "accent") : null;
-            if (Accent != null && Paint == null) throw f.Bad("accent", $"needs a paint beside it");
+            if (Color == null != (Accent == null)) throw f.Bad(Color == null ? "accent" : "color", $"needs the other of color and accent beside it");
             if (counted) Count = LairPlan.Whole(f, "count", 1, 12);
         }
     }

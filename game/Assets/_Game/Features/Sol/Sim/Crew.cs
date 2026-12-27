@@ -6,7 +6,7 @@ namespace GD.Features.Sol.Sim
 {
     /// <summary>The ship model a pilot of another company flies, data/crews.json: its <see cref="Class"/> is a ship class of data/ships.json (the class a pilot of data/systems.json flies: its speed and size; the key "class", absent: the entry's id),
     /// the model an id under Art/Models (decisions 2026-12-13: humans outside the player's company fly the Crew family, never the player's ship set). An entry with a <see cref="Kind"/> (the key "kind": pilot, traffic, crew or traveller) is for the cast
-    /// members of that kind only and wins over one without (the Wakeful, who are crews, fly their class's own model); its <see cref="Paint"/> (the key "paint", an id of data/paints.json: the Wakeful wear red) is put on it by the View when a paint feature is on.
+    /// members of that kind only and wins over one without (the Wakeful, who are crews, fly their class's own model); its livery (<see cref="Color"/>, <see cref="Accent"/>: the Wakeful wear red) is put on it by the View, never on the roof (a paint of data/paints.json is the player's).
     /// A class with no entry is drawn as the class's own model. Whether a pilot is friendly is its kind in the system's cast (<see cref="CastMember.Friendly"/>), not its class. The View and Editor/SolSetup read the model.</summary>
     public sealed class Crew : IEntry, ILinks
     {
@@ -17,9 +17,7 @@ namespace GD.Features.Sol.Sim
         public string Foe { get; }
         /// <summary>The kind of cast member it is for, or null (any).</summary>
         public CastKind? Kind { get; }
-        /// <summary>The paint it wears, or null (the model as built).</summary>
-        public string Paint { get; }
-        /// <summary>The colour and accent (#rrggbb) of a livery of its own (keys "color" and "accent"), or null: the crew is painted as built, or in <see cref="Paint"/>.</summary>
+        /// <summary>The colour and accent (#rrggbb) of a livery of its own (keys "color" and "accent"), or null: the crew is as the model was built.</summary>
         public string Color { get; }
         public string Accent { get; }
 
@@ -44,11 +42,6 @@ namespace GD.Features.Sol.Sim
                 Color = f.String("color"); Accent = f.String("accent");
                 if (!IsHex(Color)) throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
                 if (!IsHex(Accent)) throw f.Bad("accent", $"is \"{Accent}\", must be #rrggbb");
-            }
-            if (f.Has("paint"))
-            {
-                Paint = f.String("paint");
-                if (Paint.Length == 0) throw f.Bad("paint", $"is empty");
             }
         }
 

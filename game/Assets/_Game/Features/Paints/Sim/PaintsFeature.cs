@@ -5,8 +5,8 @@ using GD.Data;
 namespace GD.Features.Paints.Sim
 {
     /// <summary>The paints (task paints-garage; docs/design/01-ship.md → Paints, 06-art-style.md → Paint channels): paints are bought at a station for lode, owned for all the player's ships, and put on the ship flown;
-    /// a paint recolours only the outside channels 1 and 2 of the model, the dark base never changes. The data is data/paints.json (<see cref="Paint"/>): steel is free from the start, three are bought, two are won in side threads
-    /// (their <c>from</c>; Missions will give them, nothing does yet). Paying goes through Core's <see cref="Wallet"/> (Trade keeps the lode), so it runs before Trade in the tick. Commands (entity = the ship):
+    /// a paint recolours the outside channels 1 and 2 of the model and darkens its roof. The data is data/paints.json (<see cref="Paint"/>): one is free from the start (id steel), the others are bought, won in side threads
+    /// (their <c>from</c>; Missions will give them, nothing does yet) or given by an achievement. Paying goes through Core's <see cref="Wallet"/> (Trade keeps the lode), so it runs before Trade in the tick. Commands (entity = the ship):
     /// <see cref="Buy"/>, <see cref="Set"/>. Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is PaintsView (the paint on the ship, a row on the Garage screen).</summary>
     public static class PaintsFeature
     {

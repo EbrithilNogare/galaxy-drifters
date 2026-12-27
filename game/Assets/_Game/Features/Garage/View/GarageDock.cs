@@ -71,6 +71,7 @@ namespace GD.Features.Garage.View
             Crane();
             robots = GarageRobots.Make(set, room, Node, Centre(), picture.Layer);
             lamps = Lamps.Of(view.Data, room, room.lossyScale.x, picture.Layer);
+            AddRows();
             Frame(left, right, bottom);
             var hall = Node("garage_room");
             if (hall && hall.GetComponentInChildren<Renderer>() is { } walls) show = new Showroom(picture, GD.Core.Sim.LightTuning.Of(view.Data), "garage", walls.bounds, room.position, Centre());
@@ -107,6 +108,8 @@ namespace GD.Features.Garage.View
                 foreach (var p in new[] { a.position, a.position - Back() * (2f * Vector3.Dot(a.position - Centre(), Back())) }) { corners.Add(p); corners.Add(p + Vector3.up * (2.5f * cell)); }
             foreach (var name in new[] { "garage_screen_main", "garage_screen_left", "garage_screen_right", "garage_screen_paint", "garage_rack" })
                 if (Node(name) is { } s && s.GetComponentInChildren<Renderer>() is { } r) corners.AddRange(Corners(r.bounds));
+            for (var n = 0; Canister(n) is { } can; n++)
+                if (can.GetComponentInChildren<Renderer>() is { } r) corners.AddRange(Corners(r.bounds));
             var box = new Bounds(corners[0], Vector3.zero);
             foreach (var c in corners) box.Encapsulate(c);
             var forward = Vector3.down * Mathf.Sin(Tilt * Mathf.Deg2Rad) + Back() * Mathf.Cos(Tilt * Mathf.Deg2Rad);
@@ -273,6 +276,7 @@ namespace GD.Features.Garage.View
 
         public void Dispose()
         {
+            foreach (var mesh in railMeshes) if (mesh) Scrap.Kill(mesh);
             foreach (var go in monitors.Values) if (go) Scrap.OffAndKill(go);
             monitors.Clear();
             if (ship) Scrap.OffAndKill(ship);

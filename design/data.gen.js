@@ -352,7 +352,7 @@ window.GDD_DATA = {
    "name": "Every colour",
    "text": "Own every paint",
    "counter": "paints",
-   "goal": 7,
+   "goal": 11,
    "pic": [
     "ship",
     "maxs"
@@ -1324,21 +1324,24 @@ window.GDD_DATA = {
    "class": "mili",
    "kind": "crew",
    "model": "mili",
-   "paint": "red"
+   "color": "#5c2f2a",
+   "accent": "#8f8a80"
   },
   {
    "id": "wakeful-bigs",
    "class": "bigs",
    "kind": "crew",
    "model": "bigs",
-   "paint": "red"
+   "color": "#5c2f2a",
+   "accent": "#8f8a80"
   },
   {
    "id": "wakeful-maxf",
    "class": "maxf",
    "kind": "crew",
    "model": "maxf",
-   "paint": "red"
+   "color": "#5c2f2a",
+   "accent": "#8f8a80"
   },
   {
    "id": "earth-pilot-micro",
@@ -2250,7 +2253,8 @@ window.GDD_DATA = {
    "marker": 0.11,
    "lead": 1.5,
    "miner": "crew_miner",
-   "foePaint": "red",
+   "foeColor": "#5c2f2a",
+   "foeAccent": "#8f8a80",
    "oreCells": 3
   }
  ],
@@ -3715,14 +3719,15 @@ window.GDD_DATA = {
    "boss": {
     "foe": "oru",
     "class": "maxf",
-    "paint": "red",
+    "color": "#5c2f2a",
     "accent": "#d6a11e"
    },
    "escort": {
     "foe": "mili",
     "class": "mili",
     "count": 4,
-    "paint": "red"
+    "color": "#5c2f2a",
+    "accent": "#8f8a80"
    },
    "mines": {
     "count": 30,
@@ -7348,33 +7353,41 @@ window.GDD_DATA = {
  "paints": [
   {
    "id": "steel",
-   "name": "Steel",
-   "color": "#4a4f57",
-   "accent": "#b0602c",
+   "name": "Silver Green",
+   "color": "#a4adb0",
+   "accent": "#2c6b48",
    "price": 0,
    "from": ""
   },
   {
-   "id": "red",
-   "name": "Wakeful",
-   "color": "#5c2f2a",
-   "accent": "#8f8a80",
-   "price": 0,
-   "from": "wakeful"
+   "id": "yellow",
+   "name": "Work Yellow",
+   "color": "#d3a11f",
+   "accent": "#22262b",
+   "price": 10000,
+   "from": ""
   },
   {
    "id": "blue",
-   "name": "Ocean",
-   "color": "#2c4560",
-   "accent": "#a0442c",
+   "name": "Royal Blue",
+   "color": "#234a9c",
+   "accent": "#dfe5ec",
    "price": 20000,
    "from": ""
   },
   {
+   "id": "ice",
+   "name": "Black Ice",
+   "color": "#22282e",
+   "accent": "#7fd0e0",
+   "price": 35000,
+   "from": ""
+  },
+  {
    "id": "green",
-   "name": "Moss",
-   "color": "#3a4a3c",
-   "accent": "#a08236",
+   "name": "Fern",
+   "color": "#4f7a3a",
+   "accent": "#e2d7a8",
    "price": 50000,
    "from": "",
    "only": {
@@ -7384,9 +7397,9 @@ window.GDD_DATA = {
   },
   {
    "id": "sand",
-   "name": "Sand",
-   "color": "#6e5f4a",
-   "accent": "#5a3626",
+   "name": "Cocoa Cream",
+   "color": "#5a3a28",
+   "accent": "#e4d2ac",
    "price": 100000,
    "from": "",
    "only": {
@@ -7395,26 +7408,50 @@ window.GDD_DATA = {
    }
   },
   {
+   "id": "pearl",
+   "name": "Pearl Violet",
+   "color": "#ccc6d6",
+   "accent": "#5a3a86",
+   "price": 150000,
+   "from": ""
+  },
+  {
+   "id": "gold",
+   "name": "Black Gold",
+   "color": "#1d1f23",
+   "accent": "#d2a540",
+   "price": 300000,
+   "from": ""
+  },
+  {
+   "id": "red",
+   "name": "Raspberry",
+   "color": "#a12a5c",
+   "accent": "#2b3a4c",
+   "price": 0,
+   "from": "wakeful"
+  },
+  {
    "id": "night",
-   "name": "Hush",
-   "color": "#2c2e3a",
-   "accent": "#6c4f96",
+   "name": "Ultraviolet",
+   "color": "#5a3aa0",
+   "accent": "#e6d9f2",
    "price": 0,
    "from": "hush"
   },
   {
    "id": "copper",
-   "name": "Copper",
-   "color": "#7a4526",
-   "accent": "#2f5e56",
+   "name": "Tangerine",
+   "color": "#d0641c",
+   "accent": "#23303c",
    "price": 0,
    "from": "achievement:rock1k"
   },
   {
    "id": "bone",
-   "name": "Bone",
-   "color": "#8d8878",
-   "accent": "#7e2420",
+   "name": "Snow Orange",
+   "color": "#dcdcd6",
+   "accent": "#d8641e",
    "price": 0,
    "from": "achievement:kill1k"
   }

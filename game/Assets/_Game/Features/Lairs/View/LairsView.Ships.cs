@@ -104,7 +104,7 @@ namespace GD.Features.Lairs.View
             var glow = s.Role == LairRole.Spire ? SpireGlow : plan.Silent && s.Role == LairRole.Boss ? HushGlow : null;
             if (glow != null && ModelTint.Own(body, glow).TryGetValue(glow, out ship.Glow)) { ship.Awake = ship.Glow.GetColor(GlowId); ship.Skin = ship.Glow.GetColor(SkinId); }
             view.Bodies.Add(id, body, heights.Npc);
-            if (view.Paint.Colours(member.Paint) is { } paint) ShipPaint.Apply(body, member.Accent == null ? paint : new PaintColours(paint.Color, LairPlace.Hex(member.Accent)));
+            if (member.Color != null) ShipPaint.Apply(body, new PaintColours(LairPlace.Hex(member.Color), LairPlace.Hex(member.Accent)));
             looks[id] = ship;
             return ship;
         }

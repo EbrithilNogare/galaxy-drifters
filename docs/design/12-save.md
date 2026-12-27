@@ -37,7 +37,7 @@ A game starts from a save before its first tick. What does not fit today's data 
 - level is worked out from XP; XP stops one point short of level 1001;
 - the ship flown with saved HP 0 gets full HP; HP above the class's most, or a shield above what is fitted, comes down to it;
 - a module that no longer fits (unknown, wrong slot, overlap, no free copy) is dropped from its setup;
-- a paint owned that the data does not know is dropped (steel is always owned); a ship wearing a paint not owned wears steel;
+- a paint owned that the data does not know is dropped (the free paint, `steel`, is always owned); a ship wearing a paint not owned wears the free one;
 - a position outside the system's circle starts on the rim; an unknown system starts at the system's start point;
 - the lab runs the time since `t`;
 - a boss stays away for what is left of its time since it died (the second is noted once, when it dies); a death in the future counts as one just now, an unknown lair is dropped. Every system carries the deaths along until their time is over.

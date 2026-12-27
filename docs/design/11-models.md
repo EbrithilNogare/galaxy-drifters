@@ -21,7 +21,7 @@ The **Hush** borrows pieces of other makers. The **Sunlighters** are the one mak
 - 1 Blender unit = 1 grid cell = 7.27 m for every model in the play plane. On a Full HD screen a cell is about 20 px. Ore piece, salvage, drop 0.2–0.5 cells; module 1×1 to 2×2; rock 2/3/4; human ships 3 (Nano) to 14 (Max); alien scout/worker/warship/carrier/boss 4/7/12/16/22; station 105–150; black hole 30; Sunlighter base 200. Planets and suns are not to scale.
 - **Origin and axes:** middle at 0, front +Y, up +Z, play plane z = 0. Anything that turns (guns) turns round its origin.
 - **Anchors** (empty nodes): `laser_<n>`, `engine_<n>`, `light_<kind>`, `dock` (where a station's buttons appear), `berth`, `pickup`, `lab`. Numbered front to back, left to right.
-- **Swapped colours** by material name: `paint_1/2`, `vein` (the mineral's colour), `level_1..4` (module lamps: the first <level> lit), `laser_glow`, `sun/sun_hot/sun_dark` (tinted by `stars[].color`).
+- **Swapped colours** by material name: `paint_1/2` and `paint_base` (the roof, only under a player's paint), `vein` (the mineral's colour), `level_1..4` (module lamps: the first <level> lit), `laser_glow`, `sun/sun_hot/sun_dark` (tinted by `stars[].color`).
 - One glow per model. Rocks, wrecks and the Hush are built from a seed.
 
 ### Gear (in game)
@@ -72,7 +72,7 @@ Harbour first: from above it must read "land here". 150 cells (Earth Station 105
 
 ### Station screens' rooms and robots (built, not placed yet)
 Rooms open to the camera: a back wall and two side walls turned 45 degrees back, no ceiling, nobody in them; every part the screen moves or overlays is its own object.
-- **Garage, Dry dock** (`place_garage`): a hazard-striped dock for any ship (130 x 100 m), four clamp cradles, a gantry crane (bridge, trolley, hook), three huge monitors on the back wall (faces for canvases), a control booth on the left wall, the paint rack (8 canisters lying at 45 degrees) with its monitor on the right wall.
+- **Garage, Dry dock** (`place_garage`): a hazard-striped dock for any ship (130 x 100 m), four clamp cradles, a gantry crane (bridge, trolley, hook), three huge monitors on the back wall (faces for canvases), a control booth on the left wall, the paint rack (two rows of canisters lying at 45 degrees; the game adds a third, for 12 paints) with its monitor on the right wall.
 - **Trade, Crane line** (`place_trade`, in the game: the Trade screen): the open bay door of a station seen from inside. Eight platforms (`trade_lift_<n>`, `item_<n>` for the module) hang on cables in two rows, the back row higher, each with a yellow freight plate (`trade_plate_<n>`) for its name and price; above them the dock's crane with idle hooks, at the sides the door's jambs and galleries, far below a planet (`trade_planet`) with a thin line of air among stars.
 - **Missions, Holo table** (`table_holo`, in the game: the Missions screen): a round projector table, 10 m across, on a grating floor with an arc of equipment racks behind; the game draws the hologram over its anchor `holo`.
 - **Repair robots:** an arm (`robot_arm`, one object per joint) and a hexagonal drone with four ducted fans (`robot_drone`).
