@@ -10,10 +10,8 @@ namespace GD.Features.Trade.View
     sealed partial class TradeHall
     {
         /// <summary>The height of the cables' upper end over the front row's decks (metres); the sway in degrees across, in depth and round the cables, and its slowest period (seconds); the planet's turn (degrees a second)
-        /// and how much of its colours' light it keeps; pictures a second while nothing but these moves.</summary>
+        /// and how much of its colours' light it keeps, so the goods stay the brightest; pictures a second while nothing but these moves.</summary>
         const float CableTop = 78f, SwayAcross = .34f, SwayDeep = .2f, SwayTwist = .7f, SwayPeriod = 6.5f, PlanetTurn = .2f, PlanetLight = .8f, SwayFps = 20f;
-        /// <summary>The kind of a material that is lit like stone (Art/Shaders/GDPaint.hlsl GD_ROCK): no haze at the edge.</summary>
-        const float Stone = 2f;
         /// <summary>A bought platform's way: up, out of sight, down (seconds).</summary>
         const float UpSeconds = 1.1f, AwaySeconds = .5f, DownSeconds = 1.5f;
 
@@ -49,21 +47,20 @@ namespace GD.Features.Trade.View
             var air = UnityEngine.Object.Instantiate(planet.gameObject, planet.parent);   // the thin air line is part of the planet's mesh and open at the bottom: it stays, only the ground turns
             air.name = "Air";
             foreach (var r in air.GetComponentsInChildren<Renderer>(true)) Paint(r, true);
+            if (PlanetLook.Dress(planet.gameObject, "trade_planet", Color.white * PlanetLight, 0f, "trade_planet") is { } ground) planetPaint.Add(ground);
             foreach (var r in planet.GetComponentsInChildren<Renderer>(true)) Paint(r, false);
         }
 
-        /// <summary>The planet's materials as copies: its ground darker and without the broad haze a planet in flight has, so the goods stay the brightest and its land is seen, and either the air line or the ground left out by showing only its faces that look away.</summary>
+        /// <summary>The planet's materials as copies where the air line (on the ground that turns) or the ground (under the air line that stays) is left out by showing only its faces that look away.</summary>
         void Paint(Renderer r, bool air)
         {
             var mats = r.sharedMaterials;
             for (var i = 0; i < mats.Length; i++)
             {
-                if (!mats[i]) continue;
-                var line = mats[i].name == "light_blue";
+                if (!mats[i] || !mats[i].HasProperty("_Cull") || (mats[i].name == "light_blue") == air) continue;
                 mats[i] = new Material(mats[i]) { name = mats[i].name };
                 planetPaint.Add(mats[i]);
-                if (line != air) mats[i].SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Front);
-                else if (!line && mats[i].HasProperty("baseColorFactor")) { var c = mats[i].GetColor("baseColorFactor") * PlanetLight; c.a = 1f; mats[i].SetColor("baseColorFactor", c); mats[i].SetFloat("kind", Stone); }
+                mats[i].SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Front);
             }
             r.sharedMaterials = mats;
         }

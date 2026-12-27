@@ -30,6 +30,35 @@ namespace GD.App.Sim.Tests
             foreach (var bare in new[] { "sand_1", "sand_4", "ring_1", "moon_1", "mars_1", "mars_ice" }) Assert.That(paint.Of(bare), Is.EqualTo(PaintKind.Planet), bare);
         }
 
+        /// <summary>The user's pick (living sky): every planet of every system has a look, and only Earth has air and clouds.</summary>
+        [Test]
+        public void EveryPlanetHasALookAndOnlyEarthHasAirAndClouds()
+        {
+            var data = AppSimTests.RepoData();
+            var planets = LightTuning.Of(data).Paint.Planets;
+            var models = data.Get(GD.Features.Sol.Sim.StarSystem.Topic()).SelectMany(s => s.Backdrop).Select(b => b.Model).Where(m => m != null && (m.StartsWith("planet_") || m.StartsWith("ringed_"))).Distinct().ToArray();
+            Assert.That(models, Has.Length.GreaterThan(3));
+            foreach (var model in models)
+            {
+                var look = PlanetTuning.Of(planets, model);
+                Assert.That(look, Is.Not.Null, model);
+                Assert.That(look.Air > 0f, Is.EqualTo(model == "planet_terran"), model + ": air");
+                Assert.That(look.Clouds != null, Is.EqualTo(model == "planet_terran"), model + ": clouds");
+            }
+        }
+
+        [Test]
+        public void ABrokenPlanetLookIsRefused()
+        {
+            foreach (var (from, to) in new[] { ("\"ground\": \"gas\"", "\"ground\": \"jelly\""), ("\"craters\": 12", "\"craters\": 13"), ("\"at\": 0.35, \"colour\": \"#8a6a5c\"", "\"at\": 0.01, \"colour\": \"#8a6a5c\""), ("[\"planet_moon\"]", "[\"planet_rocky\"]") })
+            {
+                var files = AppSimTests.RepoFiles();
+                Assert.That(files["light"], Does.Contain(from), "the test changes this part of data/light.json");
+                files["light"] = files["light"].Replace(from, to);
+                Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()), to);
+            }
+        }
+
         [Test]
         public void EachMaterialCarriesAtMostOnePictureAndPlainOnesNone()
         {

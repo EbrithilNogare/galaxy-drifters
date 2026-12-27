@@ -53,7 +53,9 @@ namespace GD.Features.Intro.View
             }
             ModelParts.Show(body, thing.Inside ? Side.Inside : Side.Outside, detail: true);
             WorldLook.Finish(body);
-            if (thing.Tint != null) Tint(body, FilmTime.Colour(thing.Tint), meshes);
+            var tint = thing.Tint == null ? Color.white : FilmTime.Colour(thing.Tint);
+            if (PlanetLook.Dress(body, thing.Model, tint, 0f, thing.Model) is { } planet) meshes.Keep(planet);
+            else if (thing.Tint != null) Tint(body, tint, meshes);
             if (thing.Thrust > 0f) fire = Exhaust.Fit(body);
             var box = BoxOf(body);
             var longest = Mathf.Max(box.size.x, Mathf.Max(box.size.y, box.size.z));
@@ -93,7 +95,7 @@ namespace GD.Features.Intro.View
                     {
                         to = copies[from] = meshes.Keep(new Material(from));
                         to.SetColor("baseColorFactor", from.GetColor("baseColorFactor") * by);
-                        if (!ore && from.HasProperty("roughnessFactor")) to.SetFloat("roughnessFactor", 1f);   // a planet this near shows the key light as a bald spot
+                        if (!ore && from.HasProperty("roughnessFactor")) to.SetFloat("roughnessFactor", 1f);   // a big stone this near shows the key light as a bald spot
                         if (from.HasProperty("emissiveFactor")) to.SetColor("emissiveFactor", from.GetColor("emissiveFactor") * by);
                     }
                     materials[i] = to;

@@ -95,6 +95,7 @@ namespace GD.DebugMenu
             ModelParts.Fill(body, entry.Library(parts));      // its own library when it has one (the Lab room), else parts.glb
             OneLevel(body.transform);
             WorldLook.Finish(body);                           // the materials as the game draws them
+            PlanetLook.Dress(body, entry.name, Color.white, 0f, entry.name);
             ModelParts.Show(body, Side.Outside, detail: true); // as the player's ship: with the detail layer
             var bounds = ModelParts.BoundsOf(body);          // the size and the framing are always the outside's
             var decks = ModelParts.Decks(body);

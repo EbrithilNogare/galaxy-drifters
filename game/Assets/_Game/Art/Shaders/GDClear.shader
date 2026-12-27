@@ -1,4 +1,4 @@
-// Every see-through model material (the Lab's glass, liquids and specimen, a planet's clouds; docs/design/06-art-style.md → Camera and light): the painted light of GDPaint.hlsl, seen through as far as the glTF
+// Every see-through model material (the Lab's glass, liquids and specimen; docs/design/06-art-style.md → Camera and light): the painted light of GDPaint.hlsl, seen through as far as the glTF
 // colour's alpha says. The smoother it is (data/light.json → finishes), the more it shows at its rim and in its highlight, as glass does. Property names are glTFast's; Editor/LookSetup makes the materials.
 Shader "GD/Clear"
 {

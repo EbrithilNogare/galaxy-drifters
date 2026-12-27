@@ -92,6 +92,25 @@ namespace GD.Features.Sol.View.Tests
             Assert.That(GameObject.Find("sun").GetComponentInChildren<MeshRenderer>().sharedMaterial.shader.name, Does.Contain("Sun"), "drawn by the sun shader (its look of data/sun.json)");
         }
 
+        /// <summary>A planet is one draw of its own faces in the planets' look (PlanetLook); Earth keeps its coasts, and the build must be able to read the model's corners for that.</summary>
+        [Test]
+        public void EveryPlanetOfSolWearsThePlanetsLookAsOneDraw()
+        {
+            Game();
+            var models = AssetDatabase.LoadAssetAtPath<SolModels>(SolSetup.Asset);
+            foreach (var b in Sol().Backdrop.Where(b => b.Model != null && b.Model.StartsWith("planet_")))
+            {
+                var r = GameObject.Find(b.Id).GetComponentInChildren<MeshRenderer>();
+                Assert.AreEqual("GD/Planet", r.sharedMaterials.Single().shader.name, b.Id);
+                Assert.IsTrue(models.Find(b.Model).GetComponentsInChildren<MeshFilter>().All(f => f.sharedMesh.isReadable), $"{b.Model}: the build cannot read its mesh");
+            }
+            var earth = GameObject.Find("earth").GetComponentInChildren<MeshFilter>().sharedMesh;
+            var land = earth.colors.Count(c => c.a > .99f);
+            Assert.That(land, Is.InRange(100, earth.vertexCount - 100), "corners of land; the others are sea");
+            Assert.Greater(GameObject.Find("earth").GetComponentInChildren<MeshRenderer>().sharedMaterial.GetVector("_Cloud").w, 0f, "clouds");
+            Assert.AreEqual(0f, GameObject.Find("mars").GetComponentInChildren<MeshRenderer>().sharedMaterial.GetVector("_Ground").w, "no air on Mars");
+        }
+
         [Test]
         public void TheGameBuildsWithoutSolToo()
         {

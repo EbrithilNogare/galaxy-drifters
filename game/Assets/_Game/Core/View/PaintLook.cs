@@ -9,7 +9,7 @@ namespace GD.Core.View
     {
         const int BrushSize = 256;   // over 8 cells (GDBrushAt)
         public const string PicturesFile = "MaterialPictures";   // Resources: a grey JPEG, one square above the other, the first of the data at the bottom
-        static readonly int BrushId = Shader.PropertyToID("_GDBrush"), DimId = Shader.PropertyToID("_GDDim"), PicturesId = Shader.PropertyToID("_GDPictures"), PictureId = Shader.PropertyToID("_GDPicture");
+        static readonly int BrushId = Shader.PropertyToID("_GDBrush"), DimId = Shader.PropertyToID("_GDDim"), PicturesId = Shader.PropertyToID("_GDPictures"), PictureId = Shader.PropertyToID("_GDPicture"), CratersId = Shader.PropertyToID("_GDCraters");
 
         static PaintTuning paint;
         static Color star = Color.white;
@@ -32,11 +32,15 @@ namespace GD.Core.View
             Shader.SetGlobalVectorArray(PictureId, each);
             foreach (var picture in p.Pictures)
                 if (picture.Cells > 0) { var frame = Linear(picture.FrameColour); frame.w = picture.Frame; Set("_GDFrame", frame); }
+            Shader.SetGlobalVectorArray(CratersId, PlanetLook.Craters());
             if (!pictures) pictures = Unpack(p.Pictures.Length);
             Shader.SetGlobalTexture(PicturesId, pictures);
             Dim(1f, 1f);
             Star(star);
         }
+
+        /// <summary>The look of that planet's model (<see cref="PlanetLook"/>), or null.</summary>
+        internal static PlanetTuning Planet(string model) => paint == null ? null : PlanetTuning.Of(paint.Planets, model);
 
         /// <summary>The system's star has this colour: the key light, the shine and the edges take a little of it, the rim a little more, at the same brightness; the shadows none.</summary>
         public static void Star(Color colour)
@@ -137,7 +141,7 @@ namespace GD.Core.View
             return Mathf.Lerp(Mathf.Lerp(Hash(i, j, seed), Hash(right, j, seed), fx), Mathf.Lerp(Hash(i, above, seed), Hash(right, above, seed), fx), fy);
         }
 
-        static float Hash(int x, int y, int seed)
+        internal static float Hash(int x, int y, int seed)
         {
             unchecked
             {

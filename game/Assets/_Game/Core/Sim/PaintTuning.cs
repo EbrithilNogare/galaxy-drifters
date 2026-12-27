@@ -81,6 +81,8 @@ namespace GD.Core.Sim
         /// <summary>The shared pictures, in the order they stand in the game's picture file, at most <see cref="MostPictures"/> (the shader's list).</summary>
         public PaintPicture[] Pictures { get; }
         public const int MostPictures = 8;
+        /// <summary>The looks of the planets, gas giants and moons.</summary>
+        public PlanetTuning[] Planets { get; }
         readonly Dictionary<string, PaintKind> kinds;
         readonly Dictionary<string, int> pictured = new Dictionary<string, int>();
 
@@ -97,6 +99,9 @@ namespace GD.Core.Sim
             Calm = LightTuning.Unit(f, "calm"); Glow = LightTuning.Range(f, "glow", 0f, 4f);
             Edge = LightTuning.Colour(f, "edge"); EdgeGain = LightTuning.Unit(f, "edgeGain"); EdgeWidth = LightTuning.Range(f, "edgeWidth", 0f, 1f);
             kinds = f.Object("kinds", Kinds); Stage = f.Object("stage", s => new StageTuning(s));
+            Planets = f.Records("planets", p => new PlanetTuning(p));
+            var dressed = new HashSet<string>();
+            foreach (var planet in Planets) foreach (var model in planet.Models) if (!dressed.Add(model)) throw f.Bad("planets", $"names \"{model}\" twice");
             Pictures = f.Records("pictures", p => new PaintPicture(p));
             if (Pictures.Length > MostPictures) throw f.Bad("pictures", $"has {Pictures.Length}, the shader holds {MostPictures}");
             for (var i = 0; i < Pictures.Length; i++)

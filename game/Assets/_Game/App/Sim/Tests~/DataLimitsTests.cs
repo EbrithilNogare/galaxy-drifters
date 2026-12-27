@@ -20,6 +20,8 @@ namespace GD.App.Sim.Tests
             ["light.paint.rimFrom[]"] = "a direction: right, up, north",
             ["light.paint.stage.from[]"] = "a direction: right, up, north",
             ["light.paint.stage.rimFrom[]"] = "a direction: right, up, north",
+            ["light.paint.planets[].axis[]"] = "a direction in the model",
+            ["light.paint.planets[].capAt"] = "along the axis: -1 is one pole, 1 the other",
             ["light.paint.stage.rooms[].tubes.across[]"] = "a place in the room: negative is left of its middle",
             ["light.paint.stage.rooms[].tubes.from"] = "a place in the room: negative is before its middle",
             ["heights.rock"] = "a height may be below the plane (-50 to 50 cells)",

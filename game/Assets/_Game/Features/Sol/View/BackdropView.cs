@@ -34,7 +34,9 @@ namespace GD.Features.Sol.View
             model.transform.localScale = Vector3.one * (place.Size * squeeze / extent);
             if (data.Turn != 0f || data.Tilt != 0f) model.transform.localRotation = Quaternion.Euler(0f, data.Turn, 0f) * Quaternion.Euler(0f, 0f, data.Tilt) * model.transform.localRotation;
             WorldLook.Finish(model);
-            Dull(model, data.Tint, data.Mute);
+            ColorUtility.TryParseHtmlString(data.Tint, out var tint);
+            PlanetLook.Dress(model, data.Model, tint, data.Mute, data.Id);
+            Dull(model, tint, data.Mute);
             return new BackdropView(model.transform, place, squeeze);
         }
 
@@ -56,17 +58,17 @@ namespace GD.Features.Sol.View
             return new BackdropView(root, place, squeeze) { lens = disc ? disc.GetComponent<HoleLens>() : null };
         }
 
-        /// <summary>Takes <paramref name="mute"/> of the colour out of every material (towards its grey), then multiplies it by <paramref name="tint"/>: the planet is a dull
+        /// <summary>Takes <paramref name="mute"/> of the colour out of every material (towards its grey), then multiplies it by <paramref name="by"/>: the planet is a dull
         /// background (docs/design/06-art-style.md → Muted background). The emission is dulled the same way.</summary>
-        static void Dull(GameObject model, string tint, float mute)
+        static void Dull(GameObject model, Color by, float mute)
         {
-            ColorUtility.TryParseHtmlString(tint, out var by);
             var copies = new Dictionary<Material, Material>();   // the model asset's materials are shared: dull copies, one per material
             foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
+                    if (!mats[i].HasProperty("baseColorFactor")) continue;   // a planet's ground (PlanetLook) is tinted already
                     if (!copies.TryGetValue(mats[i], out var copy))
                     {
                         copy = new Material(mats[i]);
