@@ -87,7 +87,7 @@ namespace GD.Features.Settings.View
             pane = Kit.Rect("Section", scroll.Content, 0, 0, w, h);   // a section is built into all the room there is, like a screen; the panel follows what it uses, never the other way
             Backdrop.Show(root, MenuPattern.Circuit);   // a section may name its own after this
             if (chosen == Graphics) GraphicsPane.Build(pane, big, tapMin);
-            else if (chosen == CreditsPane.Id) CreditsPane.Build(pane, big);
+            else if (chosen == CreditsPane.Id) CreditsPane.Build(pane, big, tapMin);
             else
             {
                 ScreenFill fill = null;

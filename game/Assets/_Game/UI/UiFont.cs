@@ -21,7 +21,7 @@ namespace GD.UI
         /// <summary>Space between letters, in hundredths of the font size (TextMesh Pro's character spacing).</summary>
         public const float Tracking = 4f;
         /// <summary>Every character the font asset holds: the printable ASCII and a few signs the game writes.</summary>
-        public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×…–—°←→↑↓";
+        public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×…–—°←→↑↓ÁÍáí";
 
         static TMP_FontAsset asset;
         static readonly Dictionary<TextLook, Material> Looks = new();

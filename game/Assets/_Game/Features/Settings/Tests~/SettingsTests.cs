@@ -17,7 +17,10 @@ namespace GD.Features.Settings.Tests
             var low = g.Named("low"); var ultra = g.Named("ultra");
             Assert.That(low.Glow, Is.EqualTo("off"), "the cheapest has no glow");
             Assert.That(low.Aa, Is.EqualTo("off"));
-            Assert.That(ultra.Glow, Is.EqualTo("high"));
+            foreach (var p in g.Presets.Skip(1)) Assert.That(p.Glow, Is.EqualTo("on"), p.Name + ": glow is good or none");
+            foreach (var kept in new[] { "low", "high", "on" }) Assert.That(GraphicsTuning.Today(kept, GraphicsTuning.Glows()), Is.EqualTo("on"), "a device that kept \"" + kept + "\"");
+            Assert.That(GraphicsTuning.Today("off", GraphicsTuning.Glows()), Is.EqualTo("off"));
+            Assert.That(GraphicsTuning.Today("low", GraphicsTuning.Qualities()), Is.EqualTo("low"), "the quality keeps its low");
             Assert.That(ultra.Quality, Is.EqualTo("high"));
             Assert.That(g.Presets.Select(p => p.Aa + p.Quality + p.Glow).Distinct().Count(), Is.EqualTo(g.Presets.Length), "each preset is a mix of its own, else the keys could not tell them apart");
             for (var i = 1; i < g.Presets.Length; i++)

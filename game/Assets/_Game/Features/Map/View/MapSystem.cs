@@ -96,6 +96,7 @@ namespace GD.Features.Map.View
                 }
                 RingLine(lines, r, 1f, Palette.A(Palette.Holo, .16f), 0f);
             }
+            FindStations();
             foreach (var b in sketch.Bodies) if (!float.IsNaN(b.Angle)) { var at = PlanetAt(b); var size = PlanetSize(b); labels.Add(new Rect(at.x - size / 2f, at.y - size / 2f, size, size)); }   // names keep off every mark
             Stations();
             Goals();
@@ -188,7 +189,6 @@ namespace GD.Features.Map.View
             }
         }
 
-        Vector2 PlanetAt(SketchBody b) => new Vector2(mapX + b.Orbit * cellPx * Mathf.Cos(b.Angle), mapY - b.Orbit * cellPx * Mathf.Sin(b.Angle));
 
         float PlanetSize(SketchBody b) => (b.Kind == "gas" ? 11 : b.Kind == "terran" ? 8 : 6) * ts;
 
@@ -203,31 +203,6 @@ namespace GD.Features.Map.View
             Label(b.Name.ToUpperInvariant(), p, size * .5f, Palette.Menu, b.Station);   // the station's planet names itself on the left: its station's name is on the right
         }
 
-        /// <summary>The station's mark: a small ring, the same size at every scale (the station is 105 cells, but the chart is about where things are, and a true-size disc hid the inner planets), a little north-east of its planet,
-        /// which it circles; its name beside it.</summary>
-        void Stations()
-        {
-            var sim = view.Driver.Sim;
-            if (sim == null) return;
-            var list = new System.Collections.Generic.List<MapMark>();
-            view.Hud.CollectMarks(sim, view.Player, list);
-            string name = null;
-            foreach (var b in view.Hud.Here.Bodies) if (b.Station) name = b.Name.ToUpperInvariant() + " STATION";
-            foreach (var m in list)
-            {
-                if (m.Kind == MapKind.DeadStar) { DeadStar(m); continue; }
-                if (m.Kind != MapKind.Station) continue;
-                var p = Stage(m.Pos);
-                var d = StationMark;
-                p += new Vector2(d * .75f, -d * .75f);
-                Dot(layer, p.x, p.y, d, Palette.A(Palette.Hex("#0a1220"), .9f));
-                Ring(layer, p.x, p.y, d, d, .3f, Palette.Neutral).name = "Station";
-                Dot(layer, p.x, p.y, d * .3f, Palette.Neutral);
-                labels.Add(new Rect(p.x - d / 2f, p.y - d / 2f, d, d));
-                if (!string.IsNullOrEmpty(m.Name)) Label(m.Name.ToUpperInvariant(), p, d / 2f, Palette.Menu, false);
-                else if (name != null) Label(name, p, d / 2f, Palette.Menu, false);
-            }
-        }
 
         /// <summary>The live part of the chart, ten times a second: the rocks, the ships, you and your course.</summary>
         void Live(float dt)
@@ -288,6 +263,7 @@ namespace GD.Features.Map.View
             var sim = view.Driver.Sim;
             if (sim == null) return;
             var point = PlaneAt(stage);
+            foreach (var m in stations) if ((Stage(m.Pos) - stage).magnitude <= StationMark * .75f) point = m.Pos;   // on a station's ring: exactly to the station
             sim.Send(new Command(Commands.MoveTo, view.Player, point));
             HidePlaceNames();   // a tap on a place names it again (MapPlaceName)
             LastTap = point;

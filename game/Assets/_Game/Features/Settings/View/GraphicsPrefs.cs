@@ -10,7 +10,7 @@ namespace GD.Features.Settings.View
 {
     /// <summary>The player's graphics choices: anti-aliasing, the 3D picture's quality, the glow and the GUI's size, and the presets that set the first three together (Low, Medium, High, Ultra; whatever mix matches none is Custom).
     /// Kept in PlayerPrefs (IndexedDB on the web), so on this device and never in the account; read and applied when the game starts, applied again at every change.
-    /// A device that has never chosen starts with the preset data/graphics.json names for its kind (a phone by its physical size, <see cref="Pixel.IsBig"/>): the desktop gets High, the phone Medium.
+    /// A device that has never chosen starts with the preset data/graphics.json names for its kind (a phone by its physical size, <see cref="Pixel.IsBig"/>): the desktop gets Ultra, the phone Medium.
     /// MSAA and the 3D resolution are the render pipeline asset's: a copy of it is made once and changed, never the asset on disk; FXAA is the camera's (post-processing on, which it needs).
     /// The Editor reads and writes no PlayerPrefs (its test runs must not leak into each other).</summary>
     public static class GraphicsPrefs
@@ -25,7 +25,7 @@ namespace GD.Features.Settings.View
 
         public static Aa AntiAliasing { get; private set; } = Aa.Off;
         public static Quality Detail { get; private set; } = Quality.Medium;
-        public static GlowLevel Glow { get; private set; } = GlowLevel.Low;
+        public static GlowLevel Glow { get; private set; } = GlowLevel.On;
         /// <summary>The numbers of data/graphics.json; null before the game started.</summary>
         public static GraphicsTuning Tuning => tuning;
 
@@ -49,7 +49,7 @@ namespace GD.Features.Settings.View
 
         static T Read<T>(string key, string fallback, string[] names, Func<int, T> make)
         {
-            var name = Persist && PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : fallback;
+            var name = Persist && PlayerPrefs.HasKey(key) ? GraphicsTuning.Today(PlayerPrefs.GetString(key), names) : fallback;
             var i = Array.IndexOf(names, name);
             return make(i >= 0 ? i : Array.IndexOf(names, fallback));
         }

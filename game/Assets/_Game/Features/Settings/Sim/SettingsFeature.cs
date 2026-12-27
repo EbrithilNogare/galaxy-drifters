@@ -20,7 +20,10 @@ namespace GD.Features.Settings.Sim
         public static string[] Qualities() => new[] { "low", "medium", "high" };
         public static string[] AntiAliasing() => new[] { "off", "fxaa", "msaa2", "msaa4" };
         /// <summary>The glow (bloom on what shines): off, a cheap one, a smoother and wider one.</summary>
-        public static string[] Glows() => new[] { "off", "low", "high" };
+        public static string[] Glows() => new[] { "off", "on" };
+
+        /// <summary>A choice kept on the device under a name the game no longer has: glow was off, low or high until 2026-12-27, and both are "on" now.</summary>
+        public static string Today(string kept, string[] names) => Array.IndexOf(names, "on") >= 0 && (kept == "low" || kept == "high") ? "on" : kept;
 
         /// <summary>One preset: the names of the choices it sets.</summary>
         public sealed class Preset
@@ -64,7 +67,7 @@ namespace GD.Features.Settings.Sim
                 if (Array.IndexOf(names, names[k]) != k || names[k] == "custom") throw f.Bad("presets", $"\"{names[k]}\" is listed twice or is the player's own mix (custom)");
                 if (Array.IndexOf(AntiAliasing(), aa[k]) < 0) throw f.Bad("presetAa", $"\"{aa[k]}\" is not off, fxaa, msaa2 or msaa4");
                 if (Array.IndexOf(Qualities(), quality[k]) < 0) throw f.Bad("presetQuality", $"\"{quality[k]}\" is not low, medium or high");
-                if (Array.IndexOf(Glows(), glow[k]) < 0) throw f.Bad("presetGlow", $"\"{glow[k]}\" is not off, low or high");
+                if (Array.IndexOf(Glows(), glow[k]) < 0) throw f.Bad("presetGlow", $"\"{glow[k]}\" is not off or on");
                 Presets[k] = new Preset(names[k], aa[k], quality[k], glow[k]);
             }
             foreach (var p in new[] { PresetDesktop, PresetPhone }) if (Array.IndexOf(names, p) < 0) throw f.Bad("presetDesktop", $"\"{p}\" is not one of the presets");

@@ -203,6 +203,22 @@ namespace GD.Features.Map.View.Tests
                 var words = Words(screen);
                 CollectionAssert.Contains(words, "EARTH", (big ? "phone" : "desktop") + ": the station's planet is named too");
                 CollectionAssert.Contains(words, "EARTH STATION");
+
+                // the user, 2026-12-27: a tap on the ring flew beside the station
+                var world = Sim().World;
+                var docks = world.Docks;
+                var there = world.Bodies.Get(Enumerable.Range(1, world.NextId - 1).Single(id => docks.Has(id))).Pos;
+                var rt = marks[0].rectTransform;
+                var middle = rt.anchoredPosition + Vector2.Scale(new Vector2(.5f, .5f) - rt.pivot, rt.rect.size);
+                var ring = new Vector2(middle.x, -middle.y);
+                Assert.Less((screen.PlaneAt(ring) - there).Length, 1.5f, "the ring's middle is where the station is");
+                foreach (var off in new[] { Vector2.zero, new Vector2(size.x / 2f, 0f), new Vector2(0f, -size.y / 2f) })
+                {
+                    screen.TapAt(ring + off);
+                    Assert.AreEqual(there, screen.LastTap, "anywhere on the ring: exactly to the station");
+                }
+                screen.TapAt(ring + new Vector2(size.x * 2f, 0f));
+                Assert.AreNotEqual(there, screen.LastTap, "beside the ring: to that point");
             }
         }
 

@@ -1,38 +1,34 @@
 using System.IO;
+using System.Linq;
+using GD.UI;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace GD.Features.Settings.View.Tests
 {
-    /// <summary>The Credits section's words: what the build ships is what docs/credits.md and the font's OFL.txt say, and it reads them right.</summary>
+    /// <summary>The Credits section names the game's maker and nobody else; the font's licence ships with the build, where its licence asks for it, and on no screen.</summary>
     public class CreditsTests
     {
-        static string Source(string path) => File.ReadAllText(Path.Combine(Application.dataPath, path)).Replace("\r\n", "\n");
-
-        [TestCase(CreditsText.Credits, "../../docs/credits.md")]
-        [TestCase(CreditsText.Licence, "_Game/UI/Fonts/OFL.txt")]
-        public void TheShippedCopyIsItsSource(string shipped, string source)
+        [Test]
+        public void TheFontsLicenceShipsWithTheBuild()
         {
-            Assert.AreEqual(Source(source), CreditsText.Load(shipped).Replace("\r\n", "\n"), $"copy {source} (from game/Assets) over Features/Settings/View/Resources/{shipped}.txt");
+            var source = File.ReadAllText(Path.Combine(Application.dataPath, "_Game/UI/Fonts/OFL.txt")).Replace("\r\n", "\n");
+            Assert.AreEqual(source, Resources.Load<TextAsset>("Credits/ofl").text.Replace("\r\n", "\n"), "copy UI/Fonts/OFL.txt over Features/Settings/View/Resources/Credits/ofl.txt");
         }
 
-        [Test]
-        public void EveryRowOfTheTableAndEveryWordOfTheLicenceIsShown()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheScreenNamesTheMakerAndNobodyElse(bool big)
         {
-            var works = CreditsText.Works(CreditsText.Load(CreditsText.Credits));
-            var rows = 0;
-            foreach (var line in Source("../../docs/credits.md").Split('\n')) if (line.StartsWith("|", System.StringComparison.Ordinal)) rows++;
-            Assert.AreEqual(rows - 2, works.Count, "every row but the header and its rule");
-            foreach (var w in works)
+            var pane = new GameObject("Pane", typeof(RectTransform)).GetComponent<RectTransform>();
+            pane.sizeDelta = new Vector2(big ? 640 : 480, 300);
+            try
             {
-                Assert.IsNotEmpty(w.What); Assert.IsNotEmpty(w.By); Assert.IsNotEmpty(w.Licence);
-                StringAssert.DoesNotContain("`", w.What + w.By + w.Licence);
+                CreditsPane.Build(pane, big, 48);
+                CollectionAssert.AreEqual(new[] { "GALAXY DRIFTERS", "CREATED BY DAVID NÁPRAVNÍK", "GITHUB.COM/EBRITHILNOGARE" }, pane.GetComponentsInChildren<UiText>(true).Select(t => t.Text).ToArray());
+                foreach (var c in "David Nápravník NÁPRAVNÍK") Assert.IsTrue(UiFont.Characters.IndexOf(c) >= 0, $"the font draws '{c}' as a question mark");
             }
-            var shown = string.Join(" ", CreditsText.Paragraphs(CreditsText.Load(CreditsText.Licence)));
-            var words = new System.Text.StringBuilder();
-            foreach (var word in Source("_Game/UI/Fonts/OFL.txt").Split(' ', '\n'))
-                if (word.Length > 0 && !(word.Length > 4 && word.Trim('-').Length == 0)) words.Append(word).Append(' ');   // only the long rules of dashes are left out
-            Assert.AreEqual(words.ToString().Trim(), string.Join(" ", shown.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries)));
+            finally { Object.DestroyImmediate(pane.gameObject); }
         }
     }
 }

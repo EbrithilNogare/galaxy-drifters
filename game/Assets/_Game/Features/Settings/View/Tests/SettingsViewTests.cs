@@ -60,12 +60,12 @@ namespace GD.Features.Settings.View.Tests
             Assert.AreEqual(g.PresetPhone, names[GraphicsPrefs.Preset()], "a phone on its own");
             GraphicsPrefs.SetPreset(0);
             Assert.AreEqual((GraphicsPrefs.Aa.Off, GraphicsPrefs.Quality.Low, GlowLevel.Off), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Detail, GraphicsPrefs.Glow), "Low: all three");
-            GraphicsPrefs.Set(GlowLevel.Low);
+            GraphicsPrefs.Set(GlowLevel.On);
             Assert.AreEqual(-1, GraphicsPrefs.Preset(), "one switch away from Low is Custom");
             GraphicsPrefs.Set(GlowLevel.Off);
             Assert.AreEqual(0, GraphicsPrefs.Preset(), "and back is Low again");
             GraphicsPrefs.SetPreset(names.Length - 1);
-            Assert.AreEqual((GraphicsPrefs.Aa.Msaa4, GraphicsPrefs.Quality.High, GlowLevel.High), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Detail, GraphicsPrefs.Glow), "Ultra: all three");
+            Assert.AreEqual((GraphicsPrefs.Aa.Msaa4, GraphicsPrefs.Quality.High, GlowLevel.On), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Detail, GraphicsPrefs.Glow), "Ultra: all three");
             GraphicsPrefs.Set(GraphicsPrefs.Aa.Fxaa);
             Assert.AreEqual(-1, GraphicsPrefs.Preset(), "FXAA with the rest of Ultra is nobody's preset");
             GraphicsPrefs.Start(g, false);
@@ -92,31 +92,39 @@ namespace GD.Features.Settings.View.Tests
         [Test]
         public void TheSectionsAreTabsAndASectionThatFitsDoesNotScroll()
         {
-            var hud = Game();
-            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1920, 1080, false);
-            var screen = Open(hud);
-            foreach (var section in screen.Sections)
+            const string Long = "Long test page";
+            SettingsSections.Add(Long, Long, (content, big) => Kit.Rect("Words", content, 0, 0, 100, 3000));   // no page of the game is this long now: the list and its bar still have to work
+            try
             {
-                Key(hud, section).Button.onClick.Invoke();
-                hud.Draw();
-                Assert.AreEqual(section, screen.Chosen);
-                Assert.IsTrue(Key(hud, section).On, section + ": its tab is lit");
-                if (section == "Graphics") Assert.IsTrue(!screen.Scroll.Track || !screen.Scroll.Track.gameObject.activeSelf, "no bar on a list that fits");
-                if (section != "Debug" && section != "Credits") Assert.IsFalse(screen.Scroll.Scrolls, section + ": everything fits, so the list does not scroll");
-                if (section != "Credits") continue;
-                Assert.IsTrue(screen.Scroll.Scrolls, "the licence is longer than the screen");
-                var bar = screen.Scroll.Track;
-                Assert.IsTrue(bar.gameObject.activeSelf, "a list that scrolls shows its bar");
-                Canvas.ForceUpdateCanvases();
-                foreach (var part in bar.GetComponentsInChildren<CanvasRenderer>()) Assert.IsFalse(part.hasRectClipping || part.cull, part.name + " is outside the list's mask and is not cut by it");
-                Assert.GreaterOrEqual(bar.anchoredPosition.x - bar.sizeDelta.x, 0f, "right of the list: it covers nothing");
-                var top = screen.Scroll.Thumb.anchoredPosition.y;
-                screen.Scroll.Content.anchoredPosition = new Vector2(0, screen.Scroll.Content.sizeDelta.y - screen.Scroll.Viewport.rect.height);
-                screen.Scroll.Draw();
-                Assert.Less(screen.Scroll.Thumb.anchoredPosition.y, top, "the thumb goes down with the list");
-                Assert.AreEqual(bar.sizeDelta.y, screen.Scroll.Thumb.sizeDelta.y - screen.Scroll.Thumb.anchoredPosition.y, 1f, "and ends at the foot of the track");
+                var hud = Game();
+                hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1920, 1080, false);
+                var screen = Open(hud);
+                var scrolled = false;
+                foreach (var section in screen.Sections)
+                {
+                    Key(hud, section).Button.onClick.Invoke();
+                    hud.Draw();
+                    Assert.AreEqual(section, screen.Chosen);
+                    Assert.IsTrue(Key(hud, section).On, section + ": its tab is lit");
+                    if (section == "Graphics") Assert.IsTrue(!screen.Scroll.Track || !screen.Scroll.Track.gameObject.activeSelf, "no bar on a list that fits");
+                    if (section != "Debug" && section != Long) Assert.IsFalse(screen.Scroll.Scrolls, section + ": everything fits, so the list does not scroll");
+                    if (!screen.Scroll.Scrolls) continue;
+                    scrolled |= section == Long;
+                    var bar = screen.Scroll.Track;
+                    Assert.IsTrue(bar.gameObject.activeSelf, "a list that scrolls shows its bar");
+                    Canvas.ForceUpdateCanvases();
+                    foreach (var part in bar.GetComponentsInChildren<CanvasRenderer>()) Assert.IsFalse(part.hasRectClipping || part.cull, part.name + " is outside the list's mask and is not cut by it");
+                    Assert.GreaterOrEqual(bar.anchoredPosition.x - bar.sizeDelta.x, 0f, "right of the list: it covers nothing");
+                    var top = screen.Scroll.Thumb.anchoredPosition.y;
+                    screen.Scroll.Content.anchoredPosition = new Vector2(0, screen.Scroll.Content.sizeDelta.y - screen.Scroll.Viewport.rect.height);
+                    screen.Scroll.Draw();
+                    Assert.Less(screen.Scroll.Thumb.anchoredPosition.y, top, "the thumb goes down with the list");
+                    Assert.AreEqual(bar.sizeDelta.y, screen.Scroll.Thumb.sizeDelta.y - screen.Scroll.Thumb.anchoredPosition.y, 1f, "and ends at the foot of the track");
+                }
+                Assert.IsTrue(scrolled, "the long page scrolls and shows its bar");
+                hud.Close();
             }
-            hud.Close();
+            finally { SettingsSections.Remove(Long); }
         }
 
         /// <summary>The panel in art units, x from the left and y from the top.</summary>

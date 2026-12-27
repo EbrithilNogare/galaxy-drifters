@@ -124,5 +124,19 @@ namespace GD.Features.Trade.View.Tests
             }
             finally { TradeScreen.HallModels = load; TradeScreen.HallReported = false; }
         }
+
+        /// <summary>The user, 2026-12-27: every time Trade is opened the Sell page shows first; a tab holds while the window only changes its size.</summary>
+        [Test]
+        public void EveryOpeningStartsOnSell()
+        {
+            var hud = Game(out _);
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1920, 1080, false);
+            Open(hud, "Buy");
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1280, 720, false);
+            Assert.AreEqual(1, hud.FrameRoot.GetComponentInChildren<TradeScreen>().Tab, "the window's size changes nothing");
+            hud.Close();
+            hud.Open(TradeView.Screen);
+            Assert.AreEqual(0, hud.FrameRoot.GetComponentInChildren<TradeScreen>().Tab);
+        }
     }
 }

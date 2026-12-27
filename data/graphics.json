@@ -2,8 +2,8 @@
   { "id": "default", "desktopUi": 0.55, "uiLeast": 25, "uiMost": 400, "uiStep": 5, "uiAsk": 10,
     "qualityScales": { "low": 0.65, "medium": 0.8, "high": 1.0 },
     "presets": ["low", "medium", "high", "ultra"],
-    "presetAa": ["off", "msaa2", "msaa4", "msaa4"],
+    "presetAa": ["off", "msaa2", "msaa2", "msaa4"],
     "presetQuality": ["low", "medium", "high", "high"],
-    "presetGlow": ["off", "low", "low", "high"],
-    "presetDesktop": "high", "presetPhone": "medium" }
+    "presetGlow": ["off", "on", "on", "on"],
+    "presetDesktop": "ultra", "presetPhone": "medium" }
 ]

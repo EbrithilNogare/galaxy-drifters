@@ -36,7 +36,7 @@ namespace GD.Features.Settings.View
             presetKeys = Kit.Choices(pane, "Preset", keys, 0, i => { if (i < presets.Length) GraphicsPrefs.SetPreset(i); Sync(); }, ref y, zf, bh, gap, w);
             aaKeys = Kit.Choices(pane, "Anti-aliasing", new[] { "Off", "FXAA", "MSAA 2x", "MSAA 4x" }, 0, i => { GraphicsPrefs.Set((GraphicsPrefs.Aa)i); Sync(); }, ref y, zf, bh, gap, w);
             qualityKeys = Kit.Choices(pane, "Quality", new[] { "Low", "Medium", "High" }, 0, i => { GraphicsPrefs.Set((GraphicsPrefs.Quality)i); Sync(); }, ref y, zf, bh, gap, w);
-            glowKeys = Kit.Choices(pane, "Glow", new[] { "Off", "Low", "High" }, 0, i => { GraphicsPrefs.Set((GlowLevel)i); Sync(); }, ref y, zf, bh, gap, w);
+            glowKeys = Kit.Choices(pane, "Glow", new[] { "Off", "On" }, 0, i => { GraphicsPrefs.Set((GlowLevel)i); Sync(); }, ref y, zf, bh, gap, w);
             Sync();
             var tuning = GraphicsPrefs.Tuning;
             if (tuning == null) return;

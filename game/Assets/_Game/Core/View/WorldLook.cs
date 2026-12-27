@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 namespace GD.Core.View
 {
     /// <summary>How much glow (bloom on what shines) the player wants: Settings → Graphics (data/graphics.json presets). Low hugs what shines and is cheap, High spreads wider (more steps).</summary>
-    public enum GlowLevel { Off, Low, High }
+    public enum GlowLevel { Off, On }
 
     /// <summary>How the world is lit, graded and finished, from data/light.json (<see cref="LightTuning"/>; docs/design/06-art-style.md → Camera and light). No shadow in flight (the menus' rooms: <see cref="Showroom"/>):
     /// the render pipeline has its shadow maps switched off (Editor/ProjectSetup). Everything is lit by the painted light
@@ -23,7 +23,7 @@ namespace GD.Core.View
         static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), KindId = Shader.PropertyToID("kind"), PictureId = Shader.PropertyToID("picture");
 
         static LightTuning tuned;
-        static GlowLevel glow = GlowLevel.Low;
+        static GlowLevel glow = GlowLevel.On;
         static VolumeProfile profile;
         static WorldFinishes finishes;
         static readonly List<Material> shared = new List<Material>();
@@ -90,7 +90,7 @@ namespace GD.Core.View
             return new TextureCurve(keys.ToArray(), 0f, false, new Vector2(0f, 1f));
         }
 
-        /// <summary>The player's glow level (the Settings): bloom off, or on at the data's strength Low blurs with the dual filter: the plain Gaussian spread faint square blocks over the dark sky.</summary>
+        /// <summary>The player's glow level (the Settings): bloom off, or on at the data's strength (user, 2026-12-27: good or none).</summary>
         public static void SetGlow(GlowLevel level)
         {
             glow = level;
@@ -102,9 +102,9 @@ namespace GD.Core.View
             if (!profile || tuned == null || !profile.TryGet<Bloom>(out var bloom)) return;
             bloom.active = glow != GlowLevel.Off && tuned.Bloom > 0f;
             bloom.intensity.Override(tuned.Bloom); bloom.threshold.Override(tuned.BloomThreshold); bloom.highQualityFiltering.Override(false);
-            bloom.filter.Override(glow == GlowLevel.High ? BloomFilterMode.Gaussian : BloomFilterMode.Dual);   // both are passes of the one bloom shader: the build keeps them
+            bloom.filter.Override(BloomFilterMode.Gaussian);
             bloom.downscale.Override(BloomDownscaleMode.Half);
-            bloom.maxIterations.Override(glow == GlowLevel.High ? 6 : 4);
+            bloom.maxIterations.Override(6);
         }
 
         /// <summary>Swaps every imported material of <paramref name="model"/> for its finished one (Resources/WorldFinishes.asset). Materials made at run time (a tinted copy) are left as they are:

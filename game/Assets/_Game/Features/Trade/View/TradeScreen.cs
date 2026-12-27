@@ -26,7 +26,7 @@ namespace GD.Features.Trade.View
         public static Func<ModelSet> HallModels = () => Resources.Load<ModelSet>(TradeHall.Models);
         /// <summary>A failed load of the hall was already logged: once a run, not on every rebuild.</summary>
         public static bool HallReported;
-        static int tab;   // kept for the run
+        static int tab;   // Sell at every opening; kept while the screen is made again (the window's size, the UI scale)
 
         ViewContext view;
         bool big;
@@ -41,6 +41,7 @@ namespace GD.Features.Trade.View
         internal void Init(ViewContext view, bool big)
         {
             this.view = view; this.big = big;
+            if (view.Hud.Opening) tab = 0;
             root = (RectTransform)transform;
             Backdrop.Show(root, MenuPattern.Circuit);
             Build();
@@ -77,6 +78,9 @@ namespace GD.Features.Trade.View
             if (still) hall?.Set(seconds);
             hall?.Draw(true);
         }
+
+        /// <summary>The tab that is open, by its place in <see cref="TabNames"/>.</summary>
+        public int Tab => tab;
 
         public void Show(int index) { tab = index; picked = -1; Build(); }
 
