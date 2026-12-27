@@ -1,15 +1,10 @@
 # Purpose: an Android APK, signed with the one key of the secrets ANDROID_KEYSTORE_* (tools/android-key.js) so a phone can update the game, started by hand when the game is in good shape. Upload to Google Play
 # joins at the first store release. versionCode = the number of commits.
-# "release" also makes a GitHub release `vX.Y.N` (a 3-part tag: version.js and deploy-server.yml ignore it) with the APK attached
+# Every run also makes a public GitHub release `vX.Y.N` (a 3-part tag: version.js and deploy-server.yml ignore it) with the APK attached
 # as galaxy-drifters.apk: the download link in the README needs the same name in every release.
 name: Build Android
 on:
   workflow_dispatch:
-    inputs:
-      release:
-        type: boolean
-        default: false
-        description: Also publish the APK as a GitHub release vX.Y.N (public)
 permissions:
   contents: read
 jobs:
@@ -86,7 +81,6 @@ jobs:
           path: out/build/Android/galaxy-drifters-${{ steps.v.outputs.version }}.apk
           if-no-files-found: error
   release:
-    if: ${{ inputs.release }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
