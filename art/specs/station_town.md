@@ -37,8 +37,8 @@ A pale wall, a ship or hull, a second gate, a room the street does not reach, co
 ## Measured
 
 - Size: 147 x 147 x 2.78 cells (across x along x height); lowest z -4.3, highest z -1.52.
-- Triangles: 18154.
-- Materials by surface area: `station_dark` 30%, `metal_black` 24%, `solar_dark` 16%, `hull_dark` 10%, `station_hull` 8%, `metal_dark` 4%, `window_glass` 3%, `runway` 2%.
+- Triangles: 21178.
+- Materials by surface area: `metal_black` 44%, `station_dark` 23%, `solar_dark` 10%, `hull_dark` 7%, `station_hull` 6%, `metal_dark` 3%, `window_glass` 2%, `runway` 2%.
 - Anchors: berth x8, dock x1.
 ### Top view (front = top row, one character = 12.25 x 12.25 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31.
@@ -58,20 +58,20 @@ Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31
 ```
 Paint map of what is seen from above:
 ```
-...aa.aaa...
-..aebcbbae..
-.agddbbbbga.
-aabccgfscdaa
-ebdddkescdba
-ahb.dcdddgha
-.cb..odd.bc.
-abdc...dddba
-aadc..pcchea
-.agbdbcddga.
-..aabcbbaa..
-...a..aae...
+...aabaaa...
+..aacdccba..
+.abeeccccba.
+abcddgfrdeba
+aceeejardeca
+ahc.edeeegha
+bdc..nee.cdb
+aced...eeeca
+abed..oddhaa
+.abcecdeeba.
+..abcdccaa..
+...a.baaa...
 ```
-Key: `a` = `solar_dark`, `b` = `station_hull`, `c` = `station_dark`, `d` = `hull_dark`, `e` = `metal_black`, `f` = `runway`, `g` = `metal_dark`, `h` = `lab_leaf`, `k` = `mod_laser`, `o` = `hazard`, `p` = `glass_dark`, `s` = `lamp_y`.
+Key: `a` = `metal_black`, `b` = `solar_dark`, `c` = `station_hull`, `d` = `station_dark`, `e` = `hull_dark`, `f` = `runway`, `g` = `metal_dark`, `h` = `lab_leaf`, `j` = `mod_laser`, `n` = `hazard`, `o` = `glass_dark`, `r` = `lamp_y`.
 
 ### Anchors (x, y, z in cells)
 - `berth_0` at (-20.02, 38.90, -2.80)

@@ -467,6 +467,16 @@ def plates(b, q, rows, cols, skip=(), top='metal_black', z=ZW - .12, th=.25):
             u0, u1, v0, v1 = i / rows, (i + 1) / rows, j / cols, (j + 1) / cols
             b.prism(offset_poly([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], .14), z - th, z, 'station_dark', top=top)
 
+def suns(b, r0, r1, low, high, rows, most=6.0, dark=False, z=ZW, th=.16, gap=.3):
+    """Solar panels in a bay that widens outward (in a side frame): rows of true rectangles, as real ones are, each row as wide as the bay is at its narrow end and cut into panels at
+    most `most` long. low, high: the bay's two edges at a distance from the middle. dark: old ones, swapped for plain dark plates."""
+    d = (r1 - r0 - gap * (rows - 1)) / rows
+    for i in range(rows):
+        x0 = r0 + i * (d + gap); x1 = x0 + d; y0, y1 = max(low(x0), low(x1)), min(high(x0), high(x1))
+        if y1 - y0 < 1.2: continue
+        n = max(1, math.ceil((y1 - y0) / most)); w = (y1 - y0 - gap * (n - 1)) / n
+        for j in range(n): b.box((x0 + x1) / 2, y0 + w / 2 + j * (w + gap), z - th, d, w, th, 'metal_black', top='metal_black' if dark else 'solar_dark')
+
 def cart(b, p0, p1, f):
     """A yellow work cart on a truss, f of the way along it."""
     with b.at((p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f, 0), rz=math.atan2(p1[1] - p0[1], p1[0] - p0[0])): b.box(0, 0, ZW, 2.8, 2.4, .4, 'furn_yellow', top='hazard')
@@ -533,7 +543,7 @@ def hoop(b):
         if k in (1, 7, 12, 15, 17):                                                                  # solar wings outside the truss ring
             with b.at((0, 0, 0), rz=a):
                 b.box(61, 0, ZW - .4, 6, .9, .4, 'station_dark')
-                for y in (-6.4, 6.4): b.box(61.6, y, ZW - .16, 4.4, 10.8, .16, 'metal_black', top='solar_dark'); stripe(b, 59.4, y, 63.8, y, ZW, .13, 'metal_black'); stripe(b, 61.6, y - 5.4, 61.6, y + 5.4, ZW, .13, 'metal_black')
+                for y in (-6.4, 6.4): suns(b, 59.4, 63.8, lambda x: y - 5.4, lambda x: y + 5.4, 2, 5.4, gap=.2)
     q = trap(18, 47.95, 54.7, 1.6)
     kinds = {0: 'rooms', 1: 'solar_dark', 2: 'rooms', 3: 'rooms', 4: 'rooms', 5: 'garden', 6: 'rooms', 7: 'solar_dark', 8: 'tanks', 10: 'radiator', 11: 'rooms', 12: 'solar_dark',
              13: 'rooms', 14: 'solar_dark', 15: 'rooms', 16: 'solar_dark', 17: 'rooms'}
@@ -547,7 +557,7 @@ def hoop(b):
             elif kind == 'radiator':
                 b.box(51.5, 0, ZW - .5, 1.1, 14, .6, 'metal_black', top='station_dark')
                 for y in range(-6, 7, 2): b.box(51.5, y, ZW + .1, 6.0, 1.4, .1, 'metal_black', top='hull_dark')
-            elif kind == 'solar_dark': plates(b, trap(18, 48.4, 54.3, 1.5), 1, 3, top='solar_dark', z=ZW, th=.16)
+            elif kind == 'solar_dark': t = math.tan(math.pi / 18); suns(b, 48.4, 54.3, lambda x: -x * t + 1.4, lambda x: x * t - 1.4, 2, 5.4)
             if k in (1, 7, 13, 16): port(b)
     def fr(a): return b.at((0, 0, 0), rz=math.radians(a))
     def inner(a0=14.6, a1=22.7, g=2.5): return trap(6, a0, a1, g)
@@ -573,7 +583,7 @@ def hoop(b):
 # ================================================================ Rime Station: the Sunflower (spec art/specs/station_sunflower.md)
 # A tunnel ring of 24 sides filled with one disc of solar cells round a small deck; homes, halls and radiators hang outside the ring.
 def cells(b, n, r0, r1, dark=False, lo=.35, hi=.35, slot=0.0, gate=0):
-    """A sector of the solar disc (in a side frame): a sheet of cells with two joints; an old one was swapped for a plain dark one. lo, hi: the gap at
+    """A sector of the solar disc (in a side frame): three rows of panels on a dark sheet; an old one was swapped for plain dark plates. lo, hi: the gap at
     its two edges; slot: half the width of a gap along its middle, for a tunnel; gate: this many degrees
     past the way in, whose side it follows, 12.5 wide."""
     t = math.tan(math.pi / n); g = math.radians(abs(gate))
@@ -581,8 +591,8 @@ def cells(b, n, r0, r1, dark=False, lo=.35, hi=.35, slot=0.0, gate=0):
     low = way if gate > 0 else lambda x: -x * t + lo
     high = (lambda x: -way(x)) if gate < 0 else lambda x: x * t - hi
     for y0, y1 in ((low, lambda x: -slot), (lambda x: slot, high)) if slot else ((low, high),):
-        b.prism([(r0, y0(r0)), (r1, y0(r1)), (r1, y1(r1)), (r0, y1(r0))], ZW - .2, ZW - .04, 'metal_black', top='metal_black' if dark else 'solar_dark')
-        for f in (1 / 3, 2 / 3): x = r0 + (r1 - r0) * f; stripe(b, x, y0(x) + .05, x, y1(x) - .05, ZW - .04, .14, 'metal_mid')
+        b.prism([(r0, y0(r0)), (r1, y0(r1)), (r1, y1(r1)), (r0, y1(r0))], ZW - .3, ZW - .2, 'metal_black')          # the sheet that carries them
+        suns(b, r0 + .15, r1 - .15, lambda x: y0(x) + .1, lambda x: y1(x) - .1, 3, 5.6, dark, ZW - .04)
 
 def garden(b, q): b.prism(q, ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.9)
 
@@ -713,9 +723,8 @@ def town(b):
                 control(b, 41.6, 0); b.box(47.9, 0, ZT - .5, 2.0, 1.6, 1.0, 'station_dark')
             if k in PORTS: port(b, R - .6)
             # the solar roof
-            for j, (x0, x1) in enumerate(((61.2, 67.1), (67.4, 73.5))): b.prism(trap(n, x0, x1, .35), ZW - .2, ZW, 'metal_black', top='metal_black' if (k, j) in old else 'solar_dark')
-            for x in (64.2, 70.4): stripe(b, x, -x * t + .5, x, x * t - .5, ZW, .14, 'metal_mid')
-            stripe(b, 61.4, 0, 66.9, 0, ZW, .14, 'metal_mid'); stripe(b, 67.6, 0, 73.3, 0, ZW, .14, 'metal_mid')
+            for j, (x0, x1) in enumerate(((61.2, 67.1), (67.4, 73.5))): 
+                b.prism(trap(n, x0, x1, .35), ZW - .26, ZW - .16, 'metal_black'); suns(b, x0 + .1, x1 - .1, lambda x: -x * t + .45, lambda x: x * t - .45, 2, 7.0, (k, j) in old)
             beam(b, 60.4, -60 * t, 60.4, 60 * t, ZW - .05, .7, .4, 'metal_dark')
     # the square: the landing deck, three tunnels to the street
     for v in (2, 12, 26):

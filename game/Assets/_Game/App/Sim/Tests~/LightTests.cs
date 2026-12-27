@@ -1,3 +1,4 @@
+using System.Linq;
 using GD.App.Sim;
 using GD.Core.Sim;
 using GD.Data;
@@ -30,6 +31,9 @@ namespace GD.App.Sim.Tests
             var files = AppSimTests.RepoFiles();
             files["light"] = files["light"].Replace("\"materials\": [\"solar\", ", "\"materials\": [\"paint_1\", ");
             Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()), "a material with two pictures");
+            Assert.That(paint.Pictures.Single(p => p.Lines > 0).Id, Is.EqualTo("deck"), "the one picture with plates: only faces where they fit carry it (art/edges.py lay)");
+            files["light"] = AppSimTests.RepoFiles()["light"].Replace("\"lines\": 4", "\"lines\": 0");
+            Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()), "plates without a number");
         }
 
         [Test]

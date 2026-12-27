@@ -28,7 +28,7 @@ namespace GD.Core.View
             if (!brush) brush = Brush();
             Shader.SetGlobalTexture(BrushId, brush);
             var each = new Vector4[PaintTuning.MostPictures];
-            for (var i = 0; i < p.Pictures.Length; i++) each[i] = new Vector4(1f / p.Pictures[i].Tile, p.Pictures[i].Gain, p.Pictures[i].Shine, p.Pictures[i].Cells > 0 ? 1f / p.Pictures[i].Cells : 0f);
+            for (var i = 0; i < p.Pictures.Length; i++) each[i] = new Vector4(1f / p.Pictures[i].Tile, p.Pictures[i].Gain, p.Pictures[i].Shine, p.Pictures[i].Cells > 0 ? 2f : p.Pictures[i].Lines > 0 ? 1f : 0f);
             Shader.SetGlobalVectorArray(PictureId, each);
             foreach (var picture in p.Pictures)
                 if (picture.Cells > 0) { var frame = Linear(picture.FrameColour); frame.w = picture.Frame; Set("_GDFrame", frame); }

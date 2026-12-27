@@ -40,8 +40,8 @@ A pale wall or roof, orange or any signal colour on a thing the player does not 
 ## Measured
 
 - Size: 118.38 x 120.45 x 2.78 cells (across x along x height); lowest z -4.3, highest z -1.52.
-- Triangles: 18536.
-- Materials by surface area: `station_dark` 46%, `hull_dark` 20%, `station_hull` 10%, `metal_black` 9%, `solar_dark` 5%, `metal_dark` 4%, `runway` 2%, `window_glass` 2%.
+- Triangles: 19046.
+- Materials by surface area: `station_dark` 43%, `hull_dark` 20%, `metal_black` 11%, `station_hull` 10%, `solar_dark` 5%, `metal_dark` 4%, `runway` 2%, `window_glass` 2%.
 - Anchors: berth x8, dock x1.
 ### Top view (front = top row, one character = 9.87 x 10.04 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31.
@@ -61,18 +61,18 @@ Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31
 ```
 Paint map of what is seen from above:
 ```
-.dbbhabbb...
+.ddbhabbb...
 ddbacaccba..
-fda.ab..cbf.
+dda.ab..cbf.
 baacccbafadd
-afacbcfc.adf
+afacbcfc.add
 ..cakakbgnbd
 c.ccckcccca.
-ccccafhcacb.
-bbc.gccgadfd
+ccccafhcacbd
+bbc.gccgaddd
 dfdcaafcadd.
 .dddbddabf..
-...f.fdad...
+...f.fddd...
 ```
 Key: `a` = `station_dark`, `b` = `station_hull`, `c` = `hull_dark`, `d` = `solar_dark`, `f` = `metal_dark`, `g` = `metal_black`, `h` = `lab_leaf`, `k` = `hazard`, `n` = `lamp_b`.
 

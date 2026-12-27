@@ -15,7 +15,7 @@
 
 TEXTURE2D(_GDBrush); SAMPLER(sampler_GDBrush);   // r broad patches, g strokes, b warm to cool drift, a fine grain; 8 units a tile, made once
 TEXTURE2D_ARRAY(_GDPictures); SAMPLER(sampler_GDPictures);   // tone and wear of whole families of materials (art/matpics.py); .5 leaves the colour as it is
-float4 _GDPicture[8];   // each picture: tiles a unit, strength on the colour, strength on the shine, tiles a cell of the model's UVs (0: laid on by position)
+float4 _GDPicture[8];   // each picture: tiles a unit, strength on the colour, strength on the shine, how it lies (0 grain, 1 plates, 2 solar cells)
 float4 _GDFrame;        // the metal round a solar panel: its colour, how wide it is
 float4 _GDKeyDir, _GDKey, _GDMid, _GDShadow, _GDDeep, _GDRimDir, _GDRim, _GDEdge, _GDSpec, _GDAir;   // colours are linear and hold their strength
 float4 _GDGrain;   // brush, warm to cool, chips, lighter with height
@@ -34,7 +34,7 @@ struct GDPainting
     float chips;            // paint chipped off along the edges: 0 none, 1 as data/light.json says
     int kind;
     int picture;            // the material picture it carries, 0 none
-    float2 uv;              // solar cells: the place on its panel, counted in cells
+    float2 uv;              // the place in its picture, in units (art/edges.py lay); far below zero where the face carries none
     float4 sides;           // and how far the panel's four sides are
     float3 positionWS, normalWS, viewWS;
     float3 pattern, face;   // the place and the normal on the model itself, so the brush turns with it
@@ -68,15 +68,8 @@ float4 GDBrushAt(float3 p, float3 n)
     return SAMPLE_TEXTURE2D(_GDBrush, sampler_GDBrush, float2(0.966 * q.x - 0.259 * q.y, 0.259 * q.x + 0.966 * q.y) * 0.125);
 }
 
-// The material picture, upright on the model: up the picture runs toward the nose, on a wall across the ship up the wall (art/kit.py _picture does the same).
-// Solar cells lie where the model says (art/edges.py), along the edges of each panel.
-float GDPictureAt(float3 p, float3 n, float2 uv, int picture)
-{
-    float3 a = abs(n);
-    float2 q = a.y > 0.5 ? -p.xz : a.x > a.z ? float2(p.y, -p.z) : float2(-p.x, p.y);
-    float4 how = _GDPicture[picture - 1];
-    return SAMPLE_TEXTURE2D_ARRAY(_GDPictures, sampler_GDPictures, how.w > 0.0 ? uv * how.w : q * how.x, picture - 1).r - 0.5;
-}
+// The material picture, where the model's own UVs lay it (art/edges.py lay: along each face, never stretched).
+float GDPictureAt(float2 uv, int picture) { return SAMPLE_TEXTURE2D_ARRAY(_GDPictures, sampler_GDPictures, uv * _GDPicture[picture - 1].x, picture - 1).r - 0.5; }
 
 // The size of a pixel at this place, in world units.
 float GDPixel(float3 positionWS)
@@ -92,9 +85,9 @@ GDStroke GDStrokeOf(GDPainting i)
     t.stroke = GDStone(i.kind) ? t.brush.a : t.brush.g;
     t.tone = (t.stroke - 0.5) * _GDGrain.x;
     t.wear = 1.0;
-    UNITY_BRANCH if (i.picture > 0)
+    UNITY_BRANCH if (i.picture > 0 && i.uv.x > -500.0)
     {
-        float tone = GDPictureAt(i.pattern, i.face, i.uv, i.picture);
+        float tone = GDPictureAt(i.uv, i.picture);
         t.tone = tone * _GDPicture[i.picture - 1].y;
         t.wear = max(0.0, 1.0 + tone * _GDPicture[i.picture - 1].z);
     }
@@ -178,7 +171,7 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
 
 half3 GDPaint(GDPainting i)
 {
-    bool panel = i.picture > 0 && _GDPicture[max(i.picture, 1) - 1].w > 0.0;
+    bool panel = i.picture > 0 && _GDPicture[max(i.picture, 1) - 1].w > 1.5;
     if (panel) i.chips = 0.0;
     GDStroke t = GDStrokeOf(i);
     if (panel) t.edge = 1000.0;   // no light edge: the frame is there

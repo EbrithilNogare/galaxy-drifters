@@ -108,11 +108,9 @@ def paint_rock():
     return c.out(.105)
 
 def paint_deck():
-    """Deck: big plates with thin joints, each plate its own tone, two with a tread, soft tracks where carts roll."""
-    c = Canvas(41); r = np.random.default_rng(6); guide = np.full((WORK, WORK), .5); rows = [0, .25, .5, .75, 1.0]; plates = []
-    for k in range(4):
-        cuts = sorted(r.choice([.0, .125, .25, .375], 1)) ; x0 = cuts[0]; parts = [(.5, .5), (.375, .625), (.625, .375), (.5, .5)][k]
-        for w in parts: plates.append((x0, rows[k], w, .25)); x0 += w
+    """Deck: large and small plates with thin joints, each plate its own tone, soft tracks where carts roll."""
+    c = Canvas(41); r = np.random.default_rng(6); guide = np.full((WORK, WORK), .5)
+    plates = [tuple(v / 4 for v in p) for p in ((0, 0, 2, 2), (2, 0, 1, 1), (2, 1, 1, 1), (3, 0, 1, 2), (0, 2, 1, 2), (1, 2, 2, 1), (3, 2, 1, 1), (1, 3, 1, 1), (2, 3, 2, 1))]       # large and small on a grid of quarters: a floor cut at any quarter ends clean (edges.lay)
     inside = []
     for x, y, w, h in plates:
         X, Y = (c.x - x) % 1, (c.y - y) % 1; m = (X < w) & (Y < h); inside.append(m); guide[m] = .5 + np.clip(r.normal(0, .05), -.06, .06)
@@ -120,12 +118,6 @@ def paint_deck():
     c.over(guide, 900, .13, .05, math.pi / 2, .08, .02, ragged=.2); c.over(guide, 500, .09, .03, 0, .1, .02, alpha=.5)
     for y, t in ((.36, .60), (.44, .60), (.86, .42)):
         for _ in range(22): c.dab(c.r.random(), y + c.r.normal(0, .004), .18, .022, math.pi / 2 + c.r.normal(0, .02), t, alpha=.4, ragged=.6)
-    for i in (2, 5):                                                                          # a tread: short slanted bars
-        x, y, w, h = plates[i]; nx, ny = int(w / .042), int(h / .042)
-        for a in range(nx):
-            for b in range(ny):
-                px, py = x + (a + .5) * w / nx, y + (b + .5) * h / ny; s = .011 if (a + b) % 2 else -.011
-                c.line([(px - .011, py - s), (px + .011, py + s)], .006, .62, .8, taper=False)
     for x, y, w, h in plates:                                                                 # joints: dark, with a lit lip toward the light
         for (a, b), (d, e) in (((x, y), (x + w, y)), ((x, y), (x, y + h))):
             c.line([(a + .004, b + .004), (d + .004, e + .004)], .005, .66, .7, taper=False); c.line([(a, b), (d, e)], .008, .20, .95, taper=False)

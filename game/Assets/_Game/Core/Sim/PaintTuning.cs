@@ -14,16 +14,20 @@ namespace GD.Core.Sim
         public float Gain { get; }
         public float Shine { get; }
         public string[] Materials { get; }
-        /// <summary>How many solar cells one tile is across: the models then say where each lies (their UVs, counted in cells, art/edges.py), so the cells run along every panel's own edges. 0: laid on by the place on the model.</summary>
+        /// <summary>How many solar cells one tile is across: they run square to every panel's edges (art/edges.py lay). 0: no solar picture.</summary>
         public int Cells { get; }
         /// <summary>With <see cref="Cells"/>: the clean metal frame round every panel, how wide (in units) and its colour. A framed panel has no chipped paint.</summary>
         public float Frame { get; }
         public string FrameColour { get; }
 
+        /// <summary>A picture with lines (deck plates): how many plates one tile is high. The models carry it only on faces where whole plates fit (art/edges.py lay). 0: a grain that goes anywhere.</summary>
+        public int Lines { get; }
+
         public PaintPicture(Fields f)
         {
             Id = f.String("id"); Materials = f.Strings("materials");
             Tile = LightTuning.Range(f, "tile", 0.5f, 64f); Gain = LightTuning.Range(f, "gain", 0f, 4f); Shine = LightTuning.Range(f, "shine", 0f, 8f);
+            if (f.Has("lines")) { Lines = f.Int("lines"); if (Lines < 1 || Lines > 16) throw f.Bad("lines", $"is {Lines}, must be 1 to 16"); }
             if (!f.Has("cells")) return;
             Cells = f.Int("cells");
             if (Cells < 1 || Cells > 64) throw f.Bad("cells", $"is {Cells}, must be 1 to 64");

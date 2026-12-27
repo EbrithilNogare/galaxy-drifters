@@ -4034,6 +4034,7 @@ window.GDD_DATA = {
      {
       "id": "deck",
       "tile": 6,
+      "lines": 4,
       "gain": 1.4,
       "shine": 1.5,
       "materials": [
@@ -4046,7 +4047,7 @@ window.GDD_DATA = {
      },
      {
       "id": "solar",
-      "tile": 6,
+      "tile": 3,
       "cells": 6,
       "frame": 0.11,
       "frameColour": "#565e66",

@@ -306,7 +306,7 @@ LUMA = (0.2126729, 0.7151522, 0.0721750)                     # URP's Luminance()
 LUT = 32                                                     # the URP asset's grading LUT size (Settings/Mobile_RPAsset: m_ColorGradingLutSize)
 EDGE_NAME = 'edge'    # the corner attribute of the check pictures that says how far the sharp edges are (mark_edges)
 
-CELL_NAME = 'cell'    # the corner attribute that says where on its panel a solar cell lies (edges.panels), as the UVs of a .glb do
+CELL_NAME = 'cell'    # the corner attribute that says where in its material picture it lies (edges.lay), as the UVs of a .glb do; its third number is 0 where it carries none
 SIDES = 'sides'       # how far the panel's four sides are, as the UVs of a .glb hold them
 
 def to_lin(x):
@@ -425,7 +425,7 @@ def _brush():
 PICTURES = os.path.join(_HERE, '..', 'game', 'Assets', '_Game', 'Core', 'View', 'Resources', 'MaterialPictures.bytes')      # a JPEG, painted by matpics.py
 
 def _picture(name):
-    """The shared picture of that material (data/light.json -> paint.pictures) as (its numbers, a node group that lays it on by position as GDPictureAt does), or None."""
+    """The shared picture of that material (data/light.json -> paint.pictures) as (its numbers, a node group that lays it on by the model's UVs as GDPictureAt does), or None."""
     all = light('paint')['pictures']; k = next((k for k, p in enumerate(all) if name in p['materials']), None)
     if k is None: return None
     f = all[k]; group = 'GD_Pic_' + f['id']
@@ -434,18 +434,10 @@ def _picture(name):
     if im is None:
         whole = bpy.data.images.load(PICTURES); w, h = whole.size; px = np.empty(w * h * 4, np.float32); whole.pixels.foreach_get(px); bpy.data.images.remove(whole)
         im = bpy.data.images.new(group, w, w, alpha=False, is_data=True); im.pixels.foreach_set(px.reshape(h, w, 4)[k * w:(k + 1) * w].ravel()); im.update()
-    g, _, O, N = _group(group, [], [('Pic', 'NodeSocketFloat')]); new = g.nodes.new
-    tc = new('ShaderNodeTexCoord')
-    if 'cells' in f:                                         # solar cells lie where mark_edges put them, along each panel's edges
-        at = new('ShaderNodeAttribute'); at.attribute_name = CELL_NAME; tex = new('ShaderNodeTexImage'); tex.image = im; tex.extension = 'REPEAT'
-        g.links.new(N.v('SCALE', at.outputs['Vector'], scale=1 / f['cells']), tex.inputs[0]); sep = new('ShaderNodeSeparateXYZ'); g.links.new(tex.outputs['Color'], sep.inputs[0]); g.links.new(sep.outputs[0], O['Pic'])
-        return f, g
-    grow = new('ShaderNodeVectorTransform'); grow.vector_type = 'VECTOR'; grow.convert_from = 'OBJECT'; grow.convert_to = 'WORLD'; grow.inputs[0].default_value = (1, 0, 0)
-    def split(v): n = new('ShaderNodeSeparateXYZ'); g.links.new(v, n.inputs[0]); return n.outputs
-    x, y, z = split(N.v('SCALE', N.v('SCALE', tc.outputs['Object'], scale=N.v('LENGTH', grow.outputs[0])), scale=1 / f['tile'])); ax, ay, az = split(N.v('ABSOLUTE', tc.outputs['Normal']))
-    top, side = N.m('GREATER_THAN', az, .5), N.m('GREATER_THAN', ax, ay)
-    uv = new('ShaderNodeCombineXYZ'); g.links.new(N.lerp(N.lerp(x, z, side), x, top), uv.inputs[0]); g.links.new(N.lerp(N.lerp(z, y, side), y, top), uv.inputs[1])
-    tex = new('ShaderNodeTexImage'); tex.image = im; tex.extension = 'REPEAT'; g.links.new(uv.outputs[0], tex.inputs[0]); g.links.new(split(tex.outputs['Color'])[0], O['Pic'])
+    g, _, O, N = _group(group, [], [('Pic', 'NodeSocketFloat'), ('On', 'NodeSocketFloat')]); new = g.nodes.new
+    at = new('ShaderNodeAttribute'); at.attribute_name = CELL_NAME; tex = new('ShaderNodeTexImage'); tex.image = im; tex.extension = 'REPEAT'       # where mark_edges put it, as the UVs of a .glb do
+    g.links.new(N.v('SCALE', at.outputs['Vector'], scale=1 / f['tile']), tex.inputs[0]); sep, flag = new('ShaderNodeSeparateXYZ'), new('ShaderNodeSeparateXYZ')
+    g.links.new(tex.outputs['Color'], sep.inputs[0]); g.links.new(sep.outputs[0], O['Pic']); g.links.new(at.outputs['Vector'], flag.inputs[0]); g.links.new(flag.outputs[2], O['On'])
     return f, g
 
 def _model_group():
@@ -563,8 +555,8 @@ def unity_materials():
         for k, v in vals.items(): g.inputs[k].default_value = v
         pic = _picture(m.name)
         if pic and 'GD pic' not in nt.nodes:
-            lay = nt.nodes.new('ShaderNodeGroup'); lay.name = 'GD pic'; lay.node_tree = pic[1]; nt.links.new(lay.outputs[0], g.inputs['Pic'])
-            g.inputs['PicOn'].default_value = 1.0; g.inputs['PicGain'].default_value = pic[0]['gain']; g.inputs['PicShine'].default_value = pic[0]['shine']; g.inputs['Panel'].default_value = float('cells' in pic[0])
+            lay = nt.nodes.new('ShaderNodeGroup'); lay.name = 'GD pic'; lay.node_tree = pic[1]; nt.links.new(lay.outputs[0], g.inputs['Pic']); nt.links.new(lay.outputs[1], g.inputs['PicOn'])
+            g.inputs['PicGain'].default_value = pic[0]['gain']; g.inputs['PicShine'].default_value = pic[0]['shine']; g.inputs['Panel'].default_value = float('cells' in pic[0])
         out = nt.nodes.get('GD out') or nt.nodes.new('ShaderNodeOutputMaterial'); out.name = 'GD out'; out.target = 'EEVEE'
         for o in nt.nodes:
             if o.type == 'OUTPUT_MATERIAL' and o.name != out.name: o.target = 'CYCLES'
@@ -621,7 +613,9 @@ def mark_edges(me):
     cell, sides = np.zeros((n * 3, 3), np.float32), np.full((n * 3, 4), 99, np.float32)
     for k, name in enumerate(names):
         mine = np.repeat(slot == k, 3)
-        if name in edges.CELLS and mine.any(): uv = edges.panels(pos[mine], edges.CELLS[name]); cell[mine, :2], sides[mine] = uv[:, :2], uv[:, 2:]
+        if name not in edges.PICTURES or not mine.any(): continue
+        uv = edges.lay(pos[mine], edges.PICTURES[name]); on = uv[:, 0] > edges.NONE / 2; cell[mine, :2], cell[mine, 2] = np.where(on[:, None], uv[:, :2], 0), on
+        if uv.shape[1] > 2: sides[mine] = uv[:, 2:]
     if cell.any():
         me.attributes.new(CELL_NAME, 'FLOAT_VECTOR', 'CORNER').data.foreach_set('vector', cell.ravel())
         me.color_attributes.new(SIDES, 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', sides.ravel())

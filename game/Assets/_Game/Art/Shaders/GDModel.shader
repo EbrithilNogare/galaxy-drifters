@@ -51,8 +51,8 @@ Shader "GD/Model"
                 float3 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float4 color : COLOR;
-                float2 uv : TEXCOORD0;   // only solar cells have these three (art/edges.py)
-                float2 sides : TEXCOORD1;
+                float2 uv : TEXCOORD0;   // the place in the material picture (art/edges.py)
+                float2 sides : TEXCOORD1;   // only solar panels have these two
                 float2 more : TEXCOORD2;
             };
 
@@ -77,9 +77,10 @@ Shader "GD/Model"
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.baked = i.color;   // a mesh without colours gives white: open, no edges
-                o.pattern = i.positionOS * length(float3(m._m00, m._m10, m._m20));
+                float grown = length(float3(m._m00, m._m10, m._m20));
+                o.pattern = i.positionOS * grown;
                 o.face = i.normalOS;
-                o.uv = i.uv;
+                o.uv = i.uv.x < -500.0 || (picture > 0.5 && _GDPicture[(int)(picture + 0.5) - 1].w > 0.5) ? i.uv : i.uv * grown;   // grain keeps its size on a scaled model; plates and cells are fitted to their face and scale with it
                 o.sides = float4(i.sides, i.more);
                 return o;
             }
