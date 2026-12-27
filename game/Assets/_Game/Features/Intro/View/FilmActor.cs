@@ -39,7 +39,7 @@ namespace GD.Features.Intro.View
             var body = UnityEngine.Object.Instantiate(model, Pivot, false);
             body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             ModelParts.Fill(body, parts);
-            ModelParts.Mount(body, parts, "engine_", "part:thruster");
+            ModelParts.MountThrusters(body, parts);
             var gun = thing.Gun != null ? models(thing.Gun) : null;
             foreach (var node in body.GetComponentsInChildren<Transform>(true))
             {

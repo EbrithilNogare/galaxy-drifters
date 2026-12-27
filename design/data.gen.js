@@ -6315,6 +6315,7 @@ window.GDD_DATA = {
    "id": "thruster",
    "name": "Thruster",
    "model": "thruster",
+   "markModels": true,
    "cat": "engine",
    "slot": "engine",
    "price": 300,

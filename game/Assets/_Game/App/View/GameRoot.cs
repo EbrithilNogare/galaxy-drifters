@@ -124,7 +124,7 @@ namespace GD.App.View
             var body = Instantiate(model);
             body.name = model.name;
             ModelParts.Fill(body, parts);
-            ModelParts.Mount(body, parts, "engine_", "part:thruster"); // a thruster on each engine slot; the fitting feature's View shows only those with a module (all, when it is not in the game)
+            ModelParts.MountThrusters(body, parts); // a thruster on each engine slot; the fitting feature's View shows only those with a module (all, when it is not in the game)
             Exhaust.Fit(body); // the fire behind each thruster; the Flight feature's View sets how hard the engines work (none without it: no fire)
             ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
             Bodies.Add(player, body, playerHeight);

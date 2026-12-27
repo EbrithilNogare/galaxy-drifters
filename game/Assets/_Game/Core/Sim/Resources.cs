@@ -54,6 +54,8 @@ namespace GD.Core.Sim
         public bool Grows { get; }
         /// <summary>Its 3D model under Art/Models (the Fit screen's pictures); a module that grows adds its size, "_1x2".</summary>
         public string Model { get; }
+        /// <summary>Every mark has a model of its own, "_m2" and up (the Thruster: each mark is another engine).</summary>
+        public bool MarkModels { get; }
         /// <summary>Optional: the cells it fills (x across, y down; (0, 0) always among them) when it is no rectangle: the alien modules. One that has them never grows; turned, x and y change places. null: a rectangle.</summary>
         public IReadOnlyList<(int x, int y)> Cells { get; }
         /// <summary>How many cells wide and high the box round <see cref="Cells"/> is.</summary>
@@ -78,6 +80,7 @@ namespace GD.Core.Sim
             Factors = f.Has("factors") ? f.Floats("factors") : null;
             Grows = f.Has("grows") && f.Bool("grows");
             Model = f.String("model");
+            MarkModels = f.Has("markModels") && f.Bool("markModels");
             if (f.Has("cells"))
             {
                 var cells = CellsOf(f);
@@ -135,7 +138,7 @@ namespace GD.Core.Sim
         }
 
         /// <summary>The model of this module at a size (w × h cells) and mark: one that grows has its own for the size ("_1x2"), and the top mark has one of its own above that ("_2x2_m4", decisions 2026-12-16).</summary>
-        public string ModelOf(int w, int h, int mark = 0) => Grows ? Model + "_" + w + "x" + h + (mark >= TopModelMark ? "_m" + mark : "") : Model;
+        public string ModelOf(int w, int h, int mark = 0) => Grows ? Model + "_" + w + "x" + h + (mark >= TopModelMark ? "_m" + mark : "") : MarkModels && mark > 1 ? Model + "_m" + mark : Model;
 
         /// <summary>The mark that has a model of its own for a module that grows (M4).</summary>
         public const int TopModelMark = 4;

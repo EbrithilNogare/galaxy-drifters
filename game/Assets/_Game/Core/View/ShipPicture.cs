@@ -83,7 +83,7 @@ namespace GD.Core.View
                 if (Owners[i] != null && Owners[i].Copy) continue;
                 var body = UnityEngine.Object.Instantiate(model);
                 ModelParts.Fill(body, parts);
-                ModelParts.Mount(body, parts, "engine_", "part:thruster");
+                ModelParts.MountThrusters(body, parts);
                 ModelParts.Show(body, Side.Outside, detail: true);
                 WorldLook.Finish(body);
                 ShipPaint.Apply(body, paint);

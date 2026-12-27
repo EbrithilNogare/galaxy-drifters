@@ -3,7 +3,7 @@
 # Level lamps use the materials level_1..level_4: the game lights the first <level> of them.
 import math
 from kit import part_def
-from shipkit import hexagon, blade, _gun, _thruster, gdd
+from shipkit import hexagon, blade, _gun, gdd, NOZZLES
 from catalog import draw
 
 H = .65   # the tallest a module may be: the 5 m floor height, less a gap
@@ -641,6 +641,86 @@ def _shard(g):
         g.box(0, .2, .14, .06, .62, .1, 'krett_1', top='krett_glow')
         g.prism(hexagon(.09, 0, -.05), .16, .37, 'metal_dark', top='krett_glow', inset=.02)
 
+# ---- Thrusters, the inside: a machine of its own per mark, drawn in Fit on the engine tile. The stern wall is at y = -.79 from the
+# tile's middle (the same in every ship) and each machine reaches it: no gap. The nozzle outside is a library part (shipkit NOZZLES).
+AX = .3   # the height of an engine's axis: the middle of the floor, where the nozzle outside sits
+WALL = -.8
+
+def _along(b, x, z, y0, y1, prof, m, segs=8, **kw):
+    b.lathe((x, y0, z), (x, y1, z), prof, segs, m, phase=math.pi / segs, **kw)
+
+def _engine_base(b, mark, w=.8):
+    """The cradle every engine stands on, the flange on the stern wall and the four level lamps."""
+    with b.flat():
+        b.box(0, -.04, 0, w, .94, Z, 'metal_dark', top='deck_plate', chamfer=.05)
+        b.box(0, WALL + .08, 0, w - .14, .14, .09, 'metal_mid', top='metal_dark')
+    b.box(-w / 2 + .1, .38, Z, .06, .2, .05, 'metal_mid', top='metal_black')
+    for k in range(4): _rect(b, -w / 2 + .1, .31 + k * .047, Z + .056, .04, .033, 'level_%d' % (k + 1))
+
+def _flange(b, x, r):
+    """Where an engine goes through the hull: a collar flat on the wall."""
+    _along(b, x, AX, WALL + .09, WALL, [(0, r), (1, r)], 'metal_light', cap0='metal_light')
+
+def _engine_1(b):
+    """M1, the rocket: a fuel tank and an oxidiser tank, the pump with its blue port, two feed pipes, a copper bell wound with cooling pipes."""
+    _engine_base(b, 1)
+    for x, m in ((-.2, 'metal'), (.2, 'lab_copper')):
+        _along(b, x, .27, .46, .1, [(0, .05), (.2, .15), (.5, .18), (.8, .15), (1, .05)], m, cap0=m, cap1=m)
+        b.lathe((x * .8, .18, .4), (x * .15, -.02, .42), [(0, .032), (1, .032)], 4, 'metal_light')
+    _along(b, 0, AX, .08, -.14, [(0, .11), (1, .11)], 'metal_mid', cap0='metal_dark')
+    b.prism(hexagon(.075, 0, -.02), AX + .09, AX + .16, 'metal_light', top='engine_glow', inset=.012)
+    for x in (-.27, .27): b.box(x, -.12, Z, .04, .4, .2, 'mod_engine', top='mod_engine')
+    _along(b, 0, AX, -.14, -.26, [(0, .1), (1, .09)], 'lab_copper')
+    _along(b, 0, AX, -.26, -.72, [(0, .095), (.45, .17), (1, .27)], 'lab_copper')
+    for t, r in ((-.34, .13), (-.45, .175), (-.56, .215), (-.67, .26)):
+        _along(b, 0, AX, t, t - .03, [(0, r), (1, r + .012)], 'metal_mid')
+    _along(b, 0, AX, -.72, WALL, [(0, .29), (1, .29)], 'metal_dark', cap0='metal_dark')
+
+def _turbine(b, x, r):
+    """One jet engine along the axis: intake dome, three compressor rings, the hot combustion band with a sight glass, the pipe to the wall."""
+    nose, L = .47, .61   # dome, black collar and body are one solid from the intake to the combustion band
+    t = lambda y: (nose - y) / L
+    _along(b, x, AX, nose, -.14, [(0, r * .45), (t(.38), r * .95), (t(.375), r * 1.08), (t(.3), r * 1.08), (t(.295), r * .82), (1, r * .82)],
+           ['metal_light', 'metal_black', 'metal_black', 'metal_black', 'metal_mid'], cap0='metal_light', cap1='metal_mid')
+    for y in (.24, .11, -.02): _along(b, x, AX, y, y - .07, [(0, r), (1, r)], 'mod_engine')
+    _along(b, x, AX, -.14, -.3, [(0, r * 1.04), (1, r * .98)], 'lab_copper')
+    b.box(x, -.22, AX + r * .9, r * .5, .12, .035, 'metal_dark', top='engine_glow')
+    _along(b, x, AX, -.3, -.55, [(0, r * .9), (1, r * .66)], 'metal')
+    _along(b, x, AX, -.55, -.72, [(0, r * .66), (1, r * .66)], 'metal_dark')
+    for y in (.16, -.42): b.box(x, y, Z, r * 1.5, .07, AX - Z - r * .6, 'metal_mid', top='metal_dark')
+
+def _engine_2(b):
+    """M2: one turbine, wide."""
+    _engine_base(b, 2)
+    _turbine(b, 0, .23)
+    b.box(0, -.02, AX + .2, .09, .5, .06, 'mod_power', top='mod_power')
+    b.box(0, -.73, Z, .54, .13, AX + .09 - Z, 'metal_mid', top='metal_light', inset=.012)
+
+def _engine_3(b):
+    """M3: two turbines side by side with a yellow spine between, blowing into one flat duct."""
+    _engine_base(b, 3, .84)
+    for x in (-.2, .2): _turbine(b, x, .17)
+    b.box(0, .04, AX + .06, .07, .62, .14, 'mod_power', top='mod_power')
+    b.box(0, -.35, AX + .06, .06, .16, .12, 'lab_copper', top='lab_copper')
+    b.box(0, -.73, Z, .72, .13, AX + .07 - Z, 'metal_mid', top='metal_light', inset=.012)
+    for x in (-.24, 0, .24): b.box(x, -.6, AX + .11, .06, .2, .03, 'metal_light')
+
+def _engine_4(b):
+    """M4, the ring drive: a lying ring of eight copper coils round a glowing core, its duct to the wall."""
+    _engine_base(b, 4, .84)
+    cy = .06
+    b.ring(hexagon(.36, 0, cy), hexagon(.23, 0, cy), Z, .2, 'metal_dark', top='metal_mid')
+    for i in range(8):
+        a = i * math.pi / 4 + math.pi / 8
+        with b.at((.33 * math.cos(a), cy + .33 * math.sin(a), 0), rz=a):
+            b.box(0, 0, .14, .13, .15, .16, 'lab_copper', top='lab_copper', inset=.015)
+    b.ring(hexagon(.19, 0, cy), hexagon(.13, 0, cy), Z, .24, 'metal_dark', top='engine_glow')
+    b.prism(hexagon(.085, 0, cy), Z, .34, 'metal_mid', top='metal_light', inset=.045)
+    b.prism(hexagon(.04, 0, cy), .34, .39, 'engine_glow', inset=.01)
+    b.box(0, -.55, Z, .2, .42, .16, 'metal_mid', top='mod_engine')
+    for x in (-.14, .14): _along(b, x, .12, -.3, WALL, [(0, .045), (1, .045)], 'metal_light', 6)
+    for x in (-.29, .29): b.box(x, -.62, Z, .15, .16, .13, 'mod_power', top='mod_power', inset=.015)
+
 for kind in MODULES:
     grows = next(m for m in gdd('modules') if m['id'] == kind).get('grows')
     for w, d in (dict.fromkeys(tuple(m['size']) for m in gdd('marks')) if grows else MODULES[kind]):
@@ -650,4 +730,10 @@ draw('gun_laser', 'gun', lambda b: b.place(part_def('gun', _gun)))
 draw('gun_heavy', 'gun', lambda b: b.place(part_def('gun_heavy', _heavy)))
 draw('gun_shard', 'gun', lambda b: b.place(part_def('gun_shard', _shard)))
 draw('robot_miner', 'miner', _crab)
-draw('thruster', 'thruster', lambda b: b.place(part_def('thruster', _thruster)))
+for k, fn in enumerate((_engine_1, _engine_2, _engine_3, _engine_4)):
+    draw('thruster' if not k else 'thruster_m%d' % (k + 1), 'thruster', fn)
+
+def _nozzles(b):
+    """Every mark's nozzle once, so parts.glb holds them all (the game mounts them on the ships' engine_ anchors)."""
+    for k, (name, fn) in enumerate(NOZZLES): b.place(part_def(name, fn), ((k - 1.5) * .9, 0, .4))
+draw('nozzles', 'nozzle', _nozzles)

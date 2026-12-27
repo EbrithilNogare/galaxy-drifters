@@ -17,6 +17,7 @@ namespace GD.Features.Fit.View
         FitRules rules;
         Transform body;
         readonly List<(int slot, Transform node)> engines = new List<(int, Transform)>();
+        readonly List<int> shown = new List<int>(); // the mark each engine shows: names are read only when it changes (each read is garbage)
 
         public static FitView Start(ViewContext view)
         {
@@ -86,10 +87,14 @@ namespace GD.Features.Fit.View
             var fitting = FitFeature.Of(fitted.Get(view.Player), cls);
             var ship = rules.Ship(cls);
             if (fitting == null || ship == null) return;
-            foreach (var (slot, node) in engines)
+            for (var i = 0; i < engines.Count; i++)
             {
-                var on = rules.At(ship.Shape, fitting, ship.Shape.Inner + slot) >= 0;
-                foreach (Transform t in node) if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
+                var (slot, node) = engines[i];
+                var at = rules.At(ship.Shape, fitting, ship.Shape.Inner + slot);
+                var mark = at >= 0 ? fitting[at].Mark : 0;
+                if (shown[i] == mark) continue;
+                ModelParts.SetNozzle(node, mark);
+                shown[i] = mark;
             }
         }
 
@@ -98,12 +103,15 @@ namespace GD.Features.Fit.View
         {
             body = model;
             engines.Clear();
+            shown.Clear();
             foreach (var node in model.GetComponentsInChildren<Transform>(true))
             {
                 if (!ModelParts.IsAnchor(node.name, "engine_")) continue;
                 var digits = 0;
                 while (digits + 7 < node.name.Length && char.IsDigit(node.name[7 + digits])) digits++;
-                if (digits > 0) engines.Add((int.Parse(node.name.Substring(7, digits)), node));
+                if (digits == 0) continue;
+                engines.Add((int.Parse(node.name.Substring(7, digits)), node));
+                shown.Add(-1);
             }
         }
     }

@@ -178,8 +178,8 @@ namespace GD.Features.Fit.View
             for (var s = 0; s < shape.Engines; s++)
                 if (picture.Anchor("engine_", s, out var node))
                 {
-                    var on = rules.At(shape, fitting, shape.Inner + s) >= 0;
-                    foreach (Transform t in node) if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
+                    var at = rules.At(shape, fitting, shape.Inner + s);
+                    ModelParts.SetNozzle(node, at >= 0 ? fitting[at].Mark : 0);
                 }
         }
 

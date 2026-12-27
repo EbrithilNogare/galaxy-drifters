@@ -97,7 +97,7 @@ namespace GD.EditorTools
             ModelParts.Fill(go, AssetDatabase.LoadAssetAtPath<GameObject>(own) is { } o && o ? o : parts);
             if (ModelParts.HasInside(go))
             {
-                ModelParts.Mount(go, parts, "engine_", "part:thruster");
+                ModelParts.MountThrusters(go, parts);
                 var gun = ModelSetups.Load(ModelSetups.Data().Get(ModuleKind.Topic()).First(k => k.Kind == SlotKind.Outer).Model);
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (ModelParts.IsAnchor(t.name, "laser_")) ModelParts.Fill(Object.Instantiate(gun, t, false), parts);
             }

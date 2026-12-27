@@ -69,6 +69,33 @@ namespace GD.Core.View
             return placed;
         }
 
+        /// <summary>The nozzle of every thruster mark (parts.glb "part:thruster", "part:thruster_m2" ...) on every engine anchor of the body, mark 1 showing.</summary>
+        public static void MountThrusters(GameObject body, GameObject library)
+        {
+            var parts = Library(library);
+            foreach (var node in body.GetComponentsInChildren<Transform>(true))
+            {
+                if (!IsAnchor(node.name, "engine_")) continue;
+                for (var mark = 1; mark <= GD.Core.Sim.ModuleKind.TopModelMark; mark++)
+                    if (parts.TryGetValue(NozzleName(mark), out var mesh)) Place(mesh, node);
+                    else Debug.LogWarning($"{body.name}: no {NozzleName(mark)} in parts.glb");
+                SetNozzle(node, 1);
+            }
+        }
+
+        /// <summary>Shows the nozzle of a mark on an engine anchor, and no other (0: none, an empty slot).</summary>
+        public static void SetNozzle(Transform anchor, int mark)
+        {
+            foreach (Transform t in anchor)
+            {
+                if (!t.name.StartsWith("part:thruster", System.StringComparison.Ordinal)) continue;
+                var on = mark > 0 && t.name == NozzleName(mark);
+                if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
+            }
+        }
+
+        static string NozzleName(int mark) => mark > 1 ? "part:thruster_m" + mark : "part:thruster";
+
         /// <summary>An anchor of a kind: "engine_" + its number (engine_0_nano), so other nodes that merely start alike never count.</summary>
         public static bool IsAnchor(string name, string kind) => name.Length > kind.Length && name.StartsWith(kind, System.StringComparison.Ordinal) && char.IsDigit(name[kind.Length]);
 
@@ -86,6 +113,7 @@ namespace GD.Core.View
             var copy = Object.Instantiate(part, node, false);
             copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             copy.transform.localScale = Vector3.one;
+            copy.name = part.name;
         }
 
         static bool IsDetail(string name) => name.EndsWith("_detail", System.StringComparison.Ordinal);

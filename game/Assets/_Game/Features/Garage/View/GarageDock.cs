@@ -154,7 +154,7 @@ namespace GD.Features.Garage.View
             var go = UnityEngine.Object.Instantiate(model, room, false);
             go.name = "Docked " + key;
             ModelParts.Fill(go, parts);
-            ModelParts.Mount(go, parts, "engine_", "part:thruster");
+            ModelParts.MountThrusters(go, parts);
             ModelParts.Show(go, Side.Outside, detail: true);
             WorldLook.Finish(go);
             ShipPaint.Apply(go, paint);

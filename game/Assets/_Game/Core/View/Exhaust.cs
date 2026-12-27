@@ -14,9 +14,9 @@ namespace GD.Core.View
     {
         /// <summary>One art pixel in cells (a cell is 10 art pixels).</summary>
         public const float Pixel = 0.1f;
-        /// <summary>The nozzle's width in art pixels (the thruster is a hexagon 0.72 cells across, a little wider at its mouth) and how far behind its anchor the mouth is, in cells.</summary>
+        /// <summary>The nozzle's width in art pixels (the nozzle of every mark is about 0.7 cells across) and how far behind its anchor the mouth is, in cells.</summary>
         public const int NozzleWidth = 8;
-        public const float Behind = 0.95f;
+        public const float Behind = 0.3f;
         public const int MaxLength = 10;
         /// <summary>The share of <see cref="LengthPixels"/> a flame is drawn at (user, 2026-12-23: a third of the old length).</summary>
         public const float Shorten = 1f / 3f;

@@ -164,16 +164,44 @@ def _gun(g, x=0, y=0, z=0):
         for sx in (-.09, .09):
             g.lathe((sx, r * .3, bz), (sx, L, bz), [(0, .055), (1, .04)], 3, 'metal_mid', cap1='laser_glow', phase=math.pi / 2)
 
-THRUSTER = {'r': .36, 'L': .95}
+THRUSTER = {'r': .35, 'L': .32}   # the outer nozzle: how wide, how far behind the hull it sticks out
 
 def thruster(t, x, y, z):
-    """Place the thruster part on an engine slot (the game does the same on every engine_ anchor)."""
+    """Place the outer nozzle part on an engine slot (the game does the same on every engine_ anchor)."""
     t.place(part_def('thruster', _thruster), (x, y, z))
 
 def _thruster(t):
-    """A thruster: a hexagonal nozzle 5 m wide opening backwards (-Y) from its anchor."""
-    x, y, z, r, L = 0, 0, 0, THRUSTER['r'], THRUSTER['L']
-    t.lathe((x, y, z), (x, y - L, z), [(0, r), (.35, r * 1.04), (1, r * 1.16)], 6, ['metal_dark', 'metal_mid'], cap1='engine_glow', phase=math.pi / 6)
+    """Thruster M1, the rocket: a short copper bell behind a dark collar. Opens backwards (-Y) from its anchor."""
+    r, L = THRUSTER['r'], THRUSTER['L']
+    t.lathe((0, 0, 0), (0, -L * .35, 0), [(0, r * .9), (1, r * .9)], 8, 'metal_dark', phase=math.pi / 8)
+    t.lathe((0, -L * .35, 0), (0, -L, 0), [(0, r * .62), (1, r)], 8, 'lab_copper', cap1='engine_glow', phase=math.pi / 8)
+
+def _slot(t, x, w):
+    """A flat outlet: a dark box with a lit slot at its mouth."""
+    L = THRUSTER['L']
+    t.box(x, -L * .45, -.13, w, L * .9, .26, 'metal_dark', top='metal_mid', inset=.02)
+    t.decal([(x + sx * (w / 2 - .05), -L * .9 - .004, sz * .065) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'engine_glow', (0, -1, 0))
+
+def _thruster_m2(t):
+    """M2, one turbine: one wide flat outlet."""
+    _slot(t, 0, .5)
+
+def _thruster_m3(t):
+    """M3, twin turbines: two flat outlets side by side."""
+    for x in (-.2, .2): _slot(t, x, .34)
+
+def _thruster_m4(t):
+    """M4, the ring drive: a short eight-sided ring whose face glows."""
+    r, L = THRUSTER['r'] * 1.08, THRUSTER['L'] * .6
+    ring = lambda k, y: [(k * math.cos(math.pi / 8 + i * math.pi / 4), y, k * math.sin(math.pi / 8 + i * math.pi / 4)) for i in range(8)]
+    o0, o1, i1 = ring(r, 0), ring(r, -L), ring(r * .58, -L)
+    for i in range(8):
+        j = (i + 1) % 8
+        t.decal([o0[i], o0[j], o1[j], o1[i]], 'metal_dark', (o0[i][0] + o0[j][0], 0, o0[i][2] + o0[j][2]))
+        t.decal([o1[i], o1[j], i1[j], i1[i]], 'engine_glow', (0, -1, 0))
+    t.decal(i1, 'metal_black', (0, -1, 0))
+
+NOZZLES = (('thruster', _thruster), ('thruster_m2', _thruster_m2), ('thruster_m3', _thruster_m3), ('thruster_m4', _thruster_m4))
 
 def blade(b, pts, zb, z_tip, z_root, m, top):
     """A fin from a plan polygon [tip, tip, root, root]: a sharp ridge from the tip (low) to the root (high). 8 triangles."""

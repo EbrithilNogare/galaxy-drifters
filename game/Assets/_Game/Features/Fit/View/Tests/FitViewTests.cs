@@ -44,6 +44,21 @@ namespace GD.Features.Fit.View.Tests
         }
 
         [Test]
+        public void EveryThrusterMarkHasItsOwnModelAndOnlyItsNozzleShows()
+        {
+            var thruster = GameData.Load().Get(ModuleKind.Topic()).First(k => k.Id == "thruster");
+            CollectionAssert.AreEqual(new[] { "thruster", "thruster_m2", "thruster_m3", "thruster_m4" },
+                Enumerable.Range(1, ModuleKind.TopModelMark).Select(m => thruster.ModelOf(1, 1, m)).ToArray());
+            var anchor = new GameObject("engine_0").transform;
+            var nozzles = new[] { "part:thruster", "part:thruster_m2", "part:thruster_m3", "part:thruster_m4" }
+                .Select(n => { var go = new GameObject(n); go.transform.SetParent(anchor, false); return go; }).ToArray();
+            ModelParts.SetNozzle(anchor, 3);
+            CollectionAssert.AreEqual(new[] { false, false, true, false }, nozzles.Select(n => n.activeSelf).ToArray());
+            ModelParts.SetNozzle(anchor, 0);
+            Assert.IsFalse(nozzles.Any(n => n.activeSelf), "an empty slot shows no nozzle");
+        }
+
+        [Test]
         public void EveryClassShowsTheSimsGridOnItsModelAndNothingElse()
         {
             var hud = Game(out var root);

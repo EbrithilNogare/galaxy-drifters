@@ -564,6 +564,21 @@ MonoBehaviour:
     path: Gear/thruster.glb
     model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}
     parts: {fileID: 0}
+  - group: Gear
+    name: Thruster M2
+    path: Gear/thruster_m2.glb
+    model: {fileID: -7159624999010486798, guid: 9c3cb85d4d674094faf8e9e9668de681, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
+    name: Thruster M3
+    path: Gear/thruster_m3.glb
+    model: {fileID: -3634788121403079749, guid: f49fd272e70fafe4caff67b964b47226, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
+    name: Thruster M4
+    path: Gear/thruster_m4.glb
+    model: {fileID: 9222034603427527981, guid: 722395900b256c24d90fd52dc164d896, type: 3}
+    parts: {fileID: 0}
   - group: Crew
     name: Crew Hauler
     path: Crew/crew_hauler.glb
