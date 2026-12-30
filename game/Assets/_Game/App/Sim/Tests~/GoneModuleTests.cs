@@ -3,13 +3,12 @@ using System.Linq;
 using GD.Core.Sim;
 using GD.Features.Fit.Sim;
 using GD.Features.Sol.Sim;
-using GD.Features.Trade.Sim;
 using NUnit.Framework;
 
 namespace GD.App.Sim.Tests
 {
-    /// <summary>Selling a module that stands only in a ship you do not fly: it leaves that ship too, and the game still saves (docs/design/12-save.md).</summary>
-    public class SoldModuleTests
+    /// <summary>A module that is no longer owned and stands only in a ship you do not fly: it leaves that ship too, and the game still saves (docs/design/12-save.md).</summary>
+    public class GoneModuleTests
     {
         /// <summary>Over Earth Station in the Nano; the Micro in the garage has the only copies of a Shield and a Heavy Laser.</summary>
         static Simulation Docked(out int player)
@@ -31,15 +30,15 @@ namespace GD.App.Sim.Tests
         static List<string> Micro(SaveData d) => d.Setups.Where(s => s.Ship == "micro").SelectMany(s => s.Fitting).Select(p => p.Module).ToList();
 
         [Test]
-        public void AModuleSoldOutOfAnotherShipsFittingLeavesItAndTheGameStillSaves()
+        public void AModuleGoneOutOfAnotherShipsFittingLeavesItAndTheGameStillSaves()
         {
             var sim = Docked(out var player);
             Assert.That(Micro(GameSave.Capture(sim, player, null, 0)), Is.EquivalentTo(new[] { "shield", "thruster" }));
-            sim.Send(new Command(TradeFeature.ResellOf("shield", 1), player));
+            sim.World.Lockers.Get(player).Items.Add("shield", 1, -1);   // no feature takes a module back today; a save of another version may lack one
             sim.Step();
-            var atOnce = GameSave.Capture(sim, player, null, 0);   // in the very tick of the sale
+            var atOnce = GameSave.Capture(sim, player, null, 0);   // in the very tick it is gone
             Assert.DoesNotThrow(() => Save.Write(atOnce, GameSave.Rules(AppSimTests.RepoData())));
-            Assert.That(sim.World.Lockers.Get(player).Items.Count("shield", 1), Is.EqualTo(0), "it was sold");
+            Assert.That(sim.World.Lockers.Get(player).Items.Count("shield", 1), Is.EqualTo(0));
             sim.Step(2);
             var later = GameSave.Capture(sim, player, null, 0);
             Assert.DoesNotThrow(() => Save.Write(later, GameSave.Rules(AppSimTests.RepoData())));

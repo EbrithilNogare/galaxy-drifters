@@ -152,6 +152,7 @@ namespace GD.Features.Combat.Sim
 
         void Command(World world, in Command c)
         {
+            if (c.Type == OneOfAll.Name && salvage.Has(c.Entity)) foreach (var id in salvageIds) salvage.Get(c.Entity).Items.Add(id, 1);
             if (c.Type == Combat.Heal && world.Ships.Has(c.Entity) && fighters.Has(c.Entity))
             {
                 ref var h = ref fighters.Get(c.Entity);

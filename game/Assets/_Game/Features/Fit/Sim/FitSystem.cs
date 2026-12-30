@@ -87,7 +87,7 @@ namespace GD.Features.Fit.Sim
             return s;
         }
 
-        /// <summary>Writes Core's <see cref="Spare"/> (what Trade may sell and list) when the modules owned or the fitting changed.</summary>
+        /// <summary>Writes Core's <see cref="Spare"/> (what is not fitted, for the bot, and what the shop marks as of use) when the modules owned or the fitting changed.</summary>
         void Spares(World world, int id, string cls, List<Placed> fitting)
         {
             var stock = Locker.Of(world, id).Items;
@@ -96,7 +96,7 @@ namespace GD.Features.Fit.Sim
             ref var spare = ref world.Spares.Get(id);
             if (spare.Key == key) return;
             spare.Key = key;
-            foreach (var s in fitted.Get(id).Setups) if (s.Ship != cls) s.Fitting = Owned(s, stock);   // a module sold leaves the ships that stand in the garage
+            foreach (var s in fitted.Get(id).Setups) if (s.Ship != cls) s.Fitting = Owned(s, stock);   // a module no longer owned leaves the ships that stand in the garage
             spare.Free = new ModuleStock();
             for (int i = 0; i < stock.Entries; i++)
             {

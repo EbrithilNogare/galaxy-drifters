@@ -32,11 +32,6 @@ test('the world keeps its size: the slowest class at M1 crosses it in systems.cr
   const slowest = Math.min(...D.ships.map(s => S.standardSpeed(s.id))); assert.equal(slowest, 80);
   assert.equal(slowest / 20 * D.systems.find(s => s.id === 'sol').crossSeconds / 2, 975);
 });
-test('the last engine cannot be sold (a ship with none could never leave); another copy can', () => {
-  const st = rich(); S.remove(st, 'nano', { kind: 'engine', i: 0 });
-  assert.match(S.sellModule(st, 'thruster', 1), /last engine/); assert.equal(st.stock['thruster:1'], 1);
-  assert.equal(S.buyModule(st, 'thruster', 1), null); assert.equal(S.sellModule(st, 'thruster', 1), null); assert.equal(st.stock['thruster:1'], 1);
-});
 test('speed ships are the fastest of their size, bigger ones faster still', () => {
   const top = id => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m: 1 })); return S.stats(id, u).speed; };
   assert.ok(top('mids') > top('midt') && top('bigs') > top('bigt') && top('maxs') > top('maxf') && top('maxf') > top('max') && top('max') > top('maxt'));
@@ -87,8 +82,6 @@ test('one module serves many ships, but only once per ship', () => {
   assert.equal(S.place(st, 'micro', laser, { kind: 'outer', i: 0 }), null);
   assert.equal(S.place(st, 'mili', laser, { kind: 'outer', i: 0 }), null);
   assert.match(S.place(st, 'mili', laser, { kind: 'outer', i: 1 }), /already on this ship/);
-  S.sellModule(st, 'laser', 1);
-  for (const id of ['nano', 'micro', 'mili']) assert.equal(S.setupOf(st, id).outer[0], null);
 });
 test('modules go only in their own slot, without overlap', () => {
   const st = rich(); S.buyModule(st, 'cargo', 1); S.buyModule(st, 'laser', 1);
@@ -123,7 +116,7 @@ test('the Nano is always free to take again', () => {
 });
 test('cargo cannot be lost by swapping a hold or a ship', () => {
   const st = rich(); st.cargo = { iron: 600 }; S.buyShip(st, 'micro');
-  assert.match(S.remove(st, 'nano', { kind: 'inner', i: 2 }), /cargo/); assert.match(S.switchShip(st, 'micro'), /cargo/i); assert.match(S.sellModule(st, 'cargo', 1), /cargo/);
+  assert.match(S.remove(st, 'nano', { kind: 'inner', i: 2 }), /cargo/); assert.match(S.switchShip(st, 'micro'), /cargo/i);
 });
 test('paints: some are bought for coins, the others only come from side missions', () => {
   const st = rich(), sale = D.paints.find(l => l.price), earned = D.paints.find(l => !l.price && l.id !== 'steel');

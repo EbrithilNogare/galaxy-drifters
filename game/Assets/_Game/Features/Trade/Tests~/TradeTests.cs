@@ -75,21 +75,6 @@ namespace GD.Features.Trade.Tests
             Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "M4 is sold nowhere");
         }
 
-        [Test]
-        public void ASpareModuleSellsBackForTheSellShareAndOneOnTheShipDoesNot()
-        {
-            var sim = Game(out var player);
-            Dock(sim, player, true);
-            Do(sim, TradeFeature.ResellOf("shield", 1), player);
-            Assert.That((Purse(sim, player).Lode, Purse(sim, player).Message), Is.EqualTo((500, "You have none to spare: take it out of the ship first.")));
-            Do(sim, TradeFeature.BuyOf("repair", 1), player);   // 300
-            Do(sim, TradeFeature.ResellOf("repair", 1), player);   // half of 300
-            Assert.That(Purse(sim, player).Lode, Is.EqualTo(200 + 150));
-            Assert.That(Locker.Of(sim.World, player).Items.Count("repair", 1), Is.EqualTo(0));
-            Do(sim, TradeFeature.ResellOf("repair", 1), player);
-            Assert.That(Purse(sim, player).Lode, Is.EqualTo(350), "it is gone: no second payment");
-        }
-
         /// <summary>The shop of "Earth Station" as the tests of M3 want it: Cargo and Shield at M3, the rest at M1 (no real station sells either at M3).</summary>
         static GD.Data.DataSet M3Hall()
         {

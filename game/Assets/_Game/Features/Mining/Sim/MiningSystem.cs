@@ -76,7 +76,8 @@ namespace GD.Features.Mining.Sim
                     if (hold.Capacity > hold.Items.Total) hold.Items.Add(spots[0].Ore, hold.Capacity - hold.Items.Total);
                 }
             foreach (var c in sim.Commands)
-                if (c.Type == WorldLoad.Name) scatter?.SetLoad(WorldLoad.Factor(c));
+                if (c.Type == OneOfAll.Name) foreach (var ore in oreIds) Hold.Put(world, c.Entity, ore, 1);
+                else if (c.Type == WorldLoad.Name) scatter?.SetLoad(WorldLoad.Factor(c));
             scatter?.Tick(sim);
             foreach (var e in sim.Events.Items)
             {

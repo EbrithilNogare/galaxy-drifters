@@ -42,6 +42,13 @@ namespace GD.Features.Garage.Sim
                 if (e.Type == ShipEvents.Lost && hangars.Has(e.Entity)) Lose(ref hangars.Get(e.Entity), world.Ships.Get(e.Entity).Class);
             foreach (var c in sim.Commands)
             {
+                if (c.Type == OneOfAll.Name && hangars.Has(c.Entity))
+                {
+                    ref var all = ref hangars.Get(c.Entity);
+                    foreach (var s in data.Get(Ships.Topic())) if (!all.Owned.Contains(s.Id)) { all.Owned.Add(s.Id); all.Lost.Remove(s.Id); }
+                    all.Version++;
+                    continue;
+                }
                 if (!c.Type.StartsWith("garage.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !hangars.Has(c.Entity) || !world.Bodies.Has(c.Entity)) continue;
                 ref var hangar = ref hangars.Get(c.Entity);
                 var no = Dock.At(world, world.Bodies.Get(c.Entity).Pos, out _) ? Deal(sim, c, ref hangar) : "Only at a station.";

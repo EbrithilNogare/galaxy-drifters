@@ -4757,8 +4757,7 @@ window.GDD_DATA = {
      },
      {
       "models": [
-       "planet_terran",
-       "trade_planet"
+       "planet_terran"
       ],
       "ground": "land",
       "axis": [
@@ -20254,7 +20253,6 @@ window.GDD_DATA = {
     5,
     8
    ],
-   "sellShare": 0.5,
    "cellPrice": 50
   }
  ],

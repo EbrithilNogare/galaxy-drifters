@@ -72,7 +72,7 @@ window.GDD = {
   // Paints for all your ships: data/paints.json (price = bought at a station, only = the one station, or the one galaxy, that sells it, from = the side thread whose last mission gives it; GDD.paints).
 
   // shipRules: hullRepair, laserRange, enemyForgets, shieldPause, combatSeconds (data/combat.json), loot.asteroid (data/mining.json perRock), corePower, coreEnergy, minPower (data/fit.json),
-  // resourceValue, sellShare (data/trade.json), xp (data/levels.json perLevel + data/xp.json) and start (data/start.json) are merged in at the end of this file.
+  // resourceValue (data/trade.json), xp (data/levels.json perLevel + data/xp.json) and start (data/start.json) are merged in at the end of this file.
   shipRules: {
     lostShare: 0.1,                          // a destroyed ship comes back for 10% of its price
     // Contracts. Each kind suits one ship role: collect = speed ships, deliver = transporters, hunt = fighters.
@@ -578,7 +578,7 @@ window.GDD.universe.systems = window.GDD.starmap;
   if (mining) window.GDD.shipRules.loot = { asteroid: mining.perRock };
   const fit = one('fit'), trade = one('trade'), levels = one('levels'), start = one('start'), R = window.GDD.shipRules;
   if (fit) { R.corePower = { base: fit.powerBase, perSlot: fit.powerPerSlot }; R.coreEnergy = fit.energy; R.minPower = fit.minPower; }
-  if (trade) { R.resourceValue = trade.resourceValue; R.sellShare = trade.sellShare; }
+  if (trade) { R.resourceValue = trade.resourceValue; }
   if (levels && window.GDD.xp) R.xp = Object.assign({ perLevel: levels.perLevel }, ...window.GDD.xp.map(e => ({ [e.id]: e.xp })));
   if (start) R.start = { coins: start.lode, ship: start.ship, modules: start.modules, fitting: start.fitting };
 }

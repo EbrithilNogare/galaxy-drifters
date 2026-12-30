@@ -39,7 +39,6 @@ namespace GD.App.Sim.Tests
             var sim = Game("Flint Station", out var p);
             Assert.That(Say(sim, p, TradeFeature.Sell), Is.EqualTo("They speak only Krett."));
             Assert.That(Say(sim, p, AnItem("Flint Station")), Is.EqualTo("They speak only Krett."));
-            Assert.That(Say(sim, p, TradeFeature.Resell + ":laser:1"), Is.EqualTo("They speak only Krett."));
             Assert.That((sim.World.Find<Hold>().Get(p).Items.Of("iron"), sim.World.Find<Purse>().Get(p).Lode), Is.EqualTo((50, 1000000)));
             Assert.That(Say(sim, p, TradeFeature.Cell), Is.Null);
         }

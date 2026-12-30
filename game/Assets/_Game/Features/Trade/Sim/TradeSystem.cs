@@ -55,6 +55,7 @@ namespace GD.Features.Trade.Sim
                     rich.Version++;
                     continue;
                 }
+                if (c.Type == OneOfAll.Name && world.Ships.Has(c.Entity)) { Everything(world, c.Entity); continue; }
                 if (!c.Type.StartsWith("trade.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !purses.Has(c.Entity) || !world.Bodies.Has(c.Entity)) continue;
                 ref var purse = ref purses.Get(c.Entity);
                 string no;
@@ -89,12 +90,20 @@ namespace GD.Features.Trade.Sim
             wallets.Set(player, new Wallet { Lode = from.Lode });
         }
 
+        /// <summary>The Debug tool <see cref="OneOfAll"/>: one more of every module at every mark, a fuel cell and a module part.</summary>
+        void Everything(World world, int ship)
+        {
+            var owned = Locker.Of(world, ship).Items;
+            foreach (var m in data.Get(ModuleKind.Topic())) foreach (var mark in data.Get(Mark.Topic())) owned.Add(m.Id, mark.Number, 1);
+            if (world.Find<Cells>() is { } cells && cells.Has(ship) && cells.Get(ship).HasRoom) cells.Get(ship).Count++;
+            if (world.Find<ModuleParts>() is { } parts && parts.Has(ship) && parts.Get(ship).HasRoom) parts.Get(ship).Count++;
+        }
+
         string Deal(Simulation sim, in Command c, in Dock dock, ref Purse purse)
         {
             if (c.Type == TradeFeature.Cell) return BuyCell(sim, c, ref purse);
             var no = Speech.WhyNot(sim.World, c.Entity, dock);   // fuel cells are sold to everybody, the rest needs a common language
             if (no != null) return no;
-            if (c.Type.StartsWith(TradeFeature.Resell + ":", StringComparison.Ordinal)) return Resell(sim, c, ref purse);
             if (c.Type.StartsWith(TradeFeature.Buy + ":", StringComparison.Ordinal)) return Buy(sim, c, dock, ref purse);
             return null;
         }
@@ -140,33 +149,6 @@ namespace GD.Features.Trade.Sim
                 sold = true;
             }
             return sold ? null : "You have nothing to sell.";
-        }
-
-        /// <summary>A module the ship owns and has not fitted goes back for a share of its price (data/trade.json sellShare). Which ones are free is Core's <see cref="Spare"/>, written by the fitting feature.</summary>
-        string Resell(Simulation sim, in Command c, ref Purse purse)
-        {
-            var parts = c.Type.Split(':');
-            var module = parts.Length == 3 ? ModuleKind.Find(data, parts[1]) : null;
-            if (module == null || !int.TryParse(parts[2], out var number) || Mark.Find(data, number) == null) return "That is not a module.";
-            if (module.Price == 0) return "Nobody buys this one.";   // it came with a skill
-            var spares = sim.World.Spares;
-            if (!spares.Has(c.Entity) || spares.Get(c.Entity).Free.Count(module.Id, number) < 1) return "You have none to spare: take it out of the ship first.";
-            var owned = Locker.Of(sim.World, c.Entity).Items;
-            if (module.IsEngine && Engines(owned) <= 1) return "Keep your last engine: no engine, no flight.";   // speed comes only from engines: a ship with none could never leave the station
-            spares.Get(c.Entity).Free.Add(module.Id, number, -1);
-            owned.Add(module.Id, number, -1);
-            var lode = tuning.ResellPrice(module, Mark.Find(data, number));
-            purse.Lode += lode;
-            sim.Emit(new Event(TradeFeature.Resold, c.Entity, lode));
-            return null;
-        }
-
-        /// <summary>How many engine copies (modules that give thrust, any mark) the stock holds.</summary>
-        int Engines(ModuleStock stock)
-        {
-            var n = 0;
-            for (int i = 0; i < stock.Entries; i++) if (ModuleKind.Find(data, stock.At(i).Module) is { IsEngine: true }) n += stock.At(i).Count;
-            return n;
         }
 
         string Buy(Simulation sim, in Command c, in Dock dock, ref Purse purse)

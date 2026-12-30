@@ -43,34 +43,6 @@ namespace GD.App.Sim.Tests
         static void AtStation(Simulation sim, int player) => sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(2).Pos);
 
         [Test]
-        public void TheLastEngineCannotBeSoldButAnotherCopyCan()
-        {
-            var sim = Game(out var player);
-            AtStation(sim, player);
-            Do(sim, FitFeature.Take, player, EngineSlot);
-            Assert.That(Speed(sim, player), Is.EqualTo(0f), "no engine fitted: no speed");
-            var purse = sim.World.Find<Purse>();
-            var lode = purse.Get(player).Lode;
-            Do(sim, TradeFeature.ResellOf("thruster", 1), player);
-            Assert.That((purse.Get(player).Message, purse.Get(player).Lode, Engines(sim, player)), Is.EqualTo(("Keep your last engine: no engine, no flight.", lode, 1)), "the only Thruster stays, even unfitted");
-            Do(sim, TradeFeature.BuyOf("thruster", 1), player);   // 300 of the 500 lode
-            Do(sim, TradeFeature.ResellOf("thruster", 1), player);
-            Assert.That((purse.Get(player).Message, Engines(sim, player)), Is.EqualTo(((string)null, 1)), "with a second copy one can go");
-        }
-
-        [Test]
-        public void ADifferentMarkOfEngineCountsAsAnEngineToo()
-        {
-            var sim = Game(out var player);
-            AtStation(sim, player);
-            Do(sim, FitFeature.Take, player, EngineSlot);
-            Locker.Of(sim.World, player).Items.Add("thruster", 2, 1);
-            Do(sim, TradeFeature.ResellOf("thruster", 1), player);
-            Assert.That(sim.World.Find<Purse>().Get(player).Message, Is.Null, "an M2 Thruster is left to fly with");
-            Assert.That(Locker.Of(sim.World, player).Items.Count("thruster", 1), Is.EqualTo(0));
-        }
-
-        [Test]
         public void ASaveThatOwnsNoEngineGetsOneStandardEngineAndTheShipInSpaceFitsItThere()
         {
             var save = new SaveData { X = 400, Y = 300 };   // far from the station: in space

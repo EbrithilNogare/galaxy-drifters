@@ -17,9 +17,9 @@ namespace GD.DebugMenu
         public const string Id = "Debug";
 
         /// <summary>How much Lode "Lode +" gives.</summary>
-        public const int Credits = 100000;
+        public const int Credits = 100_000_000;
         /// <summary>How much Antimatter "Antimatter +" gives.</summary>
-        public const int Premium = 10;
+        public const int Premium = 1_000_000;
 
         /// <summary>When the viewer was asked for, so it can say how long the scene took to open.</summary>
         public static float ViewerRequestedAt;
@@ -42,6 +42,7 @@ namespace GD.DebugMenu
                 ("Fill cargo", () => Send("debug.cargo")),
                 ("Heal", () => Send("debug.heal")),
                 ("Lab gas", () => Send("lab.fill:gas")),
+                ("One of everything", () => Send("debug.everything")),   // every module at every mark, every ship, paint, ore and salvage, a fuel cell and a module part
             }),
             ("Clock", "Days", new (string, Action)[]
             {

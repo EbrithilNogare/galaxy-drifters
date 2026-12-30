@@ -74,13 +74,6 @@ namespace GD.Features.Trade.Editor
                 });
                 sim.Send(new Command(TradeFeature.BuyOf("repair", 1), 1));
                 root.Driver.Step(2);
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-sell-spares", h =>
-                {
-                    Open("Sell");
-                    var screen = h.FrameRoot.GetComponentInChildren<TradeScreen>();
-                    screen.NextGoods();
-                    for (var i = 0; i < 80; i++) screen.Tick(.05f);
-                });
                 sim.Send(new Command(TradeFeature.Sell, 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(TradeFeature.BuyOf("repair", 1), 1));

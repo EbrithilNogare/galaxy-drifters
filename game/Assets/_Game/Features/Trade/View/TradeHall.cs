@@ -12,7 +12,7 @@ namespace GD.Features.Trade.View
     /// <summary>The 3D picture of the Trade screen (card #441, the user's pick "Crane line"): place_trade.glb (art/specs/place_trade.md) from <see cref="ModelSet"/> Resources/TradeModels.asset (Features/Trade/Editor/TradeSetup),
     /// finished like every model (Core.View's <see cref="ShipPicture.OfModel"/>), lit by its own lamps (Core.View's <see cref="Lamps"/>: light_hall_&lt;n&gt;, light_cool_&lt;n&gt;), seen by a perspective camera from the front and above,
     /// framed on the platforms. On platform n (anchor item_n) stands a module's real model, the one the Fit screen draws (<see cref="Stock"/>); over the plate face trade_plate_n lies a world-space canvas on the picture's layer
-    /// with the module's name, mark and price (<see cref="Plate"/>, TradeHall.Plates.cs). What moves (the sway, a platform pulled up, the planet) is in TradeHall.Crane.cs, the lamps and the marks in TradeHall.Stage.cs.
+    /// with the module's name, mark and price (<see cref="Plate"/>, TradeHall.Plates.cs). What moves (the sway, a platform pulled up) is in TradeHall.Crane.cs, the Earth and the stars in TradeHall.Sky.cs, the lamps and the marks in TradeHall.Stage.cs.
     /// It says which platform a press hits (<see cref="Hit"/>), every target at least as large as asked, always where the platform rests.</summary>
     sealed partial class TradeHall : IDisposable
     {
@@ -25,6 +25,7 @@ namespace GD.Features.Trade.View
         const float CellMetres = 7.27f, PlatformWide = 24f, PlatformDeep = 18f, GoodsHigh = 7f;
 
         readonly ShipPicture picture;
+        readonly GD.Data.DataSet data;
         readonly ModelSet set;
         readonly Transform room;
         readonly Dictionary<string, Transform> nodes = new Dictionary<string, Transform>();
@@ -57,6 +58,7 @@ namespace GD.Features.Trade.View
         TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float buyFoot, float sellFoot, float unitsWide, bool big)
         {
             this.picture = picture; this.set = set; this.unitsWide = unitsWide; this.big = big;
+            data = view.Data;
             room = picture.Copy.transform;
             room.rotation = ShipPicture.RoomTurn;
             Extend();
@@ -67,8 +69,9 @@ namespace GD.Features.Trade.View
             Frame(Buying, top, buyFoot);
             Frame(Selling, top, sellFoot);
             Face(Buying);
-            var glow = FindMaterial("light_blue");   // before the planet gets its own copies
+            var glow = FindMaterial("trim_glow");
             Hang();
+            BuildSky();
             BuildStage(glow);
             for (var i = 0; i < Slots; i++) Lit(i, false);
         }
@@ -123,7 +126,7 @@ namespace GD.Features.Trade.View
                 distance *= Mathf.Lerp(1f, grow, 0.8f);
             }
             cam.transform.position = target - forward * distance;
-            var deep = distance;   // the stars and the planet are far behind the platforms
+            var deep = distance;   // the stars are far behind the platforms
             foreach (var c in all) deep = Mathf.Max(deep, Vector3.Dot(c - cam.transform.position, forward));
             eyes[side] = cam.transform.position;
             nearest = Mathf.Min(nearest, distance * .3f); farthest = Mathf.Max(farthest, deep * 1.1f);
@@ -264,7 +267,7 @@ namespace GD.Features.Trade.View
             for (var i = 0; i < Slots; i++) { if (items[i]) Scrap.Kill(items[i]); if (plates[i]) Scrap.Kill(plates[i]); }
             lamps.Dispose();
             DisposeStage();
-            DisposeCrane();
+            DisposeSky();
             DisposeHeaps();
             picture.Dispose();
         }

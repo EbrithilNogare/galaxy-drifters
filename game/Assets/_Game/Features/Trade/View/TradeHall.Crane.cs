@@ -1,17 +1,16 @@
 using System;
-using System.Collections.Generic;
 using GD.Core.View;
 using UnityEngine;
 
 namespace GD.Features.Trade.View
 {
     /// <summary>What moves in the hall: every platform hangs from a pivot where its cables meet the crane, with its goods, plate and lamps, and sways about it a little, each on its own phase; a bought module's platform is
-    /// pulled up out of the picture and comes down again (<see cref="Fetch"/>); the planet turns very slowly round the line to the camera.</summary>
+    /// pulled up out of the picture and comes down again (<see cref="Fetch"/>).</summary>
     sealed partial class TradeHall
     {
-        /// <summary>The height of the cables' upper end over the front row's decks (metres); the sway in degrees across, in depth and round the cables, and its slowest period (seconds); the planet's turn (degrees a second)
-        /// and how much of its colours' light it keeps, so the goods stay the brightest; pictures a second while nothing but these moves.</summary>
-        const float CableTop = 78f, SwayAcross = .34f, SwayDeep = .2f, SwayTwist = .7f, SwayPeriod = 6.5f, PlanetTurn = .2f, PlanetLight = .8f, SwayFps = 20f;
+        /// <summary>The height of the cables' upper end over the front row's decks (metres); the sway in degrees across, in depth and round the cables, and its slowest period (seconds);
+        /// pictures a second while nothing but these moves.</summary>
+        const float CableTop = 78f, SwayAcross = .34f, SwayDeep = .2f, SwayTwist = .7f, SwayPeriod = 6.5f, SwayFps = 20f;
         /// <summary>A bought platform's way: up, out of sight, down (seconds).</summary>
         const float UpSeconds = 1.1f, AwaySeconds = .5f, DownSeconds = 1.5f;
 
@@ -19,13 +18,9 @@ namespace GD.Features.Trade.View
         readonly Vector3[] hung = new Vector3[Slots];
         readonly float[] trip = new float[Slots], high = new float[Slots];
         readonly Action[] later = new Action[Slots];
-        readonly List<Material> planetPaint = new List<Material>();
-        Transform planet;
-        Quaternion planetRest;
-        Vector3 planetAxis;
         float clock, sinceDrawn;
 
-        /// <summary>Gives every platform its pivot and readies the planet. After the camera is set.</summary>
+        /// <summary>Gives every platform its pivot. After the camera is set.</summary>
         void Hang()
         {
             var floor = anchors[0] ? anchors[0].position.y : room.position.y;
@@ -42,29 +37,6 @@ namespace GD.Features.Trade.View
                 foreach (var name in new[] { "trade_lift_", "trade_plate_", "item_", "light_cool_" }) if (Node(name + i) is { } part) part.SetParent(pivots[i], true);
             }
             Face(Buying);
-            planet = Node("trade_planet");
-            if (!planet) return;
-            planetRest = planet.rotation;
-            planetAxis = (picture.Camera.transform.position - planet.position).normalized;
-            var air = UnityEngine.Object.Instantiate(planet.gameObject, planet.parent);   // the thin air line is part of the planet's mesh and open at the bottom: it stays, only the ground turns
-            air.name = "Air";
-            foreach (var r in air.GetComponentsInChildren<Renderer>(true)) Paint(r, true);
-            if (PlanetLook.Dress(planet.gameObject, "trade_planet", Color.white * PlanetLight, 0f, "trade_planet") is { } ground) planetPaint.Add(ground);
-            foreach (var r in planet.GetComponentsInChildren<Renderer>(true)) Paint(r, false);
-        }
-
-        /// <summary>The planet's materials as copies where the air line (on the ground that turns) or the ground (under the air line that stays) is left out by showing only its faces that look away.</summary>
-        void Paint(Renderer r, bool air)
-        {
-            var mats = r.sharedMaterials;
-            for (var i = 0; i < mats.Length; i++)
-            {
-                if (!mats[i] || !mats[i].HasProperty("_Cull") || (mats[i].name == "light_blue") == air) continue;
-                mats[i] = new Material(mats[i]) { name = mats[i].name };
-                planetPaint.Add(mats[i]);
-                mats[i].SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Front);
-            }
-            r.sharedMaterials = mats;
         }
 
         /// <summary>How far up a platform goes until its plate is over the picture's upper edge (world units).</summary>
@@ -148,7 +120,7 @@ namespace GD.Features.Trade.View
             Face(side);
         }
 
-        /// <summary>Every platform and the planet where the clock has them.</summary>
+        /// <summary>Every platform where the clock has it, the camera on its way and the sky with it.</summary>
         void Place()
         {
             var back = room.InverseTransformDirection(Back());
@@ -162,13 +134,7 @@ namespace GD.Features.Trade.View
                     * Quaternion.AngleAxis(SwayTwist * Mathf.Sin(w * .59f * clock + 2.3f * phase), Vector3.up);
                 HoldCard(i, eye);
             }
-            if (planet) planet.rotation = Quaternion.AngleAxis(PlanetTurn * clock, planetAxis) * planetRest;
-        }
-
-        void DisposeCrane()
-        {
-            foreach (var m in planetPaint) if (m) Scrap.Kill(m);
-            planetPaint.Clear();
+            PlaceSky(eye);
         }
     }
 }

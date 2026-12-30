@@ -100,6 +100,7 @@ namespace GD.Features.Trade.View.Tests
             Assert.IsFalse(Enumerable.Range(0, 8).Any(Marked));
             screen.Pick(3);
             CollectionAssert.AreEqual(new[] { 3 }, Enumerable.Range(0, 8).Where(Marked).ToArray());
+            Assert.IsNotNull(Node(Hall(), "Picked 3").GetComponent<Renderer>().sharedMaterial, "without a material it shines magenta");
             screen.Pick(-1);
             Assert.IsFalse(Enumerable.Range(0, 8).Any(Marked));
         }

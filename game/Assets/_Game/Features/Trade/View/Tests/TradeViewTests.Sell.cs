@@ -48,36 +48,65 @@ namespace GD.Features.Trade.View.Tests
             Assert.IsNull(HeapOn(copper));
         }
 
-        /// <summary>A whole hold and spare modules are more than ten platforms hold: a key brings the next ones, and a spare module is sold one at a time.</summary>
+        /// <summary>Buying a module is for good (the user, card #502): one that is not fitted hangs on no platform, and the ores of the game all have one.</summary>
         [Test]
-        public void SpareModulesHangAfterTheOresAndTheNextGoodsComeWithAKey()
+        public void EveryOreHasAPlatformAndAModuleNone()
         {
             var hud = Game(out var root);
             Dock(hud, root);
-            var world = root.Driver.Sim.World;
-            var hold = world.Find<Hold>().Get(1).Items;
+            var hold = root.Driver.Sim.World.Find<Hold>().Get(1).Items;
             for (var i = 0; i < hold.Count; i++) hold.Add(hold.IdAt(i), 20);
             PurseOf(root).Lode = 5000;
             root.Driver.Sim.Send(new Command(GD.Features.Trade.Sim.TradeFeature.BuyOf("repair", 1), 1));
             root.Driver.Step(2);
             var screen = Open(hud, "Sell");
-            Assert.AreEqual(-1, screen.PlatformOf("repair"), "the ten ores take the ten platforms");
-            screen.NextGoods();
-            var slot = screen.PlatformOf("repair");
-            Assert.GreaterOrEqual(slot, 0);
-            Assert.IsNotNull(HeapOn(slot), "on its way up it still holds the ore");
-            screen.Refresh();
-            Assert.IsNotNull(HeapOn(slot), "and a rebuild does not change that");
-            for (var i = 0; i < 80; i++) screen.Tick(.05f);
-            Assert.IsNotNull(ItemOn(Hall(), slot), "it came down with the crane");
-            Assert.IsNull(screen.Ore, "the keys sell what came, not an ore that is out of sight");
-            var at = screen.CardRect(slot).center / ((RectTransform)screen.transform).sizeDelta;
-            screen.PressAt(at.x, at.y);
-            Assert.IsNull(screen.Ore);
-            var lode = PurseOf(root).Lode;
-            SellKey(screen, "Sell one").onClick.Invoke();
-            root.Driver.Step(2);
-            Assert.Greater(PurseOf(root).Lode, lode);
+            for (var i = 0; i < hold.Count; i++) Assert.GreaterOrEqual(screen.PlatformOf(hold.IdAt(i)), 0, hold.IdAt(i));
+            CollectionAssert.DoesNotContain(Words(Hall()), "REPAIR BOT M1 x1");
+            Assert.AreEqual(-1, screen.PlatformOf("repair"));
+        }
+
+        /// <summary>The user, card #502: the plates of both sides are of one size, and so are their prices; on the smallest phones each side has one of its own.</summary>
+        [TestCase(1920, 1080, false, 1)] [TestCase(1024, 768, false, 1)] [TestCase(2340, 1080, true, 1)] [TestCase(844, 390, true, 2)]
+        public void EveryPlateOfBuyAndSellHasOneSize(int width, int height, bool phone, int sizes)
+        {
+            var hud = Game(out var root);
+            Dock(hud, root);
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, phone);
+            var hold = root.Driver.Sim.World.Find<Hold>().Get(1).Items;
+            for (var i = 0; i < hold.Count; i++) hold.Add(hold.IdAt(i), 20 + 700 * i);
+            var screen = Open(hud, "Sell");
+            var plates = Node(Hall(), "Pivot 0").parent.Cast<Transform>().Where(t => t.name.StartsWith("Plate ", System.StringComparison.Ordinal)).ToList();
+            Assert.AreEqual(18, plates.Count);
+            Assert.LessOrEqual(plates.Select(p => ((RectTransform)p).rect.size).Distinct().Count(), sizes, string.Join(" ", plates.Select(p => p.name + ((RectTransform)p).rect.size)));
+            foreach (var side in plates.GroupBy(p => int.Parse(p.name.Substring(6)) < 8))
+            {
+                Assert.AreEqual(1, side.Select(p => ((RectTransform)p).rect.size).Distinct().Count(), "one size on a side");
+                Assert.AreEqual(1, side.Select(p => p.GetComponentsInChildren<UiText>(true).Last()).Select(t => (t.Size, t.transform.localPosition.y)).Distinct().Count(), "the price: one size, one place");
+            }
+            for (var slot = 8; slot < 18; slot++) for (var other = 8; other < slot; other++) Assert.IsFalse(screen.CardRect(slot).Overlaps(screen.CardRect(other)), $"plates {slot} {screen.CardRect(slot)} and {other} {screen.CardRect(other)} meet");
+        }
+
+        /// <summary>The user, card #502: the Earth is whole and stays where it is in the picture on both sides and on the way between.</summary>
+        [Test]
+        public void TheEarthAndTheStarsStayInPlaceWhileTheCameraSlides()
+        {
+            var hud = Game(out var root);
+            Dock(hud, root);
+            var screen = Open(hud, "Sell");
+            Transform earth = Node(Hall(), "Earth"), stars = Node(Hall(), "trade_stars");
+            Vector2 at = InPicture(earth.position), star = InPicture(stars.position);
+            screen.Show(1);
+            for (var i = 0; i < 20; i++)
+            {
+                screen.Tick(.05f);
+                Assert.Less(Vector2.Distance(at, InPicture(earth.position)), .001f);
+                Assert.Less(Vector2.Distance(star, InPicture(stars.position)), .001f);
+            }
+            var ball = earth.GetComponentsInChildren<MeshFilter>().Select(m => m.sharedMesh.bounds.size).Aggregate(Vector3.Max);   // before it is turned
+            Assert.That(ball.y / ball.x, Is.InRange(.95f, 1.05f), "a whole ball");
+            Assert.That(ball.z / ball.x, Is.InRange(.95f, 1.05f), "from every side");
+            var cam = GameObject.Find("Trade picture camera").GetComponent<Camera>();
+            Assert.Greater(cam.farClipPlane, Vector3.Distance(cam.transform.position, earth.position), "none of it is cut away");
         }
 
         /// <summary>Buy and Sell are two sides of one hall: the camera slides over, and the platforms of the open side are the ones to press.</summary>

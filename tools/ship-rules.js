@@ -170,24 +170,6 @@
     for (const r in needs) if (!(bag(r)[r] -= needs[r])) delete bag(r)[r];
     st.coins -= modulePrice(id, m); const k = id + ':' + m; st.stock[k] = (st.stock[k] || 0) + 1; return null;
   }
-  const engineCopies = st => Object.entries(st.stock).filter(([k]) => MODULE[k.split(':')[0]].out.thrust > 0).reduce((n, [, c]) => n + c, 0);
-  /** Selling is the only thing that takes a module out of setups, and only where too few copies are left. */
-  function sellModule(st, id, m) {
-    const no = atStation(st); if (no) return no;
-    const k = id + ':' + m, left = (st.stock[k] || 0) - 1;
-    if (left < 0) return 'You have none to sell.';
-    if (MODULE[id].out.thrust > 0 && engineCopies(st) <= 1) return 'Keep your last engine: no engine, no flight.';   // speed comes only from engines: a ship with none could never leave the station
-    const next = JSON.parse(JSON.stringify(st.setups));
-    for (const ship in next) {
-      const s = next[ship]; let extra = usedIn(s, k) - left;
-      for (const list of [s.inner, s.outer, s.engine]) for (let i = list.length - 1; i >= 0 && extra > 0; i--) if (list[i] && key(list[i]) === k) {
-        if (list === s.inner) list.splice(i, 1); else list[i] = null; extra--;
-      }
-    }
-    if (st.active && overloaded(st, st.active, next[st.active])) return 'Your cargo would not fit any more.';
-    st.setups = next; st.stock[k] = left; st.coins += modulePrice(id, m) * R.sellShare; clampPoints(st); return null;
-  }
-
   /** Sell everything, or only one resource. */
   function sellCargo(st, only) {
     const no = atStation(st); if (no) return no;
@@ -226,5 +208,5 @@
   }
 
   root.SHIPS = { RES, standardSpeed, sizeOf, outOf, useOf, needsOf, cargoUsed, sellCargo, collect, SHIP, MODULE, MARK, LOOK, key, modulePrice, shipPrice, levelOf, emptySetup, setupOf, partsOf, free, cellsOf, fits, stats,
-    newGame, canFit, place, remove, switchShip, buyShip, lookOf, setLook, buyLook, buyModule, sellModule, hit, tick };
+    newGame, canFit, place, remove, switchShip, buyShip, lookOf, setLook, buyLook, buyModule, hit, tick };
 })(typeof window !== 'undefined' ? window : globalThis);

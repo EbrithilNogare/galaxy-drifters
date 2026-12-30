@@ -1,12 +1,12 @@
 # The rooms of the station screens and their robots (specs art/specs/place_garage.md, place_trade.md, robot_arm.md, robot_drone.md) and the Missions screen's table (table_holo.md):
 #   place_garage  the Garage's Dry dock (the user's round-6 pick #1): dock, cradles, gantry crane, three huge monitors
-#   place_trade   the Trade's Crane line: platforms on the dock's crane in the open bay door, the planet below
+#   place_trade   the Trade's Crane line: platforms on the dock's crane in the open bay door, stars behind it
 #   robot_arm     a repair arm, one object per joint;  robot_drone  a small hexagonal repair drone
 # Drawn in metres inside `with b.at(scale=K)`, so every model is in cells. Every object is a direct child of the model's root (the game finds
 # them by name; art/catalog.py counts direct children). A room faces -y (the camera): a back wall and two side walls turned 45 degrees back.
 import os, sys, math, random
 import bpy
-from mathutils import Vector, noise
+from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, shipkit
 from kit import B
@@ -313,13 +313,11 @@ def hexpts(r, cx=0, cy=0, rot=pi / 6): return [(cx + r * math.cos(rot + k * pi /
 def ring_pts(r, n, cx=0, cy=0): return [(cx + r * math.cos(2 * pi * k / n), cy + r * math.sin(2 * pi * k / n)) for k in range(n)]
 
 # ---------------------------------------------------------------- Trade: the Crane line
-# Eight platforms hang from the dock's crane in the open bay door, the planet far below. The floor of the front row is z = 0.
+# Eight platforms hang from the dock's crane in the open bay door; the game hangs the Earth of the space view far below. The floor of the front row is z = 0.
 PLAT_W, PLAT_D = 24.0, 18.0
 BACK_Y, BACK_Z = 9.0, 8.0
 PEDS = [(x, -28, 0) for x in (-48, -16, 16, 48)] + [(x, BACK_Y, BACK_Z) for x in (-48, -16, 16, 48)]
 CABLE_TOP = 78.0
-EYE = (0.0, -113.0, 78.0)                     # about where the game's camera stands: the planet keeps only what it can see
-PLANET, PLANET_R = (0.0, 160.0, -225.0), 165.0
 
 def bay(b):
     """The door's frame: two jambs, the lintel with its two light lines, the sill in front, and what stands beside the opening."""
@@ -410,33 +408,6 @@ def plate_face(x, y, z):
         quad(b, (x - 7.0, yf, z - 7.5), (x + 7.0, yf, z - 7.5), (x + 7.0, yf, z - 2.7), (x - 7.0, yf, z - 2.7), YEL, (0, -1, 0))
     return draw
 
-def planet(b):
-    """The world under the dock: only the cap the camera can see (the game turns it round the line to the camera, so no edge ever shows)."""
-    off, off2 = Vector((3.1, 8.2, 1.7)), Vector((9.4, .6, 4.4))
-    C, E = Vector(PLANET), Vector(EYE)
-    mid = (E - C).normalized(); limb = PLANET_R / (E - C).length
-    def face(c, n, i):
-        v = c.normalized()
-        if v.dot(mid) < limb - .12: return None
-        h = noise.noise(v * 4.2 + off) + .5 * noise.noise(v * 9.0 + off2) + .25 * noise.noise(v * 19.0 + off)
-        w = v + .12 * noise.noise_vector(v * 3.0 + off)                                            # swirls
-        cl = noise.noise(Vector((w.x * 3.2, w.y * 15.0, w.z * 3.2)) + off2) + .35 * noise.noise(w * 14.0 + off)
-        if cl > .62: return 'moon_3'                                                  # solid: 'cloud' is see-through and nothing lies under it
-        if cl > .48: return 'ocean_shallow'
-        if h > .52: return 'land_dry' if h > .74 else 'land'
-        if h > .42: return 'ocean_shallow'
-        return 'ocean' if h > .15 else 'ocean_deep'
-    with b.at(PLANET):
-        b.ico(5, PLANET_R, face, seed=3)
-        b.outward(centre=b.T.translation)
-    # the air: a thin bright arc where the ball meets space, as the camera sees it
-    foot = C + mid * PLANET_R * limb; r = PLANET_R * math.sqrt(1 - limb * limb)
-    u = mid.orthogonal().normalized(); w = mid.cross(u)
-    ring = lambda rad, k: foot + (u * math.cos(2 * pi * k / 96) + w * math.sin(2 * pi * k / 96)) * rad
-    for k in range(96):
-        if ring(r, k).z < C.z: continue
-        quad(b, ring(r * 1.004, k), ring(r * 1.004, k + 1), ring(r * 1.010, k + 1), ring(r * 1.010, k), 'light_blue', mid)
-
 def stars(b):
     rnd = random.Random(12)
     for k in range(110):
@@ -448,7 +419,6 @@ def build_trade(name='place_trade'):
     root = _root(name)
     _mesh('trade_room', root, bay)
     _mesh('trade_crane', root, gantry, (0, 36.5, 34))
-    _mesh('trade_planet', root, planet, PLANET)
     _mesh('trade_stars', root, stars, (0, 330, 0))
     for n, (x, y, z) in enumerate(PEDS):
         _mesh('trade_lift_%d' % n, root, lift(x, y, z), (x, y, z))

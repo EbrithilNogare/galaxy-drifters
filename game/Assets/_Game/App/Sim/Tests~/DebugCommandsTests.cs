@@ -50,6 +50,31 @@ namespace GD.App.Sim.Tests
             Assert.That(sim.World.Find<Wallet>().Get(player).Lode, Is.EqualTo(before + 100000), "the lab sees it too");
         }
 
+        /// <summary>The user, 2026-12-30: one piece of everything, every tier of a module.</summary>
+        [Test]
+        public void OneOfEverythingGivesAPieceOfAllThereIsAndTheGameStillSaves()
+        {
+            var data = AppSimTests.RepoData();
+            var sim = Game(out var player);
+            var start = GameSave.Capture(sim, player, null, 0);
+            sim.Send(new Command(OneOfAll.Name, player));
+            sim.Step(4);
+            var got = GameSave.Capture(sim, player, start, 0);
+            foreach (var m in data.Get(ModuleKind.Topic()))
+                foreach (var mark in data.Get(Mark.Topic()))
+                    Assert.That(sim.World.Lockers.Get(player).Items.Count(m.Id, mark.Number), Is.GreaterThanOrEqualTo(1), m.Id + " M" + mark.Number);
+            Assert.That(got.Ships.Count, Is.EqualTo(data.Get(Ships.Topic()).Count), "every ship");
+            Assert.That(got.Paints.Count, Is.EqualTo(data.Get(GD.Features.Paints.Sim.Paint.Topic()).Count), "every paint");
+            var hold = sim.World.Find<Hold>().Get(player).Items;
+            for (var i = 0; i < hold.Count; i++) Assert.That(hold.AmountAt(i), Is.GreaterThanOrEqualTo(1), hold.IdAt(i));
+            var salvage = sim.World.Find<Salvage>().Get(player).Items;
+            for (var i = 0; i < salvage.Count; i++) Assert.That(salvage.AmountAt(i), Is.GreaterThanOrEqualTo(1), salvage.IdAt(i));
+            var rules = GameSave.Rules(data);
+            var again = NewGame.Create(1, data, out var p2, Save.Read(Save.Write(got, rules), rules), 0);
+            again.Step(2);
+            Assert.That(again.World.Lockers.Get(p2).Items.Entries, Is.EqualTo(sim.World.Lockers.Get(player).Items.Entries), "saved and loaded");
+        }
+
         [Test]
         public void JumpDriveGivesThePilotTheDriveAndTheSaveKeepsIt()
         {

@@ -39,7 +39,7 @@
                     { "at": 0.635, "colour": "#efe0c2" }, { "at": 0.65, "colour": "#6a4a39" }, { "at": 0.675, "colour": "#a37e5a" }, { "at": 0.69, "colour": "#e3cda5" }, { "at": 0.75, "colour": "#c9a878" }, { "at": 0.765, "colour": "#7d5c45" },
                     { "at": 0.785, "colour": "#dcc297" }, { "at": 0.83, "colour": "#b79468" }, { "at": 0.845, "colour": "#604536" }, { "at": 0.87, "colour": "#c0a47c" }, { "at": 0.92, "colour": "#8c705a" }, { "at": 0.94, "colour": "#5b4438" },
                     { "at": 1, "colour": "#978474" } ] },
-        { "models": ["planet_terran", "trade_planet"], "ground": "land", "axis": [0.012, 0.777, 0.629], "hidden": ["cloud"],
+        { "models": ["planet_terran"], "ground": "land", "axis": [0.012, 0.777, 0.629], "hidden": ["cloud"],
           "relief": 0.2, "night": 0.6, "dusk": 0.8, "air": 0.6, "haze": 0.65, "turn": 600,
           "clouds": { "colour": "#ffffff", "cover": 0.5, "shadow": 0.25 },
           "patches": [ { "material": "ocean_deep", "land": false, "colour": "#1b3f74" }, { "material": "ocean", "land": false, "colour": "#245392" }, { "material": "ocean_shallow", "land": false, "colour": "#2f69a8" },

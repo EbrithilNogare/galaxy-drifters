@@ -27,7 +27,7 @@ namespace GD.Features.Trade.View
         /// <summary>Whether the camera is on its way.</summary>
         public bool Sliding => slide != side;
 
-        /// <summary>Hangs the Sell side: platforms, plates and anchors like the first of each Buy row, one crane more over them, and the stars and hall lamps once more. Before the parts are looked up by name.</summary>
+        /// <summary>Hangs the Sell side: platforms, plates and anchors like the first of each Buy row, one crane more over them, and the hall lamps once more. Before the parts are looked up by name.</summary>
         void Extend()
         {
             Transform Find(string name) { foreach (var t in room.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; return null; }
@@ -49,7 +49,6 @@ namespace GD.Features.Trade.View
             var middle = step * (Between + (Columns - 1) / 2f + (BuySlots / 2 - 1) / 2f);   // from the middle of Buy to the middle of Sell
             Copy("trade_crane", middle, "trade_crane_sell");
             for (var i = 0; i < 3; i++) Copy("light_hall_" + i, middle, "light_hall_" + (3 + i));
-            if (Find("trade_stars") is { } stars) Copy("trade_stars", step.normalized * (Vector3.Project(ModelParts.BoundsOf(stars.gameObject).size, step).magnitude), "trade_stars_sell");
         }
 
         /// <summary>Puts the camera where it rests before a side.</summary>

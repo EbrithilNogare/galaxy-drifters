@@ -75,7 +75,7 @@ namespace GD.Features.Trade.View
             for (var k = 1; k < parts.Length; k++)
             {
                 if (parts[k] == "Pick" && k + 1 < parts.Length && int.TryParse(parts[k + 1], out var n)) picked = n;
-                if (parts[k] == "Ore" && k + 1 < parts.Length) chosen = new Ware(parts[k + 1], 0);
+                if (parts[k] == "Ore" && k + 1 < parts.Length) chosen = parts[k + 1];
             }
             Build();
             if (still) hall?.Set(seconds);

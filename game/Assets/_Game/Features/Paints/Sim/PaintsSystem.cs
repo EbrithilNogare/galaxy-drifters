@@ -33,6 +33,7 @@ namespace GD.Features.Paints.Sim
                 if (wardrobes.Has(id) && wardrobes.Get(id).Due is { Count: > 0 }) Hand(sim, id, ref wardrobes.Get(id));
             foreach (var c in sim.Commands)
             {
+                if (c.Type == OneOfAll.Name && world.Ships.Has(c.Entity)) foreach (var p in Paint.All(data)) Win(world, c.Entity, free, p.Id);
                 var colon = c.Type.IndexOf(':');
                 var verb = colon > 0 ? c.Type.Substring(0, colon) : c.Type;
                 if (verb != PaintsFeature.Buy && verb != PaintsFeature.Set) continue;
