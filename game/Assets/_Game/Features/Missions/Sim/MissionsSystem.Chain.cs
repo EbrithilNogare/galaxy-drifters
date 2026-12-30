@@ -41,7 +41,7 @@ namespace GD.Features.Missions.Sim
             return false;
         }
 
-        /// <summary>A hunt counts every ship lost in this tick in its system (<see cref="MissionsFeature.ShipDestroyed"/> with a wreck: a kill, never the player's own end; the system holds only its foe, so none is checked; a hunt for one lair's boss counts only that, <see cref="MainMission.Lair"/>)
+        /// <summary>A hunt counts every ship lost (or, of those nobody can kill, every one that falls apart: <see cref="MainMission.Drives"/>) in this tick in its system (<see cref="MissionsFeature.ShipDestroyed"/> with a wreck: a kill, never the player's own end; the system holds only its foe, so none is checked; a hunt for one lair's boss counts only that, <see cref="MainMission.Lair"/>)
         /// and finishes by itself at its number: no hand-in. Missions runs after Combat, so the tick's events are here.</summary>
         void Hunt(Simulation sim, ref Orders o, int ship)
         {
@@ -52,6 +52,7 @@ namespace GD.Features.Missions.Sim
             {
                 var e = sim.Events.Items[i];
                 if (main.Lair != null ? e.Entity == ship && e.Type.StartsWith(MissionsFeature.BossBeaten, StringComparison.Ordinal) && string.CompareOrdinal(e.Type, MissionsFeature.BossBeaten.Length, main.Lair, 0, int.MaxValue) == 0
+                    : main.Drives ? e.Type == ShipEvents.FellApart
                     : e.Type == MissionsFeature.ShipDestroyed && e.Other > 0) kills++;
             }
             if (kills == 0) return;

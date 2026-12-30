@@ -21,7 +21,7 @@ namespace GD.Features.Missions.Tests
             Assert.That((Mission.Kind, Mission.Resource, Mission.N, Mission.Station), Is.EqualTo(("collect", "copper", 200, "Earth Station")));
             Assert.That((Mission.PlaceSystem, Mission.PlaceWhere), Is.EqualTo(("narrows", "The Narrows")));
             Assert.That(Mission.Lode, Is.GreaterThan(0));
-            Assert.That(Data.Get(MainMission.Topic()).Where(m => m.Id != "copper" && m.Id != "to-keep-the-relay" && !m.Counts).All(m => m.PlaceSystem == null), "no other mission but these and one that counts by itself names a place");
+            Assert.That(Data.Get(MainMission.Topic()).Where(m => m.Id != "copper" && m.Id != "to-keep-the-relay" && m.Id != "glass-hums" && !m.Counts).All(m => m.PlaceSystem == null), "no other mission but these and one that counts by itself names a place");
         }
     }
 }

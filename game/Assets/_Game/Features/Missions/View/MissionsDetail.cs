@@ -186,7 +186,7 @@ namespace GD.Features.Missions.View
             var best = b.IsMain ? main.BestShip : b.Tuning.BestShip;
             y = best.Length > 0 ? Row("Best ship", best, x, y, w) : Row("Best ship", "Any", x, y, w);
             var ready = Check(o, b.Key);
-            if (b.Hunt) y = Row("Hand in", main.Kind == MainMission.Sell ? "Sell at any station" : main.Hunts ? "None, kills count" : "None, get away", x, y, w, Palette.Dim);
+            if (b.Hunt) y = Row("Hand in", main.Kind == MainMission.Sell ? "Sell at any station" : main.Drives ? "None, it counts by itself" : main.Hunts ? "None, kills count" : "None, get away", x, y, w, Palette.Dim);
             else if (b.Deliver) y = Row("Hand in", (main.Loads ? b.Station + ", then " : "") + main.Goal.Who, x, y, w);
             else if (b.Carry) y = Row("Hand in", b.Tuning.From + ", then " + b.Route?.Station, x, y, w);
             else

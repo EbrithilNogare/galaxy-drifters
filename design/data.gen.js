@@ -1532,7 +1532,10 @@ window.GDD_DATA = {
     "tesk-ledger",
     "voice-dark",
     "their-harbour",
-    "the-listener"
+    "the-listener",
+    "missing-sun",
+    "what-is-left",
+    "glass-hums"
    ]
   },
   {
@@ -6193,6 +6196,57 @@ window.GDD_DATA = {
    "learn": "Inside, nobody speaks. They listen to the station breathe."
   },
   {
+   "id": "missing-sun",
+   "xp": 60,
+   "rec": 29,
+   "bestShip": "Max",
+   "thread": "hush",
+   "name": "A missing sun",
+   "kind": "find",
+   "lode": 68000,
+   "antimatter": 30,
+   "to": {
+    "system": "hollow",
+    "where": "The Hollow",
+    "x": -70,
+    "y": 270,
+    "radius": 30,
+    "who": "the missing sun"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "The charts show a sun in the Hollow. Go and see who is wrong.",
+   "learn": "It is still warm where it was."
+  },
+  {
+   "id": "what-is-left",
+   "xp": 60,
+   "rec": 30,
+   "bestShip": "Max",
+   "thread": "hush",
+   "name": "What is left",
+   "kind": "hunt",
+   "n": 1,
+   "drives": true,
+   "foe": "Hush",
+   "lode": 70000,
+   "antimatter": 30,
+   "to": {
+    "system": "hollow",
+    "where": "The Hollow",
+    "x": -70,
+    "y": 270,
+    "radius": 30,
+    "who": "the missing sun"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "Something came out of that sun. Drive one of them off and let the lab look at what falls.",
+   "learn": "Every piece came from somebody else's ship."
+  },
+  {
    "id": "the-listener",
    "xp": 60,
    "rec": 33,
@@ -6218,6 +6272,29 @@ window.GDD_DATA = {
    },
    "ask": "The Umbra ask for one thing. Something in their lair listens too well. Make it stop listening.",
    "learn": "They thanked you without a sound. The station was louder for a while."
+  },
+  {
+   "id": "glass-hums",
+   "xp": 60,
+   "rec": 34,
+   "bestShip": "Max",
+   "thread": "hush",
+   "name": "Glass that hums",
+   "resource": "voidglass",
+   "n": 200,
+   "station": "Folio Station",
+   "stationSystem": "setik",
+   "lode": 84000,
+   "antimatter": 40,
+   "place": {
+    "system": "hollow",
+    "where": "The Hollow"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "Voidglass grows where the Hush has been. Bring 200, and do not hum back.",
+   "learn": "The Krett, the Wenna, the Oolm and the Tesk all have a word for it. It means the same."
   },
   {
    "id": "go-on",

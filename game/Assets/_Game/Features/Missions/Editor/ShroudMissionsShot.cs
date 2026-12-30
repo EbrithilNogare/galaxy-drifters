@@ -17,7 +17,7 @@ namespace GD.Features.Missions.Editor
         [SnapshotShot(217)]
         public static void Take(GameRoot old, Camera oldCam)
         {
-            foreach (var (mission, system, x, y, gel) in new[] { ("to-keep-the-relay", "leaving", 215f, -200f, 0), ("tesk-price", "setik", 0f, 0f, 0), ("tesk-price", "setik", 0f, 0f, 40), ("go-on", "leaving", 44f, 34f, 0) })
+            foreach (var (mission, system, x, y, gel) in new[] { ("to-keep-the-relay", "leaving", 215f, -200f, 0), ("tesk-price", "setik", 0f, 0f, 0), ("tesk-price", "setik", 0f, 0f, 40), ("go-on", "leaving", 44f, 34f, 0), ("missing-sun", "hollow", 10f, 0f, 0), ("what-is-left", "hollow", 10f, 0f, 0), ("glass-hums", "setik", 0f, 0f, 0) })
             {
                 EditorSceneManager.OpenScene(ProjectSetup.BootScene);
                 var root = Object.FindAnyObjectByType<GameRoot>();

@@ -82,7 +82,7 @@ namespace GD.App.Sim.Tests
         public void TheyStandInTheOrderOfTheYearPlanAndThePayRises()
         {
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
-            var tail = new[] { "tesk-ledger", "voice-dark", Relay, Price, "their-harbour", "the-listener", GoOn };
+            var tail = new[] { "tesk-ledger", "voice-dark", Relay, Price, "their-harbour", "missing-sun", "what-is-left", "the-listener", "glass-hums", GoOn };
             Assert.That(Order.Skip(Order.Length - tail.Length), Is.EqualTo(tail));
             var from = tail.Skip(1).Select(Mission).ToArray();
             for (var i = 1; i < from.Length; i++)

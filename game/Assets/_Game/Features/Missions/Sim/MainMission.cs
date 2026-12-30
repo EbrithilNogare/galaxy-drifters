@@ -19,7 +19,7 @@ namespace GD.Features.Missions.Sim
         public string Id { get; }
         public string Arc { get; }
         /// <summary>The galaxy its story is told in, as the list says it.</summary>
-        public string Chapter => Arc == "ember" ? "Ember Reach" : Arc == "shroud" || Arc == "umbra" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
+        public string Chapter => Arc == "ember" ? "Ember Reach" : Arc == "shroud" || Arc == "umbra" || Arc == "hush" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
         public string Name { get; }
         public string Kind { get; }
         public string Resource { get; }
@@ -75,6 +75,9 @@ namespace GD.Features.Missions.Sim
         public string Lair { get; }
         public string Prey { get; } = Foe;
 
+        /// <summary>A hunt for ships nobody can kill (data "drives": true, with "foe": the Hush, and "to": where they come from): one that falls apart in that system counts, not a kill.</summary>
+        public bool Drives { get; }
+
         /// <summary>Kills of <see cref="N"/> ships in <see cref="PlaceSystem"/> finish it by itself: no hand-in, no station.</summary>
         public bool Hunts => Kind == Hunt;
 
@@ -91,7 +94,7 @@ namespace GD.Features.Missions.Sim
         public string Count(int progress, string resourceName) =>
             Kind == Escape ? char.ToUpperInvariant(Words[0]) + Words.Substring(1)
             : Lair != null ? "Destroy the " + Prey
-            : (Kind == Sell ? "Sell " : "Destroy ") + progress.ToString(CultureInfo.InvariantCulture) + " / " + N.ToString(CultureInfo.InvariantCulture) + " " + (Kind == Sell ? resourceName : Foe);
+            : (Kind == Sell ? "Sell " : Drives ? "Drive off " : "Destroy ") + progress.ToString(CultureInfo.InvariantCulture) + " / " + N.ToString(CultureInfo.InvariantCulture) + " " + (Kind == Sell ? resourceName : Prey);
 
         /// <summary>The place's name for the screens ("The Narrows", "The Fence"); null when the mission sends nowhere.</summary>
         public string Where => PlaceWhere ?? Goal?.Where;
@@ -101,6 +104,7 @@ namespace GD.Features.Missions.Sim
             Kind == Escape ? Words
             : Kind == Sell ? "sell " + N.ToString(CultureInfo.InvariantCulture) + " " + resourceName
             : Lair != null ? "destroy the " + Prey
+            : Drives ? (N == 1 ? "drive off one of the " : "drive off " + N.ToString(CultureInfo.InvariantCulture) + " ") + Prey
             : Kind == Hunt ? "destroy " + N.ToString(CultureInfo.InvariantCulture) + " " + Foe
             : Kind == Find ? "fly to " + Goal.Who
             : Kind == Deliver ? "carry " + Cargo + " to " + Goal.Who
@@ -140,6 +144,12 @@ namespace GD.Features.Missions.Sim
                     if (Lair.Length < 1 || Lair.Length > 32 || Lair.IndexOf(':') >= 0) throw f.Bad("lair", $"is \"{Lair}\", must be 1 to 32 characters without a colon");
                     if (Prey.Length < 1 || Prey.Length > 24) throw f.Bad("foe", $"has {Prey.Length} characters, must be 1 to 24");
                     if (N != 1) throw f.Bad("n", $"is {N}: a lair has one boss");
+                }
+                else if (Kind == Hunt && f.Has("drives") && f.Bool("drives"))
+                {
+                    Drives = true; Prey = f.String("foe"); Goal = f.Object("to", g => new Destination(g));
+                    PlaceSystem = Goal.SystemId; PlaceWhere = Goal.Where;
+                    if (Prey.Length < 1 || Prey.Length > 24) throw f.Bad("foe", $"has {Prey.Length} characters, must be 1 to 24");
                 }
                 else if (Counts) throw f.Bad("place", $"is missing: a {Kind} names its system");
                 if (Kind == Collect && f.Has("salvage")) Salvaged = f.Bool("salvage");

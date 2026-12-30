@@ -18,7 +18,7 @@ namespace GD.App.Sim.Tests
         public override string ToString() => $"{Ship} {Laser}{Mark} " + string.Join(" ", Inner.Select(i => $"{i.Count}x{i.Module}{Mark}"));
 
         /// <summary>The whole game in that system, the player in this ship at <paramref name="at"/>, its shield full.</summary>
-        public Simulation Game(DataSet data, ulong seed, Vec2 at, out int player, string system = "fence")
+        public Simulation Game(DataSet data, ulong seed, Vec2 at, out int player, string system = "fence", Action<SaveData> also = null)
         {
             var shape = Ships.Find(data, Ship).Shape;
             var setup = new ShipSetup { Ship = Ship };
@@ -39,6 +39,7 @@ namespace GD.App.Sim.Tests
                     else Put(module, Mark, cell.at, cell.turned && wide != high);
             }
             save.Setups.Add(setup);
+            also?.Invoke(save);
             return NewGame.Create(seed, data, out player, save, 0);
         }
 
