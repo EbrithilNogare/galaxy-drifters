@@ -15,7 +15,7 @@ namespace GD.Features.Settings.View
         public const string Graphics = "Graphics";
 
         /// <summary>The panel a desktop wishes (art units): how wide its inside is, and the inside height it is centred for (a tall section: the top edge stays put). A phone takes the full width.</summary>
-        public const int Width = 496, Stand = 440;
+        public const int Width = 560, Stand = 440;
 
         public static Vector2 Wish(bool big) => big ? new Vector2(float.PositiveInfinity, float.PositiveInfinity) : new Vector2(Width, Stand);
 

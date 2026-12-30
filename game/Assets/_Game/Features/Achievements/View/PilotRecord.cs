@@ -12,14 +12,14 @@ namespace GD.Features.Achievements.View
         public static void Register(ViewContext view)
         {
             var metres = LampTuning.Of(view.Data).CellMetres;
-            void Put(string label, Func<long, string> show, params string[] counters) => view.Hud.Fact(label, (sim, player) => show(Sum(sim, player, counters)));
-            Put("Played", Time, "minutes");
-            Put("Flown", cells => Distance(cells, metres), "flown");
-            Put("Missions", UiWords.Spaced, "missions", "contracts");
-            Put("Destroyed", Amount, "kills");
-            Put("Rocks", Amount, "rocks");
-            Put("Jumps", UiWords.Spaced, "jumps");
-            Put("Lode made", Amount, "earned");
+            void Put(string label, string icon, PilotGroup group, Func<long, string> show, params string[] counters) => view.Hud.Fact(label, icon, group, (sim, player) => show(Sum(sim, player, counters)));
+            Put("Played", "Clock", PilotGroup.Flying, Time, "minutes");
+            Put("Flown", "Speed", PilotGroup.Flying, cells => Distance(cells, metres), "flown");
+            Put("Destroyed", "Hunt", PilotGroup.Fleet, Amount, "kills");
+            Put("Rocks", "Ore", PilotGroup.Work, Amount, "rocks");
+            Put("Jumps", "Jump", PilotGroup.Flying, UiWords.Spaced, "jumps");
+            Put("Lode made", "Lode", PilotGroup.Work, Amount, "earned");
+            Put("Missions", "Missions", PilotGroup.Work, UiWords.Spaced, "missions", "contracts");
         }
 
         static long Sum(Simulation sim, int player, string[] counters)

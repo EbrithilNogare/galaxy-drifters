@@ -238,6 +238,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-11 — Game text is TextMesh Pro; screens are built in C# from the UI kit. — User
 - 2026-12-24 — 1Password can fill the sign in: on the web, HTML fields lie over the account forms' own; apps follow with the store release. — User
 - 2026-12-12 — The Account screen is drawn by the game: a home page (signed in or out) and four forms; the kit has a text field `UiInput`. — AI
+- 2026-12-30 — Account page (#488): "Three groups", the numbers of the game in Flying, Work and Fleet, each with its icon; the Settings window is a bit wider. — User
 
 ## Art and models
 - 2026-12-08 — World art: dark industrial low poly 3D (ships, insides, modules, rocks, stations, planets), live models that turn freely; Blender builds every model by code (kit in `art/`), PixelLab draws no game pictures. Code is the source (no hand-edited .blend); the game gets glTF binaries. — User

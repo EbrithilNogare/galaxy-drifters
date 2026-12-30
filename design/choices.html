@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Open now: the pick-up sound, the background music, the achievements and their rewards, the grid in Fit, the Account page.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Open now: the pick-up sound, the background music, the achievements and their rewards, the grid in Fit.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -143,13 +143,6 @@ const TOPICS=[
    {"id": "blue", "name": "Blueprint", "what": "The ship is only a blue drawing, and the parts you can change are real.", "build": "A new drawing of every deck is needed.", "judge": "The strongest difference, and it says \"plan\". You lose the crew rooms, which are pretty.", "pics": [["blue-nano-close.webp", "A small ship with modules"], ["blue-mids-close.webp", "A bigger ship, empty"]]},
    {"id": "lift", "name": "Lifted tray", "what": "The grid stands above the ship like a tray that was pulled out, with a shadow under it.", "build": "Small: the grid moves up in 3D.", "judge": "The most 3D, and you want to reach for it. It covers a little of the rooms around it.", "pics": [["lift-nano-close.webp", "A small ship with modules"], ["lift-mids-close.webp", "A bigger ship, empty"]]},
    {"id": "roof", "name": "Closed roof", "what": "The ship keeps its roof on, and only the grid and the engines are open.", "build": "Small: the roof exists already.", "judge": "Nothing left to mix it up with. But the inside of your ship is seen nowhere else.", "pics": [["roof-nano-close.webp", "A small ship with modules"], ["roof-mids-close.webp", "A bigger ship, empty"]]}
-  ]},
- {"id": "account", "card": "#488", "name": "The Account page", "look": "Look", "q": "The same information as today in a window about half as big again, and every number has the icon the game already uses for it. New in all five: the bar to your next level, and in colour whether your game has a copy in the cloud. The numbers in the pictures are examples.", "now": ["now-close.webp", "Today"], "slots": [{"id": "page", "label": "Pick one page"}], "variants":[
-   {"id": "b", "name": "Icon tiles", "what": "Eight quiet tiles: the icon on top, the number under it, then the word.", "judge": "Recommended. You see the icon first, then the number, and it reads best on a phone.", "pics": [["b-guest-close.webp", "Without an account"], ["b-in-close.webp", "Signed in"], ["b-phone-close.webp", "On a phone"]]},
-   {"id": "a", "name": "Icon beside the number", "what": "The layout of today, a little bigger, with an icon in front of every number.", "judge": "The smallest change. Calm, but the icons are a side note.", "pics": [["a-guest-close.webp", "Without an account"], ["a-in-close.webp", "Signed in"], ["a-phone-close.webp", "On a phone"]]},
-   {"id": "c", "name": "Pilot card", "what": "Your star stands big on the left with the level, the numbers beside it in two columns.", "judge": "My second choice: the star makes it your page. The numbers get a little less room.", "pics": [["c-guest-close.webp", "Without an account"], ["c-in-close.webp", "Signed in"], ["c-phone-close.webp", "On a phone"]]},
-   {"id": "d", "name": "Three groups", "what": "The numbers sorted into Flying, Work and Fleet.", "judge": "The easiest to find one number in. More words, and the last group is short.", "pics": [["d-guest-close.webp", "Without an account"], ["d-in-close.webp", "Signed in"], ["d-phone-close.webp", "On a phone"]]},
-   {"id": "e", "name": "Hexagons", "what": "Every number in its own hexagon, like your cargo.", "judge": "Fits the game best, but the words get small, and that was your complaint.", "pics": [["e-guest-close.webp", "Without an account"], ["e-in-close.webp", "Signed in"], ["e-phone-close.webp", "On a phone"]]}
   ]},
 ];
 const $=id=>document.getElementById(id);

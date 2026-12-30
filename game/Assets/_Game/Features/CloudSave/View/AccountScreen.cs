@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GD.Features.CloudSave.View
 {
-    /// <summary>The inside of the Account screen (the HUD's Account button; docs/design/07-ui-controls.md → Account). The largest thing answers "is my game safe?", and under it stands the pilot's card (AccountScreen.Pilot.cs: rank, level and the numbers of the game so far):
+    /// <summary>The inside of the Account screen (the HUD's Account button; docs/design/07-ui-controls.md → Account). Its home page is the pilot's card (AccountScreen.Pilot.cs: who, whether the game is safe, level, the numbers in groups):
     /// signed out "Saved on this device" (and the last guest copy on the server, if any) with Sign in and New account; signed in the nickname, the last cloud copy, Sign out, Sign out everywhere,
     /// Change password and Delete account; on both, Restore older copy while the device keeps one (the copy that lost a sync, or the game a restore replaced). The forms (AccountForms.cs) are labels beside fields, one action and Back, and the message under the fields (a local check's or the server's words).
     /// Built only from the kit (Kit, UiButton, UiInput, UiText); size 2 on phones; everything fits the lowest phone panel (1800 × 810 at scale 2: 295 art pixels inside).
@@ -60,13 +60,14 @@ namespace GD.Features.CloudSave.View
         public void Refresh()
         {
             if (account.PageVersion != shownPage || SessionStore.SignedIn != shownSignedIn) { Build(); return; }   // the token may also end by its date
+            if (atHome && Saying != saying) { Build(); return; }
             if (account.MessageVersion != shownMessage) ShowMessage();
             if (account.Busy != shownBusy) ShowBusy();
             if (time != null && Time.unscaledTime - timeAt >= 1f)   // the last cloud copy changes at most every few minutes: look once a second
             {
                 timeAt = Time.unscaledTime;
                 var line = TimeLine();
-                if (line != shownTime) time.Text = shownTime = line;
+                if (line != shownTime) ShowTime(line);
                 RefreshFacts();
             }
             page?.Frame(account.Busy);
@@ -84,7 +85,7 @@ namespace GD.Features.CloudSave.View
             for (var i = root.childCount - 1; i >= 0; i--) Scrap.OffAndKill(root.GetChild(i).gameObject);
             var before = page;
             page = null;
-            message.Clear(); actions.Clear(); inputs.Clear(); facts.Clear(); time = null; nicknameInput = null; messageChars = 0; note = null;
+            message.Clear(); actions.Clear(); inputs.Clear(); facts.Clear(); time = null; nicknameInput = null; messageChars = 0; note = null; atHome = false;
             z = big ? 2 : 1;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
             fh = big ? tapMin : 24;
@@ -104,70 +105,65 @@ namespace GD.Features.CloudSave.View
             ShowBusy();
         }
 
-        // ---- The two home pages: a column in the middle, right under the top
+        // ---- The two home pages: the head, the numbers in three groups (AccountScreen.Pilot.cs), a message, one row of keys
 
-        void GuestHome()
+        void GuestHome() => Home("Saved on this device", ("New account", 1f, () => account.Show(AccountPage.NewAccount)), ("Sign in", 1f, () => account.Show(AccountPage.SignIn)));
+
+        void SignedInHome() => Home(SessionStore.Nickname ?? "", ("Change password", 1f, () => account.Show(AccountPage.ChangePassword)), ("Sign out", 1f, account.SignOut),
+            ("Sign out everywhere", 1f, account.SignOutEverywhere), ("Delete account", .7f, () => account.Show(AccountPage.Delete)));
+
+        bool atHome, saying;   // the home page is shown; it was built with room for a message
+        bool Saying => account.Message != null || note != null;
+
+        void Home(string who, params (string label, float share, Action click)[] keys)
         {
-            int line = 7 * z, notice = Account.Notice != null ? 6 * z + line : 0, total = HeadHeight + HeadGap + PilotHeight + 6 * z + line + notice + 8 * z + fh + 8 * z + MessageHeight;
-            int y = Top(total);
-            Headline("Saved on this device", y);
-            y += HeadHeight + HeadGap;
-            PilotCard(y);
-            y += PilotHeight + 6 * z;
-            time = Kit.Text(root, shownTime = TimeLine(), w / 2f, y, Palette.Dim, z, .5f);
-            if (notice > 0) Kit.Text(root, Account.Notice, w / 2f, y + line + 6 * z, Palette.ChosenText, z, .5f);
-            y += line + notice + 8 * z;
-            if (account.OlderCopy(out _, out _)) Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)), (RestoreKey, () => account.Show(AccountPage.Restore)));
-            else Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)));
-            MessageAt(w / 2, y + fh + 8 * z, w - 16);
+            atHome = true;
+            note = shownSignedIn ? null : Account.Notice;
+            saying = Saying;
+            var words = saying ? MessageHeight + 4 * z : 0;   // room for a message only while there is one: the smallest phone holds the page without
+            var y = Top(PilotHeight + MessageGap + words + fh);
+            PilotCard(who, y);
+            y += PilotHeight + MessageGap;
+            if (saying) MessageAt(w / 2, y, w - 16);
+            y += words;
+            var all = new List<(string label, float share, Action click)>(keys);
+            if (account.OlderCopy(out _, out _)) all.Add((RestoreKey, 1f, () => account.Show(AccountPage.Restore)));
+            float shares = 0f, x = 0f;
+            foreach (var k in all) shares += k.share;
+            var gap = 4 * z;
+            var unit = (w - (all.Count - 1) * gap) / shares;
+            foreach (var k in all)
+            {
+                HomeKey(Mathf.RoundToInt(x), y, Mathf.FloorToInt(unit * k.share), k.label, k.click);
+                x += unit * k.share + gap;
+            }
+            if (!shownSignedIn) actions[0].SetOn(true);
         }
 
-        void SignedInHome()
+        /// <summary>A key of the row, its words on two lines when they are wider than the key.</summary>
+        void HomeKey(int x, int y, int wide, string label, Action click)
         {
-            int gap = big ? 5 : 8, total = HeadHeight + HeadGap + PilotHeight + gap + 7 * z + gap + MessageHeight + 4 + fh + 6 + fh;
-            int y = Top(total);
-            Headline(SessionStore.Nickname ?? "", y);
-            y += HeadHeight + HeadGap;
-            PilotCard(y);
-            y += PilotHeight + gap;
-            time = Kit.Text(root, shownTime = TimeLine(), w / 2f, y, Palette.Dim, z, .5f);
-            y += 7 * z + gap;
-            MessageAt(w / 2, y, w - 16);
-            y += MessageHeight + 4;
-            Row(y, ("Sign out", account.SignOut), ("Sign out everywhere", account.SignOutEverywhere));
-            if (account.OlderCopy(out _, out _)) Row(y + fh + 6, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)), (RestoreKey, () => account.Show(AccountPage.Restore)));
-            else Row(y + fh + 6, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)));
+            var cut = label.LastIndexOf(' ');
+            if (cut < 0 || Kit.KeyWidth(label, z) <= wide) { Button(x, y, wide, label, click); return; }
+            var key = Button(x, y, wide, "", click);
+            key.name = "Button " + label;
+            Kit.Text(key.transform, label.Substring(0, cut), wide / 2f, fh / 2f - 2f - UiFont.Cap * z, Palette.Menu, z, .5f);
+            Kit.Text(key.transform, label.Substring(cut + 1), wide / 2f, fh / 2f + 2f, Palette.Menu, z, .5f);
         }
 
         /// <summary>The first line of a column <paramref name="total"/> high: a little air above it, none when the column fills the room.</summary>
         int Top(int total) => Math.Min(10 * z, Math.Max(0, h - total));
 
-        /// <summary>The largest line's size, and how high it is.</summary>
-        const float HeadSize = 4f;
-        const int HeadHeight = 28;
-        int HeadGap => big ? 6 : 12;
-
-        /// <summary>The largest line of a page: smaller when the words are wider than the page (a long nickname).</summary>
-        void Headline(string words, int y) => Kit.Text(root, words, w / 2f, y, Palette.Text, Mathf.Min(HeadSize, (w - 8) / Mathf.Max(1f, UiFont.Width(words, 1))), .5f);
-
         /// <summary>"Last cloud copy 2026-12-12 14:03" of the copy that applies now (the account's or the guest's), or that there is none.</summary>
+        const string CopyLine = "Last cloud copy ";
         static string TimeLine()
         {
             if (TabLock.State == TabState.Theirs) return TabLock.OtherTabLine;
             var shown = CloudMemory.Shown(CloudMemory.ServerUpdated(SessionStore.UserId));
-            return shown == null ? "No cloud copy yet" : "Last cloud copy " + shown;
+            return shown == null ? "No cloud copy yet" : CopyLine + shown;
         }
 
         // ---- Parts
-
-        /// <summary>Buttons side by side, all as wide as the widest label needs, centred.</summary>
-        void Row(int y, params (string label, Action click)[] buttons)
-        {
-            int bw = 0, gap = 8 * z;
-            foreach (var b in buttons) bw = Math.Max(bw, ButtonWidth(b.label));
-            int x = (w - buttons.Length * bw - (buttons.Length - 1) * gap) / 2;
-            foreach (var b in buttons) { Button(x, y, bw, b.label, b.click); x += bw + gap; }
-        }
 
         int ButtonWidth(string label) => Kit.KeyWidth(label, z, big ? 200 : 100);
 
@@ -198,8 +194,8 @@ namespace GD.Features.CloudSave.View
             for (var i = 0; i < lines.Length; i++) message.Add(Kit.Text(root, lines[i], messageX, messageY + i * 11 * z, color, z, .5f));
         }
 
-        /// <summary>Lines of the message: three on desktop, two on a phone (its lines are longer, its screen lower).</summary>
-        int MessageLines => big ? 2 : 3;
+        /// <summary>Lines of the message: three on a desktop's form, two on the wide home page and on a phone (its lines are longer, its screen lower).</summary>
+        int MessageLines => big || atHome ? 2 : 3;
 
         /// <summary>How high the message's place is: its lines 11 × size apart, the last 7 × size high.</summary>
         int MessageHeight => (MessageLines - 1) * 11 * z + 7 * z;

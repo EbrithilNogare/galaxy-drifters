@@ -60,7 +60,7 @@ namespace GD.Features.CloudSave.View.Tests
             Assert.AreEqual(AccountPage.Home, screen.Page);
             var texts = screen.GetComponentsInChildren<UiText>().Select(t => t.Text).ToList();
             CollectionAssert.Contains(texts, "SAVED ON THIS DEVICE");
-            Assert.AreEqual(4, screen.GetComponentsInChildren<UiText>().First(t => t.Text == "SAVED ON THIS DEVICE").Size, "the one answer is the largest thing");
+            Assert.AreEqual(screen.GetComponentsInChildren<UiText>().Max(t => t.Size), screen.GetComponentsInChildren<UiText>().First(t => t.Text == "SAVED ON THIS DEVICE").Size, "the one answer is the largest thing");
             var buttons = screen.GetComponentsInChildren<Button>().Select(b => b.name).ToList();
             CollectionAssert.IsSupersetOf(buttons, new[] { "Button Sign in", "Button New account" });
         }
@@ -73,7 +73,7 @@ namespace GD.Features.CloudSave.View.Tests
             {
                 if (signedIn) SignInHere();
                 var texts = Open(hud, "Home").GetComponentsInChildren<UiText>().Select(t => t.Text).ToList();
-                CollectionAssert.IsSupersetOf(texts, new[] { "LEVEL 1", "RED DWARF", "SHIPS", "PLAYED", "FLOWN", "MISSIONS", "DESTROYED", "ROCKS", "JUMPS", "LODE MADE" });
+                CollectionAssert.IsSupersetOf(texts, new[] { "LEVEL 1", "RED DWARF", "SHIPS", "PLAYED", "FLOWN", "MISSIONS", "DESTROYED", "ROCKS", "JUMPS", "LODE MADE", "FLYING", "WORK", "FLEET" });
                 CollectionAssert.IsSupersetOf(texts, new[] { "0 MIN", "0.0 KM" }, "a new game starts at nothing");
             }
         }
@@ -83,9 +83,35 @@ namespace GD.Features.CloudSave.View.Tests
         {
             SignInHere();
             var screen = Open(Game(), "Home");
-            Assert.AreEqual(4, screen.GetComponentsInChildren<UiText>().First(t => t.Text == "TWENTY_CHARS_PILOT77").Size);
+            Assert.AreEqual(screen.GetComponentsInChildren<UiText>().Max(t => t.Size), screen.GetComponentsInChildren<UiText>().First(t => t.Text == "TWENTY_CHARS_PILOT77").Size);
             var buttons = screen.GetComponentsInChildren<Button>().Select(b => b.name).ToList();
             CollectionAssert.IsSupersetOf(buttons, new[] { "Button Sign out", "Button Sign out everywhere", "Button Change password", "Button Delete account" });
+        }
+
+        /// <summary>Settings leaves the page less room than a screen of its own: on the lowest phone the row of keys is still whole without scrolling.</summary>
+        [Test]
+        public void OnTheLowestPhoneTheHomePageInSettingsShowsItsKeysWhole()
+        {
+            var hud = Game();
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1800, 810, true);
+            foreach (var signedIn in new[] { false, true })
+            {
+                if (signedIn) SignInHere(); else SessionStore.SignOut();
+                ScreenRemote.Open("Settings", -1f, "Account");
+                var screen = hud.FrameRoot.GetComponentInChildren<AccountScreen>();
+                screen.Pose(0f, "Home");
+                hud.Draw();
+                var card = new Vector3[4]; var key = new Vector3[4];
+                ((RectTransform)hud.FrameRoot.Art.Find("Notch")).GetWorldCorners(card);
+                foreach (var b in screen.GetComponentsInChildren<Button>())
+                {
+                    ((RectTransform)b.transform).GetWorldCorners(key);
+                    Assert.Greater(key[0].y, card[0].y, b.name + " is inside the panel");
+                }
+            }
+            SessionStore.SignOut();
+            ScreenRemote.Open("Settings", -1f, "Graphics");
+            hud.Close();
         }
 
         [Test]
@@ -135,7 +161,7 @@ namespace GD.Features.CloudSave.View.Tests
             hud.Draw();
             Assert.AreEqual(home.anchoredPosition, card.anchoredPosition, "the top edge stays");
             Assert.AreEqual(home.sizeDelta.x, card.sizeDelta.x);
-            Assert.Greater(card.sizeDelta.y, home.sizeDelta.y, "a longer page, a higher panel");
+            Assert.Less(card.sizeDelta.y, home.sizeDelta.y, "a shorter page, a lower panel");
             var corners = new Vector3[4];
             card.GetWorldCorners(corners);
             var bottom = corners[0].y;
