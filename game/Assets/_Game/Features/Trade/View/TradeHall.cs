@@ -17,7 +17,8 @@ namespace GD.Features.Trade.View
     sealed partial class TradeHall : IDisposable
     {
         public const string Models = "TradeModels", Model = "place_trade";
-        public const int Slots = 8;
+        /// <summary>Platforms: the first <see cref="BuySlots"/> are the station's shop (two rows of four, the model's own), the rest the hold on the Sell side (two rows of five, TradeHall.Sides.cs).</summary>
+        public const int BuySlots = 8, SellSlots = 10, Slots = BuySlots + SellSlots;
         /// <summary>The camera's tilt from the floor and field of view (degrees); the most a model is grown; the most it may take of a platform across and in depth, and stand high (cells).</summary>
         const float Tilt = 36f, Fov = 34f, MostGrow = 2f, MostWide = 2.6f, MostDeep = 2.15f, MostHigh = 1.6f;
         /// <summary>The model's metres in one cell (design/gdd-data.js art.scale.cell), and a platform's size in metres: across, in depth, and how far over it the framing keeps room for the goods.</summary>
@@ -37,9 +38,9 @@ namespace GD.Features.Trade.View
 
         public RenderTexture Texture => picture.Texture;
 
-        /// <summary>Null when the model list or the hall's model is missing from the build (TradeSetup not run) or no picture layer is free. <paramref name="top"/> and <paramref name="bottom"/>: the shares of the
+        /// <summary>Null when the model list or the hall's model is missing from the build (TradeSetup not run) or no picture layer is free. <paramref name="top"/>, <paramref name="buyFoot"/> and <paramref name="sellFoot"/>: the shares of the
         /// picture's height the GUI keeps for itself, where no platform goes. <paramref name="unitsWide"/>: how many of the GUI's units the picture is wide (the plates' words are sized by it); <paramref name="big"/>: on a phone.</summary>
-        public static TradeHall Make(ViewContext view, int pixelsW, int pixelsH, float top, float bottom, float unitsWide, bool big)
+        public static TradeHall Make(ViewContext view, int pixelsW, int pixelsH, float top, float buyFoot, float sellFoot, float unitsWide, bool big)
         {
             var set = TradeScreen.HallModels();
             var model = set ? set.Find(Model) : null;
@@ -50,19 +51,22 @@ namespace GD.Features.Trade.View
                 return null;
             }
             var picture = ShipPicture.OfModel(view, model, set.parts, "Trade picture", pixelsW, pixelsH);
-            return picture == null ? null : new TradeHall(view, picture, set, top, bottom, unitsWide, big);
+            return picture == null ? null : new TradeHall(view, picture, set, top, buyFoot, sellFoot, unitsWide, big);
         }
 
-        TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float bottom, float unitsWide, bool big)
+        TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float buyFoot, float sellFoot, float unitsWide, bool big)
         {
             this.picture = picture; this.set = set; this.unitsWide = unitsWide; this.big = big;
             room = picture.Copy.transform;
             room.rotation = ShipPicture.RoomTurn;
+            Extend();
             foreach (var t in room.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
             for (var i = 0; i < Slots; i++) { anchors[i] = Node("item_" + i); plateNodes[i] = Node("trade_plate_" + i); }
             lamps = Lamps.Of(view.Data, room, room.lossyScale.x, picture.Layer);
             lampTuning = LampTuning.Of(view.Data);
-            Frame(top, bottom);
+            Frame(Buying, top, buyFoot);
+            Frame(Selling, top, sellFoot);
+            Face(Buying);
             var glow = FindMaterial("light_blue");   // before the planet gets its own copies
             Hang();
             BuildStage(glow);
@@ -78,13 +82,13 @@ namespace GD.Features.Trade.View
         Vector3 Back()
         {
             var back = Vector3.zero;
-            for (var i = 0; i < Slots / 2; i++) if (anchors[i] && anchors[i + Slots / 2]) back += anchors[i + Slots / 2].position - anchors[i].position;
+            for (var i = 0; i < BuySlots / 2; i++) if (anchors[i] && anchors[i + BuySlots / 2]) back += anchors[i + BuySlots / 2].position - anchors[i].position;
             back.y = 0f;
             return back.sqrMagnitude > 1e-6f ? back.normalized : room.rotation * Vector3.back;
         }
 
-        /// <summary>The camera in front of the hall, tilted down, at the distance and aim that make the platforms with their goods and plates fill the picture but for the GUI's bands. A few rounds of measuring and correcting.</summary>
-        void Frame(float top, float bottom)
+        /// <summary>The camera in front of one side of the hall, tilted down, at the distance and aim that make its platforms with their goods and plates fill the picture but for the GUI's bands. A few rounds of measuring and correcting.</summary>
+        void Frame(int side, float top, float bottom)
         {
             var cam = picture.Camera;
             cam.orthographic = false;
@@ -93,7 +97,7 @@ namespace GD.Features.Trade.View
             cam.nearClipPlane = 0.05f; cam.farClipPlane = 200f;
             if (WorldLook.Grades) cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             var corners = new List<Vector3>();
-            for (var i = 0; i < Slots; i++) { if (anchors[i]) corners.AddRange(Corners(PlatformBox(i))); if (PlateFace(i) is { } r) corners.AddRange(Corners(r.bounds)); }
+            for (var i = 0; i < Slots; i++) { if (SideOf(i) != side) continue; if (anchors[i]) corners.AddRange(Corners(PlatformBox(i))); if (PlateFace(i) is { } r) corners.AddRange(Corners(r.bounds)); }
             var all = Corners(ModelParts.BoundsOf(picture.Copy));
             if (corners.Count == 0) corners.AddRange(all);
             var box = new Bounds(corners[0], Vector3.zero);
@@ -121,7 +125,9 @@ namespace GD.Features.Trade.View
             cam.transform.position = target - forward * distance;
             var deep = distance;   // the stars and the planet are far behind the platforms
             foreach (var c in all) deep = Mathf.Max(deep, Vector3.Dot(c - cam.transform.position, forward));
-            cam.nearClipPlane = distance * .3f; cam.farClipPlane = deep * 1.1f;
+            eyes[side] = cam.transform.position;
+            nearest = Mathf.Min(nearest, distance * .3f); farthest = Mathf.Max(farthest, deep * 1.1f);
+            cam.nearClipPlane = nearest; cam.farClipPlane = farthest;
         }
 
         static Vector3[] Corners(Bounds b)
@@ -151,7 +157,7 @@ namespace GD.Features.Trade.View
         {
             if (slot < 0 || slot >= Slots || stocked[slot] == LevelLamps.Key(id, level) && (id == null || items[slot])) return;
             stocked[slot] = LevelLamps.Key(id, level);
-            if (items[slot]) Scrap.Kill(items[slot]);
+            if (items[slot]) Drop(items[slot]);
             items[slot] = null;
             dirty = 2;
             Lit(slot, id != null && anchors[slot]);
@@ -190,6 +196,7 @@ namespace GD.Features.Trade.View
         Rect BoxNow(int slot)
         {
             if (slot < 0 || slot >= Slots || !anchors[slot]) return Rect.zero;
+            Face(SideOf(slot));
             var b = PlatformBox(slot);
             if (items[slot]) b.Encapsulate(ModelParts.BoundsOf(items[slot]));
             if (PlateFace(slot) is { } r) b.Encapsulate(r.bounds);
@@ -258,6 +265,7 @@ namespace GD.Features.Trade.View
             lamps.Dispose();
             DisposeStage();
             DisposeCrane();
+            DisposeHeaps();
             picture.Dispose();
         }
     }

@@ -31,7 +31,7 @@ namespace GD.Features.Trade.View
         /// <summary>The shop whose goods hang in the hall (null: none). A test or a picture may empty one of its places.</summary>
         public Shop Sells => stocked;
         /// <summary>The module on a platform now (null: no shop) and the mark it stands at (0: none).</summary>
-        public string ModuleAt(int slot) => stocked != null && slot >= 0 && slot < stocked.Items.Length && slot < TradeHall.Slots ? stocked.Items[slot].Module : null;
+        public string ModuleAt(int slot) => stocked != null && slot >= 0 && slot < stocked.Items.Length && slot < TradeHall.BuySlots ? stocked.Items[slot].Module : null;
         public int MarkAt(int slot) => ModuleAt(slot) != null ? stocked.Items[slot].Mark : 0;
 
         /// <summary>Opens the pop-up of a platform with a module on it (-1 or an empty platform: closes it).</summary>
@@ -42,12 +42,15 @@ namespace GD.Features.Trade.View
         }
 
         /// <summary>Which platform a press at (x, y) of the hall's picture (0..1 from the top left) opens (-1: none); every target is at least <see cref="TapMinUnits"/> high and wide.</summary>
-        public int HitAt(float x, float y) => hall == null ? -1 : hall.Hit(x, y, TapMinUnits / Mathf.Max(1f, w), TapMinUnits / Mathf.Max(1f, h), s => ModuleAt(s) != null);
+        public int HitAt(float x, float y) => hall == null ? -1 : hall.Hit(x, y, TapMinUnits / Mathf.Max(1f, w), TapMinUnits / Mathf.Max(1f, h), Stands);
+
+        /// <summary>Whether something to press hangs on a platform of the open side.</summary>
+        bool Stands(int slot) => tab == 1 ? ModuleAt(slot) != null : WareAt(slot, out _);
 
         /// <summary>The area a press opens platform <paramref name="slot"/> in, in the screen's units (x, y from the top left), or a zero rect.</summary>
         public Rect SlotRect(int slot)
         {
-            if (hall == null || ModuleAt(slot) == null) return Rect.zero;
+            if (hall == null || !Stands(slot)) return Rect.zero;
             var r = TradeHall.Grown(hall.Box(slot), TapMinUnits / Mathf.Max(1f, w), TapMinUnits / Mathf.Max(1f, h));
             return new Rect(r.x * w, r.y * h, r.width * w, r.height * h);
         }
@@ -70,8 +73,7 @@ namespace GD.Features.Trade.View
             stocked = shop;
             if (hall == null) return;
             Bought(sim);
-            hall.Mark(picked);
-            for (var slot = 0; slot < TradeHall.Slots; slot++)
+            for (var slot = 0; slot < TradeHall.BuySlots; slot++)
             {
                 var id = ModuleAt(slot);
                 var at = slot;

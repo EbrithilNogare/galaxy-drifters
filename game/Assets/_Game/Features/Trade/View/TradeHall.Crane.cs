@@ -37,9 +37,11 @@ namespace GD.Features.Trade.View
                 if (!anchors[i]) continue;
                 pivots[i].position = new Vector3(anchors[i].position.x, floor + CableTop * Metre, anchors[i].position.z);
                 hung[i] = pivots[i].localPosition;
+                Face(SideOf(i));
                 high[i] = OutOfSight(i);
                 foreach (var name in new[] { "trade_lift_", "trade_plate_", "item_", "light_cool_" }) if (Node(name + i) is { } part) part.SetParent(pivots[i], true);
             }
+            Face(Buying);
             planet = Node("trade_planet");
             if (!planet) return;
             planetRest = planet.rotation;
@@ -105,7 +107,7 @@ namespace GD.Features.Trade.View
             if (live)
             {
                 clock += dt; sinceDrawn += dt;
-                var fetching = false;
+                var fetching = Slide(dt);
                 for (var i = 0; i < Slots; i++)
                 {
                     if (trip[i] < 0f) continue;
@@ -134,15 +136,16 @@ namespace GD.Features.Trade.View
             return trip < UpSeconds ? t * t : Mathf.Pow(Mathf.Clamp01(t), 2.5f);
         }
 
-        /// <summary>Every platform where it hangs still: where things are built and presses are measured.</summary>
+        /// <summary>Every platform where it hangs still, the camera at rest before the open side: where things are built and presses are measured.</summary>
         void Rest()
         {
             for (var i = 0; i < Slots; i++)
             {
                 pivots[i].localPosition = hung[i];
                 pivots[i].localRotation = Quaternion.identity;
-                HoldCard(i);
+                HoldCard(i, eyes[SideOf(i)]);
             }
+            Face(side);
         }
 
         /// <summary>Every platform and the planet where the clock has them.</summary>
@@ -150,13 +153,14 @@ namespace GD.Features.Trade.View
         {
             var back = room.InverseTransformDirection(Back());
             var across = Vector3.Cross(Vector3.up, back);
+            var eye = picture.Camera.transform.position = Vector3.LerpUnclamped(eyes[Buying], eyes[Selling], Mathf.SmoothStep(0f, 1f, slide));
             for (var i = 0; i < Slots; i++)
             {
                 pivots[i].localPosition = hung[i] + Vector3.up * (Up(trip[i]) * high[i] / room.lossyScale.y);
-                float w = 2f * Mathf.PI / (SwayPeriod + .53f * (i * 5 % Slots)), phase = i * 2.4f;
+                float w = 2f * Mathf.PI / (SwayPeriod + .53f * (i * 5 % 8)), phase = i * 2.4f;
                 pivots[i].localRotation = Quaternion.AngleAxis(SwayAcross * Mathf.Sin(w * clock + phase), back) * Quaternion.AngleAxis(SwayDeep * Mathf.Sin(w * .77f * clock + 1.7f * phase), across)
                     * Quaternion.AngleAxis(SwayTwist * Mathf.Sin(w * .59f * clock + 2.3f * phase), Vector3.up);
-                HoldCard(i);
+                HoldCard(i, eye);
             }
             if (planet) planet.rotation = Quaternion.AngleAxis(PlanetTurn * clock, planetAxis) * planetRest;
         }

@@ -61,6 +61,26 @@ namespace GD.Features.Trade.Editor
                 Many(sim);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-sell-many", h => Open("Sell-Ore-titanium"));
                 HudShot.Take(root, cam, hud, 1334, 750, true, "trade-sell-many-phone", h => Open("Sell-Ore-titanium"));
+                ref var hold = ref sim.World.Find<Hold>().Get(1);
+                for (var i = 0; i < 6; i++) hold.Items.Add(hold.Items.IdAt(i), 4000 + 1700 * i);   // a late game's hold
+                HudShot.Take(root, cam, hud, 667, 375, true, "trade-sell-thousands-phone", h => Open("Sell"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-sell-thousands", h => Open("Sell"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-slide", h =>
+                {
+                    Open("Sell");
+                    var screen = h.FrameRoot.GetComponentInChildren<TradeScreen>();
+                    screen.Show(1);
+                    screen.Tick(.27f);
+                });
+                sim.Send(new Command(TradeFeature.BuyOf("repair", 1), 1));
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-sell-spares", h =>
+                {
+                    Open("Sell");
+                    var screen = h.FrameRoot.GetComponentInChildren<TradeScreen>();
+                    screen.NextGoods();
+                    for (var i = 0; i < 80; i++) screen.Tick(.05f);
+                });
                 sim.Send(new Command(TradeFeature.Sell, 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(TradeFeature.BuyOf("repair", 1), 1));

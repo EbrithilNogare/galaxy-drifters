@@ -74,11 +74,21 @@ namespace GD.Features.Trade.View
             light.shadows = LightShadows.None;
         }
 
+        readonly bool[] lit = new bool[Slots];
+
+        /// <summary>The lamps of a platform: on over goods, and only on the side the camera looks at (a camera draws at most 32 lamps on the web).</summary>
+        void Shine(int slot)
+        {
+            var on = lit[slot] && SideOf(slot) == Lighted;
+            if (rigs[slot] && rigs[slot].activeSelf != on) { rigs[slot].SetActive(on); dirty = 2; }
+            if (lamps.At("light_cool_" + slot) is { } cool) cool.enabled = on;
+        }
+
         /// <summary>A platform with goods has its lamps on and its yellow plate; an empty one is dark with a blank plate.</summary>
         void Lit(int slot, bool goods)
         {
-            if (rigs[slot]) rigs[slot].SetActive(goods);
-            if (lamps.At("light_cool_" + slot) is { } cool) cool.enabled = goods;
+            lit[slot] = goods;
+            Shine(slot);
             if (PlateFace(slot) is { } face) face.sharedMaterial = goods || !blank ? faces[slot] : blank;
         }
 

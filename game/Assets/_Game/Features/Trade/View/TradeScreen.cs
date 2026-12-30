@@ -17,8 +17,8 @@ namespace GD.Features.Trade.View
         public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
     }
 
-    /// <summary>The inside of the Trade screen (decision 2026-12-12 "Settings layout": counter offer + sell, buy, cells tabs; card #441: the Crane line): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
-    /// two tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the crane's platforms, a press opens a pop-up with Buy (TradeShop.cs); Sell (the hold as a honeycomb and the ore on the desk, TradeSell.cs) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
+    /// <summary>The inside of the Trade screen (cards #441 "Crane line", #481 "Platforms like in Buy"): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
+    /// two tabs, lode and antimatter top right. Both are the hall itself, and the camera slides from one side to the other: Buy has the station's eight modules on the crane's platforms, a press opens a pop-up with Buy (TradeShop.cs), and the key for fuel cells (TradeLists.cs); Sell has the hold on ten more, with keys at the foot (TradeSell.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
     public sealed partial class TradeScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public static readonly string[] TabNames = { "Sell", "Buy" };
@@ -33,7 +33,7 @@ namespace GD.Features.Trade.View
         long shown = -1;
         RectTransform root;
         float zf;
-        int z, row, bw, w, h, th, top;
+        int z, w, h, th, top;
         TradeHall hall;
         bool still;   // a picture or a scenario holds the hall at a second
         Transform pictureFrame;
@@ -54,13 +54,16 @@ namespace GD.Features.Trade.View
 
         void Update() => Tick(Time.unscaledDeltaTime);
 
-        /// <summary>One frame of the hall: it sways, turns and is drawn on Buy; on Sell, where a panel covers it, it stands still. Tests call it too (Unity runs no Update in edit mode).</summary>
-        public void Tick(float dt) => hall?.Frame(dt, tab == 1 && !still);
+        /// <summary>One frame of the hall: it sways, turns, slides and is drawn. Tests call it too (Unity runs no Update in edit mode).</summary>
+        public void Tick(float dt) => hall?.Frame(dt, !still);
+
+        /// <summary>Whether the camera is on its way between Buy and Sell.</summary>
+        public bool Sliding => hall != null && hall.Sliding;
 
         /// <summary>Whether the crane is taking a platform away or bringing it back.</summary>
         public bool Fetching(int slot) => hall != null && hall.Moving(slot);
 
-        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-Pick-&lt;n&gt;" (the pop-up of platform n) or "-Ore-&lt;id&gt;" (the ore on the desk), e.g. "Buy-Pick-3", "Sell-Ore-copper". <paramref name="seconds"/>: the hall stands still at that second (negative: it goes on).</summary>
+        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-Pick-&lt;n&gt;" (the pop-up of platform n) or "-Ore-&lt;id&gt;" (the ore chosen), e.g. "Buy-Pick-3", "Sell-Ore-copper". <paramref name="seconds"/>: the hall stands still at that second (negative: it goes on).</summary>
         public void Pose(float seconds, string tabName)
         {
             if (tabName == null) return;
@@ -72,7 +75,7 @@ namespace GD.Features.Trade.View
             for (var k = 1; k < parts.Length; k++)
             {
                 if (parts[k] == "Pick" && k + 1 < parts.Length && int.TryParse(parts[k + 1], out var n)) picked = n;
-                if (parts[k] == "Ore" && k + 1 < parts.Length) ore = parts[k + 1];
+                if (parts[k] == "Ore" && k + 1 < parts.Length) chosen = new Ware(parts[k + 1], 0);
             }
             Build();
             if (still) hall?.Set(seconds);
@@ -82,7 +85,9 @@ namespace GD.Features.Trade.View
         /// <summary>The tab that is open, by its place in <see cref="TabNames"/>.</summary>
         public int Tab => tab;
 
-        public void Show(int index) { tab = index; picked = -1; Build(); }
+        public void Show(int index) { turning = index != tab; tab = index; picked = -1; Build(); }
+
+        bool turning;   // the tab was pressed: the camera slides over; every other way it is there at once
 
         long Key()
         {
@@ -127,7 +132,7 @@ namespace GD.Features.Trade.View
             var purses = sim?.World.Find<Purse>();
             if (purses == null || !purses.Has(view.Player)) return;
             var purse = purses.Get(view.Player);
-            z = big ? 2 : 1; zf = big ? 1.6f : 1f; row = big ? view.Hud.TapMin + 8 : 26; bw = big ? 110 : 60;   // a row's key is row - 7 high: on a phone at least the tap height
+            z = big ? 2 : 1; zf = big ? 1.6f : 1f;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y; th = big ? view.Hud.TapMin : 22; top = th + 8 * z;
             EnsureHall();
             tab = Mathf.Clamp(tab, 0, TabNames.Length - 1);
@@ -136,19 +141,19 @@ namespace GD.Features.Trade.View
             var foreign = Foreign(sim, out var here);
             if (shop == null || foreign) picked = -1;   // undocked: no pop-up stays open
             StockHall(sim, purse, shop);
+            StockSell(sim);
+            hall?.Mark(tab == 1 ? picked : PlatformOf(chosen));
+            hall?.Open(tab == 1 ? TradeHall.Buying : TradeHall.Selling, !turning && !hall.Sliding);
+            turning = false;
             Money(sim, purse);
             var message = purse.Message != null ? 16 * z : 0;
             CellKey = null;
             if (tab == 1) CellBar(sim, purse, tabs[tabs.Count - 1]);   // the station sells cells to anyone, whatever it speaks
+            else if (!foreign) CargoBar(sim, tabs[tabs.Count - 1]);
             if (foreign) NoWords(sim, here);
             else if (tab == 1) Shop(sim, purse, shop, message);
-            else
-            {
-                var panel = Kit.Card(root, 0, top, w, h - top - message, 5, FrameStyle.Screen).rectTransform;   // over the room, nearly solid: the words stay readable, the hall shows round it
-                var body = Kit.Rect("Tab", panel, 8 * z, 8 * z, w - 16 * z, h - top - message - 16 * z);
-                Sell(sim, body);
-            }
-            if (purse.Message != null) Kit.Text(root, purse.Message, w / 2f, h - 10 * z, Palette.Bad, z, .5f);
+            else Sell(sim);
+            if (purse.Message != null) Kit.Text(root, purse.Message, w / 2f, tab == 1 || foreign ? h - 10 * z : h - SellFoot, Palette.Bad, z, .5f);
         }
 
         /// <summary>Lode and antimatter top right, each a picture and a number (antimatter only when the game keeps it).</summary>
@@ -181,7 +186,7 @@ namespace GD.Features.Trade.View
             if (lastOwner == null && lastHall != null) lastHall.Dispose();   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
             lastHall = null;
             var fit = Mathf.Min(scale, ShipPicture.MaxSide / (float)Mathf.Max(w, h));   // a texture's longest side is held to MaxSide: both sides shrink alike, or the picture is stretched
-            hall = TradeHall.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), (top + (big ? PhoneHead : DeskHead)) / Mathf.Max(1, h), (big ? PhoneFoot : DeskFoot) / Mathf.Max(1, h), w, big);
+            hall = TradeHall.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), (top + (big ? PhoneHead : DeskHead)) / Mathf.Max(1, h), (big ? PhoneFoot : DeskFoot) / Mathf.Max(1, h), SellFoot / Mathf.Max(1, h), w, big);
             if (hall == null) return;
             var image = Kit.Rect("Hall picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = hall.Texture;
@@ -192,14 +197,22 @@ namespace GD.Features.Trade.View
             lastHall = hall; lastOwner = this;
         }
 
-        /// <summary>A press on the hall: on Buy the platform under it opens its pop-up; a press beside every platform closes it.</summary>
+        /// <summary>A press on the hall: on Buy the platform under it opens its pop-up, a press beside every platform closes it; on Sell it is chosen.</summary>
         void PressHall(PointerEventData e)
         {
-            if (hall == null || tab != 1) return;
+            if (hall == null) return;
             var rect = (RectTransform)pictureFrame;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, e.position, e.pressEventCamera, out var local)) return;
             var r = rect.rect;
-            Pick(HitAt((local.x - r.xMin) / r.width, (r.yMax - local.y) / r.height));
+            PressAt((local.x - r.xMin) / r.width, (r.yMax - local.y) / r.height);
+        }
+
+        /// <summary>A press at (x, y) of the hall's picture (0..1 from the top left).</summary>
+        public void PressAt(float x, float y)
+        {
+            var slot = HitAt(x, y);
+            if (tab == 1) Pick(slot);
+            else if (WareAt(slot, out var ware) && !hall.Moving(slot)) { chosen = ware; Build(); }   // one on its way still shows the goods before
         }
 
         void OnDestroy() { hall?.Dispose(); if (lastOwner == this) { lastHall = null; lastOwner = null; } }

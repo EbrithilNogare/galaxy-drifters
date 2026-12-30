@@ -23,7 +23,7 @@ namespace GD.Features.Trade.View
         /// <summary>The words' sizes on a desktop and a phone, and how far a long name may shrink before it takes a second line.</summary>
         const float DeskName = 1.3f, DeskPrice = 1.9f, PhoneName = 1.5f, PhonePrice = 2f, Shrink = .88f;
         /// <summary>The board in the GUI's units: its black sides with the lamps, its rim, the space round the words, and the least space between two plates of a row.</summary>
-        const float Side = 7f, Rim = 2f, Pad = 3f, Gap = 4f;
+        const float Side = 7f, Rim = 2f, Pad = 3f, Gap = 4f, CountGap = 8f;
         /// <summary>How near the camera a plate is drawn, as a share of its real distance: before the front row's cables.</summary>
         const float FrontNear = .97f, BackNear = .72f;
 
@@ -31,14 +31,15 @@ namespace GD.Features.Trade.View
         readonly Quaternion[] cardTurn = new Quaternion[Slots];
         readonly Vector3[] corners = new Vector3[4];
 
-        /// <summary>The words on a platform's plate: <paramref name="title"/> (null: none, a blank plate) and the price, each in its colour; <paramref name="dull"/>: on faded paint.</summary>
-        public void Plate(int slot, string title, string price, Color32 titleColour, Color32 priceColour, bool dull = false, bool picked = false)
+        /// <summary>The words on a platform's plate: <paramref name="title"/> (null: none, a blank plate) and the price, each in its colour; <paramref name="count"/>: how many there are, left of the price, both smaller then; <paramref name="dull"/>: on faded paint.</summary>
+        public void Plate(int slot, string title, string price, Color32 titleColour, Color32 priceColour, bool dull = false, bool picked = false, string count = null)
         {
             if (slot < 0 || slot >= Slots) return;
             if (plates[slot]) Scrap.Kill(plates[slot]);
             plates[slot] = null;
             dirty = 2;
             if (title == null || PlateFace(slot) is not { } face) return;
+            Face(SideOf(slot));
             var back = Back();
             var centre = face.bounds.center;
             var top = centre + Vector3.up * (BoardTop * Metre) - back * (.15f * Metre);
@@ -49,9 +50,12 @@ namespace GD.Features.Trade.View
             var wide = 1f;
             foreach (var l in names) wide = Mathf.Max(wide, UiFont.Width(l, 1f));
             var nameSize = Mathf.Min(name, inner / wide);
-            var priceSize = Mathf.Min(most, inner / Mathf.Max(1f, UiFont.Width(price, 1f)));
-            float line = UiFont.Cap * nameSize + 3f, words = names.Count * line + 1f + UiFont.Cap * priceSize;
-            var width = Mathf.Ceil(Mathf.Max(BoardWide * across, Mathf.Max(wide * nameSize, UiFont.Width(price, priceSize)) + 2f * (Side + Pad)));
+            var under = count == null ? UiFont.Width(price, 1f) : UiFont.Width(count, 1f) + CountGap + UiFont.Width(price, 1f);
+            var apart = count != null && inner / under < .8f * name;   // thousands of pieces: the count gets a line of its own
+            if (apart) under = Mathf.Max(UiFont.Width(count, 1f), UiFont.Width(price, 1f));
+            var priceSize = Mathf.Min(count == null ? most : name, inner / Mathf.Max(1f, under));
+            float line = UiFont.Cap * nameSize + 3f, words = names.Count * line + 1f + UiFont.Cap * priceSize + (apart ? UiFont.Cap * priceSize + 3f : 0f);
+            var width = Mathf.Ceil(Mathf.Max(BoardWide * across, Mathf.Max(wide * nameSize, under * priceSize) + 2f * (Side + Pad)));
             var height = Mathf.Ceil(Mathf.Max(BoardHigh * up, words + 2f * (Rim + Pad)));
 
             var go = new GameObject("Plate " + slot, typeof(RectTransform));
@@ -71,21 +75,26 @@ namespace GD.Features.Trade.View
             Lamp(rt, width - Side / 2f, height / 2f, picked ? Palette.Holo : Palette.Amber);
             var y = (height - words) / 2f;
             foreach (var l in names) { Kit.Text(rt, l, width / 2f, y, titleColour, nameSize, .5f); y += line; }
-            Kit.Text(rt, price, width / 2f, y + 1f, priceColour, priceSize, .5f);
+            if (apart) { Kit.Text(rt, count, width / 2f, y + 1f, titleColour, priceSize, .5f); y += UiFont.Cap * priceSize + 3f; }
+            if (count == null || apart) Kit.Text(rt, price, width / 2f, y + 1f, priceColour, priceSize, .5f);
+            else
+            {
+                Kit.Text(rt, count, Side + Pad, y + 1f, titleColour, priceSize);
+                Kit.Text(rt, price, width - Side - Pad, y + 1f, priceColour, priceSize, 1f);
+            }
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
             plates[slot] = go;
-            HoldCard(slot);
+            HoldCard(slot, eyes[SideOf(slot)]);
         }
 
         static void Lamp(RectTransform board, float x, float y, Color32 colour) => Kit.Rect("Lamp", board, x - 1.5f, y - 1.5f, 3f, 3f).gameObject.AddComponent<Image>().color = colour;
 
-        static float Near(int slot) => slot < Slots / 2 ? FrontNear : BackNear;
+        static float Near(int slot) => RowOf(slot) == 0 ? FrontNear : BackNear;
 
         /// <summary>Puts a plate where its platform has it, then toward the camera along the line of sight and as much smaller: the picture is the same, but nothing hangs before it.</summary>
-        void HoldCard(int slot)
+        void HoldCard(int slot, Vector3 eye)
         {
             if (!plates[slot]) return;
-            var eye = picture.Camera.transform.position;
             plates[slot].transform.SetPositionAndRotation(Vector3.LerpUnclamped(eye, pivots[slot].TransformPoint(cardAt[slot]), Near(slot)), pivots[slot].rotation * cardTurn[slot]);
         }
 
@@ -118,7 +127,7 @@ namespace GD.Features.Trade.View
         {
             var least = float.MaxValue;
             for (var i = 0; i < Slots; i++)
-                if (i != slot && anchors[i] && i / (Slots / 2) == slot / (Slots / 2))
+                if (i != slot && anchors[i] && SideOf(i) == SideOf(slot) && RowOf(i) == RowOf(slot))
                     least = Mathf.Min(least, Mathf.Abs(picture.Where(anchors[i].position).x - picture.Where(anchors[slot].position).x) * unitsWide);
             return least;
         }
@@ -135,6 +144,7 @@ namespace GD.Features.Trade.View
         Rect CardNow(int slot)
         {
             if (slot < 0 || slot >= Slots || !plates[slot]) return Rect.zero;
+            Face(SideOf(slot));
             ((RectTransform)plates[slot].transform).GetWorldCorners(corners);
             return InPicture(corners);
         }

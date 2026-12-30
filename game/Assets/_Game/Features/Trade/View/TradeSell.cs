@@ -8,104 +8,191 @@ using TradeCommands = GD.Features.Trade.Sim.TradeFeature;
 
 namespace GD.Features.Trade.View
 {
-    /// <summary>The Sell tab (the user's idea, card trade-redo): the hold as the honeycomb of the cargo window; a press on an ore puts it on the desk at the right: what it is, how much there is, what a piece brings, and keys
-    /// that sell 1, 10, 100, 1000 or all of it, each with its lode. Below it the spare modules, at the bottom everything at once.</summary>
+    /// <summary>The Sell tab (the user's pick "Platforms like in Buy", card #481): every ore of the hold lies on a platform of the hall's Sell side as a heap of hexagons, one for each cell it has in the cargo window, with a
+    /// plate: name, pieces, value; after the ores the spare modules stand as in Buy. A press on a platform chooses it, and the keys at the foot sell 1, 10, 100, 1000 or all of it (a spare module: one), each with its lode;
+    /// beside them everything at once. A platform keeps its goods while the screen is open, sold out too, so a second press never sells another ore. With more goods than platforms a key brings the next ones.</summary>
     public sealed partial class TradeScreen
     {
         static readonly int[] Lots = { 1, 10, 100, 1000 };
-        string ore;   // on the desk; none when the screen opens: the ore there is most of
-        float listAt;   // how far the spare modules are scrolled: the screen is built anew with every sale
 
-        /// <summary>The ore on the desk; one that is sold out stays named, so that a second tap on All never sells another ore.</summary>
-        public string Ore => ore;
-
-        public void Choose(string id) { ore = id; Build(); }
-
-        void Sell(Simulation sim, RectTransform body)
+        /// <summary>What lies on a Sell platform: an ore (<see cref="Mark"/> 0) or a spare module of a mark.</summary>
+        readonly struct Ware
         {
-            int w = (int)body.sizeDelta.x, h = (int)body.sizeDelta.y, pad = Mathf.RoundToInt(10 * zf), head = Mathf.RoundToInt(26 * zf), bh = big ? view.Hud.TapMin : 30;
-            var holds = sim.World.Find<Hold>();
-            var has = holds != null && holds.Has(view.Player);
-            var hold = has ? holds.Get(view.Player) : new Hold { Items = new Stock(new string[0]) };
-            var items = hold.Items;
-            int most = -1, at = -1, total = 0;
-            for (var i = 0; i < items.Count; i++)
+            public readonly string Id;
+            public readonly int Mark;
+            public Ware(string id, int mark) { Id = id; Mark = mark; }
+            public bool Is(Ware o) => Id == o.Id && Mark == o.Mark;
+        }
+
+        readonly List<Ware> wares = new List<Ware>();   // in the order of the platforms: the ore there was most of first
+        Ware chosen;
+        int page;
+        bool paging;   // the crane is bringing the next goods
+
+        /// <summary>The ore the keys sell (null: a spare module, or nothing).</summary>
+        public string Ore => chosen.Mark == 0 ? chosen.Id : null;
+
+        public void Choose(string id) { chosen = new Ware(id, 0); Build(); }
+
+        /// <summary>The platform an ore or a spare module hangs on now (-1: none).</summary>
+        public int PlatformOf(string id)
+        {
+            foreach (var ware in wares) if (ware.Id == id) return PlatformOf(ware);
+            return -1;
+        }
+
+        int PlatformOf(Ware sought)
+        {
+            for (var slot = TradeHall.BuySlots; slot < TradeHall.Slots; slot++) if (WareAt(slot, out var ware) && ware.Is(sought)) return slot;
+            return -1;
+        }
+
+        int Pages => Mathf.Max(1, (wares.Count + TradeHall.SellSlots - 1) / TradeHall.SellSlots);
+
+        bool WareAt(int slot, out Ware ware)
+        {
+            var i = page * TradeHall.SellSlots + slot - TradeHall.BuySlots;
+            var there = slot >= TradeHall.BuySlots && slot < TradeHall.Slots && i < wares.Count;
+            ware = there ? wares[i] : default;
+            return there;
+        }
+
+        static Hold HoldOf(Simulation sim, int player) => sim.World.Find<Hold>() is { } holds && holds.Has(player) ? holds.Get(player) : new Hold { Items = new Stock(new string[0]) };
+
+        int Left(Simulation sim, in Ware ware)
+        {
+            if (ware.Mark == 0) return ware.Id == null ? 0 : HoldOf(sim, view.Player).Items.Of(ware.Id);
+            return sim.World.Spares.Has(view.Player) && sim.World.Spares.Get(view.Player).Free is { } free ? free.Count(ware.Id, ware.Mark) : 0;
+        }
+
+        /// <summary>The goods in their order: new ones come after those that hang there already.</summary>
+        void Gather(Simulation sim)
+        {
+            void Add(Ware ware) { foreach (var w in wares) if (w.Is(ware)) return; wares.Add(ware); }
+            var items = HoldOf(sim, view.Player).Items;
+            var order = new List<int>();
+            for (var i = 0; i < items.Count; i++) if (items.AmountAt(i) > 0) order.Add(i);
+            order.Sort((a, b) => items.AmountAt(a) != items.AmountAt(b) ? items.AmountAt(b).CompareTo(items.AmountAt(a)) : a.CompareTo(b));
+            foreach (var i in order) Add(new Ware(items.IdAt(i), 0));
+            if (sim.World.Spares.Has(view.Player) && sim.World.Spares.Get(view.Player).Free is { } free)
+                for (var i = 0; i < free.Entries; i++)
+                    if (ModuleKind.Find(view.Data, free.At(i).Module).Price > 0) Add(new Ware(free.At(i).Module, free.At(i).Mark));   // one without a price came with a skill: nobody buys it
+            if (chosen.Id == null && wares.Count > 0) chosen = wares[0];
+            page = Mathf.Clamp(page, 0, Pages - 1);
+        }
+
+        /// <summary>The goods and plates of the Sell platforms.</summary>
+        void StockSell(Simulation sim)
+        {
+            Gather(sim);
+            if (hall == null) return;
+            var hold = HoldOf(sim, view.Player);
+            var cells = new Dictionary<string, int>();
+            foreach (var i in HoldGrid.Fill(hold.Items, hold.Capacity)) if (i >= 0) cells[hold.Items.IdAt(i)] = cells.TryGetValue(hold.Items.IdAt(i), out var n) ? n + 1 : 1;
+            for (var slot = TradeHall.BuySlots; slot < TradeHall.Slots; slot++)
             {
-                var n = items.AmountAt(i);
-                if (n <= 0) continue;
-                total += Pays(sim, items, i, n);
-                if (most < 0 || n > items.AmountAt(most)) most = i;
-                if (items.IdAt(i) == ore) at = i;
+                var at = slot;
+                if (paging) hall.Fetch(slot);
+                var still = !hall.Moving(slot);   // on its way up it keeps what it holds until it is out of sight
+                if (!WareAt(slot, out var ware)) { hall.Restock(slot, still, () => { hall.Stock(at, null); hall.Plate(at, null, null, default, default); }); continue; }
+                var left = Left(sim, ware);
+                var picked = ware.Is(chosen);
+                var name = NameOf(ware);
+                var price = left > 0 ? "+" + UiWords.Spaced(Worth(sim, ware, left)) + UiWords.LD : "Sold";
+                var count = left > 0 ? ware.Mark == 0 ? UiWords.Spaced(left) + " pcs" : "x" + left : null;
+                hall.Restock(slot, still, () =>
+                {
+                    if (left <= 0) hall.Stock(at, null);
+                    else if (ware.Mark > 0) { var kind = ModuleKind.Find(view.Data, ware.Id); var m = GD.Core.Sim.Mark.Find(view.Data, ware.Mark); var (sw, sh) = m.SizeFor(kind); hall.Stock(at, kind.ModelOf(sw, sh, m.Number), m.Number); }
+                    else hall.Heap(at, ware.Id, Palette.Hex(Resource.Find(view.Data, ware.Id).Color), cells.TryGetValue(ware.Id, out var hexagons) ? hexagons : 1);
+                    hall.Plate(at, name, price, left > 0 ? PlateInk.Text : PlateInk.Dim, left > 0 ? PlateInk.Text : PlateInk.Dim, left <= 0, picked, count);
+                });
             }
-            if (ore == null && most >= 0) { at = most; ore = items.IdAt(at); }
+            paging = false;
+        }
 
-            // the hold, as big as the left side allows
-            int leftW = Mathf.RoundToInt(w * .48f), cell = Mathf.FloorToInt((h - head - 2 * pad) / 7f);
-            while (cell > 8 && HoldGrid.Size(cell).x > leftW - 2 * pad) cell--;
-            var size = HoldGrid.Size(cell);
-            leftW = Mathf.Min(leftW, Mathf.CeilToInt(size.x) + 4 * pad);
-            var left = Kit.Card(body, 0, 0, leftW, h, 5, FrameStyle.Glass).rectTransform;
-            Kit.Icon(left, "Cargo", pad + 8 * zf, pad + 6 * zf, .7f * zf);
-            Kit.Text(left, "Cargo", pad + 20 * zf, pad + 2 * zf, Palette.Ink, 1.2f * zf);
-            Kit.Text(left, UiWords.Spaced(items.Total) + " / " + UiWords.Spaced(hold.Capacity), leftW - pad, pad + 2 * zf, has && items.Total >= hold.Capacity ? Palette.Amber : Palette.White, 1.2f * zf, 1f);
-            HoldGrid.Draw(left, view.Data, hold, (leftW - size.x) / 2f, head + pad + (h - head - 2 * pad - size.y) / 2f, cell, at < 0 ? null : ore, Choose, .55f, true);   // brighter than in the cargo window: the next ore is picked here
+        string NameOf(in Ware ware) => ware.Mark == 0 ? Resource.Find(view.Data, ware.Id).Name : ModuleKind.Find(view.Data, ware.Id).Name + " M" + ware.Mark;
 
-            // the desk
-            int x = leftW + 12 * z, rw = w - x, y = 0;
-            y = at < 0 ? Said(body, x, rw, most < 0 ? "\"Your hold is empty. Come back with something I can weigh.\"" : "\"Sold. Press the next ore in your cargo and I will weigh it.\"") : Desk(sim, body, items, at, x, rw, pad, bh);
-            var bottom = h - bh - 6 * z;
-            var list = UiScroll.Make(body, x, y + 8 * z, rw, bottom - y - 14 * z);
-            var tall = Spares(sim, list.Content, 0, 0, rw);
-            list.SetContentHeight(tall);
-            var content = list.Content;
-            listAt = Mathf.Clamp(listAt, 0f, Mathf.Max(0f, tall - (bottom - y - 14 * z)));
-            content.anchoredPosition = new Vector2(0f, listAt);
-            list.GetComponent<UnityEngine.UI.ScrollRect>().onValueChanged.AddListener(_ => { if (content) listAt = content.anchoredPosition.y; });
+        /// <summary>What <paramref name="pieces"/> of a ware bring now.</summary>
+        int Worth(Simulation sim, in Ware ware, int pieces) => ware.Mark == 0
+            ? TradeCommands.Pays(Tuning, sim.World, view.Player, Resource.Find(view.Data, ware.Id).Tier, HoldOf(sim, view.Player).Items.Of(ware.Id), pieces)
+            : pieces * Tuning.ResellPrice(ModuleKind.Find(view.Data, ware.Id), GD.Core.Sim.Mark.Find(view.Data, ware.Mark));
+
+        /// <summary>The keys' height at the foot of the Sell side, and all the foot takes from the picture.</summary>
+        int SellKeys => big ? view.Hud.TapMin : 36;
+        float SellFoot => SellKeys + 6 * z + 16 * zf + (big ? 22f : 14f);
+
+        void Sell(Simulation sim)
+        {
+            if (hall == null) { Kit.Text(root, "The hall is dark. Its room did not load.", w / 2f, h / 2f, Palette.Dim, zf, .5f); }
+            var items = HoldOf(sim, view.Player).Items;
+            var total = 0;
+            for (var i = 0; i < items.Count; i++) if (items.AmountAt(i) > 0) total += Worth(sim, new Ware(items.IdAt(i), 0), items.AmountAt(i));
+            int bh = SellKeys, y = h - bh - 4 * z, side = Mathf.RoundToInt(w * .19f), gap = 4 * z;
 
             // everything at once
-            var keyW = Mathf.RoundToInt(rw * .5f);
-            Kit.Text(body, "For everything", x, h - bh, Palette.Label, .85f * zf);
-            Kit.Text(body, "+" + UiWords.Spaced(total) + UiWords.LD, x, h - bh + 12 * zf, Palette.LodeText, 1.9f * zf);
-            var all = Kit.Button(body, x + rw - keyW, h - bh, keyW, bh, "Sell all", () => Send(TradeCommands.Sell), 1.3f * zf);
-            all.Interactable = most >= 0;
-            all.SetOn(most >= 0);
-        }
+            var sum = Kit.Card(root, 4 * z, y, side, bh, 4, FrameStyle.Screen).transform;
+            Kit.Text(sum, "For everything", 6 * zf, bh / 2f - 12 * zf, Palette.Label, .85f * zf);
+            var money = "+" + UiWords.Spaced(total) + UiWords.LD;
+            Kit.Text(sum, money, 6 * zf, bh / 2f, Palette.LodeText, Mathf.Min(1.6f * zf, (side - 12 * zf) / Mathf.Max(1f, UiFont.Width(money, 1f))));
+            var all = Kit.Button(root, w - side - 4 * z, y, side, bh, "Sell all", () => Send(TradeCommands.Sell), 1.3f * zf);
+            all.Interactable = items.Total > 0;
+            all.SetOn(items.Total > 0);
 
-        int Pays(Simulation sim, Stock items, int i, int pieces) =>
-            TradeCommands.Pays(Tuning, sim.World, view.Player, Resource.Find(view.Data, items.IdAt(i)).Tier, items.AmountAt(i), pieces);
-
-        /// <summary>The clerk's words where the desk would be.</summary>
-        int Said(RectTransform body, int x, int w, string words)
-        {
-            float y = 0;
-            foreach (var line in UiWords.Wrap(words, w, zf)) { Kit.Text(body, line, x, y, Palette.Text, zf); y += 12 * zf; }
-            return Mathf.RoundToInt(y + 6 * zf);
-        }
-
-        /// <summary>The ore on the desk and its keys. Returns the desk's height.</summary>
-        int Desk(Simulation sim, RectTransform body, Stock items, int at, int x, int w, int pad, int keyH)
-        {
-            var res = Resource.Find(view.Data, items.IdAt(at));
-            int held = items.AmountAt(at), mark = Mathf.RoundToInt(20 * zf), keysY = pad + Mathf.RoundToInt(36 * zf), h = keysY + keyH + Mathf.RoundToInt(16 * zf) + pad;
-            var desk = Kit.Card(body, x, 0, w, h, 5, FrameStyle.Glass).rectTransform;
-            Kit.CardBrackets(desk, w, h, 10 * z, Palette.A(Palette.Holo, .7f), z);
-            Kit.Hex(desk, pad, pad, Frames.HexWidth(mark), mark, Palette.Hex(res.Color));
-            var tx = pad + mark + 6 * zf;
-            Kit.Text(desk, res.Name, tx, pad, Palette.White, 1.6f * zf);
-            Kit.Text(desk, UiWords.Spaced(held) + " pcs", w - pad, pad, Palette.White, 1.6f * zf, 1f);
-            var each = Tuning.ResourceValue[res.Tier] * (100 + Perks.PercentOf(sim.World, view.Player, Perk.Sell)) / 100f;
-            Kit.Text(desk, each.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + UiWords.LD + " a piece", tx, pad + 18 * zf, Palette.LodeText, zf);
-            int gap = 4 * z, n = Lots.Length + 1, kw = (w - 2 * pad - gap * (n - 1)) / n;
+            // the chosen one
+            int x = side + 4 * z + 3 * gap, mid = w - 2 * x;
+            var left = Left(sim, chosen);
+            var says = wares.Count == 0 ? "\"Your hold is empty. Come back with something I can weigh.\"" : left <= 0 ? "\"Sold. Press the next one and I will weigh it.\"" : NameOf(chosen) + ", " + Each(sim) + UiWords.LD + (chosen.Mark == 0 ? " a piece" : " each");
+            var size = Mathf.Min(zf, mid / Mathf.Max(1f, UiFont.Width(says, 1f)));
+            var wide = UiFont.Width(says, size) + 12 * zf;
+            Kit.Card(root, Mathf.Floor((w - wide) / 2f), y - 15 * zf, Mathf.Ceil(wide), 13 * zf, 3, FrameStyle.Screen);
+            Kit.Text(root, says, w / 2f, y - 15 * zf + (13 * zf - UiFont.Cap * size) / 2f, left > 0 ? Palette.White : Palette.Text, size, .5f);
+            if (left <= 0 || hall == null) return;   // without the hall no ware can be chosen
+            var ware = chosen;
+            if (ware.Mark > 0) { SellKey(sim, ware, 1, "Sell one", x + mid / 4, y, mid / 2, bh, true); return; }
+            int n = Lots.Length + 1, kw = (mid - gap * (n - 1)) / n;
             for (var i = 0; i < n; i++)
             {
-                var pieces = i < Lots.Length ? Lots[i] : held;
-                var can = pieces <= held;
-                var kx = pad + i * (kw + gap);
-                var key = Kit.Button(desk, kx, keysY, kw, keyH, i < Lots.Length ? UiWords.Spaced(pieces) : "All", () => Send(TradeCommands.SellOf(res.Id, pieces)), 1.2f * zf);
-                key.Interactable = can;
-                Kit.Text(desk, can ? "+" + UiWords.Spaced(Pays(sim, items, at, pieces)) : "-", kx + kw / 2f, keysY + keyH + 5 * zf, can ? Palette.LodeText : Palette.Dim, .9f * zf, .5f);
+                var pieces = i < Lots.Length ? Lots[i] : left;
+                SellKey(sim, ware, pieces, i < Lots.Length ? UiWords.Spaced(pieces) : "All", x + i * (kw + gap), y, kw, bh, pieces <= left);
             }
-            return h;
+        }
+
+        string Each(Simulation sim) => chosen.Mark > 0 ? UiWords.Spaced(Worth(sim, chosen, 1))
+            : (Tuning.ResourceValue[Resource.Find(view.Data, chosen.Id).Tier] * (100 + Perks.PercentOf(sim.World, view.Player, Perk.Sell)) / 100f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+        void SellKey(Simulation sim, Ware ware, int pieces, string label, int x, int y, int kw, int kh, bool can)
+        {
+            var key = Kit.Button(root, x, y, kw, kh, "", () => Send(ware.Mark == 0 ? TradeCommands.SellOf(ware.Id, pieces) : TradeCommands.ResellOf(ware.Id, ware.Mark)), zf);
+            key.name = "Sell " + label;
+            key.Interactable = can;
+            Kit.Text(key.transform, label, kw / 2f, kh / 2f - 12 * zf, can ? Palette.White : Palette.Dim, 1.3f * zf, .5f);
+            var pays = can ? "+" + UiWords.Spaced(Worth(sim, ware, pieces)) + UiWords.LD : "-";
+            Kit.Text(key.transform, pays, kw / 2f, kh / 2f + 3 * zf, can ? Palette.LodeText : Palette.Dim, Mathf.Min(.95f * zf, (kw - 6) / Mathf.Max(1f, UiFont.Width(pays, 1f))), .5f);
+        }
+
+        /// <summary>Beside the tabs: how full the hold is, and the key to the next goods when there are more than platforms.</summary>
+        void CargoBar(Simulation sim, UiButton lastTab)
+        {
+            var hold = HoldOf(sim, view.Player);
+            var tabRect = (RectTransform)lastTab.transform;
+            var x = tabRect.anchoredPosition.x + tabRect.sizeDelta.x + 10 * z;
+            var words = "Cargo " + UiWords.Spaced(hold.Items.Total) + " / " + UiWords.Spaced(hold.Capacity);
+            var wide = Mathf.CeilToInt(UiFont.Width(words, zf)) + 8 * z;
+            Kit.Card(root, x, 0, wide, th, 3, FrameStyle.Screen);
+            Kit.Text(root, words, x + 4 * z, (th - UiFont.Cap * zf) / 2f, hold.Capacity > 0 && hold.Items.Total >= hold.Capacity ? Palette.Amber : Palette.White, zf);
+            if (Pages < 2) return;
+            var label = "More " + (page + 1) + "/" + Pages;
+            Kit.Button(root, x + wide + 4 * z, 0, Kit.KeyWidth(label, zf), th, label, NextGoods, zf);
+        }
+
+        /// <summary>The crane takes the platforms away and brings the next goods.</summary>
+        public void NextGoods()
+        {
+            page = (page + 1) % Pages;
+            chosen = wares[page * TradeHall.SellSlots];   // the keys never sell what is out of sight
+            paging = true;
+            Build();
         }
     }
 }
