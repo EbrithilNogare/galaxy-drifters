@@ -244,7 +244,7 @@ namespace GD.Features.Missions.Tests
             o.Active.Add(new Job { Resource = "iron", N = 300, To = "greyfield", Aboard = true });
             o.Active.Add(new Job { Resource = "iron", N = 300 });
             var flags = new List<OrderFlag>();
-            OrderFlags.Of(Data, "sol", o, _ => 0, flags);
+            OrderFlags.Of(Data, o, new Bearings("sol", null, _ => 0), flags);
             var c = flags.Where(f => f.Order.StartsWith("c", System.StringComparison.Ordinal)).ToList();
             Assert.That(c.Select(f => (f.System, f.Kind)), Is.EqualTo(new[] { ("sol", FlagKinds.Deliver), ("greyfield", FlagKinds.Deliver), ("sol", FlagKinds.Collect) }));
         }

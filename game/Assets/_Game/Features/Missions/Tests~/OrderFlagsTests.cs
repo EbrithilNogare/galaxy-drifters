@@ -16,10 +16,10 @@ namespace GD.Features.Missions.Tests
 
         static Orders On(params string[] done) => new Orders { MainDone = done.ToList(), Active = new List<Job>(), Offers = new List<Job>() };
 
-        static List<OrderFlag> Flags(in Orders o, int held = 0)
+        static List<OrderFlag> Flags(in Orders o, int held = 0, string home = "sol", string here = null, bool full = false)
         {
             var list = new List<OrderFlag>();
-            OrderFlags.Of(Data, "sol", o, res => held, list);
+            OrderFlags.Of(Data, o, new Bearings(home, here, res => held, full), list);
             return list;
         }
 
@@ -44,10 +44,9 @@ namespace GD.Features.Missions.Tests
             Assert.That(Flags(o).Single().System, Is.EqualTo("sol"), "the parts are loaded at Earth Station");
             o.Progress = 1;
             Assert.That(Flags(o).Single().System, Is.EqualTo("sol"), "the miners are in Sol too");
-            var m = MissionsFeature.Current(Data, o);
-            Assert.That(OrderFlags.Where(m, o, "elsewhere", _ => 0), Is.EqualTo("sol"), "loaded: the place, not home");
+            Assert.That(Flags(o, home: "elsewhere").Single().System, Is.EqualTo("sol"), "loaded: the place, not home");
             o.Progress = 0;
-            Assert.That(OrderFlags.Where(m, o, "elsewhere", _ => 0), Is.EqualTo("elsewhere"), "not loaded: home");
+            Assert.That(Flags(o, home: "elsewhere").Single().System, Is.EqualTo("elsewhere"), "not loaded: home");
         }
 
         [Test]

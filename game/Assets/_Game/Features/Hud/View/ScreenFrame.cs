@@ -105,18 +105,18 @@ namespace GD.Features.Hud.View
             int z = big ? 2 : 1, inset = 20, edge = 12, bh = big ? tapMin : 24, top = 10, header = top + bh + 8;
             int full = Root.Width - 2 * inset, pw = full, y = edge, room = Root.Height - 3 * edge - header;   // room: the most the content can be high
             var wish = slots.WishOf(Open);
+            var half = !big && slots.IsHalf(Open);
+            if (half) pw = Mathf.Min(pw, Mathf.Max(Root.Width / 2, UiScale.MenuLeast(false).w - 2 * inset));
             if (wish != null)
             {
                 var wished = wish(big);
-                pw = Mathf.CeilToInt(Mathf.Min(wished.x, full - 24)) + 24;
+                pw = Mathf.CeilToInt(Mathf.Min(wished.x, pw - 24)) + 24;
                 y += Mathf.FloorToInt((room - Mathf.Min(wished.y, room)) / 2f);   // centred for the height it names; the top edge stays there
                 room = Root.Height - y - header - 2 * edge;
             }
-            if (wish == null && !big && slots.IsHalf(Open))
+            if (wish == null && half)
             {
-                var smallest = UiScale.MenuLeast(false);
-                pw = Mathf.Min(pw, Mathf.Max(Root.Width / 2, smallest.w - 2 * inset));
-                var high = Mathf.Min(room, Mathf.Max(Root.Height / 2, smallest.h - 2 * edge) - header - 12);
+                var high = Mathf.Min(room, Mathf.Max(Root.Height / 2, UiScale.MenuLeast(false).h - 2 * edge) - header - 12);
                 y += (room - high) / 2;
                 room = high;
             }

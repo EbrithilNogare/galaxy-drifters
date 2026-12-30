@@ -72,7 +72,7 @@ namespace GD.Core.View
         public static Color Hole(PaintTuning p) => ColorUtility.TryParseHtmlString(p.Hole, out var c) ? c : Color.white;
 
         /// <summary>Shares of the ambient steps and of the key light: a room lit by its own lamps.</summary>
-        internal static void Dim(float ambient, float key) => Shader.SetGlobalVector(DimId, new Vector4(ambient, key));
+        public static void Dim(float ambient, float key) => Shader.SetGlobalVector(DimId, new Vector4(ambient, key));
 
         /// <summary>White with <paramref name="share"/> of the star's colour in it, linear, about as bright as white.</summary>
         public static Vector4 Tint(Color star, float share)

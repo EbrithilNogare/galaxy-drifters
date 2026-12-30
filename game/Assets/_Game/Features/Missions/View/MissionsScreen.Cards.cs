@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Features.Missions.Sim;
+using GD.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GD.Features.Missions.View
+{
+    /// <summary>The orders of the Active tab as cards in one row: the main order first, then the contracts, each with a small 3D picture of what it is about (the ore, the miners, the enemy, the station; an icon for a place
+    /// nobody has seen), its name, how far it is and a bar; a mark on the picture says the ship lacks something. The free place after them takes a contract.</summary>
+    public sealed partial class MissionsScreen
+    {
+        readonly PictureQueue pictures = new PictureQueue();
+        readonly List<Object> pictureMade = new List<Object>();   // the materials of the ore's veins
+
+        List<string> OrderKeys(in Orders o)
+        {
+            var list = new List<string>();
+            if (MissionsFeature.Current(view.Data, o) != null) list.Add(MissionsFeature.Main);
+            for (var i = 0; i < o.Active.Count; i++) list.Add(MissionsFeature.Contract(i));
+            return list;
+        }
+
+        void Cards(in Orders o, List<string> orders, int y, int w, int h, int gap)
+        {
+            var slots = ContractTuning.Of(view.Data).Slots + 1;   // the main order and the contracts
+            var cw = (w - (slots - 1) * gap) / slots;
+            for (var i = 0; i < orders.Count; i++) OrderCard(o, orders[i], i * (cw + gap), y, cw, h);
+            if (o.Active.Count < slots - 1) Kit.Button(root, orders.Count * (cw + gap), y, cw, h, "+ Contract", () => Show(TabContracts), u);
+        }
+
+        void OrderCard(in Orders o, string key, int x, int y, int w, int h)
+        {
+            var b = Read(o, key);
+            var card = Kit.Card(root, x, y, w, h, 5, key == chosen ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
+            card.name = "Order " + key;
+            card.raycastTarget = true;
+            card.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(TabActive, key));
+
+            var side = Mathf.Min(h - 2, w * 38 / 100);
+            Picture(o, key, card.transform, 1, 1, side, h - 2);
+            if (Worst(Check(o, key)) is var worst && worst != ReadyState.Ok)
+            {
+                Box(card.transform, S(3), S(3), S(9), S(9), StateColour(worst));
+                Kit.Text(card.transform, "!", S(7.5f), S(4), Palette.Space, u, .5f);
+            }
+
+            int tx = side + S(4), tw = w - tx - S(4), step = S(10);
+            var count = Short(o, b, out var have, out var need, out var picked);
+            var name = UiWords.WrapChars(b.Title, Mathf.Max(4, Mathf.FloorToInt(tw / (UiFont.Advance * u))));
+            var lines = Mathf.Min(name.Count, 2);
+            var both = (lines + 1) * step + S(6) <= h;   // a phone's card is low: a name of two lines takes the count's place, the bar still tells
+            var ty = big ? S(4) : S(9);
+            for (var i = 0; i < lines; i++) Kit.Text(card.transform, i == 1 && name.Count > 2 ? Cut(name[1] + " " + name[2], tw, u) : Cut(name[i], tw, u), tx, ty + i * step, Palette.White, u);
+            if (both) Kit.Text(card.transform, Cut(count, tw, u), tx, ty + lines * step + S(big ? 0 : 1), Palette.ChosenText, u);
+            Progress(card.transform, tx, h - S(big ? 5 : 8), tw, S(big ? 2 : 3), have, need, picked);
+        }
+
+        /// <summary>What an order is about, as a small picture of its model; the icon of its kind when it has none.</summary>
+        void Picture(in Orders o, string key, Transform parent, int x, int y, int w, int h)
+        {
+            var set = Resources.Load<ModelSet>(HoloTable.Models);
+            var thing = TablePlan.Sign(view.Data, Chart(), o, key, MissionsView.Home(view));
+            var model = thing != null && set ? set.Find(thing.Model) : null;
+            if (!model)
+            {
+                var kind = key == MissionsFeature.Main ? OrderFlags.KindOf(MissionsFeature.Current(view.Data, o)) : o.Active[int.Parse(key.Substring(1))].Delivers ? FlagKinds.Deliver : FlagKinds.Collect;
+                Kit.Icon(parent, char.ToUpperInvariant(kind[0]) + kind.Substring(1), x + w / 2f, y + h / 2f, .9f * u);
+                return;
+            }
+            if (thing.Kind == TableKind.Miners) (thing.Colour, thing.Accent) = minerPaint;
+            var canvas = GetComponentInParent<Canvas>();
+            var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
+            int px = Mathf.RoundToInt(w * scale), py = Mathf.RoundToInt(h * scale);
+            var image = Kit.Rect("Picture", parent, x, y, w, h).gameObject.AddComponent<RawImage>();
+            image.raycastTarget = false;
+            pictures.Show(image, thing.Model + "/" + thing.Colour + "/" + px + "x" + py, () =>
+            {
+                var picture = ShipPicture.OfModel(view, model, set.parts, "Order " + thing.Model, px, py);
+                if (picture == null) return null;
+                HoloTable.Dress(picture.Copy, thing, HoloTuning.Of(view.Data), pictureMade);
+                picture.FrameAslant(.92f);
+                return picture;
+            });
+        }
+    }
+}

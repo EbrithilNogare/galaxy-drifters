@@ -13,6 +13,10 @@ namespace GD.Features.Missions.Sim
         public string Id { get; }
         public float Tilt { get; }
         public float Fov { get; }
+        /// <summary>What is left of the painted light in the table's dark room (Core PaintLook.Dim): the light from all round, and the key light; <see cref="Hall"/>: how strong the hall's lamps are.</summary>
+        public float Ambient { get; }
+        public float Key { get; }
+        public float Hall { get; }
         public float RebuildSeconds { get; }
         public float DashFps { get; }
         public float DiscMetres { get; }
@@ -36,7 +40,7 @@ namespace GD.Features.Missions.Sim
         public HoloTuning(Fields f)
         {
             Id = f.String("id");
-            Tilt = Within(f, "tilt", 15, 75); Fov = Within(f, "fov", 10, 70);
+            Tilt = Within(f, "tilt", 15, 75); Fov = Within(f, "fov", 10, 70); Ambient = Within(f, "ambient", 0, 1); Key = Within(f, "key", 0, 1); Hall = Within(f, "hall", 0, 1);
             RebuildSeconds = Within(f, "rebuildSeconds", 0, 2); DashFps = Within(f, "dashFps", 1, 30);
             DiscMetres = Within(f, "discMetres", 1, 8); FloatMetres = Within(f, "floatMetres", 0, 3);
             Compress = Within(f, "compress", 0.1f, 1);

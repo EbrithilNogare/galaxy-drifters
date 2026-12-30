@@ -14,9 +14,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Missions.View.Tests
 {
-    /// <summary>The Missions screen on a phone, the thumb deck (MissionsDeck.cs): one card for each order with a dot for each, the swipe, the tap on the peek and on a dot that move it, every key a finger high,
-    /// no text under size 2 and nothing off the screen at the smallest phone (844 x 390) and a large one; a desktop has no deck.</summary>
-    public class MissionsDeckTests
+    /// <summary>The Missions screen on a phone (MissionsScreen.Active.cs, MissionsScreen.Cards.cs): a card for every order, fingers fit every key and nothing leaves the screen, Earth's words open and shut, the lesson can be skipped.</summary>
+    public class MissionsPhoneTests
     {
         GameRoot root;
         HudView hud;
@@ -62,52 +61,15 @@ namespace GD.Features.Missions.View.Tests
         Button[] Named(string name) => hud.FrameRoot.GetComponentsInChildren<Button>(true).Where(b => b.name == name).ToArray();
 
         [Test]
-        public void TheDeckHasACardAndADotForEveryOrderAndTheMainOrderComesFirst()
+        public void EveryOrderHasACardTheMainOneFirstAndAPressOnACardChoosesIt()
         {
             var screen = Open(2340, 1080, true);
-            Assert.AreEqual(3, screen.DeckCount, "the main order and two contracts");
-            Assert.AreEqual(0, screen.DeckIndex);
-            Assert.AreEqual(3, Named("Dot").Length, "a dot for each");
-            Assert.AreEqual(1, Named("Peek next").Length, "the next card peeks in at the right edge");
-            Assert.AreEqual(0, Named("Peek before").Length, "nothing before the first");
-        }
-
-        [Test]
-        public void ASwipeATapOnThePeekAndATapOnADotMoveTheDeckAndItStopsAtItsEnds()
-        {
-            var screen = Open(2340, 1080, true);
-            screen.Swipe(-1);
-            Assert.AreEqual(0, screen.DeckIndex, "nothing before the first card");
-            screen.Swipe(1);
-            Assert.AreEqual(1, screen.DeckIndex);
-            Assert.AreEqual(MissionsFeature.Contract(0), screen.Chosen);
-            Named("Peek next").Single().onClick.Invoke();
-            Assert.AreEqual(2, screen.DeckIndex, "a tap on the peek");
-            Assert.AreEqual(0, Named("Peek next").Length, "the last card has no next");
-            Assert.AreEqual(1, Named("Peek before").Length, "the one before shows at its left edge instead");
-            screen.Swipe(1);
-            Assert.AreEqual(2, screen.DeckIndex, "nothing after the last card");
-            Named("Peek before").Single().onClick.Invoke();
-            Assert.AreEqual(1, screen.DeckIndex);
-            Named("Dot")[0].onClick.Invoke();
-            Assert.AreEqual(0, screen.DeckIndex, "a tap on a dot");
-            Assert.AreEqual(MissionsFeature.Main, screen.Chosen);
-        }
-
-        [Test]
-        public void ASidewaysDragOverTheCardsMovesTheDeckAndASmallOrUpAndDownOneDoesNot()
-        {
-            var screen = Open(2340, 1080, true);
-            var swipe = hud.FrameRoot.GetComponentInChildren<UiSwipe>();
-            Assert.IsNotNull(swipe, "the cards are watched for a swipe");
-            Assert.AreEqual(0, swipe.Release(new Vector2(800, 400), new Vector2(790, 400)), "a tap that slipped");
-            Assert.AreEqual(0, swipe.Release(new Vector2(800, 100), new Vector2(780, 700)), "a drag up or down scrolls the card");
-            Assert.AreEqual(0, screen.DeckIndex);
-            Assert.AreEqual(1, swipe.Release(new Vector2(1200, 400), new Vector2(700, 380)), "the finger goes left: the next card");
-            Assert.AreEqual(1, screen.DeckIndex);
-            swipe = hud.FrameRoot.GetComponentInChildren<UiSwipe>();
-            Assert.AreEqual(-1, swipe.Release(new Vector2(700, 400), new Vector2(1200, 420)), "the finger goes right: the one before");
-            Assert.AreEqual(0, screen.DeckIndex);
+            Assert.AreEqual(1, Named("Order m").Length);
+            Assert.AreEqual(2, Named("Order c0").Length + Named("Order c1").Length, "the contracts");
+            Assert.AreEqual(1, Named("Button + Contract").Length, "one place is free");
+            Named("Order c1").Single().onClick.Invoke();
+            Assert.AreEqual("c1", screen.Chosen);
+            Assert.IsTrue(screen.TableShown, "the table stands beside the words on a phone too");
         }
 
         [TestCase(2340, 1080)]
@@ -141,25 +103,17 @@ namespace GD.Features.Missions.View.Tests
         }
 
         [Test]
-        public void TheCardScrollsAndKeepsItsPlaceWhenTheScreenIsMadeAgainForTheSameOrderOnly()
+        public void EarthsWordsOpenOnAPressAndShutWithAnotherOrder()
         {
             var screen = Open(844, 390, true);
-            Assert.IsTrue(screen.ScrollCardToEnd(), "five blocks at size 2 are longer than a card of the smallest phone");
-            var at = hud.FrameRoot.GetComponentInChildren<UiScroll>().Content.anchoredPosition.y;
-            Assert.That(at, Is.GreaterThan(0));
-            screen.Show(MissionsScreen.TabActive, MissionsFeature.Main);
-            Assert.AreEqual(at, hud.FrameRoot.GetComponentInChildren<UiScroll>().Content.anchoredPosition.y, .01f, "the same order: the place is kept");
-            screen.Swipe(1);
-            Assert.AreEqual(0f, hud.FrameRoot.GetComponentInChildren<UiScroll>().Content.anchoredPosition.y, .01f, "another card starts at its top");
-        }
-
-        [Test]
-        public void ADesktopHasNoDeck()
-        {
-            var screen = Open(1920, 1080, false);
-            Assert.AreEqual(0, screen.DeckCount);
-            Assert.IsNull(hud.FrameRoot.GetComponentInChildren<UiSwipe>());
-            Assert.AreEqual(0, Named("Dot").Length);
+            Assert.AreEqual(0, Named("Told").Length);
+            Named("Words").Single().onClick.Invoke();
+            Assert.AreEqual(1, Named("Told").Length, "a press on the words opens them");
+            Named("Told").Single().onClick.Invoke();
+            Assert.AreEqual(0, Named("Told").Length, "a press on them shuts them");
+            screen.Tell(true);
+            screen.Show(MissionsScreen.TabActive, "c0");
+            Assert.AreEqual(0, Named("Told").Length, "another order starts shut");
         }
 
         UiButton SkipKey() => hud.FrameRoot.GetComponentsInChildren<UiButton>(true).FirstOrDefault(b => b.name == "Button Skip lesson");
@@ -177,12 +131,5 @@ namespace GD.Features.Missions.View.Tests
             screen.Show(MissionsScreen.TabActive, MissionsFeature.Main);
             Assert.IsNull(SkipKey(), "no step open: no key");
         }
-
-        [TestCase(-300f, 5f, 1)]
-        [TestCase(300f, -5f, -1)]
-        [TestCase(-20f, 0f, 0)]
-        [TestCase(-300f, 300f, 0)]
-        [TestCase(0f, -300f, 0)]
-        public void ASwipeIsSidewaysAndLongEnough(float dx, float dy, int way) => Assert.AreEqual(way, UiSwipe.Direction(new Vector2(dx, dy), 100f));
     }
 }

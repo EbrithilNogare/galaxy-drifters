@@ -15,7 +15,8 @@ namespace GD.Features.Missions.View
 
         public static void Start(ViewContext view)
         {
-            var full = new Vector2(float.PositiveInfinity, float.PositiveInfinity);   // the whole panel; the lists then take only what they need (ScreenPanel)
+            var full = new Vector2(float.PositiveInfinity, float.PositiveInfinity);   // as high as the screen; the lists then take only what they need (ScreenPanel)
+            view.Hud.Half(Screen);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MissionsScreen>().Init(view, big), _ => full);
             var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
             var lines = new List<string>();   // read top down: the first reader fills it for the ones under it
@@ -134,11 +135,14 @@ namespace GD.Features.Missions.View
         /// <summary>The system Earth Station is in: where a contract is handed in and a delivery is loaded (the system a new game starts in).</summary>
         internal static string Home(ViewContext view) => StartKit.Of(view.Data).SystemId;
 
+        /// <summary>Where the ship is and what it has, for the way of an order (<see cref="TableStops"/>).</summary>
+        internal static Bearings Ship(ViewContext view, Simulation sim, int player) => new Bearings(Home(view), view.Hud.Here?.Id, res => Held.Count(sim.World, player, res), Hold.IsFull(sim.World, player));
+
         /// <summary>The Universe map's flags: where the open step of each order is (<see cref="OrderFlags"/>).</summary>
         internal static void Flags(ViewContext view, Simulation sim, int player, List<OrderFlag> into)
         {
             if (!Of(sim, player, out var o)) return;
-            OrderFlags.Of(view.Data, Home(view), o, res => Held.Count(sim.World, player, res), into);
+            OrderFlags.Of(view.Data, o, Ship(view, sim, player), into);
         }
 
         /// <summary>Whether the system the player is in is the delivery's (the map's sketch knows; with none the place is taken as here).</summary>

@@ -73,6 +73,8 @@ namespace GD.Features.Missions.View
             foreach (var t in room.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("light_cool", StringComparison.Ordinal)) t.name = "dark_cool";
             lamps = Lamps.Of(view.Data, room, cell, picture.Layer);
+            lamps.Gain("hall", tuning.Hall);
+            PictureStudio.Around(picture.Camera, () => PaintLook.Dim(tuning.Ambient, tuning.Key), () => PaintLook.Dim(1f, 1f));   // a dark room: only the hologram and the table's lamps are bright
             Frame();
             BuildBase();
         }

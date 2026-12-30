@@ -49,6 +49,65 @@ namespace GD.Features.Missions.Tests
             Assert.That(aboard.Shape(), Is.Not.EqualTo(s.Shape()), "another hologram");
         }
 
+        static TableStop Next(in Orders o, string key, int held = 0, string here = "sol", bool full = false)
+        {
+            Assert.That(TableStops.Of(Data, Chart, o, key, new Bearings("sol", here, _ => held, full), out var next, out _), "no such order");
+            return next;
+        }
+
+        [Test]
+        public void ACollectOrderGoesHomeWithAFullHoldAndBackToTheRocksAfterwards()
+        {
+            var o = On();
+            o.Step = 99;   // the lessons are over
+            Assert.That((Next(o, "m").Kind, Next(o, "m").Gather), Is.EqualTo((TableKind.Rock, true)));
+            Assert.That(Next(o, "m", held: 40).Kind, Is.EqualTo(TableKind.Rock), "room for more");
+            Assert.That((Next(o, "m", held: 40, full: true).Name, Next(o, "m", held: 40, full: true).Gather), Is.EqualTo(("Earth Station", false)), "the hold is full");
+            Assert.That(Next(o, "m", held: 0, full: true).Kind, Is.EqualTo(TableKind.Rock), "full of other things: nothing to hand in");
+        }
+
+        [Test]
+        public void ALessonSaysWhereWhileItIsOpen()
+        {
+            var o = On();
+            TableStop At(int step, int held) { o.Step = step; return Next(o, "m", held); }
+            Assert.That((At(1, 12).Gather, At(1, 12).Words), Is.EqualTo((true, "Mine 28 Iron")), "mine 40");
+            Assert.That(At(2, 40).Name, Is.EqualTo("Earth Station"), "hand in what there is, though 115 are asked");
+            Assert.That(At(3, 0).Kind, Is.EqualTo(TableKind.Rock), "sell: something to sell first");
+            Assert.That(At(3, 20).Name, Is.EqualTo("Earth Station"));
+            Assert.That(At(4, 0).Name, Is.EqualTo("Earth Station"), "buy a module: at the station, with an empty hold too");
+            Assert.That(At(5, 20).Kind, Is.EqualTo(TableKind.Rock), "the rest");
+        }
+
+        [Test]
+        public void AContractsOreIsWhereItCanBeMinedAndAPieceCountsForOneOrderOnly()
+        {
+            var o = On("night-shift", "past-mars", "copper");
+            foreach (var job in new[] { new Job { Resource = "cobalt", N = 300 }, new Job { Resource = "iron", N = 300 }, new Job { Resource = "iron", N = 150 } }) o.Active.Add(job);
+            var where = MissionsSystem.Source(ContractTuning.Of(Data), Data.Get(MainMission.Topic()), o, "sol", "sol", "cobalt").System;
+            Assert.That(where, Is.Not.EqualTo("sol"), "Sol has no cobalt, else this test says nothing");
+            Assert.That(Next(o, "c0").System, Is.EqualTo(where));
+            var flags = new List<OrderFlag>();
+            OrderFlags.Of(Data, o, new Bearings("sol", "sol", _ => 0), flags);
+            Assert.That(OrderFlags.SystemOf(flags, "c0"), Is.EqualTo(where), "the Map's flag says the same");
+            Assert.That(Next(o, "c2", held: 200).Gather, "the first contract has all 200 pieces");
+            Assert.That(Next(o, "c1", held: 300).Gather, Is.False);
+        }
+
+        [Test]
+        public void AnOrdersPictureIsTheOreTheEnemyTheMinersOrTheStationAndNoneForAPlaceNobodySaw()
+        {
+            TableThing Sign(Orders o, string key) => TablePlan.Sign(Data, Chart, o, key, "sol");
+            Assert.That(Sign(On(), "m").Model, Is.EqualTo("ore_boulder_3"), "the ore");
+            Assert.That(Sign(On("night-shift"), "m").Model, Is.EqualTo("crew_miner"), "a delivery: who waits for it");
+            Assert.That(Sign(On("night-shift", "past-mars", "copper"), "m"), Is.Null, "a hidden place");
+            Assert.That(Sign(On("night-shift", "past-mars", "copper", "impossible-star"), "m").Kind, Is.EqualTo(TableKind.Foe));
+            var o = On();
+            o.Active.Add(new Job { Resource = "cobalt", N = 300, To = "greyfield" });
+            Assert.That(Sign(o, "c0").Kind, Is.EqualTo(TableKind.Station), "a contract's goods: where they go");
+            Assert.That(Sign(o, "c1"), Is.Null, "no such order");
+        }
+
         [Test]
         public void ACollectOrderShowsTheOresRockUntilTheHoldHasEnoughThenTheStation()
         {

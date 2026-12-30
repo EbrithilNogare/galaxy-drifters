@@ -18,7 +18,7 @@ namespace GD.Features.Missions.View
         public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
     }
 
-    /// <summary>The holo table on the Active tab of a desktop (HoloTable): the picture above the briefing, the plates on pins over it (the next stop with what to do there in amber, where the order ends, you),
+    /// <summary>The holo table on the Active tab (HoloTable): the picture, the plates on pins over it (the next stop with what to do there in amber, where the order ends, you; on a phone only the next stop's name),
     /// the name of another star system on the disc's edge, and a press on a place another order goes to chooses that order. The picture is kept while the screen is made again and let go with the tab and the screen.</summary>
     public sealed partial class MissionsScreen
     {
@@ -49,7 +49,12 @@ namespace GD.Features.Missions.View
         /// <summary>One frame of the hologram (Refresh calls it).</summary>
         public void Tick(float dt) => table?.Frame(dt);
 
-        void OnDestroy() => DropTable();
+        void OnDestroy()
+        {
+            DropTable();
+            pictures.Dispose();
+            foreach (var thing in pictureMade) Scrap.Kill(thing);
+        }
 
         void DropTable()
         {
@@ -61,7 +66,7 @@ namespace GD.Features.Missions.View
         bool ShowTable(in Orders o, int x, int y, int w, int h)
         {
             plateRects.Clear();
-            if (w < 200 * z || h < 100 * z) { DropTable(); return false; }
+            if (w < 200 || h < 100) { DropTable(); return false; }
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
             if (table != null && (tableSize != new Vector2Int(w, h) || !table.Texture)) DropTable();
@@ -74,6 +79,13 @@ namespace GD.Features.Missions.View
             image.gameObject.AddComponent<TableClick>().Do = PressPicture;
             tableFrame = image.rectTransform;
 
+            Scenery(o);
+            return true;
+        }
+
+        /// <summary>Puts the scene as it is now on the table.</summary>
+        void Scenery(in Orders o)
+        {
             var scene = Plan(o);
             var now = scene.Shape();
             var spot = scene.Player < 0 ? Vector2Int.zero : new Vector2Int(Mathf.RoundToInt(scene.Things[scene.Player].Disc.X * 40f), Mathf.RoundToInt(scene.Things[scene.Player].Disc.Y * 40f));
@@ -81,21 +93,37 @@ namespace GD.Features.Missions.View
             else table.Retell(scene);   // the screen is made again for much that leaves the hologram as it is: only the words and the orders are new
             shape = now; youAt = spot;
             if (Application.isPlaying) table.Frame(0f); else table.Pose(-1f);   // edit mode runs no frames: all built
-            return true;
+            stood = Place();
+        }
+
+        long stood;   // where the ship was when the table was last set
+
+        /// <summary>The ship has moved while a phone shows the table: only "You" and the course follow, the keys under a finger stay.</summary>
+        void Stand()
+        {
+            stood = Place();
+            if (!TableShown || !Orders(out var o)) return;
+            for (var i = tableFrame.childCount - 1; i >= 0; i--) Scrap.OffAndKill(tableFrame.GetChild(i).gameObject);
+            plateRects.Clear();
+            Scenery(o);
+            BuildPlates();
+        }
+
+        /// <summary>The systems of the data and the miners' paint, read once a screen.</summary>
+        List<TableSystem> Chart()
+        {
+            if (chart != null) return chart;
+            IReadOnlyDictionary<string, string> files = Bundle.Read(Resources.Load<TextAsset>(DataOverlay.Resource).text);
+            files = DataOverlay.Overlay?.Invoke(files) ?? files;
+            minerPaint = TableChart.CrewPaint(files, HoloTuning.Of(view.Data).Miner);
+            return chart = TableChart.Read(files);
         }
 
         TableScene Plan(in Orders o)
         {
-            if (chart == null)
-            {
-                IReadOnlyDictionary<string, string> files = Bundle.Read(Resources.Load<TextAsset>(DataOverlay.Resource).text);
-                files = DataOverlay.Overlay?.Invoke(files) ?? files;
-                chart = TableChart.Read(files);
-                minerPaint = TableChart.CrewPaint(files, HoloTuning.Of(view.Data).Miner);
-            }
             var sim = Sim;
             var at = sim.World.Bodies.Has(view.Player) ? sim.World.Bodies.Get(view.Player).Pos : (Vec2?)null;
-            var scene = TablePlan.Build(view.Data, chart, o, chosen, MissionsView.Home(view), view.Hud.Here?.Id, at, res => Held.Count(sim.World, view.Player, res));
+            var scene = TablePlan.Build(view.Data, Chart(), o, chosen, MissionsView.Home(view), view.Hud.Here?.Id, at, InHold, Hold.IsFull(sim.World, view.Player));
             foreach (var thing in scene.Things)
                 if (thing.Kind == TableKind.Miners) (thing.Colour, thing.Accent) = minerPaint;
             return scene;
@@ -114,23 +142,27 @@ namespace GD.Features.Missions.View
             var size = new Vector2(tableSize.x, tableSize.y);
 
             RimPlate(scene, taken);
-            if (scene.Next >= 0) Plate(scene.Things[scene.Next].Name, scene.NextWords, Palette.Chosen, Palette.ChosenText, things[scene.Next], taken, things, lines, size);
+            if (scene.Next >= 0) Plate(scene.Things[scene.Next].Name, big ? null : scene.NextWords, Palette.Chosen, Palette.ChosenText, things[scene.Next], taken, things, lines, size);
+            if (big) return;   // a phone's picture is small: the words beside it say the rest
             if (scene.Final >= 0) Plate(scene.Things[scene.Final].Name, scene.FinalWords, Palette.Holo, Palette.Label, things[scene.Final], taken, things, lines, size);
             if (scene.Player >= 0) Plate(scene.Things[scene.Player].Name, null, Palette.Holo, Palette.Label, things[scene.Player], taken, things, lines, size);
         }
 
+        float ps => big ? 2f : Mathf.Max(1f, u * .72f);   // the plates' size
+        int P(float units) => Mathf.RoundToInt(units * ps);
+
         void Plate(string name, string words, Color32 colour, Color32 ink, Rect own, List<Rect> taken, List<Rect> things, Transform lines, Vector2 picture)
         {
-            var w = Mathf.Max(UiFont.WidthUnits(name, z), words == null ? 0 : UiFont.WidthUnits(words, z)) + 10 * z;
-            var h = (words == null ? 13 : 23) * z;
+            var w = Mathf.Max(UiFont.WidthUnits(name, ps), words == null ? 0 : UiFont.WidthUnits(words, ps)) + P(10);
+            var h = P(words == null ? 13 : 23);
             var r = TablePlates.Place(picture, new Vector2(w, h), own, taken, things);
             taken.Add(r);
             plateRects.Add(r);
             Pin(lines, r, own, colour);
             var card = Kit.Card(tableFrame, r.x, r.y, r.width, r.height, 4, FrameStyle.Tint(colour, .8f, .1f));
             card.name = "Plate";
-            Kit.Text(card.transform, name, 5 * z, 3 * z, Palette.White, z);
-            if (words != null) Kit.Text(card.transform, words, 5 * z, 13 * z, ink, z);
+            Kit.Text(card.transform, name, P(5), P(3), Palette.White, ps);
+            if (words != null) Kit.Text(card.transform, words, P(5), P(13), ink, ps);
         }
 
         Rect StarRect()
@@ -147,7 +179,7 @@ namespace GD.Features.Missions.View
             var soft = Palette.A(colour, .8f);
             Box(lines, Mathf.RoundToInt(from.x), Mathf.RoundToInt(Mathf.Min(from.y, to.y)), z, Mathf.RoundToInt(Mathf.Abs(to.y - from.y)) + z, soft);
             Box(lines, Mathf.RoundToInt(Mathf.Min(from.x, to.x)), Mathf.RoundToInt(to.y), Mathf.RoundToInt(Mathf.Abs(to.x - from.x)) + z, z, soft);
-            Box(lines, Mathf.RoundToInt(to.x) - z, Mathf.RoundToInt(to.y) - z, 3 * z, 3 * z, colour);
+            Box(lines, Mathf.RoundToInt(to.x) - z, Mathf.RoundToInt(to.y) - z, P(3), P(3), colour);
         }
 
         /// <summary>On the front edge of the disc: the name of a system the ship is not in with the way there, or what the chart lacks.</summary>
@@ -169,16 +201,16 @@ namespace GD.Features.Missions.View
                 }
             }
             if (name == null) return;
-            var w = Mathf.Max(UiFont.WidthUnits(name, z), words == null ? 0 : UiFont.WidthUnits(words, z)) + 12 * z;
-            var h = (words == null ? 13 : 23) * z;
+            var w = Mathf.Max(UiFont.WidthUnits(name, ps), words == null ? 0 : UiFont.WidthUnits(words, ps)) + P(12);
+            var h = P(words == null ? 13 : 23);
             var rim = table.FrontRim;
             var r = new Rect(Mathf.Round(Mathf.Clamp(rim.x * tableSize.x - w / 2f, 2, tableSize.x - w - 2)), Mathf.Round(Mathf.Clamp(rim.y * tableSize.y - h / 2f, 2, tableSize.y - h - 2)), w, h);
             taken.Add(r);
             plateRects.Add(r);
             var card = Kit.Card(tableFrame, r.x, r.y, r.width, r.height, 4, FrameStyle.Tint(Palette.Holo, .8f, .1f));
             card.name = "Plate";
-            Kit.Text(card.transform, name, r.width / 2f, 3 * z, Palette.White, z, .5f);
-            if (words != null) Kit.Text(card.transform, words, r.width / 2f, 13 * z, Palette.ChosenText, z, .5f);
+            Kit.Text(card.transform, name, r.width / 2f, P(3), Palette.White, ps, .5f);
+            if (words != null) Kit.Text(card.transform, words, r.width / 2f, P(13), Palette.ChosenText, ps, .5f);
         }
 
         // ---- presses

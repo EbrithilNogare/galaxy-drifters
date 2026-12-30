@@ -266,7 +266,7 @@ namespace GD.Core.View
         public bool Opening { get; set; }
 
         readonly System.Collections.Generic.HashSet<string> halves = new System.Collections.Generic.HashSet<string>();
-        /// <summary>On a desktop this screen's window is half the screen (user, 2026-12-23), never smaller than what menus are laid out for: a larger UI scale makes it grow up to the whole screen. A phone keeps it whole.</summary>
+        /// <summary>On a desktop this screen's window is half the screen (user, 2026-12-23), never smaller than what menus are laid out for: a larger UI scale makes it grow up to the whole screen. With a wish of its own only the width is halved. A phone keeps it whole.</summary>
         public void Half(string id) => halves.Add(id);
         public bool IsHalf(string id) => halves.Contains(id);
 

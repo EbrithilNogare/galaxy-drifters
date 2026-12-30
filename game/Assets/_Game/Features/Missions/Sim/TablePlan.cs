@@ -40,13 +40,14 @@ namespace GD.Features.Missions.Sim
     {
         /// <param name="home">The system Earth Station is in (<c>StartKit.SystemId</c>).</param>
         /// <param name="playerSystem">The system the player is in (null: taken as <paramref name="home"/>).</param>
-        public static TableScene Build(DataSet data, List<TableSystem> chart, in Orders o, string chosen, string home, string playerSystem, Vec2? playerAt, Func<string, int> held)
+        public static TableScene Build(DataSet data, List<TableSystem> chart, in Orders o, string chosen, string home, string playerSystem, Vec2? playerAt, Func<string, int> held, bool full = false)
         {
             var t = HoloTuning.Of(data);
             playerSystem = playerSystem ?? home;
-            var has = chosen != null && TableStops.Of(data, chart, o, chosen, home, held, out var next, out var final);
+            var ship = new Bearings(home, playerSystem, held, full);
+            var has = chosen != null && TableStops.Of(data, chart, o, chosen, ship, out var next, out var final);
             TableStop n = default, f = default;
-            if (has) TableStops.Of(data, chart, o, chosen, home, held, out n, out f);
+            if (has) TableStops.Of(data, chart, o, chosen, ship, out n, out f);
             var id = has ? n.System : playerSystem;
             var system = TableChart.Find(chart, id);
             var scene = new TableScene { System = id, SystemName = system?.Name ?? id, Chosen = has ? chosen : null, Charted = system != null, Here = id == playerSystem };
@@ -60,10 +61,7 @@ namespace GD.Features.Missions.Sim
             {
                 if (stop.Kind == TableKind.Station) return Station(stop.Name);
                 foreach (var x in scene.Things) if (x.Kind == stop.Kind && x.Name == stop.Name) return x;
-                if (stop.Kind == TableKind.Foe && s.FoeClass == null) return null;
-                var model = stop.Kind == TableKind.Miners ? t.Miner : stop.Kind == TableKind.Foe ? s.FoeClass : stop.Kind == TableKind.Rock ? "ore_" + Look(data, stop.Resource) + "_" + t.OreCells : null;
-                var ore = stop.Kind == TableKind.Rock ? Resource.Find(data, stop.Resource).Color : null;
-                return new TableThing { Kind = stop.Kind, Name = stop.Name, Model = model, At = stop.At, Resource = stop.Resource, Colour = ore };
+                return Thing(data, t, stop, s);
             }
             void Add(TableThing thing, string key)
             {
@@ -100,7 +98,7 @@ namespace GD.Features.Missions.Sim
             for (var i = 0; i < o.Active.Count; i++) keys.Add(MissionsFeature.Contract(i));
             foreach (var key in keys)
             {
-                if (key == chosen || !TableStops.Of(data, chart, o, key, home, held, out var a, out var b)) continue;
+                if (key == chosen || !TableStops.Of(data, chart, o, key, ship, out var a, out var b)) continue;
                 for (var k = 0; k < 2; k++)
                 {
                     var stop = k == 0 ? a : b;
@@ -112,6 +110,26 @@ namespace GD.Features.Missions.Sim
             foreach (var thing in scene.Things) thing.Orders.Sort((x, y) => string.CompareOrdinal(x == MissionsFeature.Main ? "" : x, y == MissionsFeature.Main ? "" : y));
             TableLayout.Place(scene.Things, system.Star, t);
             return scene;
+        }
+
+        /// <summary>The thing of a stop that is no station; null for an enemy of a system that has none.</summary>
+        static TableThing Thing(DataSet data, HoloTuning t, in TableStop stop, TableSystem s)
+        {
+            if (stop.Kind == TableKind.Foe && s?.FoeClass == null) return null;
+            var model = stop.Kind == TableKind.Miners ? t.Miner : stop.Kind == TableKind.Foe ? s.FoeClass : stop.Kind == TableKind.Rock ? "ore_" + Look(data, stop.Resource) + "_" + t.OreCells : null;
+            var ore = stop.Kind == TableKind.Rock ? Resource.Find(data, stop.Resource).Color : null;
+            return new TableThing { Kind = stop.Kind, Name = stop.Name, Model = model, At = stop.At, Resource = stop.Resource, Colour = ore };
+        }
+
+        /// <summary>What stands for an order in its small picture: the ore's rock of a collect order, else where the order ends (the miners, the enemy, the station). Null when nothing has a model (a hidden place): its icon shows then.</summary>
+        public static TableThing Sign(DataSet data, List<TableSystem> chart, in Orders o, string key, string home)
+        {
+            if (!TableStops.Of(data, chart, o, key, new Bearings(home, null, _ => 0), out var next, out var final)) return null;
+            var stop = next.Kind == TableKind.Rock ? next : final;
+            var system = TableChart.Find(chart, stop.System);
+            if (stop.Kind != TableKind.Station) return Thing(data, HoloTuning.Of(data), stop, system) is { Model: not null } thing ? thing : null;
+            foreach (var s in system?.Stations ?? new List<TableStation>()) if (s.Name == stop.Name) return new TableThing { Kind = TableKind.Station, Name = s.Name, Model = s.Model, At = s.At };
+            return null;
         }
 
         static string Look(DataSet data, string resource) => Resource.Find(data, resource).Look ?? "boulder";

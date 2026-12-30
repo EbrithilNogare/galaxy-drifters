@@ -129,6 +129,22 @@ namespace GD.Core.View
             if (CanDraw) Camera.Render();
         }
 
+        /// <summary>The camera looks down aslant at the drawn model from its front left, the whole of it in the picture and filling <paramref name="fill"/> of it; draws the picture.</summary>
+        public void FrameAslant(float fill)
+        {
+            var bounds = ModelParts.BoundsOf(Copy);
+            var turn = Quaternion.Euler(38f, 145f, 0f);
+            float wide = 0f, high = 0f;
+            for (var i = 0; i < 8; i++)
+            {
+                var corner = Quaternion.Inverse(turn) * Vector3.Scale(bounds.extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+                wide = Mathf.Max(wide, corner.x); high = Mathf.Max(high, corner.y);
+            }
+            Camera.orthographicSize = Mathf.Max(.01f, Mathf.Max(high, wide / Aspect) / fill);
+            Camera.transform.SetPositionAndRotation(bounds.center - turn * Vector3.forward * 100f, turn);
+            if (CanDraw) Camera.Render();
+        }
+
         /// <summary>Keeps the picture and lets go of the rest (the copy, the camera, the layer): for a picture drawn once. The caller releases the texture. Call it a frame after the picture was made, not in the
         /// same frame: a camera's Render only asks for the picture, the pipeline draws it later in the frame, and by then a copy destroyed now would be gone (the garage drew black).</summary>
         public RenderTexture Keep()

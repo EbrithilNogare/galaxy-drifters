@@ -8,10 +8,10 @@ using UnityEngine.UI;
 
 namespace GD.Features.Missions.View
 {
-    /// <summary>The Missions screen: tabs Active, Contracts and Done on top. Active is the dispatch console (design 01): the orders on the left grouped Main and Contracts, on the right the holo table
-    /// (MissionsScreen.Table.cs) and under it the chosen order's tactical briefing (MissionsDetail.cs, MissionsScreen.Console.cs): Situation, Mission, Conditions, Support, Payment, and the buttons Hand in,
-    /// Set course, Track and Drop. On a phone the screen is the thumb deck (MissionsDeck.cs). Contracts is the exchange (design 08, ContractsTab.cs), Done the missions finished with their history lines;
-    /// on a desktop the panel is as high as those two need. Rebuilt when the orders, the hold, the dock or the ship's place change.</summary>
+    /// <summary>The Missions screen: tabs Active, Contracts and Done. Active shows the orders as picture cards, the holo table, the chosen order in a few lines and one big key for the next thing to do
+    /// (MissionsScreen.Active.cs, MissionsScreen.Cards.cs, MissionsScreen.Table.cs, MissionsBrief.cs). Contracts is the exchange (design 08, ContractsTab.cs), Done the missions finished with their history lines.
+    /// On a desktop the window is half as wide as the screen, like Trade, with the tabs on top, and on the two lists only as high as they need; on a phone the tabs are a rail of keys on the left.
+    /// Rebuilt when the orders, the hold, the dock or the ship's place change.</summary>
     [ExecuteAlways]   // OnDestroy in edit mode too: the table's picture is let go with the screen
     public sealed partial class MissionsScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
@@ -25,8 +25,6 @@ namespace GD.Features.Missions.View
         int offer = -1;  // the row open on Contracts: an offer index, or -2 - i for contract i
         long shown = -1;
         RectTransform root;
-        UiScroll orders;   // the left column of Active: it scrolls when the main order and three contracts do not fit; its place is kept across rebuilds
-        float ordersAt;
 
         public int Tab => tab;
 
@@ -45,7 +43,7 @@ namespace GD.Features.Missions.View
         public void Show(int tabIndex, string order = null)
         {
             tab = tabIndex;
-            if (order != null) chosen = order;
+            if (order != null && order != chosen) { chosen = order; told = false; }
             Build();
         }
 
@@ -78,6 +76,8 @@ namespace GD.Features.Missions.View
         public void Refresh()
         {
             if (Key() != shown) Build();
+            else if (big && tab == TabActive && Place() != stood) Stand();
+            pictures.Next();
             if (Application.isPlaying) Tick(Time.unscaledDeltaTime);   // the hologram building and its running dashes
         }
 
@@ -112,16 +112,20 @@ namespace GD.Features.Missions.View
 
         void Build()
         {
-            if (orders != null) ordersAt = orders.Content.anchoredPosition.y;
-            orders = null;
-            SaveCard();
             for (var i = root.childCount - 1; i >= 0; i--) Scrap.Kill(root.GetChild(i).gameObject);
             shown = Key();
             if (!Orders(out var o)) return;
             ship = Loadout.Read(view.Data, Sim.World, view.Player);
             var panel = root.GetComponent<ScreenPanel>();
-            int w = (int)root.sizeDelta.x, h = panel ? panel.Room : (int)root.sizeDelta.y, x = 0;
-            if (big) { DropTable(); Phone(o, w, h); return; }   // a phone: the thumb deck (MissionsDeck.cs)
+            int w = (int)root.sizeDelta.x, h = panel ? panel.Room : (int)root.sizeDelta.y;
+            if (tab != TabActive) DropTable();
+            if (big) Phone(o, w, h); else Desktop(o, panel, w, h);
+            if (!Application.isPlaying) pictures.Finish();   // the editor's pictures and tests run no frames
+        }
+
+        void Desktop(in Orders o, ScreenPanel panel, int w, int h)
+        {
+            var x = 0;
             string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
             for (int i = 0; i < names.Length; i++)
             {
@@ -131,78 +135,38 @@ namespace GD.Features.Missions.View
             }
             int top = rh + 10 * z;
             var high = h;   // Active takes all the room, the lists only what they need
-            if (tab != TabActive)
-            {
-                DropTable();
-                high = tab == TabContracts ? Contracts(o, top, w, h - top) : Done(o, top, w, h - top);
-            }
-            else Active(o, top, w, h - top);
+            if (tab == TabActive) Active(o, top, w, h - top);
+            else high = tab == TabContracts ? Contracts(o, top, w, h - top) : Done(o, top, w, h - top);
             if (panel) panel.Fit(high);
-            if (o.Message != null) Kit.Text(root, o.Message, w, (rh - 7 * z) / 2f, Palette.Bad, z, 1);
+            if (o.Message != null && tab != TabActive) Kit.Text(root, o.Message, w, (rh - 7 * z) / 2f, Palette.Bad, z, 1);
         }
 
-        // ---- Active
-
-        void Active(in Orders o, int top, int w, int h)
+        /// <summary>The whole screen on a phone: the tabs as a rail of keys, then the tab beside it.</summary>
+        void Phone(in Orders o, int w, int h)
         {
-            var main = MissionsFeature.Current(view.Data, o);
-            if (chosen == null || !MissionsView.Want(view, o, chosen, out _, out _, out _)) chosen = main != null ? MissionsFeature.Main : o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
-            int lw = Mathf.Clamp(w * 38 / 100, 150 * z, 340 * z), y = 0;
-            orders = UiScroll.Make(root, 0, top, lw, h);
-            var list = orders.Content;
-            var all = view.Data.Get(MainMission.Topic());
-            Kit.Text(list, "Main / " + (main ?? all[all.Count - 1]).Chapter, 4 * z, y, Palette.Dim, z);
-            Kit.Text(list, o.MainDone.Count + " / " + all.Count, lw - 4 * z, y, Palette.Dim, z, 1);
-            y += 12 * z;
-            var mainRows = main != null ? Check(o, MissionsFeature.Main) : null;
-            if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, main.Marks.Length > 0 ? main.N : 2, y, lw, mainRows, list);
-            else if (main != null && main.Counts) y = ListRow(o, MissionsFeature.Main, main.Name, main.Count(o.Progress, main.Resource == null ? null : ResName(main.Resource)), o.Progress, main.N, y, lw, mainRows, list);
-            else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, Halves(o, MissionsFeature.Main, main.N, o.Progress, ResName(main.Resource)), o.Progress, main.N, y, lw, mainRows, list, Picked(o, MissionsFeature.Main));
-            else { Kit.Text(list, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }
-            y += 8 * z;
-            var tuning = ContractTuning.Of(view.Data);
-            Kit.Text(list, "Contracts", 4 * z, y, Palette.Dim, z);
-            Kit.Text(list, o.Active.Count + " / " + tuning.Slots + " slots", lw - 4 * z, y, Palette.Dim, z, 1);
-            y += 12 * z;
-            for (int i = 0; i < o.Active.Count; i++)
+            string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
+            int rw = 0, gap = 6 * z;
+            foreach (var n in names) rw = Mathf.Max(rw, Kit.KeyWidth(n, z));
+            for (int i = 0; i < names.Length; i++)
             {
-                var j = o.Active[i];
-                var dest = j.Delivers ? tuning.Deliver?.Route(j.To) : null;
-                y = ListRow(o, MissionsFeature.Contract(i), MissionsFeature.JobName(view.Data, j), (dest != null ? tuning.From + " > " + dest.Name : Halves(o, MissionsFeature.Contract(i), j.N, j.Done, null)) + " / " + j.Pay + UiWords.LD, Have(j), Need(j), y, lw, Check(o, j), list, Picked(o, MissionsFeature.Contract(i)));
+                int index = i;
+                Kit.Button(root, 0, i * (rh + gap), rw, rh, names[i], () => Show(index), z).SetOn(tab == i);
             }
-            if (o.Active.Count < tuning.Slots)
+            int x = rw + 6 * z, pw = w - x, under = names.Length * (rh + gap);
+            if (o.Message != null && tab != TabActive)   // under the rail: a refusal of the lists is rare, the Active tab says it among its words
             {
-                Kit.Button(list, 0, y, lw, rh, "Take a contract", () => Show(TabContracts), z);
-                y += rh;
+                var lines = UiWords.WrapChars(o.Message, Mathf.Max(4, rw / (UiFont.Advance * z)));
+                for (int i = 0; i < lines.Count; i++) Kit.Text(root, lines[i], 0, under + i * 11 * z, Palette.Bad, z);
             }
-            orders.SetContentHeight(y + 4 * z);
-            orders.Content.anchoredPosition = new Vector2(0, Mathf.Clamp(ordersAt, 0, Mathf.Max(0, y + 4 * z - h)));
-            Console(o, lw + 16 * z, top, w - lw - 16 * z, top + h);
-        }
-
-        /// <summary>How much of a collect order is picked up: handed in or in the hold for it (<see cref="PickedUp"/>).</summary>
-        int Picked(in Orders o, string key) => MissionsView.Picked(Sim, view.Player, MissionsFeature.Current(view.Data, o), o, key);
-
-        /// <summary>The open half of a collect order, short: "Pick up 5 of 200 Copper", then "Deliver 0 of 200 Copper".</summary>
-        string Halves(in Orders o, string key, int n, int done, string name)
-        {
-            var picked = Picked(o, key);
-            return (picked < n ? "Pick up " + picked : "Deliver " + done) + " of " + n + (name == null ? "" : " " + name);
-        }
-
-        int ListRow(in Orders o, string key, string name, string sub, int have, int need, int y, int lw, List<ReadyRow> rows, Transform list, int picked = 0)
-        {
-            int rowH = 48 * z;
-            var on = key == chosen;
-            var card = Kit.Card(list, 0, y, lw, rowH, 5, on ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
-            card.raycastTarget = true;
-            card.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(TabActive, key));
-            Kit.Text(card.transform, name, 8 * z, 6 * z, Palette.White, z);
-            Kit.Text(card.transform, sub, 8 * z, 17 * z, Palette.Dim, z);
-            if (o.Track == key) Kit.Text(card.transform, "HUD", lw - 8 * z, 6 * z, Palette.Good, z, 1);
-            Chip(card.transform, rows, 8 * z, 28 * z);
-            Progress(card.transform, 8 * z, 40 * z, lw - 16 * z, 3 * z, have, need, picked);
-            return y + rowH + 4 * z;
+            var host = root;
+            root = Kit.Rect("Pane", host, x, 0, pw, h);
+            try
+            {
+                if (tab == TabContracts) Contracts(o, 4, pw, h - 4);
+                else if (tab == TabDone) Done(o, 0, pw, h);
+                else Active(o, 0, pw, h);
+            }
+            finally { root = host; }
         }
 
         /// <summary>Set course: opens the Map on the star system of the order's open step with its flag picked (the Map's card tells the way), and, when that step is in the system the ship is in, points the ship at it
@@ -210,7 +174,7 @@ namespace GD.Features.Missions.View
         void SetCourse(string key, Vec2? place, string station)
         {
             var flags = new List<OrderFlag>();
-            if (Orders(out var o)) OrderFlags.Of(view.Data, MissionsView.Home(view), o, res => Held.Count(Sim.World, view.Player, res), flags);
+            if (Orders(out var o)) OrderFlags.Of(view.Data, o, MissionsView.Ship(view, Sim, view.Player), flags);
             Vec2? dock = station != null && MissionsView.DockOf(Sim.World, station, out var pos) ? pos : (Vec2?)null;
             var (system, moveTo) = OrderFlags.Course(flags, key, view.Hud.Here?.Id, place, dock);
             if (moveTo.HasValue) Sim.Send(new Command(Commands.MoveTo, view.Player, moveTo.Value));

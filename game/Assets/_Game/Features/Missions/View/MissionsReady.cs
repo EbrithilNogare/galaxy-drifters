@@ -42,7 +42,7 @@ namespace GD.Features.Missions.View
 
         static ReadyState Worst(List<ReadyRow> rows) { Readiness.Chip(rows, out var worst); return worst; }
 
-        /// <summary>The first row that is not met, in a line for a phone's card header ("Fuel cells: have 1 of 2. Buy one at a station or craft one in the Lab"); null when READY.</summary>
+        /// <summary>The first row that is not met, in a line ("Fuel cells: have 1 of 2. Buy one at a station or craft one in the Lab"); null when READY.</summary>
         static string FixLine(List<ReadyRow> rows)
         {
             ReadyRow? pick = null;
@@ -51,47 +51,6 @@ namespace GD.Features.Missions.View
             if (pick == null) return null;
             var p = pick.Value;
             return p.What + ": " + (char.IsDigit(p.Have[0]) ? "have " + p.Have + " of " + p.Asks : p.Have) + (p.FixText != null ? ". " + p.FixText : "");
-        }
-
-        /// <summary>The Payment block in one line, the same words: "5000 LD / XP / technology ???".</summary>
-        string PayLine(in Orders o, Brief b)
-        {
-            var main = b.Main;
-            var s = b.Lode > 0 ? b.Lode + UiWords.LD : "No lode";
-            if (b.Antimatter > 0) s += " / " + b.Antimatter + UiWords.AM;
-            s += " / XP";
-            if (b.IsMain && main.GivesName != null) s += " / " + (main.Secret || b.Deliver && o.Progress < 1 ? "technology ???" : main.GivesName);
-            return s;
-        }
-
-        /// <summary>The text cut with ".." when it is wider than <paramref name="w"/> units at the screen's size.</summary>
-        string Cut(string s, int w)
-        {
-            if (UiFont.WidthUnits(s, z) <= w) return s;
-            while (s.Length > 1 && UiFont.WidthUnits(s + "..", z) > w) s = s.Substring(0, s.Length - 1);
-            return s.TrimEnd() + "..";
-        }
-
-        /// <summary>The Support block's lines: what an order asks, what the ship has and OK / MISSING / CANNOT, with the way out under a line that is not met.</summary>
-        int ReadyLines(List<ReadyRow> rows, int x, int y, int w)
-        {
-            int lw = UiFont.WidthUnits("Technology", t) + 8 * t;
-            foreach (var r in rows)
-            {
-                var c = StateColour(r.State);
-                var have = "asks " + r.Asks + "  have " + r.Have;
-                var state = r.State == ReadyState.Ok ? "OK" : r.State == ReadyState.Fix ? "MISSING" : "CANNOT";
-                Kit.Text(Pane, r.What, x, y, Palette.Dim, t);
-                Kit.Text(Pane, have, x + lw, y, Palette.White, t);
-                Kit.Text(Pane, state, x + w, y, c, t, 1);
-                var stateW = UiFont.WidthUnits(state, t) + 10 * t;
-                if (r.FixText == null) { y += 11 * t; continue; }
-                var fits = lw + UiFont.WidthUnits(have, t) + 10 * t + UiFont.WidthUnits(r.FixText, t) + stateW <= w;   // the way out shares the line when it fits (the phone has little height), else it goes under
-                if (fits) { Kit.Text(Pane, r.FixText, x + w - stateW, y, Palette.Dim, t, 1); y += 11 * t; continue; }
-                y += 11 * t;
-                foreach (var line in UiWords.WrapChars(r.FixText, Mathf.Max(8, (w - lw) / (UiFont.Advance * t)))) { Kit.Text(Pane, line, x + lw, y, Palette.Dim, t); y += 11 * t; }
-            }
-            return y;
         }
     }
 }

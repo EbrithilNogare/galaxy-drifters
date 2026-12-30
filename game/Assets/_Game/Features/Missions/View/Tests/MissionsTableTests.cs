@@ -160,27 +160,34 @@ namespace GD.Features.Missions.View.Tests
             }
         }
 
-        [Test]
-        public void NothingScrollsOnAFullHdScreenWhateverTheOrder()
+        [TestCase(1920, 1080, false)]
+        [TestCase(1280, 720, false)]
+        [TestCase(2340, 1080, true)]
+        [TestCase(844, 390, true)]
+        public void TheWordsFitTheirRoomAndTheTableStaysWhateverTheOrder(int w, int h, bool phone)
         {
-            var cells = root.Driver.Sim.World.Find<Cells>();
-            cells.Get(1).Count = 0;   // the longest briefing: every need unmet
-            var screen = Open();
-            var long_ = new[] { Iron(9000), new Job { Resource = "cobalt", N = 9000, To = "greyfield" }, new Job { Resource = "copper", N = 9000, To = "sieve", Aboard = true } };
+            root.Driver.Sim.World.Find<Cells>().Get(1).Count = 0;   // the longest words: every need unmet
+            hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, w, h, phone);
+            hud.Open(MissionsView.Screen);
+            var screen = hud.FrameRoot.GetComponentInChildren<MissionsScreen>();
+            var jobs = new[] { Iron(9000), new Job { Resource = "cobalt", N = 9000, To = "greyfield" }, new Job { Resource = "copper", N = 9000, To = "sieve", Aboard = true } };
+            var picture = Vector2.zero;
             for (var main = 0; main < Chain.Length; main++)
             {
-                Orders(main, long_);
-                var picture = Vector2.zero;
+                Orders(main, jobs);
                 foreach (var order in new[] { "m", "c0", "c1", "c2" })
                 {
                     screen.Show(MissionsScreen.TabActive, order);
-                    if (order == "m") picture = screen.TableSize;
-                    else Assert.AreEqual(picture, screen.TableSize, $"mission {main}, {order}: choosing another order moves the screen");
-                    Assert.GreaterOrEqual(screen.TableSize.y, 180, "about the upper half");
-                    var columns = screen.GetComponentsInChildren<UiScroll>().Where(s => s.Viewport.name.StartsWith("Briefing", StringComparison.Ordinal)).ToArray();
-                    Assert.AreEqual(2, columns.Length);
-                    foreach (var c in columns)
-                        Assert.LessOrEqual(UiScroll.Reach(c.Content), (int)c.Viewport.rect.height, $"mission {main}, {order}, {c.Viewport.name} scrolls");
+                    Assert.IsTrue(screen.TableShown);
+                    if (picture == Vector2.zero) picture = screen.TableSize;
+                    Assert.AreEqual(picture, screen.TableSize, $"mission {main}, {order}: choosing another order moves the screen");
+                    var room = screen.WordsRoom.rect;
+                    foreach (var text in screen.WordsRoom.GetComponentsInChildren<UiText>())
+                    {
+                        var foot = -((RectTransform)text.transform).anchoredPosition.y + UiFont.Cap * text.Size;
+                        Assert.LessOrEqual(foot, room.height + 1f, $"mission {main}, {order}: \"{text.Text}\" runs into the keys");
+                        Assert.LessOrEqual(UiFont.Width(text.Text, 1) * text.Size, room.width + 1f, $"mission {main}, {order}: \"{text.Text}\" is wider than its room");
+                    }
                 }
             }
         }

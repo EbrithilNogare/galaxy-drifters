@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GD.Core.View;
 using GD.Features.Missions.Sim;
 using GD.UI;
@@ -56,9 +57,7 @@ namespace GD.Features.Missions.View
             if (thing.Kind != TableKind.Station && thing.Kind != TableKind.Rock) ModelParts.Mount(go, set.parts, "engine_", "part:thruster");
             ModelParts.Show(go, Side.Outside, detail: true);
             WorldLook.Finish(go);
-            if (thing.Kind == TableKind.Foe && Hex(tuning.FoeColor, out var red) && Hex(tuning.FoeAccent, out var trim)) ShipPaint.Apply(go, new PaintColours(red, trim));
-            if (thing.Kind == TableKind.Miners && Hex(thing.Colour, out var main) && Hex(thing.Accent, out var accent)) ShipPaint.Apply(go, new PaintColours(main, accent));
-            if (thing.Kind == TableKind.Rock && Hex(thing.Colour, out var ore)) Veins(go, ore);
+            Dress(go, thing, tuning, made);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
             var yaw = thing.Kind == TableKind.Station ? 0f : thing.Kind == TableKind.Miners ? -55f : thing.Kind == TableKind.Foe ? 125f : 25f;
@@ -66,10 +65,37 @@ namespace GD.Features.Missions.View
             var box = ModelParts.BoundsOf(go);
             var wide = Mathf.Max(box.size.x, box.size.z, 1e-4f);
             go.transform.localScale *= size / wide;
+            if (thing.Kind == TableKind.Rock) Shrink(go);
             box = ModelParts.BoundsOf(go);
             go.transform.position += mark.At - new Vector3(box.center.x, box.min.y, box.center.z);
             mark.Body = go;
             mark.At = go.transform.position;
+        }
+
+        /// <summary>The ores' materials draw a pattern of a fixed size in the world (GD/Mat/*): on a rock this small one crack would cover it all, so the pattern shrinks with the rock.</summary>
+        void Shrink(GameObject rock)
+        {
+            var small = Mathf.Max(1e-4f, rock.transform.lossyScale.x);
+            foreach (var r in rock.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (var i = 0; i < mats.Length; i++)
+                {
+                    if (!mats[i] || !mats[i].HasProperty("_Scale")) continue;
+                    mats[i] = new Material(mats[i]) { hideFlags = HideFlags.HideAndDontSave };
+                    mats[i].SetFloat("_Scale", mats[i].GetFloat("_Scale") / small);
+                    made.Add(mats[i]);
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+
+        /// <summary>A thing's own colours on its model: an enemy's red, the miners' paint, the ore's glowing veins. The materials made are added to <paramref name="made"/>.</summary>
+        internal static void Dress(GameObject go, TableThing thing, HoloTuning tuning, List<Object> made)
+        {
+            if (thing.Kind == TableKind.Foe && Hex(tuning.FoeColor, out var red) && Hex(tuning.FoeAccent, out var trim)) ShipPaint.Apply(go, new PaintColours(red, trim));
+            if (thing.Kind == TableKind.Miners && Hex(thing.Colour, out var main) && Hex(thing.Accent, out var accent)) ShipPaint.Apply(go, new PaintColours(main, accent));
+            if (thing.Kind == TableKind.Rock && Hex(thing.Colour, out var ore)) Veins(go, ore, made);
         }
 
         static bool Hex(string text, out Color32 colour)
@@ -80,7 +106,7 @@ namespace GD.Features.Missions.View
         }
 
         /// <summary>The ore's colour in the rock's veins, as a rock in space glows (the Mining View's rule).</summary>
-        void Veins(GameObject rock, Color ore)
+        static void Veins(GameObject rock, Color ore, List<Object> made)
         {
             foreach (var pair in ModelTint.Own(rock, "vein", "vein_hot", "vein_dark"))
             {

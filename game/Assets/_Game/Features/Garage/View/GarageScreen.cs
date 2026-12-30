@@ -66,7 +66,7 @@ namespace GD.Features.Garage.View
         {
             if (Find(tab) == null) return;
             chosen = tab; posed = seconds; Build();
-            if (!Application.isPlaying) for (var i = 0; i < 60 && (asked.Count > 0 || drawing.Count > 0); i++) Next();   // the editor's pictures run no frames: the queue of pictures is drawn out now
+            if (!Application.isPlaying) pictures.Finish();   // the editor's pictures run no frames: the queue of pictures is drawn out now
             Animate();
             dock?.Draw(true);
         }
@@ -254,17 +254,14 @@ namespace GD.Features.Garage.View
         /// <summary>The resting drones, <paramref name="dt"/> seconds further (tests call it too).</summary>
         public void Breathe(float dt) => dock?.Rest(dt);
 
-        void Update() => Next();
+        void Update() => pictures.Next();
 
         void OnDestroy()
         {
             GarageLoss.Closed();
             dock?.Dispose();
             if (lastOwner == this) { lastDock = null; lastOwner = null; }
-            foreach (var (_, picture, _) in drawing) picture.Dispose();
-            drawing.Clear();
-            foreach (var t in pictures.Values) if (t) { t.Release(); Scrap.Kill(t); }
-            pictures.Clear();
+            pictures.Dispose();
         }
 
         void Send(string type) => view.Driver.Sim.Send(new Command(type, view.Player));

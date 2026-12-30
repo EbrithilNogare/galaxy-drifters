@@ -7,15 +7,11 @@ using UnityEngine.UI;
 
 namespace GD.Features.Garage.View
 {
-    /// <summary>The Garage screen's strip of every class (along the bottom): a key each with the class's model seen from above and what it is to you, and the queue that draws those pictures (see <see cref="GarageScreen"/>).</summary>
+    /// <summary>The Garage screen's strip of every class (along the bottom): a key each with the class's model seen from above and what it is to you (see <see cref="GarageScreen"/>).</summary>
     public sealed partial class GarageScreen
     {
-        /// <summary>The pictures of the classes drawn so far, by class, paint and size in pixels: each is drawn once while the screen is open.</summary>
-        readonly Dictionary<string, RenderTexture> pictures = new Dictionary<string, RenderTexture>();
-        /// <summary>Pictures asked for and not drawn yet, with the images waiting for each; a few start every frame (a layer each), and one is kept a frame after it started (<see cref="ShipPicture.Keep"/>).</summary>
-        readonly List<(string key, ShipClass c, int w, int h, PaintColours? paint)> asked = new List<(string, ShipClass, int, int, PaintColours?)>();
-        readonly List<(string key, ShipPicture picture, int frames)> drawing = new List<(string, ShipPicture, int)>();
-        readonly Dictionary<string, List<RawImage>> waiting = new Dictionary<string, List<RawImage>>();
+        /// <summary>The pictures of the classes, by class, paint and size in pixels: each is drawn once while the screen is open.</summary>
+        readonly PictureQueue pictures = new PictureQueue();
 
         /// <summary>The keys of the strip by class id (the tests press them).</summary>
         public Dictionary<string, UiButton> ShipKeys { get; } = new Dictionary<string, UiButton>();
@@ -60,38 +56,7 @@ namespace GD.Features.Garage.View
             var image = Kit.Rect("Model " + c.Id, parent, x, y, pw, ph).gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
             image.color = new Color(1f, 1f, 1f, dim ? .35f : 1f);
-            if (pictures.TryGetValue(key, out var texture) && texture) { image.texture = texture; return; }
-            image.enabled = false;   // shown once its picture is drawn (a frame or two)
-            if (!waiting.TryGetValue(key, out var list))
-            {
-                waiting[key] = list = new List<RawImage>();
-                asked.Add((key, c, px, py, paint));
-            }
-            list.Add(image);
-            if (!Application.isPlaying) Next();   // the editor's pictures and tests run no Update: draw now (their own frame passes before the picture is taken)
-        }
-
-        /// <summary>One frame of drawing the classes: a picture is drawn in two frames and kept in the third (the pipeline draws what a camera asked for later in the frame, and a new camera's first
-        /// picture may come out empty), then as many new ones start as there are free layers, one kept for a picture of another screen.</summary>
-        void Next()
-        {
-            for (var i = drawing.Count - 1; i >= 0; i--)
-            {
-                var (key, picture, frames) = drawing[i];
-                if (frames < 1) { if (ShipPicture.CanDraw) picture.Camera.Render(); drawing[i] = (key, picture, frames + 1); continue; }
-                drawing.RemoveAt(i);
-                var texture = pictures[key] = picture.Keep();
-                if (waiting.TryGetValue(key, out var images)) foreach (var image in images) if (image) { image.texture = texture; image.enabled = true; }
-                waiting.Remove(key);
-            }
-            while (asked.Count > 0 && ShipPicture.Free > 1)
-            {
-                var (key, c, pw, ph, paint) = asked[0];
-                asked.RemoveAt(0);
-                var picture = ShipPicture.OfModel(view, models.Find(c.Id), models.parts, "Garage " + c.Id, pw, ph, paint: paint);
-                if (picture == null) break;
-                drawing.Add((key, picture, 0));
-            }
+            pictures.Show(image, key, () => ShipPicture.OfModel(view, models.Find(c.Id), models.parts, "Garage " + c.Id, px, py, paint: paint));
         }
     }
 }

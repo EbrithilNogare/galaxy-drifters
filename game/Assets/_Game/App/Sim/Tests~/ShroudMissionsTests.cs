@@ -74,7 +74,7 @@ namespace GD.App.Sim.Tests
         string FlagSystem()
         {
             var flags = new List<OrderFlag>();
-            OrderFlags.Of(Data, "sol", Now, r => Held.Count(sim.World, player, r), flags);
+            OrderFlags.Of(Data, Now, new Bearings("sol", null, r => Held.Count(sim.World, player, r)), flags);
             return OrderFlags.SystemOf(flags, MissionsFeature.Main);
         }
 

@@ -17,6 +17,8 @@ namespace GD.Features.Missions.Sim
         public string Say { get; }
         /// <summary>The kind of the check (<see cref="Took"/> ... <see cref="None"/>), its resource and amount (only <see cref="Hold"/> has them).</summary>
         public string Check { get; }
+        /// <summary>For <see cref="Event"/>, data "dock": the step is done at the station, so the way leads there whatever the hold has.</summary>
+        public bool Dock { get; }
         public string Resource { get; }
         public int N { get; }
         /// <summary>For <see cref="Event"/>: the event type, and the start of a command type that must go with it (null: none).</summary>
@@ -25,7 +27,7 @@ namespace GD.Features.Missions.Sim
 
         public MissionStep(Fields f)
         {
-            Id = f.String("id"); Do = f.String("do"); Say = f.String("say");
+            Id = f.String("id"); Do = f.String("do"); Say = f.String("say"); Dock = f.Has("dock") && f.Bool("dock");
             if (Id.Length == 0 || Id.Length > 32) throw f.Bad("id", $"is \"{Id}\", must be 1 to 32 characters");
             if (Do.Length == 0 || Do.Length > 120) throw f.Bad("do", $"is {Do.Length} characters, must be 1 to 120");
             if (Say.Length == 0 || Say.Length > 160) throw f.Bad("say", $"is {Say.Length} characters, must be 1 to 160");

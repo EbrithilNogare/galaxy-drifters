@@ -53,8 +53,10 @@ namespace GD.Features.Hud.View.Tests
                 Assert.AreEqual(Full(hud), Panel(hud), id);
                 Assert.IsNull(hud.FrameRoot.GetComponentInChildren<ScreenPanel>(), id);
             }
-            hud.Open("Missions");   // it wishes all of it: its Active tab takes the whole panel, its lists less (MissionsTableTests)
-            Assert.AreEqual(Full(hud), Panel(hud), "Missions");
+            hud.Open("Missions");   // as high as the screen (its lists take less: MissionsTableTests); a desktop's is narrow like Trade
+            Rect full = Full(hud), panel = Panel(hud);
+            Assert.AreEqual(full.height, panel.height, "Missions");
+            if (big) Assert.AreEqual(full, panel, "Missions"); else Assert.Less(panel.width, full.width * .9f, "Missions");
         }
 
         [Test]

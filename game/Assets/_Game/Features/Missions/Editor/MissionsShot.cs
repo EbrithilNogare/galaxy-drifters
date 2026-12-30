@@ -174,7 +174,7 @@ namespace GD.Features.Missions.Editor
         }
 
         /// <summary>The Fit Check (out/unity/fitcheck-*.png): Copper from the Narrows with one of the two fuel cells it asks and the hold too full for a contract (FIX chips, desktop and phone, Active and Contracts),
-        /// then with two cells and an empty hold (READY). The phone's deck has its own pictures (MissionsDeckShot.cs).</summary>
+        /// then with two cells and an empty hold (READY). The phone has its own pictures (MissionsPhoneShot.cs).</summary>
         [SnapshotShot(45)]
         public static void FitCheck(GameRoot root, Camera cam)
         {

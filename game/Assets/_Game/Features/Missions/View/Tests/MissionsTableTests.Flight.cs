@@ -28,7 +28,9 @@ namespace GD.Features.Missions.View.Tests
             foreach (var tab in new[] { MissionsScreen.TabActive, MissionsScreen.TabContracts, MissionsScreen.TabDone })
             {
                 phone.Show(tab);
+                var you = tab == MissionsScreen.TabActive ? phone.ThingRect(phone.Table.Player).center : default;
                 Assert.IsFalse(Remade(phone), "phone, tab " + tab);
+                if (tab == MissionsScreen.TabActive) Assert.AreNotEqual(you, phone.ThingRect(phone.Table.Player).center, "the ship on the phone's table follows, though no key is made again");
             }
 
             bool Remade(MissionsScreen screen)

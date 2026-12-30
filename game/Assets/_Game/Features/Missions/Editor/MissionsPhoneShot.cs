@@ -10,10 +10,9 @@ using UnityEngine;
 
 namespace GD.Features.Missions.Editor
 {
-    /// <summary>The thumb deck's pictures (out/unity/deck-*.png): Missions on a phone at 844 x 390 (the smallest, one pixel to the unit, "-s") and at 2400 x 1080 ("-l"): the Active card of Copper from the Narrows
-    /// (one of its two fuel cells: a FIX chip) with the next card peeking in, a card in the middle, the last card with the one before at its left edge, the card scrolled to its end, a refusal over the keys,
-    /// the Contracts tab with a taken contract and an offer open, and the Done tab.</summary>
-    public static class MissionsDeckShot
+    /// <summary>Missions on a phone (out/unity/deck-*.png), at 844 x 390 (the smallest, "-s") and at 2400 x 1080 ("-l"): the Active tab with four orders, the main one short of a fuel cell, another order chosen,
+    /// Earth's words open, a refusal; the Contracts tab with a taken contract and an offer open, and the Done tab.</summary>
+    public static class MissionsPhoneShot
     {
         const int SW = 844, SH = 390, LW = 2400, LH = 1080;
 
@@ -49,8 +48,7 @@ namespace GD.Features.Missions.Editor
                 Both(root, cam, hud, "deck-main", Main);
                 HudShot.Take(root, cam, hud, SW, SH, true, "deck-mid-s", h => Open(h, () => Screen().Show(MissionsScreen.TabActive, MissionsFeature.Contract(0))));
                 HudShot.Take(root, cam, hud, SW, SH, true, "deck-last-s", h => Open(h, () => Screen().Show(MissionsScreen.TabActive, MissionsFeature.Contract(2))));
-                HudShot.Take(root, cam, hud, SW, SH, true, "deck-end-s", h => Open(h, () => { Screen().Show(MissionsScreen.TabActive, MissionsFeature.Main); Screen().ScrollCardToEnd(); }));
-                HudShot.Take(root, cam, hud, LW, LH, true, "deck-end-l", h => Open(h, () => { Screen().Show(MissionsScreen.TabActive, MissionsFeature.Main); Screen().ScrollCardToEnd(); }));
+                HudShot.Take(root, cam, hud, SW, SH, true, "deck-words-s", h => Open(h, () => { Screen().Show(MissionsScreen.TabActive, MissionsFeature.Main); Screen().Tell(true); }));
                 Both(root, cam, hud, "deck-contracts", h => Open(h, () => { Screen().Show(MissionsScreen.TabContracts); Screen().OpenRow(0); }));
                 Both(root, cam, hud, "deck-contracts-taken", h => Open(h, () => { Screen().Show(MissionsScreen.TabContracts); Screen().OpenRow(-2); }));
                 Both(root, cam, hud, "deck-done", h => Open(h, () => Screen().Show(MissionsScreen.TabDone)));
