@@ -104,6 +104,18 @@ namespace GD.Features.Combat.View.Tests
         }
 
         [Test]
+        public void ANameOnYourOwnShipTurnsFaintAndTheOneYouFightNever()
+        {
+            void One(Vector3 own, bool focus) => Frame(() => { marks.Label(1, Vector3.zero, 2f, "Crew", "Hostile", Color.white, focus ? .5f : -1f, -1f); marks.Own(own, 2f); });
+            One(new Vector3(20f, 0f, 3f), false);
+            Assert.AreEqual(1f, marks.LabelOf(1).Solid, "your ship is elsewhere");
+            One(new Vector3(0f, 0f, 3f), false);
+            Assert.Less(marks.LabelOf(1).Solid, .7f, "the name stands on your ship");
+            One(new Vector3(0f, 0f, 3f), true);
+            Assert.AreEqual(1f, marks.LabelOf(1).Solid, "the one you fight");
+        }
+
+        [Test]
         public void TheAlertMarkSitsOnTheLabelWhileAskedForAndAShipWithNoTagHasNoTagLine()
         {
             Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Passive", Color.white, -1f, 0f, 1f, Color.red));

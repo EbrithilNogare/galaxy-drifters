@@ -3,7 +3,7 @@ using UnityEngine;
 namespace GD.Core.View
 {
     /// <summary>Where ships fly close, one ship's label stands on a neighbour's hull or across its words: that label turns faint, by how far in it stands. Of two labels in each other's way only one gives way: the one that stands on the other's ship,
-    /// else the farther ship's; never the focused ship's (the one with bars) or one with the alert mark. Every label there is counts, whichever feature owns it. Nothing moves and nothing is made each frame.</summary>
+    /// else the farther ship's; never the focused ship's (the one with bars) or one with the alert mark. Every label there is counts, whichever feature owns it, and so does the player's own ship. Nothing moves and nothing is made each frame.</summary>
     public sealed partial class ShipLabel
     {
         /// <summary>How solid a label is that stands well inside another ship or its words.</summary>
@@ -28,9 +28,21 @@ namespace GD.Core.View
             depth = Vector3.Dot(ship - cam.transform.position, cam.transform.forward);
         }
 
+        /// <summary>The player's own ship as it is seen this frame, which has no label of its own (<see cref="ShipLabels.Own"/>); size 0: none.</summary>
+        static Vector2 ownHull;
+        static float ownSize;
+
+        internal static void Own(Camera cam, Vector3 ship, float radius)
+        {
+            ownHull = Seen(cam, ship);
+            ownSize = radius > 0f ? Seen(cam, ship + cam.transform.right * (radius * HullShare)).x - ownHull.x : 0f;
+        }
+
+        internal static void NoOwn() => ownSize = 0f;
+
         internal void GiveWay()
         {
-            var most = 0f;
+            var most = Spared || (ownHull - hull).sqrMagnitude < 1e-6f ? 0f : OnHull(words, ownHull, ownSize);   // nobody's name on your own ship
             for (var i = 0; i < live.Count && !Spared; i++)
             {
                 var o = live[i];

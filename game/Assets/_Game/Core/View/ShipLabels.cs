@@ -132,6 +132,9 @@ namespace GD.Core.View
             Label(id, model.position, reach.Radius, info);
         }
 
+        /// <summary>Where the player's own ship is this frame and how far it reaches (0: it is gone): the names of others turn faint on it.</summary>
+        public void Own(Vector3 at, float radius) { if (cam) ShipLabel.Own(cam, at, radius); }
+
         /// <summary>The frame's end: labels of ships that were not asked for are gone, and the others give way where ships fly close (<see cref="ShipLabel.GiveWay"/>).</summary>
         public void End()
         {
@@ -148,6 +151,7 @@ namespace GD.Core.View
         {
             foreach (var l in labels.Values) l.Destroy();
             labels.Clear();
+            ShipLabel.NoOwn();
         }
     }
 }

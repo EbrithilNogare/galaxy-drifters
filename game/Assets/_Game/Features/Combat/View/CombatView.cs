@@ -162,6 +162,7 @@ namespace GD.Features.Combat.View
             TidyWrecks(now);
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters);
+            if (view.Bodies.Of(view.Player) is { } own && own) marks.Own(own.position, Reach(view.Player, own)); else marks.Own(Vector3.zero, 0f);
             marks.End();
         }
 

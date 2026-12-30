@@ -30,5 +30,5 @@
   { "id": "hush_scout", "class": "nano", "name": "Hush", "color": "#e04fc0", "hull": 2000, "shield": 0, "hides": true, "near": 520, "wake": true, "sensors": 1200, "mends": 40, "dps": 62, "guns": ["laser"], "hullGuns": true, "keep": 0.45, "pack": "hush" },
   { "id": "hush_worker", "class": "mili", "name": "Hush hulk", "color": "#e04fc0", "hull": 9000, "shield": 0, "hides": true, "near": 520, "wake": true, "sensors": 1200, "mends": 40, "dps": 80, "guns": ["heavy"], "hullGuns": true, "keep": 0.45, "pack": "hush" },
   { "id": "hive", "class": "max", "name": "The Hive", "color": "#e04fc0", "boss": true, "hull": 34000, "shield": 0, "dps": 300, "reach": 800, "guns": ["heavy", "heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.6 },
-  { "id": "hive_brood", "class": "nano", "name": "Hush", "color": "#e04fc0", "hull": 2600, "shield": 0, "mends": 40, "dps": 60, "guns": ["laser"], "hullGuns": true, "keep": 0.45 }
+  { "id": "hive_brood", "class": "nano", "name": "Hush", "color": "#e04fc0", "hull": 2600, "shield": 0, "mends": 40, "dps": 60, "guns": ["laser"], "hullGuns": true, "keep": 0.45, "pack": "brood" }
 ]

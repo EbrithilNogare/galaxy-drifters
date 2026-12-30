@@ -2163,7 +2163,8 @@ window.GDD_DATA = {
     "laser"
    ],
    "hullGuns": true,
-   "keep": 0.45
+   "keep": 0.45,
+   "pack": "brood"
   }
  ],
  "galaxies": [

@@ -47,6 +47,9 @@ namespace GD.Features.Combat.View
             labels.Label(id, at, radius, new LabelInfo { Name = name, Tag = tag, Color = color, Bars = hpShare >= 0f, Hp = hpShare, Shield = shieldShare, Alert = alert, AlertColor = alertColor, Silk = silk });
         }
 
+        /// <summary>The player's own ship: others' names give way to it.</summary>
+        public void Own(Vector3 at, float radius) => labels.Own(at, radius);
+
         /// <summary>The corner brackets round the ship whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells.</summary>
         public void Marker(Vector3 at, float radius, Color32 color)
         {
