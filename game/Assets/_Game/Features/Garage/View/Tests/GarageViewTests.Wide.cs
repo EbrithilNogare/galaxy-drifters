@@ -27,7 +27,7 @@ namespace GD.Features.Garage.View.Tests
             hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, width, height, false);
             var screen = Open(hud, "maxt");
             var cam = GameObject.Find("Garage picture camera").GetComponent<Camera>();
-            foreach (var name in new[] { "garage_screen_main", "garage_screen_left", "garage_screen_right", "garage_screen_paint", "garage_rack" })
+            foreach (var name in new[] { "garage_screen_main", "garage_screen_left", "garage_screen_right", "garage_screen_paint", "garage_paint_wall" })
             {
                 var box = Node(Room(), name).GetComponentInChildren<Renderer>().bounds;
                 for (var i = 0; i < 8; i++)

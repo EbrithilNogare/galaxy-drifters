@@ -186,7 +186,7 @@ namespace GD.Features.Paints.View.Tests
         }
 
         [Test]
-        public void APressOnACanisterOnlyShowsAPaintAndTheMonitorBuysAndPaints()
+        public void APressOnASplashOnlyShowsAPaintAndTheMonitorBuysAndPaints()
         {
             var hud = Game(out var root);
             var sim = root.Driver.Sim;

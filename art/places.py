@@ -125,7 +125,7 @@ GW, GY, GH, GS = 90.0, 70.0, 60.0, 85.0                   # half the back wall, 
 GSX, GSY = GW + GS / math.sqrt(2), GY - GS / math.sqrt(2)  # the side walls' front ends
 DOCK = (65.0, 50.0)                                       # half the dock
 CRADLES = [(-22, -12), (22, -12), (-22, 12), (22, 12)]    # under a Mid Speed
-RAIL_X, RAIL_Z, RAIL_Y0, RAIL_Y1 = 78.0, 52.0, 22.0, GY - 2   # short rails at the back: the paint rack stands in front of the right one
+RAIL_X, RAIL_Z, RAIL_Y0, RAIL_Y1 = 78.0, 52.0, 22.0, GY - 2   # short rails at the back: the paint wall stands in front of the right one
 CRANE_Y, TROLLEY_X = 44.0, -14.0
 
 def cradle(b):
@@ -205,65 +205,69 @@ def garage_room(b):
 MON_Y = GY - 2.2                                          # the monitors' backs, clear of the wall's ribs
 MONITORS = {'main': (0, 34, 72, 36), 'left': (-62, 30, 32, 24), 'right': (62, 30, 32, 24)}
 
-PAINT_AT, PAINT_RZ, PAINT_Z, PAINT_W, PAINT_H = (112.0, 45.2), -pi / 4, 34, 46, 24      # the paint monitor: its face's middle on the right wall, a hair off its ribs
+PAINT_AT, PAINT_RZ, PAINT_Z, PAINT_W, PAINT_H = (112.0, 45.2), -pi / 4, 45.6, 46, 24      # the paint monitor: its face's middle on the right wall, a hair off its ribs
 
-# ---------------------------------------------------------------- the paint rack: canisters lie on it at 45 degrees, their coloured caps toward the camera
-RACK_AT, RACK_RZ = (104.0, 2.0), -.40
-CAN_R, CAN_L, CAN_P, CAN_STEP = 5.7, 15.0, 13.8, 12.6     # a canister's radius and length, the pitch across, the step between the two rows
-CAN_ROWS, CAN_COLS = 2, 4                                  # room for 8 paints
-C45 = math.sqrt(.5)
+# ---------------------------------------------------------------- the paint wall: every paint sprayed on a dark board, drips and all, a stripe of its second colour across
+WALL_AT, WALL_RZ, WALL_LEAN = (114.5, -25.0), -.27, .30      # where the board stands, turned to the camera, and how far it leans back
+WALL_W, WALL_H = 81.8, 46.0
+SHOP, PLACES = 12, 18                                      # places: three rows of four, beside them two more columns (the achievements' paints)
 
-def slot(n):
-    """The low end of canister n's axis in the rack's frame: row by row from the front, left to right."""
-    row, col = divmod(n, CAN_COLS); return ((col - (CAN_COLS - 1) / 2) * CAN_P, 3 + row * CAN_STEP, CAN_R * C45 + 2.0 + row * CAN_STEP)
+def spot(n):
+    """The middle of place n on the board: x across, y up the board from its foot."""
+    row, col = divmod(n, 4) if n < SHOP else ((n - SHOP) // 2, 4 + (n - SHOP) % 2)
+    return ((col - 2.5) * 13.25, 38.0 - row * 14.7)
 
-def along(p, t): return (p[0], p[1] - t * C45, p[2] + t * C45)      # t metres up a canister's axis: toward the camera and up
-
-def paint_rack(b):
-    """The frame: two triangular ends, two rails under each row and an open cradle on every rail for every canister."""
-    half = CAN_COLS / 2 * CAN_P + 1.8
-    for e in (-1, 1):
-        b.box(e * half, 4, 0, 2.4, 38, 2.2, DARK, chamfer=.3); b.box(e * half, 21, 2.2, 2.4, 2.6, 24, DARK)
-        with b.at((e * half, -9.2, 3.4), rx=-pi / 4): b.box(0, 0, 0, 2.6, 2.6, 36, YEL, chamfer=.3)
-    for row in range(CAN_ROWS):
-        for t in (2.0, 10.5):
-            p = along(slot(row * CAN_COLS), t); d = CAN_R * 1.13 + 1.35
-            b.box(0, p[1] - d * C45, p[2] - d * C45 - .9, 2 * half - 2.6, 1.8, 1.8, MID)
-    for n in range(CAN_ROWS * CAN_COLS):
-        for t in (2.0, 10.5): b.lathe(along(slot(n), t - .7), along(slot(n), t + .7), [(0, CAN_R * 1.13), (1, CAN_R * 1.13)], 14, BLK, cap0=BLK, cap1=BLK)
-
-def canister(n):
-    """Paint n's canister: a pale steel body, the accent on its band and valve, the paint on its big cap (paint_1 and paint_2: the game paints them as a ship)."""
-    def draw(b):
-        a = lambda t: along(slot(n), t); r = CAN_R; lo = CAN_L
-        b.lathe(a(0), a(lo), [(0, r * .72), (.08, r), (1, r)], 14, 'hull_light', cap0=DARK)
-        b.lathe(a(11.7), a(13.3), [(0, r * 1.03), (1, r * 1.03)], 14, 'paint_2')
-        b.lathe(a(lo), a(lo + 1.8), [(0, r * 1.07), (.6, r * 1.07), (1, r * .88)], 14, 'paint_1', cap0=DARK, cap1='paint_1')
-        b.lathe(a(lo + 1.83), a(lo + 2.9), [(0, r * .36), (1, r * .3)], 8, 'paint_2', cap1='paint_2')
-    return draw
-
-def on_cap(n, draw):
-    """Something drawn flat on canister n's cap: x across, y up the cap, z out of it."""
+def on_wall(draw, n=None):
+    """Something drawn on the board's face: x across, y up, z out of it; with a place: round its middle."""
     def fn(b):
-        with b.at(along(slot(n), CAN_L + 1.85), rx=pi / 4), b.allow_clip(): draw(b)                 # a strap and a lock never show together
+        with b.at((0, 0, 0), rx=pi / 2 - WALL_LEAN):
+            if n is None: draw(b); return
+            with b.at((*spot(n), 0)), b.allow_clip(): draw(b)
     return fn
 
-def seal(b):
-    """For sale: a steel strap over the cap with a yellow tag."""
-    r = CAN_R; b.box(0, 0, .02, 2.1 * r, 1.5, 1.4, MID); b.box(r * .62, -.2, 1.42, 2.6, 2.6, .4, YEL, chamfer=.2)
+def paint_wall(b):
+    """The board: a dark steel sheet on two feet, a yellow edge on top, rivets down its sides."""
+    b.box(0, WALL_H / 2, -2.2, WALL_W, WALL_H, 2.2, BLK, chamfer=.5)
+    b.box(0, WALL_H + .5, -2.4, WALL_W + 1.6, 1.4, 2.9, YEL, chamfer=.3)
+    for e in (-1, 1):
+        b.box(e * (WALL_W / 2 + .72), WALL_H / 2, -2.4, 1.4, WALL_H, 2.7, DARK, chamfer=.3)
+        for k in range(4): b.lathe((e * (WALL_W / 2 + .72), 6 + k * 11.4, .3), (e * (WALL_W / 2 + .72), 6 + k * 11.4, .6), [(0, .42), (1, .3)], 6, MID, cap1=MID)
+
+def wall_feet(b):
+    for e in (-1, 1): b.box(e * 26, -2.2, 0, 4, 4, 1.6, DARK, chamfer=.4); b.box(e * 26, 9.2, 0, 4, 12, 1.6, DARK, chamfer=.4); b.box(e * 26, 11.4, 1.6, 2.4, 2.4, 22, DARK)
+
+def splash(n):
+    """Paint n sprayed on: a ragged blot, drops round it, two or three runs down, and a wide stroke of the second colour (paint_1 and paint_2: the game paints them as a ship)."""
+    def draw(b):
+        k = .98; rnd = random.Random(n * 7 + 3); m = 22
+        pts = [(5.7 * k * rnd.uniform(.86, 1.06) * math.cos(2 * pi * i / m), 5.5 * k * rnd.uniform(.86, 1.06) * math.sin(2 * pi * i / m)) for i in range(m)]
+        b.prism(pts, .02, .26, 'paint_1')
+        for i in range(7):
+            a, r, d = rnd.uniform(0, 2 * pi), rnd.uniform(6.05, 6.75) * k, rnd.uniform(.24, .55) * k
+            b.prism([(r * math.cos(a) + d * math.cos(pi * q / 3), r * math.sin(a) + d * math.sin(pi * q / 3)) for q in range(6)], .02, .2, 'paint_1')
+        for x in rnd.sample((-3.2, -1.7, -.4, 1.1, 2.6), 3):
+            long = rnd.uniform(1.4, 3.0) * k
+            b.box(x * k, -5.0 * k - long / 2, .02, .62 * k, long + 1.2 * k, .2, 'paint_1', chamfer=.2 * k)
+        with b.at((0, .2 * k, .26), rz=.5): b.box(0, 0, 0, 9.6 * k, 2.5 * k, .2, 'paint_2', chamfer=.7 * k)
+    return draw
+
+def tag(b):
+    """For sale: a yellow price tag stuck at its lower right."""
+    with b.at((4.9, -4.7, .3), rz=-.12): b.box(0, 0, 0, 3.0, 1.9, .5, YEL, chamfer=.3); b.box(-.9, 0, .5, .5, .5, .06, BLK)
+
+def owned(b):
+    """Yours: a small green lamp at its lower right."""
+    b.box(4.9, -4.7, .02, 3.0, 3.0, .5, DARK, chamfer=.5); b.box(4.9, -4.7, .52, 2.2, 2.2, .3, 'lamp_g', chamfer=.4)
 
 def lock(b):
-    """Not earned yet: crossed bars and a padlock over the cap."""
-    r = CAN_R
-    for e in (-1, 1):
-        with b.at((0, 0, .02 + (e > 0) * .72), rz=e * pi / 4): b.box(0, 0, 0, 2.2 * r, 1.3, .7, MID)
-    b.box(0, -.3, 1.45, 3.8, 3.8, 1.1, YEL, chamfer=.3); b.box(0, -.3, 2.56, .9, 1.6, .06, BLK)
+    """Not earned yet: a short steel bar with a padlock under the stroke, so both colours stay in sight."""
+    b.box(0, -3.9, .6, 9.4, 1.2, .7, MID, chamfer=.2)
+    b.box(0, -4.2, 1.3, 3.4, 3.2, 1.1, YEL, chamfer=.4); b.box(0, -4.3, 2.4, .8, 1.4, .06, BLK)
 
-def ring(n):
-    """The light round the cap of the paint shown on the ship."""
-    def draw(b):
-        with b.allow_clip(): b.lathe(along(slot(n), CAN_L - .8), along(slot(n), CAN_L + .4), [(0, CAN_R * 1.19), (1, CAN_R * 1.19)], 20, 'trim_glow', cap0='trim_glow', cap1='trim_glow')     # round the canister on purpose
-    return draw
+def frame_light(b):
+    """The light round the paint shown on the ship."""
+    o, i = 6.35, 5.75
+    with b.flat(): b.ring([(-o, -o), (o, -o), (o, o), (-o, o)], [(-i, -i), (i, -i), (i, i), (-i, i)], .3, .9, 'trim_glow')
 
 def crane_bridge(b):
     with b.flat():
@@ -290,10 +294,10 @@ def build_garage(name='place_garage'):
         _mesh('garage_screen_' + key, root, screen_face(cx, MON_Y, cz, w, h), (cx, MON_Y - 1.5, cz))
     for n, (x, y) in enumerate(CRADLES):                                     # four objects (not a library part): the game moves each under the ship
         _mesh('garage_cradle_%d' % n, root, lambda b, x=x, y=y: _at(b, (x, y, .05), cradle), (x, y, .05))
-    with_rack = lambda draw: (lambda b: _turned(b, (*RACK_AT, 0), RACK_RZ, draw))
-    _mesh('garage_rack', root, with_rack(paint_rack), (*RACK_AT, 0))
-    for n in range(CAN_ROWS * CAN_COLS):                                     # one object per canister, its strap, its lock and its light: the game shows what the player's paints need
-        for key, draw in (('canister', canister(n)), ('seal', on_cap(n, seal)), ('lock', on_cap(n, lock)), ('ring', ring(n))): _mesh('garage_%s_%d' % (key, n), root, with_rack(draw), (*RACK_AT, 0))
+    with_wall = lambda draw: (lambda b: _turned(b, (*WALL_AT, 0), WALL_RZ, draw))
+    _mesh('garage_paint_wall', root, with_wall(lambda b: (on_wall(paint_wall)(b), wall_feet(b))), (*WALL_AT, 0))
+    for n in range(PLACES):                                             # one object per splash, its tag, its lamp, its lock and its light: the game shows what the player's paints need
+        for key, draw in (('splash', splash(n)), ('sale', tag), ('own', owned), ('lock', lock), ('ring', frame_light)): _mesh('garage_%s_%d' % (key, n), root, with_wall(on_wall(draw, n)), (*WALL_AT, 0))
     _mesh('garage_screen_paint', root, screen_face(0, 1.5, 0, PAINT_W, PAINT_H), (*PAINT_AT, PAINT_Z), PAINT_RZ)
     _mesh('garage_crane', root, crane_bridge, (0, CRANE_Y, RAIL_Z + 3.6))
     _mesh('garage_trolley', root, trolley, (TROLLEY_X, CRANE_Y, RAIL_Z + 7.6))

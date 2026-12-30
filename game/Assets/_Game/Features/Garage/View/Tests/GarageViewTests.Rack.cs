@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GD.Features.Garage.View.Tests
 {
-    /// <summary>The paint rack in the dock: a canister per paint, a press on a cap only shows its paint, only the monitor's key buys; on the smallest phone the paint has a card with a way back.</summary>
+    /// <summary>The paint wall in the dock: a splash per paint, a press on one only shows its paint, only the monitor's key buys; on the smallest phone the paint has a card with a way back.</summary>
     public partial class GarageViewTests
     {
         [TestCase(1920, 1080, false)]
@@ -16,7 +16,7 @@ namespace GD.Features.Garage.View.Tests
         [TestCase(1024, 768, false)]
         [TestCase(2340, 1080, true)]
         [TestCase(1334, 750, true)]
-        public void ThePaintRackHasACanisterPerPaintAndAPressOnACapShowsItOnTheShip(int width, int height, bool phone)
+        public void ThePaintWallHasASplashPerPaintAndAPressOnOneShowsItOnTheShip(int width, int height, bool phone)
         {
             var hud = Game(out var root);
             Dock(hud, root);
@@ -26,20 +26,21 @@ namespace GD.Features.Garage.View.Tests
             Assert.AreEqual(12, screen.OnRack.Count, "Silver Green, the seven for sale, the four earned");
             var room = GameObject.Find("Garage picture ship").transform;
             bool On(string name) => room.Find(name).gameObject.activeSelf;
-            for (var i = 0; i < 12; i++) Assert.IsTrue(On("garage_canister_" + i), "canister " + i);
-            Assert.IsTrue(On("garage_ring_0") && !On("garage_seal_0") && !On("garage_lock_0"), "Silver Green is owned and worn");
-            Assert.IsTrue(On("garage_lock_8") && !On("garage_seal_8"), "Raspberry is earned in the Wakeful thread");
-            Assert.IsTrue(On("garage_seal_2") && !On("garage_lock_2"), "Royal Blue is for sale");
+            for (var i = 0; i < 12; i++) Assert.IsTrue(On("garage_splash_" + i), "splash " + i);
+            Assert.IsFalse(On("garage_splash_12"), "a place without a paint is bare");
+            Assert.IsTrue(On("garage_ring_0") && On("garage_own_0") && !On("garage_sale_0") && !On("garage_lock_0"), "Silver Green is owned and worn");
+            Assert.IsTrue(On("garage_lock_8") && !On("garage_sale_8") && !On("garage_own_8"), "Raspberry is earned in the Wakeful thread");
+            Assert.IsTrue(On("garage_sale_2") && !On("garage_lock_2") && !On("garage_own_2"), "Royal Blue is for sale");
             var nearest = float.MaxValue;
             for (var i = 0; i < 12; i++)
             {
-                var at = screen.CapAt(i);
-                Assert.IsTrue(screen.RackArea.Contains(at), $"cap {i} at {at} is in the press area {screen.RackArea}");
-                Assert.AreEqual(i, screen.NearestCap(new Vector2(at.x / size.x, at.y / size.y)));
-                for (var j = 0; j < i; j++) nearest = Mathf.Min(nearest, Vector2.Distance(at, screen.CapAt(j)));
+                var at = screen.SpotAt(i);
+                Assert.IsTrue(screen.RackArea.Contains(at), $"splash {i} at {at} is in the press area {screen.RackArea}");
+                Assert.AreEqual(i, screen.NearestSpot(new Vector2(at.x / size.x, at.y / size.y)));
+                for (var j = 0; j < i; j++) nearest = Mathf.Min(nearest, Vector2.Distance(at, screen.SpotAt(j)));
             }
-            Debug.Log($"GARAGE RACK {width}x{height}: caps {nearest:0} apart, key {screen.RackKeyArea}");
-            if (phone) Assert.GreaterOrEqual(nearest, HudTuning.Of(GameData.Load()).PhoneTapMin * .8f, "a finger tells two caps apart");
+            Debug.Log($"PAINT WALL {width}x{height}: splashes {nearest:0} apart, key {screen.RackKeyArea}");
+            if (phone) Assert.GreaterOrEqual(nearest, HudTuning.Of(GameData.Load()).PhoneTapMin * .8f, "a finger tells two splashes apart");
             screen.PickRack(2);
             Assert.Greater(screen.RackKeyArea.width, 0f, "20 000 lode buys Royal Blue: its key can be pressed");
             long Lode() => Wallet.FreeOf(root.Driver.Sim.World, 1);
@@ -48,13 +49,13 @@ namespace GD.Features.Garage.View.Tests
                 foreach (var dy in new[] { 0f, -.4f, .4f })
                 {
                     screen.PickRack(2);
-                    screen.PressRack(new Vector2(screen.CapAt(i).x / size.x, screen.CapAt(i).y / size.y + dy * screen.CapBoxAt(i).height));
+                    screen.PressRack(new Vector2(screen.SpotAt(i).x / size.x, screen.SpotAt(i).y / size.y + dy * screen.SpotBoxAt(i).height));
                     root.Driver.Step(2);
-                    Assert.AreEqual(lode, Lode(), $"a press on cap {i} buys nothing");
-                    Assert.IsTrue(On("garage_ring_" + i), $"a press on cap {i} shows it");
+                    Assert.AreEqual(lode, Lode(), $"a press on splash {i} buys nothing");
+                    Assert.IsTrue(On("garage_ring_" + i), $"a press on splash {i} shows it");
                 }
             screen.PickRack(2);
-            Assert.IsTrue(On("garage_ring_2") && !On("garage_seal_2") && !On("garage_ring_0"), "Royal Blue is shown: its strap is off, its light on");
+            Assert.IsTrue(On("garage_ring_2") && On("garage_sale_2") && !On("garage_ring_0"), "Royal Blue is shown, still with its price tag");
             RectTransform paint = (RectTransform)GameObject.Find("Monitor paint").transform, main = (RectTransform)GameObject.Find("Monitor main").transform;
             Assert.AreEqual(45f, Vector3.Angle(paint.forward, main.forward), 1f, "the paint monitor's text lies on its face, on the slanted wall");
             Assert.AreEqual(46f / 72f, paint.rect.width * paint.lossyScale.x / (main.rect.width * main.lossyScale.x), .01f, "and as wide as the face");
@@ -81,7 +82,7 @@ namespace GD.Features.Garage.View.Tests
             hud.Close();
         }
 
-        [TestCase(2340, 1080)]
+        [TestCase(812, 375)]
         [TestCase(844, 390)]
         public void NoLineOfThePaintCardLiesOnAnother(int width, int height)
         {

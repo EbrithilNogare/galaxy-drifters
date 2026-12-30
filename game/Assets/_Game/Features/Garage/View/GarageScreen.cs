@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace GD.Features.Garage.View
 {
     /// <summary>The inside of the Garage screen (card garage-3d, the user's pick "Dry dock"): the dock as the game's 3D model over the whole screen (<see cref="GarageDock"/>) with the chosen class standing in it,
-    /// the three monitors on its back wall (GarageScreen.Monitors.cs: the class against the ship you fly, what it is, your hangar) and the paint rack at its right (GarageScreen.Rack.cs); along the bottom the GUI: a
+    /// the three monitors on its back wall (GarageScreen.Monitors.cs: the class against the ship you fly, what it is, your hangar) and the paint wall at its right (GarageScreen.Rack.cs); along the bottom the GUI: a
     /// strip of every class (each its model: GarageScreen.Pictures.cs), and the deal card: name, state, price and Board (one of yours), Sign and pay (for sale) or
     /// Repair (a lost one: 10 % of its price, played by the dock's robots, <see cref="GarageRobots"/>, that never hold anything up). Presses become <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/>
     /// commands; it is rebuilt when the hangar, the lode, the level or the rack change. What it keeps across its own rebuilds (a repair under way, the line about the loss that opened it) is <see cref="GarageLoss"/>.</summary>

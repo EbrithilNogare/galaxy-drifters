@@ -9,8 +9,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Paints.View
 {
-    /// <summary>The paints on the rack of the Garage's dock (docs/design/01-ship.md → Paints), a <see cref="ScreenRack"/>: a canister for every paint, owned, for sale or earned in a side thread and not won yet (locked).
-    /// A press on a canister only shows the paint on the ship in the dock (<see cref="PaintsTry"/>) and on the monitor: its name, its two colours, its price or how to earn it, and a key; a press on that key does
+    /// <summary>The paints on the wall of the Garage's dock (docs/design/01-ship.md → Paints), a <see cref="ScreenRack"/>: a splash for every paint, owned, for sale or earned in a side thread and not won yet (locked).
+    /// A press on a splash only shows the paint on the ship in the dock (<see cref="PaintsTry"/>) and on the monitor: its name, its two colours, its price or how to earn it, and a key; a press on that key does
     /// what the key says: <see cref="PaintsFeature.Set"/> (the ship flown only) or <see cref="PaintsFeature.Buy"/>.</summary>
     static class PaintsRack
     {

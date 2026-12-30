@@ -23,7 +23,7 @@ namespace GD.Features.Garage.View
         }
     }
 
-    /// <summary>The rack in the dock's room, filled by another feature (<see cref="HudSlots.Rack"/>: the paints): a press on a canister (the one whose cap is nearest) shows it on the ship in the dock, the monitor over
+    /// <summary>The rack in the dock's room, filled by another feature (<see cref="HudSlots.Rack"/>: the paints): a press on a splash of the paint wall (the nearest one) shows it on the ship in the dock, the monitor over
     /// the rack says what it is, and a press on its key does the deed it names.</summary>
     public sealed partial class GarageScreen
     {
@@ -66,21 +66,22 @@ namespace GD.Features.Garage.View
             RackArea = Area("Rack", dock.RackBox(), PressRack);
             if (rackKey.width <= 0f) return;
             float min = big ? view.Hud.TapMin : 0f, mx = Mathf.Max(4f, (min - rackKey.width * w) / 2f) / w, my = Mathf.Max(4f, (min - rackKey.height * h) / 2f) / h;   // a finger's margin
-            rackKey = Rect.MinMaxRect(rackKey.xMin - mx, rackKey.yMin - my, rackKey.xMax + mx, rackKey.yMax + my);
+            var foot = Mathf.Min(my, 4f / h);   // the paint wall stands right under the monitor: the margin grows upward, a near miss over a splash never buys
+            rackKey = Rect.MinMaxRect(rackKey.xMin - mx, rackKey.yMin - 2f * my + foot, rackKey.xMax + mx, rackKey.yMax + foot);
             RackKeyArea = Area("Rack key", rackKey, PressRack);
         }
 
-        /// <summary>A press at a point of the picture (0..1 from the top left): a cap under it is always that canister, never the key beside it (it spends lode); then the key; then the nearest canister.</summary>
+        /// <summary>A press at a point of the picture (0..1 from the top left): a splash under it is always that one, never the key beside it (it spends lode); then the key; then the nearest splash.</summary>
         public void PressRack(Vector2 at)
         {
-            var i = NearestCap(at);
+            var i = NearestSpot(at);
             if (i < 0) return;
-            if (!dock.CapBox(i).Contains(at) && rackKey.Contains(at)) Deed();
+            if (!dock.SpotBox(i).Contains(at) && rackKey.Contains(at)) Deed();
             else PickRack(i);
         }
 
-        /// <summary>The box of canister <paramref name="i"/>'s cap in the picture (0..1 from the top left).</summary>
-        public Rect CapBoxAt(int i) => dock.CapBox(i);
+        /// <summary>The box of splash <paramref name="i"/> in the picture (0..1 from the top left).</summary>
+        public Rect SpotBoxAt(int i) => dock.SpotBox(i);
 
         /// <summary>On a phone too small to read the rack's monitor: what it says, in the place of the deal card while another thing is tried on the ship, with a key back to the deal card (it takes the thing off).</summary>
         void RackCard(ScreenRack rack, string ship, float x, float y, float width, float height)
@@ -111,20 +112,20 @@ namespace GD.Features.Garage.View
             return r;
         }
 
-        /// <summary>The canister whose cap is nearest to a point of the picture (0..1 from the top left).</summary>
-        public int NearestCap(Vector2 at)
+        /// <summary>The splash that is nearest to a point of the picture (0..1 from the top left).</summary>
+        public int NearestSpot(Vector2 at)
         {
             int best = -1; var near = float.MaxValue;
-            for (var i = 0; dock != null && i < dock.Caps.Count; i++)
+            for (var i = 0; dock != null && i < dock.Spots.Count; i++)
             {
-                var d = new Vector2((dock.Caps[i].x - at.x) * w, (dock.Caps[i].y - at.y) * h).sqrMagnitude;
+                var d = new Vector2((dock.Spots[i].x - at.x) * w, (dock.Spots[i].y - at.y) * h).sqrMagnitude;
                 if (d < near) { near = d; best = i; }
             }
             return best;
         }
 
-        /// <summary>Where canister <paramref name="i"/>'s cap is on the screen, in its units (the tests press it).</summary>
-        public Vector2 CapAt(int i) => new Vector2(dock.Caps[i].x * w, dock.Caps[i].y * h);
+        /// <summary>Where splash <paramref name="i"/> is on the screen, in its units (the tests press it).</summary>
+        public Vector2 SpotAt(int i) => new Vector2(dock.Spots[i].x * w, dock.Spots[i].y * h);
 
         public void PickRack(int i)
         {

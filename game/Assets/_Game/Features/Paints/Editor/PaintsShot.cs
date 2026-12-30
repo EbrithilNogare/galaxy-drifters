@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace GD.Features.Paints.Editor
 {
-    /// <summary>The paints' pictures for <c>node tools/unity.js shot</c> (out/unity/paints-*.png), over the station with 1 000 000 lode: the Garage with the paint rack, on a desktop and on a phone, before anything is bought (paints-garage) and
+    /// <summary>The paints' pictures for <c>node tools/unity.js shot</c> (out/unity/paints-*.png), over the station with 1 000 000 lode: the Garage with the paint wall, on a desktop and on a phone, before anything is bought (paints-garage) and
     /// with Royal Blue bought and on the Nano (paints-garage-blue), other pages and paints tried on (dark, light and earned ones), and the Nano in a few paints in flight beside another ship (paints-flight-*.png, the ship next to it keeps its colours).</summary>
     public static class PaintsShot
     {
