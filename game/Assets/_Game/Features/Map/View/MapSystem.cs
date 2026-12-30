@@ -68,7 +68,8 @@ namespace GD.Features.Map.View
             float rail = (big ? tapMin : 40) + 30;
             mapX = (W - 2) / 2f; mapY = (H - 2) / 2f;
             mapR = Mathf.Floor(Mathf.Min(mapX - rail, mapY - (UiFont.Cap + 16) * ts));   // room for the north mark above the rim
-            labels.Clear(); named.Clear();
+            labels.Clear();
+            labels.Add(Corner);   // the system's name and what is written under it named.Clear();
             labels.Add(new Rect(mapX - 14 * ts, mapY - 14 * ts, 28 * ts, 28 * ts));   // the star
             cellPx = mapR / radius;
             var tap = Kit.Rect("Tap", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<Image>();   // under everything: a tap anywhere flies there
@@ -139,7 +140,11 @@ namespace GD.Features.Map.View
 
         readonly System.Collections.Generic.List<Rect> labels = new System.Collections.Generic.List<Rect>();
 
-        float LabelSize => big ? ts * .75f : ts * .9f;
+        float LabelSize => big ? ts * 1.1f : ts * .9f;
+        /// <summary>The corner with the system's name and the line under it: no name of the chart goes there.</summary>
+        Rect Corner => new Rect(0, 0, 130 * (big ? 2f : 1f) + 22, (big ? 50 : 42) + 36 * (big ? 2f : 1f));
+        /// <summary>A name that finds no place at that size is tried once more at this share of it.</summary>
+        const float Tight = .7f;
 
         /// <summary>How wide the station's mark is (GUI units), at every scale.</summary>
         float StationMark => big ? 14f : 12f;
@@ -176,7 +181,12 @@ namespace GD.Features.Map.View
         /// <summary>A name beside a mark at <paramref name="p"/> (<paramref name="gap"/> from its middle): on its right, else on its left (first on the left when <paramref name="leftFirst"/>), else under it, else over it, else none, so names never sit on other names or the star.</summary>
         void Label(string words, Vector2 p, float gap, Color32 colour, bool leftFirst)
         {
-            float w = UiFont.Width(words, LabelSize), h = UiFont.Cap * LabelSize, y = p.y - h / 2f;
+            if (!Put(words, p, gap, colour, leftFirst, LabelSize)) Put(words, p, gap, colour, leftFirst, LabelSize * Tight);
+        }
+
+        bool Put(string words, Vector2 p, float gap, Color32 colour, bool leftFirst, float size)
+        {
+            float w = UiFont.Width(words, size), h = UiFont.Cap * size, y = p.y - h / 2f;
             var right = new Rect(p.x + gap + 4, y, w, h); var left = new Rect(p.x - gap - 4 - w, y, w, h);
             var under = new Rect(p.x - w / 2f, p.y + gap + 5, w, h); var over = new Rect(p.x - w / 2f, p.y - gap - 5 - h, w, h);
             foreach (var r in leftFirst ? new[] { left, right, under, over } : new[] { right, left, under, over })
@@ -184,9 +194,10 @@ namespace GD.Features.Map.View
                 var grown = new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6);
                 if (labels.Exists(t => t.Overlaps(grown))) continue;
                 labels.Add(r);
-                named.Add((Say(layer, words, r.x, r.y, colour, LabelSize), r));
-                return;
+                named.Add((Say(layer, words, r.x, r.y, colour, size), r));
+                return true;
             }
+            return false;
         }
 
 

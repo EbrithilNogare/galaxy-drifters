@@ -26,6 +26,7 @@ namespace GD.Features.Map.Editor
                 root.Driver.Step(90);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-system", h => Show(h, "System"));
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "map-phone-system", h => Show(h, "System"));
+                HudShot.Take(root, cam, hud, 667, 375, true, "map-small-phone-system", h => Show(h, "System"));
                 var hidden = hud.Slots.RocksHidden;
                 hud.Slots.RocksHidden = null;   // with the Ore scanner
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-system-scanner", h => Show(h, "System"));

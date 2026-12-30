@@ -110,11 +110,10 @@ namespace GD.Features.Map.View
             var at = Out(degrees, mapR + 6 * ts);
             var r = Mathf.Abs(cos) >= .25f ? new Rect(cos > 0f ? at.x : at.x - w, at.y - h / 2f, w, h)
                 : new Rect(mapX + 10 * ts, sin > 0f ? mapY - mapR - h - 3 * ts : mapY + mapR + 3 * ts, w, h);   // beside the north mark
-            float key = big ? tapMin : 40, note = big ? 2f : 1f;
+            float key = big ? tapMin : 40;
             var keys = new Rect(W - key - 20, 0, key + 20, 2 * key + 30);
-            var name = new Rect(0, 0, 130 * note + 22, (big ? 50 : 42) + 36 * note);
             var onStage = r.xMin >= 8 && r.xMax <= W - 10 && r.yMin >= 2 && r.yMax <= H - 4;
-            return onStage && !r.Overlaps(keys) && !r.Overlaps(name) && Free(r) ? r : (Rect?)null;
+            return onStage && !r.Overlaps(keys) && !r.Overlaps(Corner) && Free(r) ? r : (Rect?)null;
         }
 
         /// <summary>Inside the rim, in the arc: the first free spot from its middle outward in, else the outermost one (a name always shows: it is what the arc is for).</summary>
