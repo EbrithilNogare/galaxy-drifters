@@ -27,8 +27,11 @@ namespace GD.Features.Paints.View
             Pick = tried.Pick,
             Trying = ship => At(view, free, tried, galaxy, ship) is { Shown: { } } now && !now.Worn,
             Write = (canvas, ship) => Write(canvas, At(view, free, tried, galaxy, ship)),
-            Deed = ship => { var now = At(view, free, tried, galaxy, ship); if (now.May) view.Driver.Sim.Send(new Command(now.Has ? PaintsFeature.SetOf(now.Shown.Id) : PaintsFeature.BuyOf(now.Shown.Id), view.Player)); },
+            Deed = ship => { var now = At(view, free, tried, galaxy, ship); if (now.See != null) ScreenRemote.Open?.Invoke(Achievements, -1f, now.See); else if (now.May) view.Driver.Sim.Send(new Command(now.Has ? PaintsFeature.SetOf(now.Shown.Id) : PaintsFeature.BuyOf(now.Shown.Id), view.Player)); },
         };
+
+        /// <summary>The screen that shows what a paint is earned with, when the game has it.</summary>
+        const string Achievements = "Achievements";
 
         static long Key(Simulation sim, int player, string ship, string free, PaintsTry tried)
         {
@@ -48,6 +51,7 @@ namespace GD.Features.Paints.View
             public Paint Shown;
             public bool Has, Worn, May, Short;   // Short: too little lode
             public string Why;   // why nothing may be done (null: nothing to say)
+            public string See;   // the achievement that gives it and can be looked at (null: none)
         }
 
         static Now At(ViewContext view, string free, PaintsTry tried, Func<string> galaxy, string ship)
@@ -65,6 +69,7 @@ namespace GD.Features.Paints.View
             now.Why = now.Worn ? null : !now.Has && p.Achievement != null ? (view.Hud.DeedAsks?.Invoke(p.Achievement) ?? "Earned with an achievement") + "." : !now.Has && p.Price <= 0 ? "Earned in the " + Capital(p.From) + " thread." : !now.Has && p.NotHere(docked ? dock.Name : null, galaxy()) is { } where ? where : !docked ? "Only at a station." : now.Has && flown.Class != ship ? "Paints go on the ship you fly."
                 : !now.Has && docked && Speech.WhyNot(world, view.Player, dock) is { } speech ? speech
                 : now.Has && sim.Tick < flown.CombatUntil ? "Not during combat." : null;
+            now.See = !now.Worn && !now.Has && view.Hud.ScreenOf(Achievements) != null ? p.Achievement : null;
             now.May = !now.Worn && now.Why == null && !now.Short;
             return now;
         }
@@ -83,6 +88,13 @@ namespace GD.Features.Paints.View
             float kh = 15f, kw = 46f, ky = h - kh - 5f, y = h - 5f - UiFont.Cap * .85f;
             var sale = !now.Has && p.Price > 0;
             var cost = UiWords.Spaced(p.Price) + UiWords.LD;
+            if (now.See != null)
+            {
+                y = Mathf.Max(2f * 6f + chip, ky - UiFont.Cap * .85f - 3f);
+                Kit.Text(into, now.Why, 6f, y, Palette.Dim, Fit(now.Why, y + UiFont.Cap * .85f > ky ? w - kw - 16f : w - 12f, .85f));
+                Kit.Text(into, status, 6f, ky + (kh - UiFont.Cap) / 2f, colour, Fit(status, w - kw - 16f, 1f));
+                return KeyAt(into, new Rect(w - kw - 5f, ky, kw, kh), "Show", true);
+            }
             bool low = now.Why != null && sale && y - 10f < 21f + UiFont.Cap + 2f, lowKey = now.Why == null && sale && ky + 3f < 21f + UiFont.Cap + 2f;   // a phone's low card has no line of its own for the status: it goes before the price, or small over it beside the key
             float beside = w - kw - 16f;
             if (low) Kit.Text(into, status, 6f, y, colour, Fit(status, w - 18f - UiFont.Width(cost, .85f), .85f));
@@ -95,10 +107,16 @@ namespace GD.Features.Paints.View
             }
             if (sale) { var size = Fit(cost, beside, 1.3f); Kit.Text(into, cost, 6f, lowKey ? ky + kh - UiFont.Cap * size : ky + 3f, now.Short ? Palette.Bad : Palette.LodeText, size); }
             var label = Label(now);
-            var key = Kit.Button(into, w - kw - 5f, ky, (int)kw, (int)kh, label, () => { }, Fit(label, kw - 6f, 1f));   // a picture of a key: the screen makes the press area over it
-            key.Interactable = now.May;
-            key.SetOn(now.May);
-            return now.May ? new Rect(w - kw - 5f, ky, kw, kh) : Rect.zero;
+            return KeyAt(into, new Rect(w - kw - 5f, ky, kw, kh), label, now.May);
+        }
+
+        /// <summary>A picture of a key (the screen makes the press area over it); where it is, zero when it cannot be pressed.</summary>
+        static Rect KeyAt(RectTransform into, Rect at, string label, bool may)
+        {
+            var key = Kit.Button(into, at.x, at.y, (int)at.width, (int)at.height, label, () => { }, Fit(label, at.width - 6f, 1f));
+            key.Interactable = may;
+            key.SetOn(may);
+            return may ? at : Rect.zero;
         }
 
         static string Label(Now now) => now.Worn ? "Worn" : now.Has ? "Paint" : "Buy paint";

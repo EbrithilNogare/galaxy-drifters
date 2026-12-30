@@ -65,13 +65,31 @@ namespace GD.Features.CloudSave.View
             Fill("Way", w - side, barTop, side, barHigh, Palette.A(Palette.Holo, .22f));
             var way = xp.HasValue && xp.Value.max > 0f ? Mathf.Clamp01(xp.Value.value / xp.Value.max) : 0f;
             if (way > 0f) Fill("Done", w - side, barTop, side * way, barHigh, Palette.Holo);
+            var door = Door(y, w - side - 8 * z);
             // who, and the save
-            float x = HeadHigh + 6 * z, room = w - side - x - 8 * z, lineSize = big ? 2f : 1.1f;
+            float x = HeadHigh + 6 * z, room = door - x - 8 * z, lineSize = big ? 2f : 1.1f;
             var size = Mathf.Min(big ? 3f : 2.2f, room / Mathf.Max(1f, UiFont.Width(who, 1f)));
             top = y + (HeadHigh - UiFont.Cap * (size + lineSize) - 5 * z) / 2f;
             Kit.Text(root, who, x, top, Palette.White, size);
             time = Kit.Text(root, "", x, top + UiFont.Cap * size + 5 * z, Palette.Amber, lineSize);
             ShowTime(TimeLine());
+        }
+
+        /// <summary>The key to the screen a feature put on <see cref="HudSlots.Door"/> (the achievements), its right edge at <paramref name="right"/>: its name and a few words of its own. Returns its left edge.</summary>
+        float Door(int y, float right)
+        {
+            if (!(view.Hud.Door is { } to) || view.Hud.ScreenOf(to.Screen) == null) return right;
+            float label = big ? 2f : 1f, number = big ? 2.2f : 1.4f, icon = big ? 34f : 22f;
+            var said = view.Driver.Sim == null ? "" : to.Read(view.Driver.Sim, view.Player);
+            int wide = Mathf.CeilToInt(icon + 3 * 5 * z + Mathf.Max(UiFont.Width(to.Label, label), UiFont.Width(said, number))), high = big ? Mathf.Max(HeadHigh, tapMin) : HeadHigh - 6;   // on a phone a finger high, a little more than the head
+            var left = Mathf.Floor(right - wide);
+            var key = Kit.Button(root, left, Mathf.Max(0, y + (HeadHigh - high) / 2), wide, high, "", () => ScreenRemote.Open?.Invoke(to.Screen, -1f, null), z);
+            key.name = "Door " + to.Screen;
+            Kit.Icon(key.transform, to.Icon, 5 * z + icon / 2f, high / 2f, icon / Icons.Size);
+            float x = icon + 10 * z, block = UiFont.Cap * (label + number) + 5 * z, top = (high - block) / 2f;
+            Kit.Text(key.transform, to.Label, x, top, Palette.Menu, label);
+            Kit.Text(key.transform, said, x, top + UiFont.Cap * label + 5 * z, Palette.White, number);
+            return left;
         }
 
         /// <summary>The line about the cloud copy: green when there is one, else amber.</summary>

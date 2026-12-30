@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace GD.Features.Achievements.View
 {
-    /// <summary>Achievements' View (docs/design/09-world.md → Achievements): puts the Achievements screen into the Settings screen (a section; <see cref="HudSlots.Section"/>) and shows a small popup for a few
+    /// <summary>Achievements' View (docs/design/09-world.md → Achievements): makes the Achievements screen (<see cref="AchievementsScreen"/>), gives the Account screen a key to it (<see cref="HudSlots.Door"/>) and shows a small popup for a few
     /// seconds when one is earned. It reads <see cref="Achieved"/> afresh every frame, so a Sim swapped in by a scenario is followed too, and it shows no popup for what the game starts or loads with. The popup has its
     /// own canvas above the HUD and takes no press; it stands at the bottom right, over the web page's fullscreen key and the panels at the bottom (<see cref="HudSlots.Bottom"/>), so it never covers a fight in the middle of the screen.</summary>
     [DefaultExecutionOrder(150)]
@@ -26,6 +26,9 @@ namespace GD.Features.Achievements.View
         bool[] known;   // what was earned when last looked at: every new one gets its popup, also two in one tick
         readonly System.Collections.Generic.Queue<int> waiting = new System.Collections.Generic.Queue<int>();
 
+        /// <summary>The places in data/achievements.json of those earned since the screen was open last: it hangs their tags up, then clears the list.</summary>
+        public System.Collections.Generic.List<int> Fresh { get; } = new System.Collections.Generic.List<int>();
+
         public bool Showing => Time.unscaledTime < until && until > 0f;
         /// <summary>The place in data/achievements.json of the achievement the popup names (from the end of the list on: a whole kind, by its place in data/achkinds.json), or -1.</summary>
         public int PopupIndex => popup;
@@ -40,8 +43,8 @@ namespace GD.Features.Achievements.View
             for (var i = 0; i < self.list.Length; i++) self.list[i] = view.Data.Get(Achievement.Topic())[i];
             self.kinds = new AchievementKind[view.Data.Get(AchievementKind.Topic()).Count];
             for (var i = 0; i < self.kinds.Length; i++) self.kinds[i] = view.Data.Get(AchievementKind.Topic())[i];
-            view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AchievementsScreen>().Init(view, big));
-            view.Hud.Section(Screen, Screen);
+            view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AchievementsScreen>().Init(self, view, big));
+            view.Hud.Door = new PilotDoor(Screen, Screen, Screen, (sim, player) => (sim.World.Find<Achieved>() is { } a && a.Has(player) ? a.Get(player).Total : 0) + " / " + self.list.Length);
             PilotRecord.Register(view);
             view.Hud.DeedAsks = id => { foreach (var a in self.list) if (a.Id == id) return a.Text; foreach (var k in self.kinds) if (AchievementsFeature.All(k.Id) == id) return "Earn every " + k.Name + " achievement"; return null; };
             self.root = UiRoot.Create("Achievement popup", 61, self.transform);
@@ -54,10 +57,10 @@ namespace GD.Features.Achievements.View
             var store = view.Driver.Sim?.World.Find<Achieved>();
             if (store == null || !store.Has(view.Player)) return;
             var a = store.Get(view.Player);
-            if (known == null || a.Total < shown) { known = (bool[])a.Got.Clone(); full = (bool[])a.Full.Clone(); waiting.Clear(); }   // the first look, or another game: no popup for what you already had
+            if (known == null || a.Total < shown) { known = (bool[])a.Got.Clone(); full = (bool[])a.Full.Clone(); waiting.Clear(); Fresh.Clear(); }   // the first look, or another game: no popup for what you already had
             else if (a.Total > shown)
                 for (var i = 0; i < a.Got.Length; i++)
-                    if (a.Got[i] && !known[i]) { known[i] = true; waiting.Enqueue(i); }
+                    if (a.Got[i] && !known[i]) { known[i] = true; waiting.Enqueue(i); Fresh.Add(i); }
             for (var k = 0; k < full.Length; k++) if (a.Full[k] && !full[k]) { full[k] = true; waiting.Enqueue(list.Length + k); }
             shown = a.Total;
             if (until > 0f && Time.unscaledTime >= until) { until = 0f; Rebuild(); }

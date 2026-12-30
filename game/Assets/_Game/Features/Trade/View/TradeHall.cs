@@ -103,29 +103,8 @@ namespace GD.Features.Trade.View
             for (var i = 0; i < Slots; i++) { if (SideOf(i) != side) continue; if (anchors[i]) corners.AddRange(Corners(PlatformBox(i))); if (PlateFace(i) is { } r) corners.AddRange(Corners(r.bounds)); }
             var all = Corners(ModelParts.BoundsOf(picture.Copy));
             if (corners.Count == 0) corners.AddRange(all);
-            var box = new Bounds(corners[0], Vector3.zero);
-            foreach (var c in corners) box.Encapsulate(c);
             var forward = Vector3.down * Mathf.Sin(Tilt * Mathf.Deg2Rad) + Back() * Mathf.Cos(Tilt * Mathf.Deg2Rad);
-            cam.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
-            float x0 = .02f, x1 = 1f - x0, y0 = bottom, y1 = 1f - top;
-            var target = box.center;
-            var distance = box.size.magnitude * 1.5f;
-            var tan = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad);
-            for (var round = 0; round < 24; round++)
-            {
-                cam.transform.position = target - forward * distance;
-                float lx = 1f, hx = 0f, ly = 1f, hy = 0f;
-                foreach (var c in corners)
-                {
-                    var v = picture.Where(c);   // y from the top
-                    lx = Mathf.Min(lx, v.x); hx = Mathf.Max(hx, v.x); ly = Mathf.Min(ly, 1f - v.y); hy = Mathf.Max(hy, 1f - v.y);
-                }
-                var grow = Mathf.Max((hx - lx) / (x1 - x0), (hy - ly) / (y1 - y0));
-                var across = 2f * distance * tan;
-                target -= cam.transform.right * (((x0 + x1) - (lx + hx)) * 0.5f * across * cam.aspect) + cam.transform.up * (((y0 + y1) - (ly + hy)) * 0.5f * across);
-                distance *= Mathf.Lerp(1f, grow, 0.8f);
-            }
-            cam.transform.position = target - forward * distance;
+            var distance = picture.Fit(corners, forward, .02f, .98f, bottom, 1f - top);
             var deep = distance;   // the stars are far behind the platforms
             foreach (var c in all) deep = Mathf.Max(deep, Vector3.Dot(c - cam.transform.position, forward));
             eyes[side] = cam.transform.position;

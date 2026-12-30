@@ -8,14 +8,15 @@ using GD.Features.Hud.Sim;
 using GD.Features.Hud.View;
 using GD.UI;
 using NUnit.Framework;
+using GD.Features.Achievements.Editor;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace GD.Features.Achievements.View.Tests
 {
-    /// <summary>The Achievements screen ("Kind dials", Settings → Achievements) on the real game: a dial per kind that selects it, the list under the dials that scrolls when it is longer than the room, the kind it opens
-    /// on, and on a phone every key at least a finger high.</summary>
+    /// <summary>The Achievements screen ("Shift tags") on the real game: a place on the wall for every achievement, a tag where it is earned, a press that chooses it, names that can be read and places a finger can hit on every
+    /// screen, and the ways in.</summary>
     public class AchievementsScreenTests
     {
         GameRoot root;
@@ -35,25 +36,23 @@ namespace GD.Features.Achievements.View.Tests
             foreach (var sol in Object.FindObjectsByType<GD.Features.Sol.View.SolView>(FindObjectsSortMode.None)) sol.Draw();
             hud = Object.FindAnyObjectByType<HudView>();
             hud.Draw();
-            AchievementsScreen.Forget();
         }
 
         [TearDown]
         public void Clean()
         {
-            ScreenRemote.Open("Settings", -1f, "Graphics");   // the section is kept for the run: leave Settings as the other tests expect it
             hud.Close();
-            AchievementsScreen.Forget();
+            ShipPicture.FreeAll();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
         AchievementsScreen Open(int w, int h, bool big)
         {
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), w, h, big);
-            ScreenRemote.Open("Settings", -1f, "Achievements");
+            ScreenRemote.Open(AchievementsView.Screen, -1f, null);
             hud.Draw();
             var screen = hud.FrameRoot.GetComponentInChildren<AchievementsScreen>();
-            Assert.IsNotNull(screen, "Settings has no Achievements section");
+            Assert.IsNotNull(screen, "no Achievements screen");
             return screen;
         }
 
@@ -86,130 +85,130 @@ namespace GD.Features.Achievements.View.Tests
 
         ref Achieved Mine() => ref root.Driver.Sim.World.Find<Achieved>().Get(1);
 
-        static string[] Of(string kind) => GameData.Load().Get(Achievement.Topic()).Where(a => a.Kind == kind).Select(a => a.Id).ToArray();
+        static Achievement[] All => GameData.Load().Get(Achievement.Topic()).ToArray();
 
-        [Test]
-        public void ThereIsOneDialPerKindAndPressingOneShowsThatKindsAchievementsInOrder()
-        {
-            var screen = Open(1920, 1080, false);
-            var kinds = GameData.Load().Get(AchievementKind.Topic()).Select(k => k.Id).ToArray();
-            Assert.That(screen.Dials.Keys, Is.EquivalentTo(kinds), "six dials, one per kind of data/achkinds.json");
-            foreach (var kind in kinds)
-            {
-                screen.Dials[kind].onClick.Invoke();
-                hud.Draw();
-                Assert.AreEqual(kind, screen.Chosen);
-                Assert.That(screen.Shown, Is.EqualTo(Of(kind)), kind + ": its rows, in the order of the data");
-                Assert.IsTrue(hud.FrameRoot.GetComponentsInChildren<UiButton>(true).Single(b => b.name == "Dial " + kind).On, kind + ": its dial is lit");
-                Assert.AreEqual(1, hud.FrameRoot.GetComponentsInChildren<UiButton>(true).Count(b => b.name.StartsWith("Dial ", System.StringComparison.Ordinal) && b.On), "only one dial is lit");
-            }
-        }
+        static string[] Words(Transform t) => t.GetComponentsInChildren<UiText>(true).Select(x => x.Text.ToUpperInvariant()).ToArray();
 
-        [Test]
-        public void TheFirstOpenStandsOnTheKindCountedLastAndAfterThatOnTheOnePressed()
+        void Count(string counter, int n)
         {
             ref var a = ref Mine();
-            a.Touched = System.Array.IndexOf(a.Ids, "jumps");
-            var screen = Open(1920, 1080, false);
-            Assert.AreEqual("travel", screen.Chosen, "jumps belong to Travel");
-            screen.Dials["history"].onClick.Invoke();
-            hud.Close();
-            screen = Open(1920, 1080, false);
-            Assert.AreEqual("history", screen.Chosen, "the last one pressed is kept");
-        }
-
-        [Test]
-        public void WithNothingCountedItOpensOnTheFirstKind()
-        {
-            var screen = Open(1920, 1080, false);
-            Assert.AreEqual("mining", screen.Chosen);
-        }
-
-        /// <summary>The section in a room of that height, lower than any screen gives it.</summary>
-        AchievementsScreen Low(int height)
-        {
-            Open(2340, 1080, true);
-            var rt = Kit.Rect("Low room", hud.FrameRoot.Art, 0, 0, 1000, height);
-            hud.Slots.ScreenOf("Achievements")(rt, true);
-            var screen = rt.GetComponentInChildren<AchievementsScreen>();
-            screen.Dials["travel"].onClick.Invoke();
-            Assert.AreEqual(5, screen.Shown.Count);
-            return screen;
-        }
-
-        [Test]
-        public void EveryKindFitsWithoutScrollingOnTheLowestStageOfAPhone()
-        {
-            var screen = Open(1600, 720, true);
-            foreach (var kind in screen.Dials.Keys.ToArray())
-            {
-                screen.Dials[kind].onClick.Invoke();
-                hud.Draw();
-                Assert.IsFalse(screen.List.Scrolls, kind);
-            }
-        }
-
-        [Test]
-        public void AListLongerThanTheRoomScrollsToItsLastRow()
-        {
-            var screen = Low(200);
-            var list = screen.List;
-            Assert.IsTrue(list.Scrolls);
-            var max = list.Content.sizeDelta.y - list.Viewport.rect.height;
-            list.Content.anchoredPosition = new Vector2(0, max);   // the end of the list (the ScrollRect clamps a drag to it)
-            Canvas.ForceUpdateCanvases();
-            var last = list.Content.GetComponentsInChildren<RectTransform>().Single(r => r.name == "Row " + screen.Shown.Last());
-            var bottom = list.Viewport.InverseTransformPoint(last.TransformPoint(new Vector3(0, -last.rect.height, 0))).y + list.Viewport.rect.height;
-            Assert.That(max, Is.GreaterThan(0));
-            Assert.That(bottom, Is.LessThanOrEqualTo(list.Viewport.rect.height + 6), "scrolled to the end, the last row stands in view");
-        }
-
-        [Test]
-        public void ARebuildBecauseACounterMovedKeepsTheScrollPlace()
-        {
-            var screen = Low(200);
-            var y = Mathf.Min(40f, screen.List.Content.sizeDelta.y - screen.List.Viewport.rect.height);
-            screen.List.Content.anchoredPosition = new Vector2(0, y);
-            ref var a = ref Mine();
-            a.Counts[System.Array.IndexOf(a.Ids, "ships")] = 2;
-            screen.Refresh();
-            Assert.AreEqual(y, screen.List.Content.anchoredPosition.y, .01f);
-            Assert.That(y, Is.GreaterThan(0));
-        }
-
-        [Test]
-        public void OnAPhoneEveryKeyIsAtLeastThePhoneTapHeightHigh()
-        {
-            var min = HudTuning.Of(GameData.Load()).PhoneTapMin;
-            var screen = Open(2340, 1080, true);
-            foreach (var kind in screen.Dials.Keys.ToArray())
-            {
-                screen.Dials[kind].onClick.Invoke();
-                hud.Draw();
-                var dials = screen.Dials.Values.ToArray();
-                Assert.AreEqual(6, dials.Length);
-                foreach (var b in dials)   // the drawing is smaller, what takes the press is not
-                {
-                    var reach = (RectTransform)b.transform.Find("Reach");
-                    Assert.IsTrue(reach.GetComponent<UnityEngine.UI.Image>().raycastTarget);
-                    Assert.GreaterOrEqual(Mathf.Min(reach.rect.height, reach.rect.width), min, kind + ": " + b.name);
-                }
-            }
-        }
-
-        [Test]
-        public void AnAchievementEarnedAfterTheScreenOpenedShowsAsEarned()
-        {
-            var screen = Open(1920, 1080, false);
-            ref var a = ref Mine();
-            a.Counts[System.Array.IndexOf(a.Ids, "rocks")] = 10_000;
+            a.Touched = System.Array.IndexOf(a.Ids, counter);
+            a.Counts[a.Touched] = n;
             root.Driver.Step(2);
+        }
+
+        [Test]
+        public void TheModelListHasTheWallAndEveryIconIsDrawn()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<ModelSet>(TagsSetup.Asset);
+            Assert.NotNull(set, $"{TagsSetup.Asset} is missing: run TagsSetup");
+            CollectionAssert.AreEqual(TagsSetup.Wanted(), set.models.Select(e => e.id).ToArray(), "out of date: run TagsSetup");
+            foreach (var a in All) CollectionAssert.Contains(Icons.Ids, a.Icon, a.Id);
+        }
+
+        /// <summary>Every achievement has a place on the wall, none lies on another or under the panel, and a finger hits it.</summary>
+        [TestCase(1920, 1080, false, 1f)] [TestCase(1024, 768, false, 1f)] [TestCase(2340, 1080, true, 1.2f)] [TestCase(844, 390, true, 1.1f)] [TestCase(667, 375, true, .9f)]
+        public void EveryAchievementHasAPlaceThatCanBeReadAndPressed(int w, int h, bool big, float names)
+        {
+            var screen = Open(w, h, big);
+            var size = ((RectTransform)screen.transform).sizeDelta;
+            var least = big ? HudTuning.Of(GameData.Load()).PhoneTapMin : 24f;
+            var panel = -((RectTransform)screen.Line.GetChild(0)).anchoredPosition.y / size.y;
+            var boxes = All.Select(a => (a.Id, Box: screen.BoxOf(a.Id))).ToArray();
+            Assert.That(screen.NameSize, Is.GreaterThanOrEqualTo(names), "the names can be read");
+            foreach (var (id, box) in boxes)
+            {
+                Assert.That(box.xMin, Is.GreaterThanOrEqualTo(0f), id); Assert.That(box.xMax, Is.LessThanOrEqualTo(1f), id);
+                Assert.That(box.yMin, Is.GreaterThanOrEqualTo(0f), id); Assert.That(box.yMax, Is.LessThanOrEqualTo(panel + .001f), id + " is over the panel");
+                Assert.That(Mathf.Min(box.width * size.x, box.height * size.y), Is.GreaterThanOrEqualTo(least), id + ": a finger");
+                screen.PressAt(box.center.x, box.center.y);
+                Assert.AreEqual(id, screen.Chosen);
+            }
+            for (var i = 0; i < boxes.Length; i++) for (var k = 0; k < i; k++)
+            {
+                var a = boxes[i].Box; var b = boxes[k].Box;
+                Assert.IsFalse(Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > .001f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > .001f, $"{boxes[i].Id} and {boxes[k].Id} meet");
+            }
+        }
+
+        [Test]
+        public void APressTellsWhatToDoHowFarItIsAndWhatTheWholeKindGives()
+        {
+            Count("rocks", 3400);
+            var screen = Open(1920, 1080, false);
+            Assert.AreEqual("rock1k", screen.Chosen, "it opens on what was counted last");
+            var words = Words(screen.Line);
+            CollectionAssert.IsSubsetOf(new[] { "PROSPECTOR", "PICK UP 10 000 ROCKS: TANGERINE PAINT", "3 400 / 10 000", "ALL OF MINING", "0 / 4", "EMBER RUST PAINT" }, words);
+            Assert.AreEqual(2, screen.Line.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Chip"), "the paint's two colours");
+            var box = screen.BoxOf("boss1");
+            screen.PressAt(box.center.x, box.center.y);
+            CollectionAssert.Contains(Words(screen.Line), "DESTROY A BOSS");
+            screen.PressAt(.5f, .999f);
+            Assert.AreEqual("boss1", screen.Chosen, "a press beside every place changes nothing");
+        }
+
+        [Test]
+        public void ATagHangsWhereAnAchievementIsEarnedAndANewOneIsHungUpBeforeThePlayersEyes()
+        {
+            var screen = Open(1920, 1080, false);
+            Assert.IsFalse(screen.Hangs("rock1k"));
+            Count("rocks", 10_000);
             hud.Draw();
-            Assert.IsTrue(Mine().Got[1], "Prospector");
-            Assert.IsTrue(hud.FrameRoot.GetComponentsInChildren<UiText>(true).Any(t => t.Text.ToUpperInvariant() == "ALL OF MINING: EMBER RUST PAINT"), "what the whole kind gives");
-            Assert.AreEqual(2, hud.FrameRoot.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Chip" && t.gameObject.activeInHierarchy), "in its two colours");
-            Assert.IsTrue(hud.FrameRoot.GetComponentsInChildren<UiText>(true).Any(t => t.Text.ToLowerInvariant() == "earned"), "its row says Earned");
-            Assert.AreEqual("mining", screen.Chosen);
+            Assert.IsTrue(screen.Hangs("rock1k"), "Prospector");
+            Assert.IsTrue(screen.Falling("rock1k"), "on its way to the hook");
+            for (var i = 0; i < 40; i++) screen.Tick(.05f);
+            Assert.IsFalse(screen.Falling("rock1k"));
+            Assert.IsTrue(screen.Moving, "it swings");
+            for (var i = 0; i < 70; i++) screen.Tick(.1f);
+            Assert.IsFalse(screen.Moving, "and comes to rest");
+            Assert.IsFalse(screen.Hangs("rock20k"));
+        }
+
+        [Test]
+        public void WhatWasEarnedSinceTheLastLookIsHungUpOnceWhenTheScreenOpens()
+        {
+            var view = Object.FindAnyObjectByType<AchievementsView>();
+            Count("rocks", 10_000);
+            view.Fresh.Add(1);   // the View's Update does it; edit mode runs none
+            var screen = Open(1920, 1080, false);
+            Assert.AreEqual("rock1k", screen.Chosen, "it opens on the new one");
+            Assert.IsTrue(screen.Falling("rock1k"));
+            for (var i = 0; i < 30; i++) screen.Tick(.05f);
+            hud.Close();
+            Assert.IsFalse(Open(1920, 1080, false).Falling("rock1k"), "once");
+        }
+
+        [Test]
+        public void AWholeKindIsAskedForByItsIdAndOpensOnItsFirstOneStillToEarn()
+        {
+            Count("fullhold", 1);
+            Open(1920, 1080, false);
+            ScreenRemote.Open(AchievementsView.Screen, -1f, AchievementsFeature.All("mining"));
+            Assert.AreEqual("rock1k", hud.FrameRoot.GetComponentInChildren<AchievementsScreen>().Chosen);
+        }
+
+        [Test]
+        public void ShowOnALockedPaintOpensTheWallOnTheAchievementThatGivesIt()
+        {
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1920, 1080, false);
+            var rack = hud.Slots.RackOf("Garage");
+            rack.Pick("nano", "bone", hud.transform);   // Snow Orange comes from Too many to count
+            rack.Deed("nano");
+            Assert.AreEqual(AchievementsView.Screen, hud.OpenScreen);
+            Assert.AreEqual("kill1k", hud.FrameRoot.GetComponentInChildren<AchievementsScreen>().Chosen);
+        }
+
+        [Test]
+        public void TheAccountScreenHasAKeyToTheWallAndSettingsHasNoSectionForIt()
+        {
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1920, 1080, false);
+            ScreenRemote.Open("Settings", -1f, "Account");
+            Assert.IsFalse(hud.Slots.Sections.Any(s => s.Id == AchievementsView.Screen));
+            var key = hud.FrameRoot.GetComponentsInChildren<UiButton>(true).Single(b => b.name == "Door " + AchievementsView.Screen);
+            CollectionAssert.Contains(Words(key.transform), "0 / " + All.Length);
+            key.Button.onClick.Invoke();
+            Assert.AreEqual(AchievementsView.Screen, hud.OpenScreen);
+            ScreenRemote.Open("Settings", -1f, "Graphics");   // the section is kept for the run: leave Settings as the other tests expect it
         }
     }
 }

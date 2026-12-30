@@ -8,7 +8,7 @@
   "steps": [
     {"at":1,"snapshot":"hud"},
     {"at":2,"snapshot":"settings-graphics","screen":"Settings","screenTab":"Graphics"},
-    {"at":2,"snapshot":"settings-achievements","screen":"Settings","screenTab":"Achievements"},
+    {"at":2,"snapshot":"achievements","screen":"Achievements"},
     {"at":2,"snapshot":"settings-account","screen":"Settings","screenTab":"Account"},
     {"at":2,"snapshot":"settings-debug","screen":"Settings","screenTab":"Debug"},
     {"at":2,"snapshot":"fit","screen":"Fit"},

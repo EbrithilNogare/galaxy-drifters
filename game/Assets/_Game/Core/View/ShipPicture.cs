@@ -217,6 +217,33 @@ namespace GD.Core.View
             return new Vector3(v.x, 1f - v.y, v.z);
         }
 
+        /// <summary>Puts the perspective camera, looking along <paramref name="forward"/>, at the distance and aim that make these points fill the part of the picture between x0 and x1 and between y0 and y1 (0..1 from the
+        /// bottom left). A few rounds of measuring and correcting. Returns its distance from the point it looks at.</summary>
+        public float Fit(IReadOnlyList<Vector3> points, Vector3 forward, float x0, float x1, float y0, float y1)
+        {
+            var box = new Bounds(points[0], Vector3.zero);
+            foreach (var p in points) box.Encapsulate(p);
+            var target = box.center;
+            var distance = box.size.magnitude * 1.5f;
+            var tan = Mathf.Tan(Camera.fieldOfView * .5f * Mathf.Deg2Rad);
+            Camera.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
+            for (var round = 0; round < 24; round++)
+            {
+                Camera.transform.position = target - forward * distance;
+                float lx = 1f, hx = 0f, ly = 1f, hy = 0f;
+                foreach (var p in points)
+                {
+                    var v = Where(p);   // y from the top
+                    lx = Mathf.Min(lx, v.x); hx = Mathf.Max(hx, v.x); ly = Mathf.Min(ly, 1f - v.y); hy = Mathf.Max(hy, 1f - v.y);
+                }
+                var across = 2f * distance * tan;
+                target -= Camera.transform.right * (((x0 + x1) - (lx + hx)) * .5f * across * Camera.aspect) + Camera.transform.up * (((y0 + y1) - (ly + hy)) * .5f * across);
+                distance *= Mathf.Lerp(1f, Mathf.Max((hx - lx) / (x1 - x0), (hy - ly) / (y1 - y0)), .8f);
+            }
+            Camera.transform.position = target - forward * distance;
+            return distance;
+        }
+
         static void SetLayer(Transform t, int layer)
         {
             t.gameObject.layer = layer;

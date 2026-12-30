@@ -755,6 +755,11 @@ MonoBehaviour:
     model: {fileID: 7182421942903200621, guid: 9134fe51ccc64424db7fc35c3459d118, type: 3}
     parts: {fileID: 0}
   - group: Places
+    name: Place Tags
+    path: Places/place_tags.glb
+    model: {fileID: 385886237841134003, guid: f79f31f763ea89544a2939f604d577ae, type: 3}
+    parts: {fileID: 0}
+  - group: Places
     name: Place Trade
     path: Places/place_trade.glb
     model: {fileID: 1905344390096077996, guid: d8ae99033ae6a44b5953c91a4b68aa56, type: 3}

@@ -51,7 +51,7 @@ window.GDD = {
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "The skill honeycomb in the lab (data/skills.json): a point a level, boss and mission; a skill needs a learned neighbour of its colour; six big skills; what they change is Core's Perks" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
       { id: "story",      deps: ["missions"],          milestone: "M7", desc: "Story missions, the Sunlighter base, paints" },
-      { id: "achievements", deps: [],                  milestone: "M1", desc: "Pictures for the player, no effect in the game: counters fed by the events data/achcounts.json names, goals, the kind-dial screen in Settings, a popup, saved in the save" },
+      { id: "achievements", deps: [],                  milestone: "M1", desc: "Pictures for the player, no effect in the game: counters fed by the events data/achcounts.json names, goals, the wall of shift tags, a popup, saved in the save" },
       { id: "daily",      deps: [],                    milestone: "M1", desc: "The daily reward (data/daily.json): Antimatter that rises each calendar day of the player's own clock to day 7, taken from a small panel; the View sends the day, the Sim keeps the streak (a save field); waits until the first main mission is done" },
       { id: "jump",       deps: ["sol", "map", "lab"], milestone: "M6", desc: "The jump drive (data/jump.json): in the outer ring of a system a 60° arc faces each neighbour of the star map that can be flown; press Jump, charge 10 s (a hit, leaving the arc or a second press cancels), one fuel cell, and the game is saved and built again in the next system, in its arc that faces back. The drive is the pilot's (a save field); the Debug menu gives it until Past Mars does" },
       { id: "settings",   deps: [],                    milestone: "M1", desc: "The gear screen: Graphics (anti-aliasing, quality, GUI scale) and the sections other features and the Debug plugin add (Achievements, Sound, Account, Debug)" },
@@ -250,7 +250,7 @@ window.GDD = {
       { id: "rock", what: "Rock with ore", tris: 900 }, { id: "small", what: "Plain rock, ore piece, salvage, drop", tris: 100 }, { id: "wreck", what: "Wreck (all its chunks)", tris: 3000 }, { id: "mine", what: "A mine of a boss's lair", tris: 600 },
       { id: "alien_s", what: "Alien or Hush scout, worker", tris: 1500 }, { id: "alien_m", what: "Alien or Hush warship, carrier", tris: 3000 }, { id: "alien_boss", what: "Alien or Hush boss", tris: 5000 },
       { id: "hole", what: "Black hole", tris: 1500 }, { id: "ringed", what: "Ringed planet", tris: 2000 }, { id: "planet", what: "Planet, sun, moon (Earth, a whole ball with real coasts, needs most)", tris: 3000 },
-      { id: "place", what: "A station screen's room (Garage, Trade), shown alone", tris: 30000 }, { id: "robot", what: "Repair robot (arm, drone)", tris: 2500 }, { id: "table", what: "The Missions screen's projector table, shown alone", tris: 8000 },
+      { id: "place", what: "A station screen's room (Garage, Trade, Achievements), shown alone", tris: 30000 }, { id: "robot", what: "Repair robot (arm, drone)", tris: 2500 }, { id: "table", what: "The Missions screen's projector table, shown alone", tris: 8000 },
       { id: "crew", what: "Human NPC ship of another company (hull, its mounts and engine slots; no floors, no detail layer)", tris: 2600 },
     ],
     // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
@@ -294,7 +294,7 @@ window.GDD = {
       { id: "crew",     family: "crew",     kinds: ["miner", "hauler", "patrol"], roles: { miner: 10.5, hauler: 7, patrol: 8 },
         budgets: { miner: "crew", hauler: "crew", patrol: "crew" }, note: "the human tech language in the company's livery (crew_1 khaki, crew_2 hazard yellow), never the player's paint" },
       // The rooms of the station screens and their robots (art/places.py): the Garage's Dry dock, the Trade's Crane line.
-      { id: "place",    family: "places",   kinds: ["garage", "trade"],                    size: [25, 85],   budget: "place", note: "metres in the code, cells in the file; the room faces the camera; the Trade's stars reach far to the sides" },
+      { id: "place",    family: "places",   kinds: ["garage", "trade", "tags"],            size: [25, 85],   budget: "place", note: "metres in the code, cells in the file; the room faces the camera; the Trade's stars reach far to the sides" },
       { id: "robot",    family: "places",   kinds: ["arm", "drone"],                       size: [0.5, 4],   budget: "robot", note: "the arm: one object per joint" },
       { id: "table",    family: "places",   kinds: ["holo"],                                size: [2, 3],     budget: "table", note: "metres in the code, cells in the file; the game draws the hologram over its anchor" },
       { id: "rstation", family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], size: [140, 160], budget: "station" },

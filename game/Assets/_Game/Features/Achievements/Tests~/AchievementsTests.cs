@@ -43,7 +43,7 @@ namespace GD.Features.Achievements.Tests
             Assert.That(list.Count, Is.EqualTo(26));
             var counters = data.Get(Counter.Topic()).Select(c => c.Id).ToList();
             foreach (var a in list) Assert.That(counters, Does.Contain(a.Counter), a.Id);
-            foreach (var k in data.Get(AchievementKind.Topic())) Assert.That(list.Count(a => a.Kind == k.Id), Is.GreaterThan(0), $"{k.Name}: a dial with nothing under it");
+            foreach (var k in data.Get(AchievementKind.Topic())) Assert.That(list.Count(a => a.Kind == k.Id), Is.GreaterThan(0), $"{k.Name}: a kind with nothing in it");
         }
 
         [Test]

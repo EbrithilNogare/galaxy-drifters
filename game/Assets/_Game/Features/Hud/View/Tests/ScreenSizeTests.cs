@@ -77,12 +77,12 @@ namespace GD.Features.Hud.View.Tests
         {
             var hud = Game(1920, 1080, false);
             MenuPattern Wall() => hud.FrameRoot.GetComponentInChildren<Backdrop>().Pattern;
-            foreach (var (id, pattern) in new[] { ("Missions", MenuPattern.StarChart), ("Fit", MenuPattern.Blueprint), ("Lab", MenuPattern.AlienPages) })
+            foreach (var (id, pattern) in new[] { ("Missions", MenuPattern.StarChart), ("Fit", MenuPattern.Blueprint), ("Lab", MenuPattern.AlienPages), ("Achievements", MenuPattern.Honeycomb) })
             {
                 hud.Open(id);
                 Assert.AreEqual(pattern, Wall(), id);
             }
-            foreach (var (section, pattern) in new[] { ("Graphics", MenuPattern.Circuit), ("Achievements", MenuPattern.Honeycomb), ("Account", MenuPattern.Circuit) })
+            foreach (var (section, pattern) in new[] { ("Graphics", MenuPattern.Circuit), ("Account", MenuPattern.Circuit) })
             {
                 ScreenRemote.Open("Settings", -1f, section);
                 Assert.AreEqual(pattern, Wall(), section);

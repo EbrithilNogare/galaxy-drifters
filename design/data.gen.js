@@ -225,10 +225,7 @@ window.GDD_DATA = {
    "text": "Fill your hold to the last piece",
    "counter": "fullhold",
    "goal": 1,
-   "pic": [
-    "module",
-    "cargo"
-   ]
+   "icon": "Cargo"
   },
   {
    "id": "rock1k",
@@ -237,10 +234,7 @@ window.GDD_DATA = {
    "text": "Pick up 10 000 rocks",
    "counter": "rocks",
    "goal": 10000,
-   "pic": [
-    "resource",
-    "cobalt"
-   ]
+   "icon": "Ore"
   },
   {
    "id": "rock20k",
@@ -249,10 +243,7 @@ window.GDD_DATA = {
    "text": "Pick up 100 000 rocks",
    "counter": "rocks",
    "goal": 100000,
-   "pic": [
-    "resource",
-    "nexium"
-   ]
+   "icon": "Ore"
   },
   {
    "id": "ores",
@@ -261,10 +252,7 @@ window.GDD_DATA = {
    "text": "Carry every mineral once",
    "counter": "minerals",
    "goal": 10,
-   "pic": [
-    "resource",
-    "voidglass"
-   ]
+   "icon": "Star"
   },
   {
    "id": "death10",
@@ -273,10 +261,7 @@ window.GDD_DATA = {
    "text": "Wake up at a station 10 times",
    "counter": "deaths",
    "goal": 10,
-   "pic": [
-    "ship",
-    "micro"
-   ]
+   "icon": "Clock"
   },
   {
    "id": "bigger",
@@ -285,10 +270,7 @@ window.GDD_DATA = {
    "text": "Destroy a ship two sizes bigger than yours",
    "counter": "bigger",
    "goal": 1,
-   "pic": [
-    "ship",
-    "nano"
-   ]
+   "icon": "Bigger"
   },
   {
    "id": "boss1",
@@ -297,10 +279,7 @@ window.GDD_DATA = {
    "text": "Destroy a boss",
    "counter": "bosses",
    "goal": 1,
-   "pic": [
-    "resource",
-    "relic"
-   ]
+   "icon": "Skull"
   },
   {
    "id": "kill1k",
@@ -309,10 +288,7 @@ window.GDD_DATA = {
    "text": "Destroy 1 000 ships",
    "counter": "kills",
    "goal": 1000,
-   "pic": [
-    "module",
-    "heavy"
-   ]
+   "icon": "Hunt"
   },
   {
    "id": "boss8",
@@ -321,10 +297,7 @@ window.GDD_DATA = {
    "text": "Destroy all eight bosses",
    "counter": "bossnames",
    "goal": 8,
-   "pic": [
-    "resource",
-    "core"
-   ]
+   "icon": "Skull"
   },
   {
    "id": "full",
@@ -333,10 +306,7 @@ window.GDD_DATA = {
    "text": "Fly a ship you bought with every place filled",
    "counter": "fullship",
    "goal": 1,
-   "pic": [
-    "module",
-    "generator"
-   ]
+   "icon": "Grid"
   },
   {
    "id": "ship3",
@@ -345,10 +315,7 @@ window.GDD_DATA = {
    "text": "Own 3 ships",
    "counter": "ships",
    "goal": 3,
-   "pic": [
-    "ship",
-    "mili"
-   ]
+   "icon": "Fit"
   },
   {
    "id": "m4",
@@ -357,10 +324,7 @@ window.GDD_DATA = {
    "text": "Own an M4 module",
    "counter": "m4",
    "goal": 1,
-   "pic": [
-    "module",
-    "shield"
-   ]
+   "icon": "Cell"
   },
   {
    "id": "ship11",
@@ -369,10 +333,7 @@ window.GDD_DATA = {
    "text": "Own every ship",
    "counter": "ships",
    "goal": 11,
-   "pic": [
-    "ship",
-    "maxt"
-   ]
+   "icon": "Fit"
   },
   {
    "id": "storm",
@@ -381,10 +342,7 @@ window.GDD_DATA = {
    "text": "Fly far into the storm at the edge of a system and come back alive",
    "counter": "storms",
    "goal": 1,
-   "pic": [
-    "module",
-    "repair"
-   ]
+   "icon": "Rim"
   },
   {
    "id": "jump1",
@@ -393,10 +351,7 @@ window.GDD_DATA = {
    "text": "Jump to another star",
    "counter": "jumps",
    "goal": 1,
-   "pic": [
-    "module",
-    "thruster"
-   ]
+   "icon": "Jump"
   },
   {
    "id": "milky9",
@@ -405,10 +360,7 @@ window.GDD_DATA = {
    "text": "Visit every system of the Milky Way",
    "counter": "milkystars",
    "goal": 9,
-   "pic": [
-    "resource",
-    "quartz"
-   ]
+   "icon": "Map"
   },
   {
    "id": "galaxy4",
@@ -417,10 +369,7 @@ window.GDD_DATA = {
    "text": "Reach the Halo",
    "counter": "galaxies",
    "goal": 4,
-   "pic": [
-    "resource",
-    "pyrax"
-   ]
+   "icon": "Ring"
   },
   {
    "id": "stars",
@@ -429,10 +378,7 @@ window.GDD_DATA = {
    "text": "Visit every system there is",
    "counter": "stars",
    "goal": 31,
-   "pic": [
-    "resource",
-    "cryonite"
-   ]
+   "icon": "Star"
   },
   {
    "id": "chapter1",
@@ -441,10 +387,7 @@ window.GDD_DATA = {
    "text": "Finish the Milky Way chapter",
    "counter": "chapters",
    "goal": 1,
-   "pic": [
-    "resource",
-    "copper"
-   ]
+   "icon": "Moon"
   },
   {
    "id": "contract",
@@ -453,10 +396,7 @@ window.GDD_DATA = {
    "text": "Finish 1 000 contracts",
    "counter": "contracts",
    "goal": 1000,
-   "pic": [
-    "module",
-    "pickup"
-   ]
+   "icon": "Missions"
   },
   {
    "id": "bounty5",
@@ -465,10 +405,7 @@ window.GDD_DATA = {
    "text": "Win all five bounties",
    "counter": "bounties",
    "goal": 5,
-   "pic": [
-    "module",
-    "laser"
-   ]
+   "icon": "Find"
   },
   {
    "id": "further",
@@ -477,10 +414,7 @@ window.GDD_DATA = {
    "text": "Finish the Halo chapter",
    "counter": "chapters",
    "goal": 4,
-   "pic": [
-    "resource",
-    "aurelite"
-   ]
+   "icon": "Flag"
   },
   {
    "id": "learn5",
@@ -489,10 +423,7 @@ window.GDD_DATA = {
    "text": "Fill 5 lines of your history page",
    "counter": "learned",
    "goal": 5,
-   "pic": [
-    "resource",
-    "boards"
-   ]
+   "icon": "Book"
   },
   {
    "id": "word1",
@@ -501,10 +432,7 @@ window.GDD_DATA = {
    "text": "Learn a language",
    "counter": "languages",
    "goal": 1,
-   "pic": [
-    "resource",
-    "glyphs"
-   ]
+   "icon": "Speech"
   },
   {
    "id": "words4",
@@ -513,10 +441,7 @@ window.GDD_DATA = {
    "text": "Learn the languages of the Krett, the Wenna, the Oolm and the Tesk",
    "counter": "languages",
    "goal": 4,
-   "pic": [
-    "resource",
-    "silk"
-   ]
+   "icon": "Speech"
   },
   {
    "id": "learn-all",
@@ -525,10 +450,7 @@ window.GDD_DATA = {
    "text": "Fill every line of your history page",
    "counter": "learned",
    "goal": 30,
-   "pic": [
-    "resource",
-    "lens"
-   ]
+   "icon": "Book"
   }
  ],
  "achkinds": [

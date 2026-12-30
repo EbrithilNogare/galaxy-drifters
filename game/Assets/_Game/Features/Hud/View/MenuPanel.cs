@@ -29,7 +29,7 @@ namespace GD.Features.Hud.View
     }
 
     /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon glass keys (decisions 2026-12-13) with an icon and, where it can be read (<see cref="MenuRow.Named"/>), a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
-    /// Trade and Garage in amber only while over the station, on the left of the others: the row ends at the map, so keys that come and go are first and the others never move (decisions 2026-12-14). The Map opens only from the round map (decisions 2026-12-13); Achievements, Account and the Debug menu are sections inside Settings.
+    /// Trade and Garage in amber only while over the station, on the left of the others: the row ends at the map, so keys that come and go are first and the others never move (decisions 2026-12-14). The Map opens only from the round map (decisions 2026-12-13); Account and the Debug menu are sections inside Settings, Achievements opens from Account.
     /// Pointing at one says what it does; a press opens its screen.</summary>
     sealed class MenuPanel
     {

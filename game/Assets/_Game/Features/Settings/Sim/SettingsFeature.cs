@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.Features.Settings.Sim
 {
     /// <summary>The Settings feature (task settings-rebuild; docs/design/07-ui-controls.md → GUI): the screen behind the gear in the menu row, with Graphics of its own and the screens other features add as sections
-    /// (Achievements, Account, the Debug menu). It has no rules, so its Sim folder holds only the data it reads, data/graphics.json. Its line in App/Sim/FeatureList.cs is <see cref="Topics"/>; its View is SettingsView.</summary>
+    /// (Sound, Account, the Debug menu). It has no rules, so its Sim folder holds only the data it reads, data/graphics.json. Its line in App/Sim/FeatureList.cs is <see cref="Topics"/>; its View is SettingsView.</summary>
     public static class SettingsFeature
     {
         public static Topic[] Topics() => new Topic[] { GraphicsTuning.Topic() };

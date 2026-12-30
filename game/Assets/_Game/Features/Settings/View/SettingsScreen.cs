@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GD.Features.Settings.View
 {
     /// <summary>The inside of the Settings screen (the gear in the menu row; decisions 2026-12-13 "Settings are one level"): the sections as tabs across the top (Graphics, then the ones other features and plugins add:
-    /// Achievements, Account, Debug, and last its own Credits), and the chosen section below as one list; the panel is as high as that section needs (<see cref="ScreenPanel"/>)
+    /// Sound, Account, Debug, and last its own Credits), and the chosen section below as one list; the panel is as high as that section needs (<see cref="ScreenPanel"/>)
     /// and the list scrolls when it is longer than the screen. A section is a screen made like any menu screen (<see cref="ScreenFill"/>) and is built into
     /// the page; the page follows the Sim like the screen would (<see cref="IScreenRefresh"/> is passed on). The chosen section is remembered while the game runs, also when the screen is built again. A scenario's
     /// snapshot picks a section by its id as the tab (<see cref="IScreenPose"/>).</summary>
@@ -69,7 +69,7 @@ namespace GD.Features.Settings.View
         /// <summary>Shows a section by its id (the tests and pictures call it; a press on its tab does the same).</summary>
         public void Show(string id) => Choose(id);
 
-        /// <summary>A scenario's snapshot: the tab is a section's id ("Graphics", "Achievements", "Account", "Debug").</summary>
+        /// <summary>A scenario's snapshot: the tab is a section's id ("Graphics", "Account", "Debug").</summary>
         public void Pose(float seconds, string tab) { if (tab != null && ids.Contains(tab)) Choose(tab); }
 
         void Choose(string id)

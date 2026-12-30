@@ -18,7 +18,7 @@ module.exports = () => {
   for (const p of D.balance.path) { link('balance.path', D.ships, p.ship); link('balance.path', D.universe.galaxies, p.place); }
   for (const s of D.ships) if (!D.balance.path.some(p => p.ship === s.id)) bad.push(`gdd-data.js: ${s.id} is missing in balance.path, so nobody checks its price`);
   
-  const PIC = { ship: D.ships, module: D.modules, resource: D.resources }, KIND = ['collect', 'deliver', 'hunt', 'find'];
+  const KIND = ['collect', 'deliver', 'hunt', 'find'];
   const T = D.story.threads;
   for (const m of D.story.missions) { link('story', T, m.thread); link(m.name, D.universe.galaxies, m.at); link(m.name, D.universe.systems, m.place); if (!m.goal) bad.push('story-data.js: ' + m.name + ' has no goal'); if (!KIND.includes(m.kind)) bad.push(`story-data.js: unknown kind "${m.kind}"`); }
   for (const c of D.story.contracts) if (!KIND.includes(c.kind)) bad.push(`story-data.js: unknown kind "${c.kind}"`);
@@ -31,7 +31,8 @@ module.exports = () => {
     if (l.price && l.from) bad.push(`paints.json: paint ${l.name} is both bought and earned`);
   }
   if (ids(D.story.achievements).size !== D.story.achievements.length) bad.push('story-data.js: two achievements have the same id');
-  for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); link(a.id, D.story.kinds, a.kind); }
+  const ICONS = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../game/Assets/_Game/UI/Icons.cs'), 'utf8').match(/Ids = \{([^}]*)\}/)[1];   // the icon on an achievement's tag
+  for (const a of D.story.achievements) { link(a.id, D.story.kinds, a.kind); if (!ICONS.includes(`"${a.icon}"`)) bad.push(`achievements.json: ${a.id} wants the icon "${a.icon}", UI/Icons.cs has none`); }
   
   for (const sp of D.species) link(sp.id, D.resources, sp.drop);
   for (const b of D.bosses) { link(b.id, [...D.factions, ...D.species], b.of); link(b.id, D.universe.systems, b.at); for (const r of Object.keys(b.fight?.loot || {})) link(b.id, D.resources, r); }

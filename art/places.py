@@ -1,6 +1,7 @@
-# The rooms of the station screens and their robots (specs art/specs/place_garage.md, place_trade.md, robot_arm.md, robot_drone.md) and the Missions screen's table (table_holo.md):
+# The rooms of the station screens and their robots (specs art/specs/place_garage.md, place_trade.md, place_tags.md, robot_arm.md, robot_drone.md) and the Missions screen's table (table_holo.md):
 #   place_garage  the Garage's Dry dock (the user's round-6 pick #1): dock, cradles, gantry crane, three huge monitors
 #   place_trade   the Trade's Crane line: platforms on the dock's crane in the open bay door, stars behind it
+#   place_tags    the Achievements' wall: a board on a station wall, and the single pieces the game builds it from (rails, hooks, tags, empty places)
 #   robot_arm     a repair arm, one object per joint;  robot_drone  a small hexagonal repair drone
 # Drawn in metres inside `with b.at(scale=K)`, so every model is in cells. Every object is a direct child of the model's root (the game finds
 # them by name; art/catalog.py counts direct children). A room faces -y (the camera): a back wall and two side walls turned 45 degrees back.
@@ -51,8 +52,8 @@ def _turned(b, p, rz, draw):
 def quad(b, p0, p1, p2, p3, m, n):
     b.decal([p0, p1, p2, p3], m, n)
 
-def wall(b, x0, y0, x1, y1, h, t, m, ribs=15.0, rib_m=DARK, band=YEL, line='trim_glow'):
-    """A straight wall from (x0, y0) to (x1, y1), its face toward the room's inside (right of the direction), with ribs, a base band and a light line."""
+def wall(b, x0, y0, x1, y1, h, t, m, ribs=15.0, rib_m=DARK, band=YEL, line='trim_glow', short=0.0):
+    """A straight wall from (x0, y0) to (x1, y1), its face toward the room's inside (right of the direction), with ribs, a base band and a light line; the ribs end `short` under its top."""
     dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy); ux, uy = dx / L, dy / L; nx, ny = uy, -ux      # n: toward the inside (right of the direction)
     def strip(a, b_, off, d, z0, z1, mm):
         p = [(x0 + ux * a + nx * off, y0 + uy * a + ny * off), (x0 + ux * b_ + nx * off, y0 + uy * b_ + ny * off),
@@ -65,7 +66,7 @@ def wall(b, x0, y0, x1, y1, h, t, m, ribs=15.0, rib_m=DARK, band=YEL, line='trim
         n = max(1, int(L // ribs))
         for k in range(n + 1):
             a = min(L - 5.4, max(4.2, k * L / n - .6))
-            strip(a, a + 1.2, 0, 1.4, 6, h, rib_m)                               # ribs
+            strip(a, a + 1.2, 0, 1.4, 6, h - short, rib_m)                               # ribs
     return (ux, uy), (nx, ny)
 
 def tiles(b, pts, z, m, seam, step, bounds):
@@ -428,6 +429,86 @@ def build_trade(name='place_trade'):
     for n, (x, y, z) in enumerate([(-44, 20, 44), (44, 20, 44), (0, 22, 52)]): _empty('light_hall_%d' % n, root, (x, y, z))
     return root
 
+# ---------------------------------------------------------------- the Achievements' wall of shift tags (spec art/specs/place_tags.md)
+TAG_WALL, TAG_FACE = 26.0, 21.6                           # y of the wall's face and of the board's
+TAGS = {'tall': (13.6, 15.6), 'wide': (19.0, 13.2)}       # a tag's width and height; it hangs TAG_DROP under its hook
+TAG_DROP = 2.0
+
+def tags_room(b):
+    tiles(b, [(-200, TAG_WALL), (200, TAG_WALL), (200, -90), (-200, -90)], 0, 'runway', BLK, 12.0, (-200, -90, 200, TAG_WALL))
+    wall(b, -200, TAG_WALL, 200, TAG_WALL, 150, 2.0, 'furn_dark', ribs=16.0, short=1.0)
+    for x in range(-196, 197, 14): quad(b, (x - 5, 4, .03), (x + 5, 4, .03), (x + 5, 5, .03), (x - 5, 5, .03), 'trim_yellow', (0, 0, 1))     # the line nobody parks over
+
+def tags_side(sx):
+    """Lockers with helmets on top, a bench in front; its origin at the board's edge on the floor."""
+    def draw(b):
+        for k in range(4):
+            x = sx * (11 + k * 15); top = 52
+            with b.flat():
+                b.box(x, 19, 0, 14, 13, top, 'furn_dark', chamfer=.5); b.box(x, 12.3, 3, 12, .5, top - 6, 'hull_mid' if k != 2 else 'hull_dark', chamfer=.4)
+                for j in range(3): b.box(x, 11.9, top - 11 - j * 2.2, 7, .3, .9, BLK)
+                b.box(x + 4.4, 11.8, 24, .9, .8, 5, YEL if k % 2 else LIGHT)
+            b.box(x - 4, 11.9, top - 18, 1.0, .3, 1.0, 'lamp_g' if k != 2 else 'lamp_y')
+            if k != 1:                                                                          # a helmet: shell, visor, collar
+                b.cyl((x, 18, top), (x, 18, top + 1.2), 4.6, 4.6, 12, BLK)
+                b.lathe((x, 18, top + 1.2), (x, 18, top + 10.2), [(0, 4.2), (.35, 5.0), (.7, 4.2), (.93, 2.0), (1, .6)], 12, ['hull_light' if k else 'trim_orange'] * 4, cap1='hull_light' if k else 'trim_orange')
+                with b.allow_clip(): b.box(x, 14.2, top + 3.4, 6.6, 2.6, 3.6, 'glass_dark', chamfer=.5)
+            else: crate(b, x, 18, top, 7)
+        with b.flat():
+            b.box(sx * 34, -1, 9, 46, 9, 1.6, 'furn_mid', chamfer=.4)
+            for x in (16, 52): b.box(sx * x, -1, 0, 2, 7, 9, DARK)
+    return draw
+
+def tag_plate(w, h):
+    def draw(b):
+        with b.flat():
+            b.box(0, 0, -TAG_DROP - h, w, 1.2, h, 'paint_1_dark', chamfer=.35)
+            b.box(0, -.72, -TAG_DROP - h + .3, w - .6, .24, h - .6, 'paint_1')
+    return draw
+
+def tag_clip(b):
+    with b.flat():
+        b.box(0, -.2, -TAG_DROP - 1.5, 4.4, 1.9, 2.4, 'paint_2', chamfer=.3); b.box(0, -1.3, -TAG_DROP - .9, 3.0, .3, .5, BLK)
+        for x in (-.9, .9): b.box(x, 0, -TAG_DROP + .9, .5, .5, 1.5, 'paint_2')
+        b.box(0, 0, -.1, 2.3, .5, .5, 'paint_2')
+
+def tag_slot(w, h):
+    """The empty place: a black recess in a thin steel frame; its origin is the tag's, its back on the board."""
+    def draw(b):
+        z = -TAG_DROP - h; y = TAG_FACE - TAG_HANG
+        with b.flat():
+            b.box(0, y - .15, z, w, .3, h, BLK)
+            for sx in (-1, 1): b.box(sx * (w / 2 + .25), y - .35, z - .5, .5, .7, h + 1, MID)
+            for zz in (z - .5, z + h): b.box(0, y - .35, zz, w, .7, .5, MID)
+    return draw
+
+TAG_HANG = 17.6                                           # y where the tags hang, in front of the board
+def tag_hook(b):
+    b.cyl((0, TAG_FACE - TAG_HANG - 1.2, .35), (0, -1.6, .35), .42, .42, 8, YEL)
+    b.box(0, -1.75, .1, .9, .5, 1.5, YEL)
+
+def build_tags(name='place_tags'):
+    root = _root(name)
+    _mesh('tags_room', root, tags_room)
+    for n, sx in enumerate((-1, 1)): _mesh('tags_side_%d' % n, root, tags_side(sx), (0, 0, 0))
+    def flat(m, w, d, h, **k):
+        def draw(b):
+            with b.flat(): b.box(0, 0, 0, w, d, h, m, **k)
+        return draw
+    _mesh('board_panel', root, flat('hull_dark', 10, 2, 10))
+    def beam(b):
+        with b.flat(): b.box(0, 0, 0, 10, 4.6, 4.6, YEL); b.box(0, -.1, -1.2, 10, 3.4, 1.2, BLK)
+    _mesh('board_beam', root, beam)
+    def rail(b):
+        with b.flat(): b.box(0, 0, 0, 10, 1.6, 1.5, LIGHT); b.box(0, .5, -.7, 10, 1.0, .7, BLK)
+    _mesh('board_rail', root, rail)
+    _mesh('tag_hook', root, tag_hook); _mesh('tag_clip', root, tag_clip)
+    for k, (w, h) in TAGS.items(): _mesh('tag_' + k, root, tag_plate(w, h)); _mesh('slot_' + k, root, tag_slot(w, h))
+    for n, o in enumerate(o for o in root.children if not o.name.startswith('tags_')): o.location = ((n - 4) * 26 * K, -50 * K, 30 * K)      # the single pieces side by side on the empty floor: the game copies and places them
+    for n, sx in enumerate((-1, 1)): bpy.data.objects['tags_side_%d' % n].location.x = sx * 75 * K
+    for n, x in enumerate((-62, 0, 62)): _empty('light_hall_%d' % n, root, (x, -26, 74))
+    return root
+
 # ---------------------------------------------------------------- robots
 ARM = {'base': (0, 0, 0), 'upper': (0, 0, 5.2), 'fore': (0, 3.4, 14.2), 'tool': (0, 11.6, 16.8)}
 
@@ -581,8 +662,25 @@ def pose_trade(root):
     mods = ['module_cargo_2x2', 'module_shield_1x2', 'module_generator_1x1', 'module_repair_1x1', 'module_shield_2x2', 'module_generator_1x2', 'module_cargo_1x2', 'module_pickup_1x1']
     for n, m in enumerate(mods): _glb(os.path.join(MODELS_DIR, 'Gear', m + '.glb'), kids['item_%d' % n], .5)
 
+def pose_tags(root):
+    """The wall as the game puts it together: nine tall places in three rows, every third with its tag."""
+    kids = {o.name: o for o in root.children}; made = []
+    def put(name, x, y, z, sx=1, sz=1, tilt=0.0):
+        o = kids[name].copy(); bpy.context.scene.collection.objects.link(o); o.parent = root; o.location = (x * K, y * K, z * K); o.scale = (sx, 1, sz); o.rotation_euler = (0, tilt, 0); made.append(o)
+    W, z0 = 156.0, 12.0
+    put('board_panel', 0, TAG_FACE + 1, z0, W / 10, 8.6); put('board_beam', 0, TAG_FACE - .4, z0 + 86, W / 10)
+    for n, sx in enumerate((-1, 1)): kids['tags_side_%d' % n].location.x = sx * (W / 2 + 4) * K
+    for q in range(3):
+        z = z0 + 78 - q * 26; put('board_rail', 0, TAG_FACE - .8, z + 1.4, (W - 6) / 10)
+        for c in range(9):
+            x = (c - 4) * 16.4; put('tag_hook', x, TAG_HANG, z); put('slot_tall', x, TAG_HANG, z)
+            if (c + q) % 3 == 0:
+                for n in ('tag_tall', 'tag_clip'): put(n, x, TAG_HANG, z, tilt=.05 * (-1) ** c)
+    for n in ('board_panel', 'board_beam', 'board_rail', 'tag_hook', 'tag_clip', 'tag_tall', 'tag_wide', 'slot_tall', 'slot_wide'): kids[n].hide_render = True
+
 register('place_garage', 'place', build_garage, pose=pose_garage)
 register('place_trade', 'place', build_trade, pose=pose_trade)
+register('place_tags', 'place', build_tags, pose=pose_tags)
 register('robot_arm', 'robot', build_arm)
 register('robot_drone', 'robot', build_drone)
 register('table_holo', 'table', build_table)

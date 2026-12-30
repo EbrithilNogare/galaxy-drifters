@@ -7,7 +7,7 @@ namespace GD.Features.Achievements.Sim
 {
     /// <summary>The achievements feature (docs/design/09-world.md → Achievements): pictures for the player, like on Steam, that change nothing in the game. A counter is a number the game counts from events
     /// (data/achcounts.json names the event types, so this feature knows no other feature), an achievement is a counter reaching a goal (data/achievements.json), in one of six kinds (data/achkinds.json).
-    /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is AchievementsView (the screen in Settings and the popup).</summary>
+    /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is AchievementsView (the screen and the popup).</summary>
     public static class AchievementsFeature
     {
         /// <summary>An achievement was earned: entity = the ship, other = its place in data/achievements.json, value = how many are earned now.</summary>
@@ -58,7 +58,7 @@ namespace GD.Features.Achievements.Sim
         }
     }
 
-    /// <summary>One of the six kinds, an entry of data/achkinds.json: its name and colour (a dial of the Achievements screen).</summary>
+    /// <summary>One of the six kinds, an entry of data/achkinds.json: its name and colour (of its tags).</summary>
     public sealed class AchievementKind : IEntry
     {
         public string Id { get; }
@@ -105,7 +105,7 @@ namespace GD.Features.Achievements.Sim
         public static Topic<Counter> Topic() => new Topic<Counter>("achcounts", f => new Counter(f));
     }
 
-    /// <summary>One achievement, an entry of data/achievements.json: a name and a line, its kind, the counter and the goal it needs, and its picture (a ship, module or resource in a hexagon).</summary>
+    /// <summary>One achievement, an entry of data/achievements.json: a name and a line, its kind, the counter and the goal it needs, and the icon on its tag.</summary>
     public sealed class Achievement : IEntry, ILinks
     {
         public string Id { get; }
@@ -114,17 +114,13 @@ namespace GD.Features.Achievements.Sim
         public string Text { get; }
         public string Counter { get; }
         public int Goal { get; }
-        /// <summary>"ship", "module" or "resource", then an id of that topic.</summary>
-        public string PicKind { get; }
-        public string Pic { get; }
+        /// <summary>One of the GUI's icons (UI/Icons.cs; a View test checks it).</summary>
+        public string Icon { get; }
 
         public Achievement(Fields f)
         {
             Id = f.String("id"); Kind = f.String("kind"); Name = f.String("name"); Text = f.String("text"); Counter = f.String("counter"); Goal = f.Int("goal");
-            var pic = f.Strings("pic");
-            if (pic.Length != 2) throw f.Bad("pic", $"has {pic.Length} items, must be two: ship, module or resource, then an id");
-            PicKind = pic[0]; Pic = pic[1];
-            if (PicKind != "ship" && PicKind != "module" && PicKind != "resource") throw f.Bad("pic", $"starts with \"{PicKind}\", must be ship, module or resource");
+            Icon = f.String("icon");
             if (Goal < 1 || Goal > 100_000_000) throw f.Bad("goal", $"is {Goal}, must be 1 to 100000000");
         }
 
@@ -132,7 +128,6 @@ namespace GD.Features.Achievements.Sim
         {
             yield return ("achkinds", Kind);
             yield return ("achcounts", Counter);
-            yield return (PicKind == "ship" ? Ships.Name : PicKind == "module" ? "modules" : "resources", Pic);
         }
 
         public static Topic<Achievement> Topic() => new Topic<Achievement>("achievements", f => new Achievement(f));
