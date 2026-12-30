@@ -21,7 +21,7 @@ namespace GD.Features.Combat.Sim
         readonly int[] salvagePlaces;   // where each salvage resource sits in the save's cargo list
         readonly float range, forgets, shieldRegen, shieldOut, playerDps, sight, safeMargin, packReach, warReach;   // sight: the sensors' range of an enemy with none of its own, cells
         readonly int topMark;   // the top level of data/marks.json: a laser of it reaches farthest
-        readonly int pauseTicks, quietTicks, onTicks, cycleTicks, forgetTicks, alertTicks, patienceTicks;
+        readonly int pauseTicks, quietTicks, onTicks, cycleTicks, forgetTicks, alertTicks, warnTicks, patienceTicks;
         readonly float beamBoost;   // dps x this while the beam burns: the average over a whole cycle is the dps
         readonly string freeShip = new SaveData().Flying;
         Store<Fighter> fighters;
@@ -58,7 +58,7 @@ namespace GD.Features.Combat.Sim
             foreach (var l in t.Lasers) playerDps += ModuleKind.Find(data, l).Of("dps");
             foreach (var m in data.Get(Mark.Topic())) topMark = Math.Max(topMark, m.Number);
             range = t.Reach(1f, topMark) / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell; sight = t.SensorRange / Ships.PixelsPerCell; safeMargin = t.SafeMargin / Ships.PixelsPerCell; packReach = t.PackReach / Ships.PixelsPerCell; warReach = t.WarReach / Ships.PixelsPerCell;
-            pauseTicks = Ticks(t.ShieldPause); quietTicks = Ticks(t.CombatSeconds); forgetTicks = Ticks(t.ForgetSeconds); alertTicks = Ticks(t.AlertSeconds); patienceTicks = Ticks(t.PackPatience);
+            pauseTicks = Ticks(t.ShieldPause); quietTicks = Ticks(t.CombatSeconds); forgetTicks = Ticks(t.ForgetSeconds); alertTicks = Ticks(t.AlertSeconds); warnTicks = Ticks(t.AlertSeconds * t.WarnTimes); patienceTicks = Ticks(t.PackPatience);
             onTicks = Math.Max(1, Ticks(t.BeamOn)); cycleTicks = onTicks + Ticks(t.BeamOff); beamBoost = (float)cycleTicks / onTicks;
         }
 

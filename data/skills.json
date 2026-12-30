@@ -64,5 +64,5 @@
   {"id": "science-8", "branch": "science", "stat": "loot", "step": -10, "at": [-4,3]},
   {"id": "science-9", "branch": "science", "stat": "loot", "step": -10, "at": [-4,2]},
   {"id": "science-10", "branch": "science", "stat": "hidden", "step": -5, "at": [-4,1]},
-  {"id": "plain-speech", "branch": "science", "name": "Plain speech", "icon": "Speech", "says": "Ships whose language you know warn you first: their alert lasts 3 times as long", "at": [-5,4]}
+  {"id": "plain-speech", "branch": "science", "name": "Plain speech", "icon": "Speech", "says": "Ships whose language you know warn you first: their alert lasts 3 times as long", "at": [-5,4], "big": "plain-speech", "needs": {"teeth": 10, "silk": 10, "gel": 10, "glyphs": 10}}
 ]

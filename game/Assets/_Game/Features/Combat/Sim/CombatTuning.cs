@@ -36,6 +36,8 @@ namespace GD.Features.Combat.Sim
         /// (docs/design/03-universe-zones.md → Enemy states). At most <see cref="EnemyForgets"/>, or it would forget a ship it still sees.</summary>
         public float SensorRange { get; }
         public float AlertSeconds { get; }
+        /// <summary>How many times as long an alien's alert lasts for a pilot who speaks plainly (the big skill Plain speech) and knows its language.</summary>
+        public float WarnTimes { get; }
         /// <summary>The safe zone round every station (Core's <see cref="Dock"/>): this far beyond the station's own circle, no one fires and no enemy attacks.</summary>
         public float SafeMargin { get; }
         /// <summary>An enemy that is hit and turns on its shooter keeps this share of the laser reach (level 1) away from it.</summary>
@@ -61,7 +63,7 @@ namespace GD.Features.Combat.Sim
             Id = f.String("id"); LaserRange = Min(f, "laserRange", 1, 10000); EnemyForgets = Min(f, "enemyForgets", 1, 100000);
             ShieldPause = Min(f, "shieldPause", 0, 600); CombatSeconds = Min(f, "combatSeconds", 0, 600); HullRepair = Min(f, "hullRepair", 0, 1);
             BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
-            SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); SafeMargin = Min(f, "safeMargin", 0, 10000);
+            SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); WarnTimes = Min(f, "warnTimes", 1, 10); SafeMargin = Min(f, "safeMargin", 0, 10000);
             KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
             WarReach = Min(f, "warReach", 1, 100000); WarDamage = Min(f, "warDamage", 0.01f, 1);
             ShardReach = Min(f, "shardReach", 1, 100000); PackReach = Min(f, "packReach", 1, 100000); PackPatience = Min(f, "packPatience", 0, 600);
@@ -149,6 +151,9 @@ namespace GD.Features.Combat.Sim
         /// <summary>The kind of pack it flies in (the key "pack"; null: it fights alone), and after how many seconds of hunting its pack calls the next (the key "callSeconds"; 0: never).</summary>
         public string Pack { get; }
         public float CallSeconds { get; }
+        /// <summary>The people it belongs to, whose language a pilot may know (the key "race", an id of data/books.json; null: nobody can read it), and what it says before it attacks (the key "warns"; null: only its mark blinks).</summary>
+        public string Race { get; }
+        public string Warns { get; }
         /// <summary>The kind of pack it is at war with (the key "fights", a "pack" of other foes; null: nobody): it attacks those it sees, while a player is near enough to watch (<see cref="CombatTuning.WarReach"/>).</summary>
         public string Fights { get; }
 
@@ -164,6 +169,10 @@ namespace GD.Features.Combat.Sim
             if (!(CallSeconds >= 0 && CallSeconds <= 600)) throw f.Bad("callSeconds", $"is {CallSeconds}, must be 0 to 600");
             if (f.Has("fights")) Fights = f.String("fights");
             if (Fights != null && (Fights.Length == 0 || Fights == Pack)) throw f.Bad("fights", $"is \"{Fights}\", must be another pack than its own");
+            if (f.Has("race")) Race = f.String("race");
+            if (Race != null && Race.Length == 0) throw f.Bad("race", $"is empty");
+            if (f.Has("warns")) Warns = f.String("warns");
+            if (Warns != null && (Race == null || Warns.Length < 1 || Warns.Length > 44)) throw f.Bad("warns", $"is \"{Warns}\", must be 1 to 44 characters, on a foe with a race");
             if (CallSeconds > 0 && Pack == null) throw f.Bad("callSeconds", $"is set, but it has no pack to call");
             Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");

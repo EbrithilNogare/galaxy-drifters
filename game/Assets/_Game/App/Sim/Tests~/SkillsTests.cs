@@ -84,7 +84,8 @@ namespace GD.App.Sim.Tests
             Assert.That(Learn(sim, player, "long-shift"), Is.Null);
             Assert.That((items.Of("boards"), items.Of("lens"), LabFeature.RoomOf(sim.World, player).OfflineHours), Is.EqualTo((0, 5, hours * 2)));
             foreach (var n in new[] { 1, 2, 4 }) Learn(sim, player, "science-" + n);
-            Assert.That(Learn(sim, player, "plain-speech"), Is.EqualTo("Not in the game yet."));
+            Assert.That(Learn(sim, player, "plain-speech"), Is.EqualTo("Needs 7 of its colour."));
+            Assert.That(Data.Get(Skill.Topic()).All(s => s.Built), Is.True, "the whole tree is in the game");
         }
 
         [Test]

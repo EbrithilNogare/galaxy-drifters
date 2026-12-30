@@ -11,6 +11,9 @@ namespace GD.Features.Combat.Sim
     {
         /// <summary>Click on a ship: focus it (<see cref="Command.Entity"/> = that ship).</summary>
         public const string Focus = "combat.focus";
+
+        /// <summary>That ship's pilot understands this foe's warning: the big skill Plain speech and its people's language. Its alert then lasts <see cref="CombatTuning.WarnTimes"/> as long, and it says what it wants (<see cref="Foe.Warns"/>).</summary>
+        public static bool Warns(World world, int ship, Foe foe) => foe.Race != null && Perks.Has(world, ship, BigPerk.PlainSpeech) && Speech.Of(world, ship, foe.Race) == Tongue.Known;
         /// <summary>Debug tool: full HP and full shield for the player's ship (entity).</summary>
         public const string Heal = "debug.heal";
         /// <summary>Double click: start firing at that ship, or stop when already firing at it.</summary>

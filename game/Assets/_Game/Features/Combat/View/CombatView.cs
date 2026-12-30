@@ -155,6 +155,7 @@ namespace GD.Features.Combat.View
             apart.EndFrame();
             Unveil();
             Listen(sim, fighters, now);
+            Warn(sim, fighters);
             Lines(sim, fighters);
             PlayBreakup(sim, now);
             PlayFelled(sim, now);
