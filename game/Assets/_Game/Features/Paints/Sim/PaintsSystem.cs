@@ -109,7 +109,9 @@ namespace GD.Features.Paints.Sim
         {
             if (!wardrobes.Has(player)) return;
             var w = wardrobes.Get(player);
-            into.Paints = new List<string>(w.Owned);
+            var paints = new List<string>(w.Owned);
+            GameSave.KeepUnknown(paints, into.Paints, id => Paint.Find(data, id) != null, GD.Core.Sim.Save.MaxPaints);
+            into.Paints = paints;
             foreach (var s in into.Ships) s.Paint = w.WornBy(s.Id, free);
         }
 

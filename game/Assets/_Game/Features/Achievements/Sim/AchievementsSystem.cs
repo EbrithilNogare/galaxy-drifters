@@ -109,6 +109,12 @@ namespace GD.Features.Achievements.Sim
                 var n = counters[c].Set ? a.Sets[c] : sums[c] != null ? 0 : a.Counts[c];   // a set as its bits; a sum is worked out again
                 if (n > 0) save.Counts.Add(new SavedCount(counterIds[c], n));
             }
+            if (into.Achievements is { } before)   // what this version does not know is carried on
+            {
+                GameSave.KeepUnknown(save.Got, before.Got, id => Array.Exists(list, x => x.Id == id) || Array.Exists(kinds, k => AchievementsFeature.All(k) == id), AchievementsSave.MaxGot);
+                foreach (var n in before.Counts)
+                    if (save.Counts.Count < AchievementsSave.MaxCounts && Array.IndexOf(counterIds, n.Id) < 0) save.Counts.Add(n);
+            }
             into.Achievements = save;
         }
 

@@ -80,7 +80,7 @@ namespace GD.Core.Sim
 
         /// <summary>The ships owned, at most one per class.</summary>
         public List<OwnedShip> Ships = new List<OwnedShip> { new OwnedShip() };
-        /// <summary>Version 8: the ids of the paints owned (they work on every ship; <see cref="OwnedShip.Paint"/> is the one a ship wears). A new save owns steel, the free one. Which ids exist is the paints feature's to check when it loads (it drops what it does not know).</summary>
+        /// <summary>Version 8: the ids of the paints owned (they work on every ship; <see cref="OwnedShip.Paint"/> is the one a ship wears). A new save owns steel, the free one. Which ids exist is the paints feature's to check when it loads (what it does not know it leaves out of the game and writes back).</summary>
         public List<string> Paints = new List<string> { "steel" };
         /// <summary>The setups, at most one per class; a class that is not owned may have one too.</summary>
         public List<ShipSetup> Setups = new List<ShipSetup>();

@@ -52,6 +52,14 @@ namespace GD.Core.Sim
             l.Cells = Clamp(l.Cells, 0, Save.MaxSingle); l.Parts = Clamp(l.Parts, 0, Save.MaxSingle); l.CraftLeft = Clamp(l.CraftLeft, 0, Save.MaxSingle);
         }
 
+        /// <summary>Adds to what a system saves the ids of the last save that this version does not know (gone from the data, or from a newer version), so a newer game finds them again.
+        /// What the game knows goes first; when the save has no more room, the rest is lost, never the save.</summary>
+        public static void KeepUnknown(List<string> now, List<string> before, System.Predicate<string> known, int most)
+        {
+            foreach (var id in before)
+                if (now.Count < most && !known(id) && !now.Contains(id)) now.Add(id);
+        }
+
         static int Clamp(int v, int min, int max) => v < min ? min : v > max ? max : v;
 
         /// <summary>Makes the player what the save says: Core's part first (position, class, modules owned), then each system's. The player must exist and the Sim must not have stepped.</summary>

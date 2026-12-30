@@ -519,7 +519,7 @@ window.GDD_DATA = {
    ]
   },
   {
-   "id": "learnAll",
+   "id": "learn-all",
    "kind": "history",
    "name": "It adds up",
    "text": "Fill every line of your history page",

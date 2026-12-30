@@ -184,7 +184,8 @@ namespace GD.Features.Missions.Tests
             var loaded = NewGame.Create(1, AppSimTests.RepoData(), out var p2, save, 0);
             loaded.Step(1);
             var o = Orders(loaded, p2);
-            Assert.That((o.MainDone.Count, o.Progress, o.Active.Count, o.Offers.Count(j => !j.Delivers)), Is.EqualTo((0, 114, 1, 4)), "unknown dropped, progress short of done, new offers");
+            Assert.That((o.MainDone.Count, o.Progress, o.Active.Count, o.Offers.Count(j => !j.Delivers)), Is.EqualTo((0, 114, 1, 4)), "the game does not see the unknown, progress short of done, new offers");
+            Assert.That(GameSave.Capture(loaded, p2, save, 0).Missions.Done, Is.EqualTo(new[] { "no-such-mission" }), "a newer version finds its finished mission again");
         }
 
         [Test]

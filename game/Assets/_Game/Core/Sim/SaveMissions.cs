@@ -18,7 +18,7 @@ namespace GD.Core.Sim
     }
 
     /// <summary>The missions as the save keeps them (docs/design/12-save.md → Missions, version 4): main missions done (ids, story order), the pieces handed in for the current one, the contracts taken,
-    /// how many contracts were finished, what the HUD tracks ("m", "c0".., "" none) and the step of the teaching chain (version 7). Which ids exist is the missions feature's to check when it loads (it drops what it does not know).</summary>
+    /// how many contracts were finished, what the HUD tracks ("m", "c0".., "" none) and the step of the teaching chain (version 7). Which ids exist is the missions feature's to check when it loads (an unknown one it leaves out of the game and writes back).</summary>
     public sealed class MissionsSave
     {
         public const int MaxContracts = 8, MaxMissions = 128;

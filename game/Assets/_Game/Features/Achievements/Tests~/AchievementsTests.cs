@@ -50,7 +50,7 @@ namespace GD.Features.Achievements.Tests
         public void TheSaveHasRoomForEveryAchievementAndCounterOfTheData()
         {
             var data = AppSimTests.RepoData();
-            Assert.That(data.Get(Achievement.Topic()).Count + data.Get(AchievementKind.Topic()).Count, Is.LessThanOrEqualTo(AchievementsSave.MaxGot), "raise AchievementsSave.MaxGot (and look at SaveSizeTests) before adding more achievements");
+            Assert.That(data.Get(Achievement.Topic()).Count + data.Get(AchievementKind.Topic()).Count, Is.LessThanOrEqualTo(AchievementsSave.MaxGot), "raise AchievementsSave.MaxGot (look at SaveSizeTests, and raise the save's version with it: an older game refuses a longer list) before adding more achievements");
             Assert.That(data.Get(Counter.Topic()).Count, Is.LessThanOrEqualTo(AchievementsSave.MaxCounts), "raise AchievementsSave.MaxCounts before adding more counters");
         }
 
@@ -124,7 +124,7 @@ namespace GD.Features.Achievements.Tests
         [Test]
         public void AnAchievementEarnedInAVersionFiveSaveStaysEarnedThoughItAsksMoreNowAndPopsUpNothingNew()
         {
-            // Prospector asked for 1 000 rocks then and 10 000 now: who had it keeps it; the ones the list dropped (2026-12-30) are gone
+            // Prospector asked for 1 000 rocks then and 10 000 now: who had it keeps it; the ones the list dropped (2026-12-30) stay in the save, unseen
             var dir = new System.IO.DirectoryInfo(NUnit.Framework.TestContext.CurrentContext.TestDirectory);
             while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "global.json"))) dir = dir.Parent;
             var text = System.IO.File.ReadAllText(System.IO.Path.Combine(dir.FullName, "tests", "saves", "v5-achievements.json"));
@@ -142,7 +142,7 @@ namespace GD.Features.Achievements.Tests
             for (int i = 0; i < 5; i++) { sim.Step(); foreach (var e in sim.Events.Items) if (e.Type == AchievementsFeature.Unlocked && e.Other == paid) unlocked++; }
             Assert.That(Got(sim, player, "rock1k"), Is.True, "still earned");
             Assert.That(unlocked, Is.EqualTo(0), "no popup for it: it was earned already");
-            Assert.That(GameSave.Capture(sim, player, save, 0).Achievements.Got, Does.Contain("rock1k").And.Not.Contain("rock1"), "and it is saved again, without the dropped ones");
+            Assert.That(GameSave.Capture(sim, player, save, 0).Achievements.Got, Does.Contain("rock1k").And.Contain("rock1"), "and it is saved again; what the game does not know is carried on");
         }
 
         [Test]
@@ -155,7 +155,7 @@ namespace GD.Features.Achievements.Tests
         }
 
         [Test]
-        public void TheSaveKeepsWhatWasEarnedAndCountedAndDropsWhatTheDataDoesNotKnow()
+        public void TheSaveKeepsWhatWasEarnedAndCountedAndCarriesOnWhatTheDataDoesNotKnow()
         {
             var data = AppSimTests.RepoData();
             var sim = NewGame.Create(1, data, out var player);
@@ -166,8 +166,25 @@ namespace GD.Features.Achievements.Tests
             Assert.That(Count(sim, player, "rocks"), Is.EqualTo(40));
             Assert.That(Got(sim, player, "rock1k"), Is.True);
             var back = GameSave.Capture(sim, player, save, 0).Achievements;
-            Assert.That(back.Got, Is.EqualTo(new[] { "rock1k" }), "an id the data has dropped is gone");
-            Assert.That(back.Counts.Select(c => (c.Id, c.N)), Is.EqualTo(new[] { ("rocks", 40) }));
+            Assert.That(back.Got, Is.EqualTo(new[] { "rock1k", "gone-since" }), "an id from another version is not lost");
+            Assert.That(back.Counts.Select(c => (c.Id, c.N)), Is.EqualTo(new[] { ("rocks", 40), ("gone-too", 5) }));
+        }
+
+        [Test]
+        public void ASaveFullOfUnknownAchievementsStillWritesAndNeverPushesOutAKnownOne()
+        {
+            var data = AppSimTests.RepoData();
+            var save = new SaveData();
+            for (var i = 0; i < AchievementsSave.MaxGot; i++) save.Achievements.Got.Add("new-" + i);
+            for (var i = 0; i < AchievementsSave.MaxCounts - 1; i++) save.Achievements.Counts.Add(new SavedCount("n-" + i, 1));
+            save.Achievements.Counts.Add(new SavedCount("rocks", 10_000));   // the goal of rock1k: earned in the first tick
+            var sim = NewGame.Create(1, data, out var player, save, 0);
+            sim.Step(2);
+            var into = GameSave.Capture(sim, player, save, 0);
+            Assert.That(into.Achievements.Got.Count, Is.EqualTo(AchievementsSave.MaxGot));
+            Assert.That(into.Achievements.Counts.Count, Is.EqualTo(AchievementsSave.MaxCounts));
+            Assert.That((into.Achievements.Got[0], into.Achievements.Counts[0].Id), Is.EqualTo(("rock1k", "rocks")), "what the game knows goes first");
+            Assert.DoesNotThrow(() => Save.Write(into, GameSave.Rules(data)));
         }
 
         [Test]

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
+using GD.Core.Sim;
 using GD.Data;
+using GD.Features.Achievements.Sim;
 using NUnit.Framework;
 
 namespace GD.App.Sim.Tests
@@ -193,6 +195,18 @@ namespace GD.App.Sim.Tests
         {
             if (!failures.TryGetValue(leaf.Key, out var list)) failures[leaf.Key] = list = new List<string>();
             list.Add(what);
+        }
+
+        /// <summary>An id a save refuses would stop the game from saving the moment it is earned.</summary>
+        [Test]
+        public void EveryAchievementCounterPaintAndMissionOfTheDataCanBeSaved()
+        {
+            var data = AppSimTests.RepoData();
+            var save = new SaveData { Paints = data.Get(GD.Features.Paints.Sim.Paint.Topic()).Select(p => p.Id).ToList() };
+            save.Missions.Done = data.Get(GD.Features.Missions.Sim.MainMission.Topic()).Select(m => m.Id).ToList();
+            save.Achievements.Got.AddRange(data.Get(Achievement.Topic()).Select(a => a.Id).Concat(data.Get(AchievementKind.Topic()).Select(k => AchievementsFeature.All(k.Id))));
+            save.Achievements.Counts.AddRange(data.Get(Counter.Topic()).Select(c => new SavedCount(c.Id, 1)));
+            Assert.DoesNotThrow(() => Save.Write(save, GameSave.Rules(data)));
         }
     }
 }

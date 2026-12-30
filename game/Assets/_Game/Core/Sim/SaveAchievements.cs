@@ -16,7 +16,7 @@ namespace GD.Core.Sim
     }
 
     /// <summary>The achievements as the save keeps them (docs/design/12-save.md → Achievements, version 5): the ids earned and every number counted so far (only those above zero). Which ids exist is the
-    /// achievements feature's to check when it loads (it drops what it does not know), as the missions feature does.</summary>
+    /// achievements feature's to check when it loads (what it does not know it leaves out of the game and writes back), as the missions feature does.</summary>
     public sealed class AchievementsSave
     {
         /// <summary>Room for the game's 26 achievements, the six kinds that are full and 28 counters with some to spare (a data check keeps the lists inside; a save that is full of long ids still fits the cap, SaveSizeTests).</summary>

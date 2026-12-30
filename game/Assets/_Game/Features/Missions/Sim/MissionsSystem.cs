@@ -239,16 +239,16 @@ namespace GD.Features.Missions.Sim
             var o = orders.Get(player);
             var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "", Step = o.Step };
             foreach (var j in o.Active) m.Contracts.Add(new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line, j.To, j.Aboard));
+            if (into.Missions is { } before) GameSave.KeepUnknown(m.Done, before.Done, Ids().Contains, MissionsSave.MaxMissions);
             into.Missions = m;
         }
 
-        /// <summary>Loads them made to fit today's data: an unknown mission or resource is dropped, progress and amounts stay inside what the order wants, at most <see cref="ContractTuning.Slots"/> contracts.</summary>
+        /// <summary>Loads them made to fit today's data: an unknown resource is dropped, an unknown finished mission only stays in the save, progress and amounts stay inside what the order wants, at most <see cref="ContractTuning.Slots"/> contracts.</summary>
         public void Load(Simulation sim, int player, SaveData from, long unixNow)
         {
             var o = Fresh();
             var m = from.Missions ?? new MissionsSave();
-            var known = new HashSet<string>();
-            foreach (var mission in data.Get(MainMission.Topic())) known.Add(mission.Id);
+            var known = Ids();
             foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
             var current = MissionsFeature.Current(missions, o);
             o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Loads ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
@@ -270,6 +270,13 @@ namespace GD.Features.Missions.Sim
                 o.Track = current != null ? MissionsFeature.Main : null;
             orders.Set(player, o);
             loaded.Add(player);
+        }
+
+        HashSet<string> Ids()
+        {
+            var ids = new HashSet<string>();
+            foreach (var mission in data.Get(MainMission.Topic())) ids.Add(mission.Id);
+            return ids;
         }
 
         bool Known(string resource)

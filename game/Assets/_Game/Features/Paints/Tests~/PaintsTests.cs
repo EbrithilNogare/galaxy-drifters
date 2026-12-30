@@ -211,16 +211,16 @@ namespace GD.Features.Paints.Tests
         }
 
         [Test]
-        public void ALoadedSaveIsMadeToFitTheDataAnUnknownPaintIsDroppedAndAShipInAPaintNotOwnedWearsSteel()
+        public void ALoadedSaveIsMadeToFitTheDataAnUnknownPaintIsOnlyCarriedOnAndAShipInAPaintNotOwnedWearsSteel()
         {
             var save = new SaveData { Paints = new List<string> { "blue", "gone-since", "blue-2" } };   // no steel listed, two ids the data has not
             save.Ships[0].Paint = "sand";   // worn but not owned
             var sim = NewGame.Create(1, Data, out var player, save, 0);
             sim.Step(2);
-            Assert.That(Wardrobe(sim, player).Owned, Is.EqualTo(new[] { "steel", "blue" }), "the free one is always owned, first; unknown ids are dropped");
+            Assert.That(Wardrobe(sim, player).Owned, Is.EqualTo(new[] { "steel", "blue" }), "the free one is always owned, first; the game does not see unknown ids");
             Assert.That(Wears(sim, player), Is.EqualTo("steel"));
             var out1 = GameSave.Capture(sim, player, save, 0);
-            Assert.That(out1.Paints, Is.EqualTo(new[] { "steel", "blue" }));
+            Assert.That(out1.Paints, Is.EqualTo(new[] { "steel", "blue", "gone-since", "blue-2" }), "a newer version finds its paints again");
             Assert.That(out1.Ships[0].Paint, Is.EqualTo("steel"));
             Assert.DoesNotThrow(() => Save.Write(out1, GameSave.Rules(Data)));
         }
