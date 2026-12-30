@@ -19,8 +19,8 @@ namespace GD.Core.Sim
     /// achievements feature's to check when it loads (it drops what it does not know), as the missions feature does.</summary>
     public sealed class AchievementsSave
     {
-        /// <summary>Room for the game's 20 achievements and 17 counters with some to spare (a data check keeps the lists inside; a save that is full of long ids still fits the cap, SaveSizeTests).</summary>
-        public const int MaxGot = 32, MaxCounts = 24;
+        /// <summary>Room for the game's 26 achievements, the six kinds that are full and 28 counters with some to spare (a data check keeps the lists inside; a save that is full of long ids still fits the cap, SaveSizeTests).</summary>
+        public const int MaxGot = 32, MaxCounts = 32;
         public List<string> Got = new List<string>();
         public List<SavedCount> Counts = new List<SavedCount>();
     }

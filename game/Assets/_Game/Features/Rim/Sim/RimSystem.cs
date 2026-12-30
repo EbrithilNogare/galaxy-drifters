@@ -51,6 +51,9 @@ namespace GD.Features.Rim.Sim
             var d = off.Length;
             var outside = place.Radius > 0f && d > place.Radius + t.Edge;   // past the dead zone: a ship put on the circle (Place.Inside) is never counted out
             s.Beyond = outside ? (d - place.Radius) / place.Radius : 0f;
+            if ((pos - s.Was).Length > RimTuning.Leap) s.Deepest = 0f;   // it did not fly back
+            s.Was = pos;
+            if (outside) s.Deepest = MathF.Max(s.Deepest, d - place.Radius);
 
             // landing: a rock counts down and hits if the ship is still outside, else it is gone
             for (int i = 0; i < s.Rocks.Length; i++)
@@ -66,7 +69,11 @@ namespace GD.Features.Rim.Sim
 
             if (!outside)
             {
-                if (s.Outside > 0 && ++s.Away >= graceTicks) { s.Outside = 0; s.Away = 0; }
+                if (s.Outside > 0 && ++s.Away >= graceTicks)
+                {
+                    if (s.Deepest >= t.FarCells) sim.Emit(new Event(RimFeature.Survived, id, 0, pos, s.Deepest));
+                    s.Outside = 0; s.Away = 0; s.Deepest = 0f;
+                }
                 return;
             }
             if (s.Outside == 0) s.Wait = hitTicks;   // a fresh crossing: the first rock comes a moment later

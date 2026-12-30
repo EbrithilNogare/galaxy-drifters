@@ -124,13 +124,17 @@ namespace GD.Features.Achievements.View
             for (var k = 0; k < kinds.Length; k++) Dial(kinds[k], now, step * (k + .5f), pad, dh, s);
 
             var top = pad + dh + below;
-            var high = RowsOf(chosen) * (rowH + gap) - gap;   // the list is as high as the chosen kind's rows (the panel follows), or what is left
+            var high = (RowsOf(chosen) + 1) * (rowH + gap) - gap;   // the list is as high as the chosen kind's rows (the panel follows), or what is left
             list = UiScroll.Make(root, 0, top, W, Mathf.Clamp(H - top, 0, Mathf.Max(0, high)));
-            var y = 0;
+            var at = Array.FindIndex(kinds, k => k.Id == chosen);
+            var kind = kinds[at];
+            var done = 0;
+            for (var i = 0; i < all.Length; i++) if (all[i].Kind == chosen && Has(now, i)) done++;
+            AchievementRows.Whole(list.Content, view, kind, done, RowsOf(chosen), now.Full != null && now.Full[at], W, rowH, big);   // what the whole kind gives, first
+            var y = rowH + gap;
             for (var i = 0; i < all.Length; i++)
             {
                 if (all[i].Kind != chosen) continue;
-                var kind = kinds[Array.FindIndex(kinds, k => k.Id == chosen)];
                 AchievementRows.Row(list.Content, view, all[i], Palette.Hex(kind.Color), CountOf(now, all[i]), Has(now, i), y, W, rowH, big);
                 Shown.Add(all[i].Id);
                 y += rowH + gap;

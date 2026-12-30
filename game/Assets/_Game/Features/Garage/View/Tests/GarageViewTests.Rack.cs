@@ -23,16 +23,15 @@ namespace GD.Features.Garage.View.Tests
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, phone);
             var screen = Open(hud, "nano");
             var size = ((RectTransform)screen.transform).sizeDelta;
-            Assert.AreEqual(12, screen.OnRack.Count, "Silver Green, the seven for sale, the four earned");
+            Assert.AreEqual(18, screen.OnRack.Count, "Silver Green, the seven for sale, the ten earned");
             var room = GameObject.Find("Garage picture ship").transform;
             bool On(string name) => room.Find(name).gameObject.activeSelf;
-            for (var i = 0; i < 12; i++) Assert.IsTrue(On("garage_splash_" + i), "splash " + i);
-            Assert.IsFalse(On("garage_splash_12"), "a place without a paint is bare");
+            for (var i = 0; i < 18; i++) Assert.IsTrue(On("garage_splash_" + i), "splash " + i);
             Assert.IsTrue(On("garage_ring_0") && On("garage_own_0") && !On("garage_sale_0") && !On("garage_lock_0"), "Silver Green is owned and worn");
             Assert.IsTrue(On("garage_lock_8") && !On("garage_sale_8") && !On("garage_own_8"), "Raspberry is earned in the Wakeful thread");
             Assert.IsTrue(On("garage_sale_2") && !On("garage_lock_2") && !On("garage_own_2"), "Royal Blue is for sale");
             var nearest = float.MaxValue;
-            for (var i = 0; i < 12; i++)
+            for (var i = 0; i < 18; i++)
             {
                 var at = screen.SpotAt(i);
                 Assert.IsTrue(screen.RackArea.Contains(at), $"splash {i} at {at} is in the press area {screen.RackArea}");
@@ -45,7 +44,7 @@ namespace GD.Features.Garage.View.Tests
             Assert.Greater(screen.RackKeyArea.width, 0f, "20 000 lode buys Royal Blue: its key can be pressed");
             long Lode() => Wallet.FreeOf(root.Driver.Sim.World, 1);
             var lode = Lode();
-            for (var i = 0; i < 12; i++)
+            for (var i = 0; i < 18; i++)
                 foreach (var dy in new[] { 0f, -.4f, .4f })
                 {
                     screen.PickRack(2);
@@ -91,7 +90,7 @@ namespace GD.Features.Garage.View.Tests
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, true);
             var screen = Open(hud, "nano");
             var cards = 0;
-            for (var i = 0; i < 12; i++)
+            for (var i = 0; i < 18; i++)
             {
                 screen.PickRack(i);
                 var card = screen.GetComponentsInChildren<RectTransform>(true).FirstOrDefault(r => r.name == "Rack card");

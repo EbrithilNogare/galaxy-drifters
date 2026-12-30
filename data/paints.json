@@ -10,5 +10,11 @@
   { "id": "red",    "name": "Raspberry",    "color": "#a12a5c", "accent": "#2b3a4c", "price": 0,      "from": "wakeful" },
   { "id": "night",  "name": "Ultraviolet",  "color": "#5a3aa0", "accent": "#e6d9f2", "price": 0,      "from": "hush" },
   { "id": "copper", "name": "Tangerine",    "color": "#d0641c", "accent": "#23303c", "price": 0,      "from": "achievement:rock1k" },
-  { "id": "bone",   "name": "Snow Orange",  "color": "#dcdcd6", "accent": "#d8641e", "price": 0,      "from": "achievement:kill1k" }
+  { "id": "bone",   "name": "Snow Orange",  "color": "#dcdcd6", "accent": "#d8641e", "price": 0,      "from": "achievement:kill1k" },
+  { "id": "ember",  "name": "Ember Rust",   "color": "#8c3b1e", "accent": "#f0b43c", "price": 0,      "from": "achievement:all-mining" },
+  { "id": "war",    "name": "War Red",      "color": "#8a1420", "accent": "#15181d", "price": 0,      "from": "achievement:all-fight" },
+  { "id": "admiral", "name": "Admiral",      "color": "#16264a", "accent": "#d8b45e", "price": 0,      "from": "achievement:all-fleet" },
+  { "id": "lagoon", "name": "Lagoon",       "color": "#0f7a72", "accent": "#eaf3ee", "price": 0,      "from": "achievement:all-travel" },
+  { "id": "mint",   "name": "Mint Letter",  "color": "#8fd0b0", "accent": "#1f3a34", "price": 0,      "from": "achievement:all-missions" },
+  { "id": "ivory",  "name": "Old Ivory",    "color": "#d6c49a", "accent": "#6a2c38", "price": 0,      "from": "achievement:all-history" }
 ]

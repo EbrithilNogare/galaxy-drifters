@@ -9,7 +9,7 @@ namespace GD.Features.Missions.Sim
     /// <summary>Gives every ship its <see cref="Orders"/> on its first tick, makes new contract offers every <see cref="ContractTuning.RefreshMinutes"/> (from their own random numbers, so the world's stay as they were),
     /// then carries out the tick's commands. Handing in takes the pieces out of Core's <see cref="Hold"/>; the pay goes to Core's <see cref="Wallet"/>. A delivery (<see cref="MainMission.Delivers"/>) is loaded with the same
     /// command at the station (<see cref="Orders.Progress"/> 1: aboard, no cargo space, not a resource, so nothing sells it or loses it with the ship) and finishes by itself when the ship is inside its place in the right system; a hunt finishes by itself on its last kill in its system (<see cref="Hunt"/>).</summary>
-    public sealed partial class MissionsSystem : ISystem, IHasStores, ISaves
+    public sealed partial class MissionsSystem : ISystem, IHasStores, ISaves, ITallies
     {
         readonly DataSet data;
         readonly string system;   // the star system this Sim plays: a delivery's place is in one
@@ -30,6 +30,27 @@ namespace GD.Features.Missions.Sim
             foreach (var s in data.Get(Ships.Topic())) holds[s.Id] = s.Cargo;
             missions = data.Get(MainMission.Topic());
             refreshTicks = Math.Max(1, (int)Math.Round(tuning.RefreshMinutes * 60f * Simulation.TickRate));
+        }
+
+        /// <summary>How many lines of the history page are filled (every main mission done adds one) and how many chapters of the story are finished: a chapter without a mission yet is not.</summary>
+        public void Tally(Simulation sim, int player, ITallyBook book)
+        {
+            if (!orders.Has(player) || orders.Get(player).MainDone is not { } done) return;
+            int lines = 0, chapters = 0;
+            for (int i = 0; i < missions.Count; i++)
+            {
+                if (done.Contains(missions[i].Id)) lines++;
+                bool first = true, whole = true;
+                for (int k = 0; k < missions.Count; k++)
+                {
+                    if (missions[k].Chapter != missions[i].Chapter) continue;
+                    if (k < i) { first = false; break; }
+                    whole &= done.Contains(missions[k].Id);
+                }
+                if (first && whole) chapters++;
+            }
+            book.Number("learned", lines);
+            book.Number("chapters", chapters);
         }
 
         public void AddStores(World world)

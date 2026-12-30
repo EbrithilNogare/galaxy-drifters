@@ -14,6 +14,8 @@ namespace GD.Core.View
         public System.Func<string, string> DeedAsks { get; set; }
         /// <summary>What an achievement gives, by its id, null for nothing (the feature that gives it puts it here).</summary>
         public System.Func<string, string> DeedGives { get; set; }
+        /// <summary>The two colours of the paint an achievement gives, by its id, null when it gives none.</summary>
+        public System.Func<string, PaintColours?> DeedPaint { get; set; }
 
         readonly Dictionary<string, ScreenWish> wishes = new Dictionary<string, ScreenWish>();
 

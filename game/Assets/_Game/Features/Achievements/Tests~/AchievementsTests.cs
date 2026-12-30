@@ -35,12 +35,12 @@ namespace GD.Features.Achievements.Tests
         }
 
         [Test]
-        public void TheDataHasTheDesignsSixKindsAndTwentyAchievementsEachWithACounter()
+        public void TheDataHasTheDesignsSixKindsAndTwentySixAchievementsEachWithACounter()
         {
             var data = AppSimTests.RepoData();
             Assert.That(data.Get(AchievementKind.Topic()).Select(k => k.Id), Is.EqualTo(new[] { "mining", "fight", "fleet", "travel", "missions", "history" }));
             var list = data.Get(Achievement.Topic());
-            Assert.That(list.Count, Is.EqualTo(20));
+            Assert.That(list.Count, Is.EqualTo(26));
             var counters = data.Get(Counter.Topic()).Select(c => c.Id).ToList();
             foreach (var a in list) Assert.That(counters, Does.Contain(a.Counter), a.Id);
             foreach (var k in data.Get(AchievementKind.Topic())) Assert.That(list.Count(a => a.Kind == k.Id), Is.GreaterThan(0), $"{k.Name}: a dial with nothing under it");
@@ -50,7 +50,7 @@ namespace GD.Features.Achievements.Tests
         public void TheSaveHasRoomForEveryAchievementAndCounterOfTheData()
         {
             var data = AppSimTests.RepoData();
-            Assert.That(data.Get(Achievement.Topic()).Count, Is.LessThanOrEqualTo(AchievementsSave.MaxGot), "raise AchievementsSave.MaxGot (and look at SaveSizeTests) before adding more achievements");
+            Assert.That(data.Get(Achievement.Topic()).Count + data.Get(AchievementKind.Topic()).Count, Is.LessThanOrEqualTo(AchievementsSave.MaxGot), "raise AchievementsSave.MaxGot (and look at SaveSizeTests) before adding more achievements");
             Assert.That(data.Get(Counter.Topic()).Count, Is.LessThanOrEqualTo(AchievementsSave.MaxCounts), "raise AchievementsSave.MaxCounts before adding more counters");
         }
 
@@ -58,16 +58,15 @@ namespace GD.Features.Achievements.Tests
         public void AnEventTheDataNamesCountsAndTheGoalEarnsTheAchievementOnce()
         {
             var sim = Game(out var maker, out var player);
-            var paid = AppSimTests.RepoData().Get(Achievement.Topic()).ToList().FindIndex(x => x.Id == "coins1m");
             var unlocked = 0;
             for (int i = 0; i < 3; i++)
             {
-                maker.Next = new Event("ore.taken", player, 6, value: 105);
+                maker.Next = new Event("jump.done", player, 6, value: 105);
                 sim.Step();
                 foreach (var e in sim.Events.Items) if (e.Type == AchievementsFeature.Unlocked) unlocked++;
             }
-            Assert.That(Count(sim, player, "rocks"), Is.EqualTo(3), "one per rock, not per piece");
-            Assert.That(Got(sim, player, "rock1"), Is.True);
+            Assert.That(Count(sim, player, "jumps"), Is.EqualTo(3), "one an event, not its value");
+            Assert.That(Got(sim, player, "jump1"), Is.True);
             Assert.That(unlocked, Is.EqualTo(1), "announced once");
             Assert.That(sim.World.Find<Achieved>().Get(player).Total, Is.EqualTo(1));
         }
@@ -101,14 +100,12 @@ namespace GD.Features.Achievements.Tests
             maker.Next = new Event("ship.lost", player);
             sim.Step();
             Assert.That((Count(sim, player, "deaths"), Count(sim, player, "kills")), Is.EqualTo((1, 0)));
-            Assert.That(Got(sim, player, "death1"), Is.True, "Good morning");
             maker.Next = new Event("ship.destroyed", player, 0);   // the player's own end is not a kill
             sim.Step();
             Assert.That(Count(sim, player, "kills"), Is.Zero);
             maker.Next = new Event("ship.destroyed", 99, 14);   // a pilot (not a ship of the player) destroyed
             sim.Step();
             Assert.That(Count(sim, player, "kills"), Is.EqualTo(1));
-            Assert.That(Got(sim, player, "kill1"), Is.True);
         }
 
         [Test]
@@ -122,33 +119,30 @@ namespace GD.Features.Achievements.Tests
             }
             Assert.That(Count(sim, player, "earned"), Is.EqualTo(2000));
             Assert.That(Count(sim, player, "contracts"), Is.EqualTo(1));
-            maker.Next = new Event("cargo.sold", player, 998_000);
-            sim.Step();
-            Assert.That(Got(sim, player, "coins1m"), Is.True, "Paid in full");
         }
 
         [Test]
-        public void AnAchievementEarnedInAVersionFiveSaveKeepsItsIdAfterTheLodeRenameAndPopsUpNothingNew()
+        public void AnAchievementEarnedInAVersionFiveSaveStaysEarnedThoughItAsksMoreNowAndPopsUpNothingNew()
         {
-            // the currency was renamed (version 6) but the id of "Paid in full" stays coins1m: ids are saved, players never see them
+            // Prospector asked for 1 000 rocks then and 10 000 now: who had it keeps it; the ones the list dropped (2026-12-30) are gone
             var dir = new System.IO.DirectoryInfo(NUnit.Framework.TestContext.CurrentContext.TestDirectory);
             while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "global.json"))) dir = dir.Parent;
             var text = System.IO.File.ReadAllText(System.IO.Path.Combine(dir.FullName, "tests", "saves", "v5-achievements.json"));
             Assert.That(text, Does.Contain("\"got\":\"rock1 kill1\""));
-            text = text.Replace("\"got\":\"rock1 kill1\",\"n\":\"deaths 2,kills 1,rocks 12\"", "\"got\":\"rock1 kill1 coins1m\",\"n\":\"deaths 2,kills 1,rocks 12,earned 1000000\"");
+            text = text.Replace("\"got\":\"rock1 kill1\",\"n\":\"deaths 2,kills 1,rocks 12\"", "\"got\":\"rock1 kill1 rock1k\",\"n\":\"deaths 2,kills 1,rocks 1012\"");
             var save = Save.Read(text, GameSave.Rules(AppSimTests.RepoData()));
-            Assert.That(save.Achievements.Got, Does.Contain("coins1m"), "the upgrade left the id as it was");
+            Assert.That(save.Achievements.Got, Does.Contain("rock1k"), "the upgrade left the id as it was");
             var sim = new Simulation(1, new AchievementsSystem(AppSimTests.RepoData()));
             var player = sim.World.Create();
             sim.World.Ships.Set(player, new Ship { Class = "nano" });
             sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
             GameSave.Apply(sim, player, save, 0);
-            var paid = AppSimTests.RepoData().Get(Achievement.Topic()).ToList().FindIndex(x => x.Id == "coins1m");
+            var paid = AppSimTests.RepoData().Get(Achievement.Topic()).ToList().FindIndex(x => x.Id == "rock1k");
             var unlocked = 0;
             for (int i = 0; i < 5; i++) { sim.Step(); foreach (var e in sim.Events.Items) if (e.Type == AchievementsFeature.Unlocked && e.Other == paid) unlocked++; }
-            Assert.That(Got(sim, player, "coins1m"), Is.True, "still earned");
+            Assert.That(Got(sim, player, "rock1k"), Is.True, "still earned");
             Assert.That(unlocked, Is.EqualTo(0), "no popup for it: it was earned already");
-            Assert.That(GameSave.Capture(sim, player, save, 0).Achievements.Got, Does.Contain("coins1m"), "and it is saved again");
+            Assert.That(GameSave.Capture(sim, player, save, 0).Achievements.Got, Does.Contain("rock1k").And.Not.Contain("rock1"), "and it is saved again, without the dropped ones");
         }
 
         [Test]
@@ -166,14 +160,35 @@ namespace GD.Features.Achievements.Tests
             var data = AppSimTests.RepoData();
             var sim = NewGame.Create(1, data, out var player);
             var save = new SaveData();
-            save.Achievements.Got.AddRange(new[] { "rock1", "gone-since" });
+            save.Achievements.Got.AddRange(new[] { "rock1k", "gone-since" });
             save.Achievements.Counts.AddRange(new[] { new SavedCount("rocks", 40), new SavedCount("gone-too", 5) });
             sim = NewGame.Create(1, data, out player, save, 0);
             Assert.That(Count(sim, player, "rocks"), Is.EqualTo(40));
-            Assert.That(Got(sim, player, "rock1"), Is.True);
+            Assert.That(Got(sim, player, "rock1k"), Is.True);
             var back = GameSave.Capture(sim, player, save, 0).Achievements;
-            Assert.That(back.Got, Is.EqualTo(new[] { "rock1" }), "an id the data has dropped is gone");
+            Assert.That(back.Got, Is.EqualTo(new[] { "rock1k" }), "an id the data has dropped is gone");
             Assert.That(back.Counts.Select(c => (c.Id, c.N)), Is.EqualTo(new[] { ("rocks", 40) }));
+        }
+
+        [Test]
+        public void ASetCountsEachOfItsThingsOnceAndTheSaveKnowsWhichOnes()
+        {
+            var sim = Game(out var maker, out var player);
+            foreach (var boss in new[] { "oru", "hive", "oru" }) { maker.Next = new Event("boss.killed:" + boss, player, 9); sim.Step(); }
+            Assert.That(Count(sim, player, "bossnames"), Is.EqualTo(2), "the same boss twice is one");
+            sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
+            var save = GameSave.Capture(sim, player, null, 0);
+            var maker2 = new Maker();
+            var again = new Simulation(1, maker2, new AchievementsSystem(AppSimTests.RepoData()));
+            var ship = again.World.Create();
+            again.World.Ships.Set(ship, new Ship { Class = "nano" });
+            again.World.Bodies.Set(ship, Body.At(Vec2.Zero));
+            GameSave.Apply(again, ship, save, 0);
+            Assert.That(Count(again, ship, "bossnames"), Is.EqualTo(2));
+            maker2.Next = new Event("boss.killed:hive", ship, 9); again.Step();
+            Assert.That(Count(again, ship, "bossnames"), Is.EqualTo(2), "still known after a load");
+            maker2.Next = new Event("boss.killed:quiet", ship, 9); again.Step();
+            Assert.That(Count(again, ship, "bossnames"), Is.EqualTo(3));
         }
     }
 }

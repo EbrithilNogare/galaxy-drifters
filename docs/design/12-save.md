@@ -10,7 +10,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - `at`: system id, position (x, y), the class flown (`fly`) and which way it points (`head`, optional); `back`: where the jump to Earth of the skill Earth and back began (optional).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown, `jump` 1 when the pilot owns the jump drive (version 10, `05-energy-flight.md`). HP is saved only in `ships`.
 - `ships`: one per owned class (`id`, `paint`, `hp`); a ship with HP 0 that is not flown was lost. `paint` is the paint it wears.
-- `paints` (version 8, `01-ship.md` → Paints): the ids of the paints owned, space-separated (at most 16); a paint works on every ship.
+- `paints` (version 8, `01-ship.md` → Paints): the ids of the paints owned, space-separated (at most 20); a paint works on every ship.
 - `setups`: one per ship class, kept even while the class is not owned. A setup is a **fitting**.
 - `stock`: copies owned of each module kind and mark, placed or not. One copy may sit in the setups of many ships; the reader only checks that no setup uses more copies than owned.
 - `cargo`: a count per resource.

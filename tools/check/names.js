@@ -9,8 +9,8 @@ const GAME = path.join(root, 'game/Assets/_Game');
 const STRINGS_OR_COMMENTS = /("(?:\\.|[^"\\\n])*")|\/\/.*|\/\*[\s\S]*?\*\//g;
 const NAME = /^[a-z]+\.[a-z]+(:.*)?$/;
 
-/* Where the id behind a built event ("lair.beaten:oru") comes from. A new FooOf(id) event needs its line here. */
-const IDS = { 'achievement:': ['achievements', 'id'], 'books.found:': ['books', 'id'], 'books.whole:': ['books', 'id'], 'lair.beaten:': ['lairs', 'id'], 'mission.done:': ['missions', 'id'], 'mission.gave:': ['missions', 'gives'], 'ore.sold:': ['resources', 'id'] };
+/* Where the id behind a built event ("lair.beaten:oru") comes from. A new FooOf(id) event needs its line here; "achievement:all-" is a whole kind (AchievementsFeature.All). */
+const IDS = { 'achievement:': ['achievements', 'id'], 'achievement:all-': ['achkinds', 'id'], 'boss.killed:': ['foes', 'id', 'boss'], 'books.found:': ['books', 'id'], 'books.whole:': ['books', 'id'], 'lair.beaten:': ['lairs', 'id'], 'mission.done:': ['missions', 'id'], 'mission.gave:': ['missions', 'gives'], 'ore.sold:': ['resources', 'id'] };
 
 /* The text from `from` up to the first comma or unmatched bracket: one argument of a call. */
 function argument(text, from) {
@@ -84,9 +84,9 @@ function namedIn(file, json, spaces) {
 /* The problems of data/ against the code's names. data: { file name: its text }. */
 function nameProblems(names, data) {
   const json = Object.fromEntries(Object.entries(data).map(([f, t]) => [f, JSON.parse(t)]));
-  const ids = (file, key) => new Set((json[file + '.json'] || []).map(e => e[key]));
+  const ids = (file, key, only) => new Set((json[file + '.json'] || []).filter(e => !only || e[only]).map(e => e[key]));   // only: the entries that have this key set (a boss)
   const spaces = new Set([...names.events, ...names.commands, ...names.built].map(n => n.split('.')[0]));
-  const isEvent = v => names.events.has(v) || [...names.built].some(h => v.startsWith(h) && IDS[h] && ids(...IDS[h]).has(v.slice(h.length)));
+  const isEvent = v => names.events.has(v) || [...names.built, ...(names.built.has('achievement:') ? ['achievement:all-'] : [])].some(h => v.startsWith(h) && IDS[h] && ids(...IDS[h]).has(v.slice(h.length)));
   const isCommand = v => [...names.commands].some(c => v === c || v.startsWith(c + ':'))
     && (!v.startsWith('fit.place:') || !v.split(':')[1] || ids('modules', 'id').has(v.split(':')[1]));
   const problems = [];

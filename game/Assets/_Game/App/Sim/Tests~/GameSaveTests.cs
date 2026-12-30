@@ -54,6 +54,7 @@ namespace GD.App.Sim.Tests
             expected.Ships[0].Hp = Ships.Find(data, expected.Flying).Hull;
             expected.Stock = kit.Modules.Select(m => new Stocked(m.module, m.mark, m.count)).ToList();
             expected.Setups.Add(new ShipSetup { Ship = kit.Ship, Fitting = kit.Fitting.ToList() });
+            foreach (var (id, n) in new[] { ("ships", 1), ("galaxies", 1), ("milkystars", saved.Achievements.Counts.Find(c => c.Id == "milkystars").N) }) expected.Achievements.Counts.Add(new SavedCount(id, n));   // the record: a ship, the first galaxy, the home system
             Assert.That(Text(saved), Is.EqualTo(Text(expected)));
         }
 

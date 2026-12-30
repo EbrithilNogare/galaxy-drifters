@@ -89,6 +89,30 @@ namespace GD.Features.Combat.Tests
             return paid;
         }
 
+        [Test]
+        public void ABigShipAndABossKilledFromASmallOneAreSaidByTheirSizeAndTheirName()
+        {
+            Game();
+            ref var npc = ref sim.World.Npcs.Get(Victim);
+            npc.Foe = "oru"; npc.Class = "maxf";
+            Press(Victim);
+            Last(.5f);
+            var said = sim.Events.Items.ToArray();
+            Assert.That(said.Count(e => e.Type == "boss.killed:oru" && e.Entity == player), Is.EqualTo(1));
+            Assert.That(said.Single(e => e.Type == Combat.Sim.Combat.Bigger).Value, Is.EqualTo(3f), "a Max from a Nano");
+        }
+
+        /// <summary>For the achievement "Wrong size": the sizes are Small, Mid, Big, Max.</summary>
+        [TestCase("nano", "bigs", 2)]
+        [TestCase("mids", "maxt", 2)]
+        [TestCase("micro", "mids", 1)]
+        [TestCase("maxs", "nano", -3)]
+        public void AShipsSizeIsComparedWithYours(string own, string other, int sizes)
+        {
+            var data = GD.App.Sim.Tests.AppSimTests.RepoData();
+            Assert.That(Combat.Sim.Combat.SizesOver(Ships.Find(data, own), Ships.Find(data, other)), Is.EqualTo(sizes));
+        }
+
         /// <summary>The same kill with nobody else in it: what a kill of yours pays.</summary>
         Paid Alone(params string[] modules)
         {

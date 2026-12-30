@@ -12,7 +12,7 @@ namespace GD.Features.Rim.Tests
     {
         const string ShipsJson = "[{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"mass\":4,\"length\":6.6}]";
         const string Look = "\"look\":{\"launch\":42,\"rockSize\":1.3,\"trail\":9,\"burstSeconds\":0.5,\"chips\":5,\"fieldCell\":14,\"fieldPool\":56,\"fieldReach\":62,\"fieldFull\":58,\"fieldMax\":0.5,\"fieldSize\":2.4,\"fieldDrift\":2.0,\"fieldPeriod\":45,\"shield\":\"#6fe8ff\",\"hull\":\"#ff9a4a\",\"rock\":\"#c9b8a2\"}";
-        static string RimJson(string numbers = "\"warnCells\":25,\"graceSeconds\":4,\"hitEvery\":0.6,\"flightSeconds\":0.5,\"spreadDegrees\":70,\"maxRocks\":6,\"edge\":0.5,\"pctBase\":1.0,\"pctPerCell\":0.3") =>
+        static string RimJson(string numbers = "\"warnCells\":25,\"graceSeconds\":4,\"hitEvery\":0.6,\"flightSeconds\":0.5,\"spreadDegrees\":70,\"maxRocks\":6,\"edge\":0.5,\"farCells\":60,\"pctBase\":1.0,\"pctPerCell\":0.3") =>
             "[{\"id\":\"default\"," + numbers + "," + Look + "}]";
 
         static DataSet Data(string rim = null) => DataSet.Load(new Dictionary<string, string> { ["ships"] = ShipsJson, ["rim"] = rim ?? RimJson() }, new Topic[] { Ships.Topic(), RimTuning.Topic() });
@@ -85,6 +85,27 @@ namespace GD.Features.Rim.Tests
             Assert.That(t.Dps(100f, 0f), Is.EqualTo(1f), "1 % of the 100 points a second at the start");
             Assert.That(t.Dps(3500f, 0f), Is.EqualTo(35f), "a ship of 3500 points: the same share");
             Assert.That(tn.Hits[0].Damage, Is.EqualTo(t.Dps(100f, 10f) * t.HitEvery).Within(0.2f), "a rock does a rock's share of the damage a second at the moment it was thrown");
+        }
+
+        /// <summary>For the achievement "Past the edge": far out, back by its own engines and alive; a ship that is put back (lost, called home) did not come back.</summary>
+        [Test]
+        public void ComingBackFromFarOutIsSaidOnceAndBeingPutBackIsNot()
+        {
+            int Said(float far, bool flies, float until = 50f)   // until: flies back this far, then is put at the middle
+            {
+                var sim = Game(out var ship, out _, 50f);
+                var said = 0;
+                void Go(float x) { Put(sim, ship, x); sim.Step(); foreach (var e in sim.Events.Items) if (e.Type == RimFeature.Survived) said++; }
+                for (var x = 50f; x < 100f + far; x += 2f) Go(x);
+                if (flies) for (var x = 100f + far; x > until; x -= 2f) Go(x);
+                for (var i = 0; i < 6 * 30; i++) Go(until < 100f && until > 50f && i < 30 ? until : until == 50f ? 50f : 0f);
+                return said;
+            }
+            Assert.That(Said(70f, true), Is.EqualTo(1));
+            Assert.That(Said(40f, true), Is.EqualTo(0), "not far enough");
+            Assert.That(Said(70f, false), Is.EqualTo(0), "it was put back");
+            Assert.That(Said(70f, true, 102f), Is.EqualTo(0), "lost just outside the rim");
+            Assert.That(Said(70f, true, 98f), Is.EqualTo(0), "lost a second after it was back, before it was safe");
         }
 
         [Test]

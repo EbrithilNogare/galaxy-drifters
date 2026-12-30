@@ -132,7 +132,7 @@ namespace GD.Features.Achievements.View.Tests
             var rt = Kit.Rect("Low room", hud.FrameRoot.Art, 0, 0, 1000, height);
             hud.Slots.ScreenOf("Achievements")(rt, true);
             var screen = rt.GetComponentInChildren<AchievementsScreen>();
-            screen.Dials["fleet"].onClick.Invoke();
+            screen.Dials["travel"].onClick.Invoke();
             Assert.AreEqual(5, screen.Shown.Count);
             return screen;
         }
@@ -202,10 +202,12 @@ namespace GD.Features.Achievements.View.Tests
         {
             var screen = Open(1920, 1080, false);
             ref var a = ref Mine();
-            a.Counts[System.Array.IndexOf(a.Ids, "rocks")] = 1;
+            a.Counts[System.Array.IndexOf(a.Ids, "rocks")] = 10_000;
             root.Driver.Step(2);
             hud.Draw();
-            Assert.IsTrue(Mine().Got[0], "First rock is earned by one rock");
+            Assert.IsTrue(Mine().Got[1], "Prospector");
+            Assert.IsTrue(hud.FrameRoot.GetComponentsInChildren<UiText>(true).Any(t => t.Text.ToUpperInvariant() == "ALL OF MINING: EMBER RUST PAINT"), "what the whole kind gives");
+            Assert.AreEqual(2, hud.FrameRoot.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Chip" && t.gameObject.activeInHierarchy), "in its two colours");
             Assert.IsTrue(hud.FrameRoot.GetComponentsInChildren<UiText>(true).Any(t => t.Text.ToLowerInvariant() == "earned"), "its row says Earned");
             Assert.AreEqual("mining", screen.Chosen);
         }

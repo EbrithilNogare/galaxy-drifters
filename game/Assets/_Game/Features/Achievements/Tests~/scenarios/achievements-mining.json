@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "achievements-mining",
-  "note": "The player takes three ore rocks (as in tests/scenarios/mining.json): the achievements feature counts three rocks and earns First rock. It lives here, not in the shared scenarios, because deleting the feature must leave every other scenario green.",
+  "note": "The player takes three ore rocks (as in tests/scenarios/mining.json): the achievements feature counts three rocks; then the hold is filled (the Debug menu's Fill cargo), which earns Not one more piece. It lives here, not in the shared scenarios, because deleting the feature must leave every other scenario green.",
   "start": {
     "seed": 1
   },
@@ -25,6 +25,13 @@
       "command": {
         "type": "pickup.take",
         "entity": 10
+      }
+    },
+    {
+      "at": 900,
+      "command": {
+        "type": "debug.cargo",
+        "entity": 1
       }
     },
     {

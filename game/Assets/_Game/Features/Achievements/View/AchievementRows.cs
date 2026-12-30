@@ -68,6 +68,31 @@ namespace GD.Features.Achievements.View
             icon.color = earned ? Palette.GoldText : Palette.A(tint, share > 0 ? .9f : .4f);
         }
 
+        /// <summary>The row over a kind's list: what earning all of it gives, a paint with its two colours, and how many are left (once earned it stays earned, also when the list grows).</summary>
+        public static void Whole(Transform parent, ViewContext view, AchievementKind kind, int done, int of, bool full, int w, int h, bool big)
+        {
+            var s = new Sizes(big);
+            var id = AchievementsFeature.All(kind.Id);
+            var color = Palette.Hex(kind.Color);
+            var row = Kit.Card(parent, 0, 0, w, h, 5, FrameStyle.Tint(full ? Palette.Gold : color, .6f, .12f)).transform;
+            row.name = "Whole " + kind.Id;
+            float chip = h - 12f, left = 10f;
+            if (view.Hud.DeedPaint?.Invoke(id) is { } paint)
+            {
+                Img(row, null, left - 1f, 5f, 2 * chip + 2f, chip + 2f, Palette.A(Palette.White, .55f)).name = "Rim";   // a dark paint on a dark row
+                Img(row, null, left, 6f, chip, chip, paint.Color).name = "Chip";
+                Img(row, null, left + chip, 6f, chip, chip, paint.Accent).name = "Chip";
+                left += 2 * chip + 10f;
+            }
+            var said = full ? "Earned" : done + "/" + of;
+            float right = w - 12, room = right - UiFont.Width("Earned", s.Number) - 12 - left;
+            var gives = view.Hud.DeedGives?.Invoke(id);
+            var words = "All of " + kind.Name + (gives == null ? "" : ": " + gives);
+            var size = Mathf.Min(s.Name, room / Mathf.Max(1f, UiFont.Width(words, 1)));
+            Kit.Text(row, words, left, (h - UiFont.Cap * size) / 2f, full ? Palette.GoldText : Palette.White, size);
+            Kit.Text(row, said, right, (h - 7 * s.Number) / 2f, full ? Palette.Gold : Palette.Text, s.Number, 1);
+        }
+
         /// <summary>One wide row <paramref name="w"/> × <paramref name="h"/> at y: the medal, the name and its line, and on the right the progress (a bar and "340/1 000") or "Earned".</summary>
         public static void Row(Transform parent, ViewContext view, Achievement a, Color32 kind, int have, bool earned, int y, int w, int h, bool big)
         {

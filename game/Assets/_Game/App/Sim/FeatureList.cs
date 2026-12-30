@@ -83,6 +83,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Skills.Sim.SkillsFeature.Points(data));   // after Lairs and Missions: their events give points
             systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // it reads the events of Mining, Trade and Missions
             systems.AddRange(GD.Features.Daily.Sim.DailyFeature.Systems(data)); // after Missions (it reads the event of the first main mission done), before Achievements (which counts its event)
+            systems.Add(new Charted(data, system));   // it only says where the player is, when Achievements asks
             systems.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Systems(data)); // last of the features: it counts the events of every feature before it
             systems.AddRange(GD.Features.Paints.Sim.PaintsFeature.Gifts(data));   // after Achievements: a paint for an achievement
             systems.AddRange(GD.Features.Sound.Sim.SoundFeature.Systems(data));   // anywhere: it only keeps the volumes the player chose

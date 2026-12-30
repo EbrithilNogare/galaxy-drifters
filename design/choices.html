@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Open now: the pick-up sound, the background music, the achievements and their rewards.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures, short clips or texts. The user picks one variant per slot and leaves a note; picks are saved. Open now: the pick-up sound, the background music.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -103,39 +103,6 @@ const TOPICS=[
    {"id": "19", "name": "Tape from Earth", "audio": "19.wav", "what": "An electric piano on a worn-out tape.", "build": "Breaks the old rule: there is a tune.", "judge": "Cosy, and it fits a worker far from home."},
    {"id": "20", "name": "Signal", "audio": "20.wav", "what": "Deep hum, and now and then somebody sends a few tones.", "build": "Nearly keeps the rule: steady, with a few quiet tones.", "judge": "It tells a small story. But you may think the tones mean something."},
    {"id": "now", "name": "Hollow pipe (today)", "audio": "now.wav", "what": "The music in the game now, to compare.", "build": "This is the old rule.", "judge": "Pick it if you like none of the others."}
-  ]},
- {"id": "achlist", "card": "#491", "name": "The achievements: a new list of 26", "look": "What it is for", "build": "When", "most": 26, "verb": ["Strike out", "Struck out"], "q": "Press every one you do NOT want; what you leave alone stays. An achievement should mark a moment you remember, not count something that comes by itself. The hours are hours of play in the year plan of 365: 6 come in the first 24 hours, and after that you never wait longer than 45 hours for the next one. \"About\" means that I counted it from the balance numbers or estimated it. Three have no hour, because they depend on you. Gone from today: First rock and Not the last time (you cannot miss them), Paid in full (the money already counts itself), Every colour (it only asks for other rewards) and the first of the two Good mornings.", "slots": [{"id": "out", "label": "Strike out what you do not want"}], "variants":[
-   {"id": "a01", "name": "Not one more piece", "texts": {"out": "Fill your hold to the last piece"}, "what": "The first small plan: you stay for one more rock.", "build": "Mining, about hour 0.5, new, needs a new counter"},
-   {"id": "a02", "name": "Prospector", "texts": {"out": "Pick up 10 000 rocks"}, "what": "Today it is 1 000, which you have after 4 hours. It gives the paint Tangerine.", "build": "Mining, about hour 28, number changed"},
-   {"id": "a03", "name": "Still digging", "texts": {"out": "Pick up 100 000 rocks"}, "what": "Today it is 20 000, which you have after 50 hours. For people who really love mining.", "build": "Mining, about hour 218, number changed"},
-   {"id": "a04", "name": "Ten colours", "texts": {"out": "Carry every mineral once"}, "what": "It leads you through all four galaxies; the last mineral is only in the Halo.", "build": "Mining, hour 304, as today"},
-   {"id": "a05", "name": "Good morning", "texts": {"out": "Wake up at a station 10 times"}, "what": "A joke for the unlucky. Today there are two of them, for 1 time and for 10 times.", "build": "Fight, any time, as today"},
-   {"id": "a06", "name": "Wrong size", "texts": {"out": "Destroy a ship two sizes bigger than yours"}, "what": "It asks for skill, not for time: a small ship against a big one.", "build": "Fight, any time, new, needs a new counter"},
-   {"id": "a07", "name": "It had a name", "texts": {"out": "Destroy a boss"}, "what": "The first fight you have to prepare for.", "build": "Fight, hour 40, as today"},
-   {"id": "a08", "name": "Too many to count", "texts": {"out": "Destroy 1 000 ships"}, "what": "It gives the paint Snow Orange.", "build": "Fight, about hour 85, as today"},
-   {"id": "a09", "name": "Nobody left to call", "texts": {"out": "Destroy all eight bosses"}, "what": "The end of the fighting road.", "build": "Fight, hour 340, new, needs a new counter"},
-   {"id": "a10", "name": "No empty cell", "texts": {"out": "Fly a ship with every cell, engine and laser place filled"}, "what": "It teaches Fit without a lesson.", "build": "Fleet, about hour 1, new, needs a new counter"},
-   {"id": "a11", "name": "Three boats", "texts": {"out": "Own 3 ships"}, "what": "The moment you have a fleet.", "build": "Fleet, hour 3, as today"},
-   {"id": "a12", "name": "Like new", "texts": {"out": "Own an M4 module"}, "what": "The best mark there is.", "build": "Fleet, hour 190, as today"},
-   {"id": "a13", "name": "Eleven boats", "texts": {"out": "Own every ship"}, "what": "The whole hangar.", "build": "Fleet, hour 274, as today"},
-   {"id": "a14", "name": "Past the edge", "texts": {"out": "Fly far into the storm at the edge of a system and come back alive"}, "what": "Everybody wonders what is out there. This one says: go and look.", "build": "Travel, any time, new, needs a new counter"},
-   {"id": "a15", "name": "The first fold", "texts": {"out": "Jump to another star"}, "what": "The biggest step of the first days.", "build": "Travel, hour 4, as today"},
-   {"id": "a16", "name": "Home, all of it", "texts": {"out": "Visit every system of the Milky Way"}, "what": "You asked for one for a whole galaxy on 5 December.", "build": "Travel, about hour 26, new, needs a new counter"},
-   {"id": "a17", "name": "Somebody built this", "texts": {"out": "Reach the Halo"}, "what": "The last galaxy.", "build": "Travel, hour 270, as today"},
-   {"id": "a18", "name": "Every star", "texts": {"out": "Visit every system there is"}, "what": "For people who look behind every jump.", "build": "Travel, hour 349, new, needs a new counter"},
-   {"id": "a19", "name": "End of the night shift", "texts": {"out": "Finish the Milky Way chapter"}, "what": "The first story has an end. Today only the very last chapter counts.", "build": "Missions, hour 24, new"},
-   {"id": "a20", "name": "No questions", "texts": {"out": "Finish 1 000 contracts"}, "what": "Today it is 100, which you have after 16 hours.", "build": "Missions, about hour 156, number changed"},
-   {"id": "a21", "name": "Five names", "texts": {"out": "Win all five bounties"}, "what": "Each of them has to be found first. The bounties are planned, not built.", "build": "Missions, hour 244, new, needs a new counter"},
-   {"id": "a22", "name": "Further", "texts": {"out": "Finish the Halo chapter"}, "what": "The end of the year and of the story.", "build": "Missions, hour 365, as today"},
-   {"id": "a23", "name": "It does not add up", "texts": {"out": "Fill 5 lines of your history page"}, "what": "The first doubt.", "build": "History, about hour 22, as today"},
-   {"id": "a24", "name": "First words", "texts": {"out": "Learn a language"}, "what": "From here on somebody answers you.", "build": "History, hour 31, new, needs a new counter"},
-   {"id": "a25", "name": "Everybody talks", "texts": {"out": "Learn the languages of the Krett, the Wenna, the Oolm and the Tesk"}, "what": "All four peoples trade with you.", "build": "History, hour 128, new, needs a new counter"},
-   {"id": "a26", "name": "It adds up", "texts": {"out": "Fill every line of your history page"}, "what": "The secret of the game.", "build": "History, about hour 365, as today"}
-  ]},
- {"id": "achreward", "card": "#491", "name": "What do you get for an achievement?", "build": "Cost", "q": "Your rule until now: only paints, never power, no titles. Two achievements give a paint today, the other 18 give nothing. All three ways below keep the part about power.", "slots": [{"id": "gift", "label": "Pick one"}], "variants":[
-   {"id": "things", "name": "A thing for your shelf", "texts": {"gift": "Every achievement gives you a small 3D model: a rock with ten colours, a horn of a boss, a bent antenna, a mug from the night shift. They stand on a shelf you can look at. Prospector and Too many to count still give their paints."}, "build": "26 small models, the most work of the three; they can come a few at a time.", "judge": "Recommended. You own something you can look at. It adds things to your rule \"only paints\", so you have to agree."},
-   {"id": "kinds", "name": "A paint for every full kind", "texts": {"gift": "When all achievements of a kind are done, you get a paint of that kind: a miner's paint, a fighter's paint and so on. That makes six more paints."}, "build": "Six paints, and the paint station needs 18 places instead of 12.", "judge": "It keeps your rule. But the first of these paints comes only at about hour 274, because every kind has one that takes most of the year."},
-   {"id": "asnow", "name": "As today", "texts": {"gift": "Two of them give a paint, the others only light up."}, "build": "Nothing.", "judge": "Cheap, and a little sad."}
   ]},
 ];
 const $=id=>document.getElementById(id);

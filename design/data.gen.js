@@ -13,7 +13,8 @@ window.GDD_DATA = {
    "id": "minerals",
    "events": [],
    "amount": "one",
-   "who": "self"
+   "who": "self",
+   "set": true
   },
   {
    "id": "deaths",
@@ -90,15 +91,6 @@ window.GDD_DATA = {
    "who": "self"
   },
   {
-   "id": "paints",
-   "events": [
-    "paint.bought",
-    "paint.earned"
-   ],
-   "amount": "one",
-   "who": "self"
-  },
-  {
    "id": "missions",
    "events": [
     "mission.done"
@@ -127,28 +119,124 @@ window.GDD_DATA = {
    "events": [],
    "amount": "one",
    "who": "self"
+  },
+  {
+   "id": "fullhold",
+   "events": [],
+   "amount": "one",
+   "who": "self"
+  },
+  {
+   "id": "bigger",
+   "events": [
+    "enemy.bigger"
+   ],
+   "amount": "one",
+   "who": "self"
+  },
+  {
+   "id": "bossnames",
+   "events": [
+    "boss.killed:oru",
+    "boss.killed:quiet",
+    "boss.killed:akkra",
+    "boss.killed:lissa",
+    "boss.killed:ullo",
+    "boss.killed:listener",
+    "boss.killed:auditor",
+    "boss.killed:hive"
+   ],
+   "amount": "one",
+   "who": "self",
+   "set": true
+  },
+  {
+   "id": "fullship",
+   "events": [],
+   "amount": "one",
+   "who": "self"
+  },
+  {
+   "id": "storms",
+   "events": [
+    "rim.survived"
+   ],
+   "amount": "one",
+   "who": "self"
+  },
+  {
+   "id": "milkystars",
+   "events": [],
+   "amount": "one",
+   "who": "self",
+   "set": true
+  },
+  {
+   "id": "emberstars",
+   "events": [],
+   "amount": "one",
+   "who": "self",
+   "set": true
+  },
+  {
+   "id": "shroudstars",
+   "events": [],
+   "amount": "one",
+   "who": "self",
+   "set": true
+  },
+  {
+   "id": "halostars",
+   "events": [],
+   "amount": "one",
+   "who": "self",
+   "set": true
+  },
+  {
+   "id": "stars",
+   "events": [],
+   "amount": "one",
+   "who": "self",
+   "sum": [
+    "milkystars",
+    "emberstars",
+    "shroudstars",
+    "halostars"
+   ]
+  },
+  {
+   "id": "bounties",
+   "events": [],
+   "amount": "one",
+   "who": "self"
+  },
+  {
+   "id": "languages",
+   "events": [],
+   "amount": "one",
+   "who": "self"
   }
  ],
  "achievements": [
   {
-   "id": "rock1",
+   "id": "hold",
    "kind": "mining",
-   "name": "First rock",
-   "text": "Pick up your first rock",
-   "counter": "rocks",
+   "name": "Not one more piece",
+   "text": "Fill your hold to the last piece",
+   "counter": "fullhold",
    "goal": 1,
    "pic": [
-    "resource",
-    "iron"
+    "module",
+    "cargo"
    ]
   },
   {
    "id": "rock1k",
    "kind": "mining",
    "name": "Prospector",
-   "text": "Pick up 1 000 rocks",
+   "text": "Pick up 10 000 rocks",
    "counter": "rocks",
-   "goal": 1000,
+   "goal": 10000,
    "pic": [
     "resource",
     "cobalt"
@@ -158,9 +246,9 @@ window.GDD_DATA = {
    "id": "rock20k",
    "kind": "mining",
    "name": "Still digging",
-   "text": "Pick up 20 000 rocks",
+   "text": "Pick up 100 000 rocks",
    "counter": "rocks",
-   "goal": 20000,
+   "goal": 100000,
    "pic": [
     "resource",
     "nexium"
@@ -179,22 +267,10 @@ window.GDD_DATA = {
    ]
   },
   {
-   "id": "death1",
-   "kind": "fight",
-   "name": "Good morning",
-   "text": "Wake up at a station",
-   "counter": "deaths",
-   "goal": 1,
-   "pic": [
-    "ship",
-    "nano"
-   ]
-  },
-  {
    "id": "death10",
    "kind": "fight",
-   "name": "Good morning again",
-   "text": "Wake up 10 times",
+   "name": "Good morning",
+   "text": "Wake up at a station 10 times",
    "counter": "deaths",
    "goal": 10,
    "pic": [
@@ -203,27 +279,15 @@ window.GDD_DATA = {
    ]
   },
   {
-   "id": "kill1",
+   "id": "bigger",
    "kind": "fight",
-   "name": "Not the last time",
-   "text": "Destroy a ship",
-   "counter": "kills",
+   "name": "Wrong size",
+   "text": "Destroy a ship two sizes bigger than yours",
+   "counter": "bigger",
    "goal": 1,
    "pic": [
-    "module",
-    "laser"
-   ]
-  },
-  {
-   "id": "kill1k",
-   "kind": "fight",
-   "name": "Too many to count",
-   "text": "Destroy 1 000 ships",
-   "counter": "kills",
-   "goal": 1000,
-   "pic": [
-    "module",
-    "heavy"
+    "ship",
+    "nano"
    ]
   },
   {
@@ -239,6 +303,42 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "kill1k",
+   "kind": "fight",
+   "name": "Too many to count",
+   "text": "Destroy 1 000 ships",
+   "counter": "kills",
+   "goal": 1000,
+   "pic": [
+    "module",
+    "heavy"
+   ]
+  },
+  {
+   "id": "boss8",
+   "kind": "fight",
+   "name": "Nobody left to call",
+   "text": "Destroy all eight bosses",
+   "counter": "bossnames",
+   "goal": 8,
+   "pic": [
+    "resource",
+    "core"
+   ]
+  },
+  {
+   "id": "full",
+   "kind": "fleet",
+   "name": "No empty cell",
+   "text": "Fly a ship you bought with every place filled",
+   "counter": "fullship",
+   "goal": 1,
+   "pic": [
+    "module",
+    "generator"
+   ]
+  },
+  {
    "id": "ship3",
    "kind": "fleet",
    "name": "Three boats",
@@ -248,6 +348,18 @@ window.GDD_DATA = {
    "pic": [
     "ship",
     "mili"
+   ]
+  },
+  {
+   "id": "m4",
+   "kind": "fleet",
+   "name": "Like new",
+   "text": "Own an M4 module",
+   "counter": "m4",
+   "goal": 1,
+   "pic": [
+    "module",
+    "shield"
    ]
   },
   {
@@ -263,27 +375,15 @@ window.GDD_DATA = {
    ]
   },
   {
-   "id": "m4",
-   "kind": "fleet",
-   "name": "Like new",
-   "text": "Own an M4 module",
-   "counter": "m4",
+   "id": "storm",
+   "kind": "travel",
+   "name": "Past the edge",
+   "text": "Fly far into the storm at the edge of a system and come back alive",
+   "counter": "storms",
    "goal": 1,
    "pic": [
     "module",
-    "generator"
-   ]
-  },
-  {
-   "id": "coins1m",
-   "kind": "fleet",
-   "name": "Paid in full",
-   "text": "Earn 1 000 000 Lode",
-   "counter": "earned",
-   "goal": 1000000,
-   "pic": [
-    "resource",
-    "aurelite"
+    "repair"
    ]
   },
   {
@@ -299,6 +399,18 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "milky9",
+   "kind": "travel",
+   "name": "Home, all of it",
+   "text": "Visit every system of the Milky Way",
+   "counter": "milkystars",
+   "goal": 9,
+   "pic": [
+    "resource",
+    "quartz"
+   ]
+  },
+  {
    "id": "galaxy4",
    "kind": "travel",
    "name": "Somebody built this",
@@ -311,15 +423,63 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "stars",
+   "kind": "travel",
+   "name": "Every star",
+   "text": "Visit every system there is",
+   "counter": "stars",
+   "goal": 31,
+   "pic": [
+    "resource",
+    "cryonite"
+   ]
+  },
+  {
+   "id": "chapter1",
+   "kind": "missions",
+   "name": "End of the night shift",
+   "text": "Finish the Milky Way chapter",
+   "counter": "chapters",
+   "goal": 1,
+   "pic": [
+    "resource",
+    "copper"
+   ]
+  },
+  {
    "id": "contract",
    "kind": "missions",
    "name": "No questions",
-   "text": "Finish 100 contracts",
+   "text": "Finish 1 000 contracts",
    "counter": "contracts",
-   "goal": 100,
+   "goal": 1000,
    "pic": [
     "module",
-    "cargo"
+    "pickup"
+   ]
+  },
+  {
+   "id": "bounty5",
+   "kind": "missions",
+   "name": "Five names",
+   "text": "Win all five bounties",
+   "counter": "bounties",
+   "goal": 5,
+   "pic": [
+    "module",
+    "laser"
+   ]
+  },
+  {
+   "id": "further",
+   "kind": "missions",
+   "name": "Further",
+   "text": "Finish the Halo chapter",
+   "counter": "chapters",
+   "goal": 4,
+   "pic": [
+    "resource",
+    "aurelite"
    ]
   },
   {
@@ -335,6 +495,30 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "word1",
+   "kind": "history",
+   "name": "First words",
+   "text": "Learn a language",
+   "counter": "languages",
+   "goal": 1,
+   "pic": [
+    "resource",
+    "glyphs"
+   ]
+  },
+  {
+   "id": "words4",
+   "kind": "history",
+   "name": "Everybody talks",
+   "text": "Learn the languages of the Krett, the Wenna, the Oolm and the Tesk",
+   "counter": "languages",
+   "goal": 4,
+   "pic": [
+    "resource",
+    "silk"
+   ]
+  },
+  {
    "id": "learnAll",
    "kind": "history",
    "name": "It adds up",
@@ -344,30 +528,6 @@ window.GDD_DATA = {
    "pic": [
     "resource",
     "lens"
-   ]
-  },
-  {
-   "id": "paints",
-   "kind": "fleet",
-   "name": "Every colour",
-   "text": "Own every paint",
-   "counter": "paints",
-   "goal": 11,
-   "pic": [
-    "ship",
-    "maxs"
-   ]
-  },
-  {
-   "id": "further",
-   "kind": "missions",
-   "name": "Further",
-   "text": "Finish the Halo chapter",
-   "counter": "chapters",
-   "goal": 4,
-   "pic": [
-    "resource",
-    "core"
    ]
   }
  ],
@@ -7677,6 +7837,54 @@ window.GDD_DATA = {
    "accent": "#d8641e",
    "price": 0,
    "from": "achievement:kill1k"
+  },
+  {
+   "id": "ember",
+   "name": "Ember Rust",
+   "color": "#8c3b1e",
+   "accent": "#f0b43c",
+   "price": 0,
+   "from": "achievement:all-mining"
+  },
+  {
+   "id": "war",
+   "name": "War Red",
+   "color": "#8a1420",
+   "accent": "#15181d",
+   "price": 0,
+   "from": "achievement:all-fight"
+  },
+  {
+   "id": "admiral",
+   "name": "Admiral",
+   "color": "#16264a",
+   "accent": "#d8b45e",
+   "price": 0,
+   "from": "achievement:all-fleet"
+  },
+  {
+   "id": "lagoon",
+   "name": "Lagoon",
+   "color": "#0f7a72",
+   "accent": "#eaf3ee",
+   "price": 0,
+   "from": "achievement:all-travel"
+  },
+  {
+   "id": "mint",
+   "name": "Mint Letter",
+   "color": "#8fd0b0",
+   "accent": "#1f3a34",
+   "price": 0,
+   "from": "achievement:all-missions"
+  },
+  {
+   "id": "ivory",
+   "name": "Old Ivory",
+   "color": "#d6c49a",
+   "accent": "#6a2c38",
+   "price": 0,
+   "from": "achievement:all-history"
   }
  ],
  "pickup": [
@@ -8013,6 +8221,7 @@ window.GDD_DATA = {
    "spreadDegrees": 70,
    "maxRocks": 6,
    "edge": 0.5,
+   "farCells": 60,
    "pctBase": 1.4,
    "pctPerCell": 0.22,
    "look": {

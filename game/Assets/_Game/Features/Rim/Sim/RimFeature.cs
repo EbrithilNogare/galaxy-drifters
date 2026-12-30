@@ -11,6 +11,9 @@ namespace GD.Features.Rim.Sim
         public static Topic[] Topics() => new Topic[] { RimTuning.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new RimSystem(data) };
+
+        /// <summary>A ship came back alive from far out in the storm (data/rim.json farCells): entity = the ship, value = how far it was, in cells.</summary>
+        public const string Survived = "rim.survived";
     }
 
     /// <summary>A rock in the air: ticks left before it lands (and ticks it flies in all), where it comes from (radians from east toward north, seen from the ship) and how much it does.</summary>
@@ -27,12 +30,17 @@ namespace GD.Features.Rim.Sim
     {
         public int Outside, Away, Wait, Landed;
         public float Beyond, LastAngle, LastDamage;
+        /// <summary>The farthest this flight into the storm went, in cells past the rim; 0 again once it is over.</summary>
+        public float Deepest;
+        /// <summary>Where the ship was a tick ago (the body's own place, so not in the hash).</summary>
+        public Vec2 Was;
         public Falling[] Rocks;
 
         internal static ulong Hash(ulong h, in Storm s)
         {
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)s.Outside << 32) | (uint)s.Away), ((ulong)(uint)s.Wait << 32) | (uint)s.Landed);
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Beyond) << 32) | SimHash.Bits(s.LastAngle)), SimHash.Bits(s.LastDamage));
+            if (s.Deepest > 0f) h = SimHash.Mix(h, SimHash.Bits(s.Deepest));
             if (s.Rocks != null)
                 foreach (var r in s.Rocks)
                     if (r.Left > 0) h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)r.Left << 32) | (uint)r.Total), (SimHash.Bits(r.Angle) << 32) | SimHash.Bits(r.Damage));

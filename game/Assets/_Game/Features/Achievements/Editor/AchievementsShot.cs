@@ -22,9 +22,10 @@ namespace GD.Features.Achievements.Editor
             if (!hud || !view) { Debug.LogError("Snapshot: no HudView or AchievementsView in the game"); return; }
             var sim = root.Driver.Sim;
             ref var a = ref sim.World.Find<Sim.Achieved>().Get(1);
-            Feed(a, "rocks", 340);   // First rock earned, Prospector (1 000) is not
-            Feed(a, "deaths", 1);    // Good morning earned
-            Feed(a, "kills", 1);     // Not the last time earned
+            Feed(a, "rocks", 3400);   // on the way to Prospector
+            Feed(a, "fullhold", 1);   // Not one more piece earned
+            Feed(a, "deaths", 4);
+            Feed(a, "kills", 120);
             Feed(a, "earned", 640000);
             Feed(a, "ships", 2);
             a.Touched = System.Array.IndexOf(a.Ids, "rocks");   // the screen opens on Mining
@@ -38,6 +39,7 @@ namespace GD.Features.Achievements.Editor
                 hud.Close();
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "achievement-popup", h => { view.DrawThrough(h.Root.Canvas.worldCamera, 1920, 1080, false); view.Popup(1); });
                 HudShot.Take(root, cam, hud, 2532, 1170, true, "achievement-popup-phone", h => { view.DrawThrough(h.Root.Canvas.worldCamera, 2532, 1170, true); view.Popup(1); });
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "achievement-popup-kind", h => { view.DrawThrough(h.Root.Canvas.worldCamera, 1920, 1080, false); view.Popup(26); });
             });
         }
 

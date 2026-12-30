@@ -8,7 +8,7 @@ namespace GD.Features.Fit.Sim
     /// <summary>Runs before Combat, Flight and Mining (so they read this tick's <see cref="ShipStats"/>). On the first tick a ship exists it gets its <see cref="Fitted"/> and, for the class a new game
     /// flies, the start kit (data/start.json: the module copies owned and where they sit). Then it carries out the fitting commands and writes the ship's stats.
     /// Fitting changes anywhere, but not in combat, and never when the cargo would no longer fit (tools/ship-rules.js canFit, overloaded).</summary>
-    public sealed class FitSystem : ISystem, IHasStores, ISaves
+    public sealed class FitSystem : ISystem, IHasStores, ISaves, ITallies
     {
         readonly FitRules rules;
         readonly StartKit start;
@@ -31,6 +31,15 @@ namespace GD.Features.Fit.Sim
                 var no = rules.Put(ship.Shape, stock, test, p);
                 if (no != null) throw new DataException(new[] { $"start.json: the fitting puts {p.Module} in cell {p.Cell} of the {start.Ship}: {no}" });
             }
+        }
+
+        /// <summary>1 while no place of the ship flown is empty; the start kit's ship comes full, so it does not count.</summary>
+        public void Tally(Simulation sim, int player, ITallyBook book)
+        {
+            if (!fitted.Has(player) || !sim.World.Ships.Has(player) || sim.World.Ships.Get(player).Class is not { } cls || cls == start.Ship || FitFeature.Of(fitted.Get(player), cls) is not { } fitting) return;
+            var shape = rules.Ship(cls).Shape;
+            for (int cell = 0; cell < shape.Inner + shape.Engines + shape.Outer; cell++) if (rules.At(shape, fitting, cell) < 0) return;
+            book.Number("fullship", 1);
         }
 
         public void AddStores(World world)

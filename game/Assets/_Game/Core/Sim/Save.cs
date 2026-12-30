@@ -22,7 +22,7 @@ namespace GD.Core.Sim
         /// 4 marks) a sum over the list stays far under the int limit, so no hostile number can overflow one.</summary>
         public const int MaxCount = 10_000_000;
         /// <summary>The most paints a save may own (the game has 6: a data check keeps the list inside).</summary>
-        public const int MaxPaints = 16;
+        public const int MaxPaints = 20;
         /// <summary>The most lairs whose boss is away a save may list: the game has 8 in all (design/gdd-data.js bosses).</summary>
         public const int MaxLairs = 8;
 

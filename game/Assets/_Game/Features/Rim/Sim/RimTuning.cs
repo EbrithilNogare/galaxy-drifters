@@ -23,6 +23,10 @@ namespace GD.Features.Rim.Sim
         public float PctBase { get; }
         public float PctPerCell { get; }
         public float Edge { get; }
+        /// <summary>How far past the rim a flight counts as far out (<see cref="RimFeature.Survived"/>), in cells.</summary>
+        public float FarCells { get; }
+        /// <summary>A step no engine makes in a tick (cells): the ship was put somewhere else (lost, called home), it did not fly back.</summary>
+        public const float Leap = 5f;
         public RimLook Look { get; }
 
         public RimTuning(Fields f)
@@ -33,7 +37,7 @@ namespace GD.Features.Rim.Sim
             MaxRocks = f.Int("maxRocks");
             if (MaxRocks < 1 || MaxRocks > MostRocks) throw f.Bad("maxRocks", $"is {MaxRocks}, must be 1 to {MostRocks}");
             if (MaxRocks * HitEvery < FlightSeconds) throw f.Bad("maxRocks", $"is {MaxRocks}: too few for a rock every {HitEvery} s that flies {FlightSeconds} s");
-            PctBase = Range(f, "pctBase", 0f, 100f); PctPerCell = Range(f, "pctPerCell", 0f, 100f); Edge = Range(f, "edge", 0f, 10f);
+            PctBase = Range(f, "pctBase", 0f, 100f); PctPerCell = Range(f, "pctPerCell", 0f, 100f); Edge = Range(f, "edge", 0f, 10f); FarCells = Range(f, "farCells", 1f, 1000f);
             Look = f.Object("look", l => new RimLook(l));
         }
 

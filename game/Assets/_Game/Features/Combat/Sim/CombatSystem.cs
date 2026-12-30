@@ -265,13 +265,7 @@ namespace GD.Features.Combat.Sim
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f, IsWreck = true });
             Unaim(world, id);
             sim.Emit(new Event(Combat.Destroyed, id, wreck, pos));
-            if (yours)   // only the player's kills pay (one event per death: Die runs once per ship)
-            {
-                Foe kind = null;
-                if (foe != null) foes.TryGetValue(foe, out kind);
-                if (kind != null) Antimatter.Give(world, killer, kind.Antimatter);
-                sim.Emit(new Event(kind != null && kind.Boss ? Combat.BossKilled : Combat.EnemyKilled, killer, id, pos));
-            }
+            if (yours) Paid(sim, id, killer, foe, cls, pos);   // only the player's kills pay (one event per death: Die runs once per ship)
             world.Destroy(id);
         }
 

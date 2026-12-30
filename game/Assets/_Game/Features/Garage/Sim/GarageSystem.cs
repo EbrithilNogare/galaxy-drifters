@@ -8,7 +8,7 @@ namespace GD.Features.Garage.Sim
     /// <summary>Gives the player's ship a <see cref="Hangar"/> on its first tick (it owns the class it flies), notes a ship lost in a fight (Core's <see cref="ShipEvents.Lost"/>), then carries out the
     /// tick's garage commands. A deal needs the ship over a <see cref="Dock"/>. Boarding changes Core's <see cref="Ship"/> class: the features that read the class follow (the fitting keeps a setup
     /// per class, the fight gives a ship its own whole hull: a ship that waited in the garage was repaired there).</summary>
-    public sealed class GarageSystem : ISystem, IHasStores, ISaves
+    public sealed class GarageSystem : ISystem, IHasStores, ISaves, ITallies
     {
         readonly DataSet data;
         readonly GarageTuning tuning;
@@ -26,6 +26,8 @@ namespace GD.Features.Garage.Sim
             if (hangars != null) throw new InvalidOperationException("this GarageSystem already belongs to a Simulation: make one per Simulation (GarageFeature.Systems)");
             hangars = world.AddStore<Hangar>(Hangar.Hash, Hangar.State);
         }
+
+        public void Tally(Simulation sim, int player, ITallyBook book) { if (hangars.Has(player)) book.Number("ships", hangars.Get(player).Owned.Count + hangars.Get(player).Lost.Count); }   // a lost one is still theirs
 
         public void Tick(Simulation sim)
         {
