@@ -16,9 +16,9 @@ namespace GD.Features.Sound.View.Tests
     /// <summary>The sounds that are as long as what they stand for.</summary>
     public partial class SoundViewTests
     {
-        /// <summary>The user's rule: a sound for something that lasts begins and ends with it.</summary>
-        [TestCase("ore.taken", 0, 42, 5)] [TestCase("wreck.looted", 0, 42, 5)] [TestCase("ore.taken", 21, 21, 5)] [TestCase("ore.taken", 12, 12, 1)]
-        public void CollectingIsCountedInTapsFromItsStartToItsEnd(string what, int breaks, int ticks, int taps)
+        /// <summary>The user's pick "Only the end" (card #494): nothing while the pieces fly, one thud as the last ones arrive.</summary>
+        [TestCase("ore.taken", 0, 42)] [TestCase("wreck.looted", 0, 42)] [TestCase("ore.taken", 21, 21)] [TestCase("ore.taken", 6, 6)]
+        public void CollectingIsHeardOnceAsItIsIn(string what, int breaks, int ticks)
         {
             Game();
             var says = new Says();
@@ -27,23 +27,15 @@ namespace GD.Features.Sound.View.Tests
             var rock = sim.World.Create(); sim.World.Bodies.Set(rock, Body.At(Vec2.Zero)); sim.World.Pickups.Set(rock, new Pickup { Radius = 1f, Break = breaks });
             says.What = new Event(what, me, rock);
             root.Driver.Run(sim);
-            var at = new System.Collections.Generic.List<int>();
+            var at = -1;
             for (var t = 0; t < ticks + 30; t++)
             {
                 root.Driver.Step(1);
                 says.What = new Event("nothing", me);
-                while (at.Count < view.Player.Played.Count) at.Add(t);
+                if (at < 0 && view.Player.Played.Count > 0) at = t;
             }
-            Assert.AreEqual(taps, at.Count, string.Join(" ", view.Player.Played));
-            Assert.AreEqual("collect_5", view.Player.Played.Last(), "it ends on the highest");
-            Assert.AreEqual(0, at[0], "it begins with the collecting");
-            var ring = view.Player.Length("collect_5") * Simulation.TickRate;
-            if (taps > 1)
-            {
-                Assert.AreEqual("collect_1", view.Player.Played[0]);
-                Assert.AreEqual(ticks, at.Last() + ring, 1.5f, "it ends with the collecting");
-                for (var i = 2; i < at.Count; i++) Assert.AreEqual(at[1] - at[0], at[i] - at[i - 1], 1.01f, "evenly");
-            }
+            Assert.AreEqual(new[] { "collect" }, view.Player.Played.ToArray());
+            Assert.AreEqual(Mathf.Max(0, ticks - Mathf.RoundToInt(.4f * Simulation.TickRate)), at, 1f, "just before the end");
         }
 
         [Test]

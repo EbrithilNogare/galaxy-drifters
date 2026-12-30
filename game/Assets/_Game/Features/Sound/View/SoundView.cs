@@ -25,10 +25,7 @@ namespace GD.Features.Sound.View
         float[] heard, until;   // per sound that loops on events: how loud its last one was and when it is over
         PickupTuning pickups;
         int[] last;   // per sound: its newest play, and in from whose beam it is
-        // the run of taps now: its sound, volume, start tick, seconds and how many taps came
-        Cue run;
-        float runVolume, runSeconds;
-        int runStart, runTaps;
+        readonly System.Collections.Generic.List<(int tick, Cue cue, float volume)> due = new System.Collections.Generic.List<(int, Cue, float)>();   // the sounds that say a collecting is over, and when
         int[] cues;   // which sound each loop of the player is
 
         public SoundPlayer Player => player;
@@ -93,19 +90,18 @@ namespace GD.Features.Sound.View
         void Tick(Simulation sim)
         {
             foreach (var e in sim.Events.Items) Hear(e, sim.World, sim.Tick);
-            Tap(sim.Tick);
+            Due(sim.Tick);
         }
 
-        /// <summary>The taps of the run that are due, on the Sim's own clock: it is the clock of what they stand for.</summary>
-        void Tap(int tick)
+        /// <summary>The sounds that are due, on the Sim's own clock: it is the clock of what they stand for.</summary>
+        void Due(int tick)
         {
-            if (run == null) return;
-            var files = run.Files;
-            float ring = player.Length(files[files.Length - 1]);
-            var count = TapTimes.Count(files.Length, runSeconds, ring);
-            while (runTaps < count && tick - runStart >= (int)(TapTimes.At(runTaps, count, runSeconds, ring) * Simulation.TickRate + .5f))
-                player.Play(files[TapTimes.File(runTaps++, count, files.Length)], runVolume, 1f, 0f);
-            if (runTaps >= count) run = null;
+            for (var i = due.Count - 1; i >= 0; i--)
+            {
+                if (tick < due[i].tick) continue;
+                player.Play(due[i].cue.Files[0], due[i].volume, 1f, 0f);
+                due.RemoveAt(i);
+            }
         }
 
         void Hear(in Event e, World world, int tick)
@@ -140,10 +136,10 @@ namespace GD.Features.Sound.View
                 if (volume <= 0f) continue;
                 var loud = rests[i].Ask(now) * near * volume;
                 if (loud <= 0f) continue;
-                if (s.Taps)
+                if (s.Lead > 0f)
                 {
-                    run = s; runVolume = loud; runStart = tick; runTaps = 0;
-                    runSeconds = (world != null && world.Pickups.Has(e.Other) ? world.Pickups.Get(e.Other).Ticks(pickups) : pickups.BreakTicks) / (float)Simulation.TickRate;
+                    var ticks = world != null && world.Pickups.Has(e.Other) ? world.Pickups.Get(e.Other).Ticks(pickups) : pickups.BreakTicks;
+                    due.Add((tick + Mathf.Max(0, ticks - Mathf.RoundToInt(s.Lead * Simulation.TickRate)), s, loud));
                     continue;
                 }
                 last[i] = player.Play(s.Files[Random.Range(0, s.Files.Length)], loud, 1f + Random.Range(-s.Pitch, s.Pitch), side);

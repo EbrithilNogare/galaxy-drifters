@@ -89,13 +89,5 @@ namespace GD.Features.Sound.Tests
             var wav = System.IO.File.ReadAllBytes(System.IO.Path.Combine(root, "game", "Assets", "_Game", "Features", "Sound", "View", "Resources", "Sounds", "blast.wav"));
             Assert.AreEqual(seen, (wav.Length - 44) / (float)BitConverter.ToInt32(wav, 28), .05f, "node art/sound/sounds.js blast");
         }
-
-        [TestCase(1.4f, 5)] [TestCase(.5f, 2)] [TestCase(.2f, 1)] [TestCase(10f, 5)]
-        public void AQuickCollectingGetsFewerTapsNeverABlur(float seconds, int taps)
-        {
-            Assert.AreEqual(taps, TapTimes.Count(5, seconds, .35f));
-            Assert.AreEqual(4, TapTimes.File(taps - 1, taps, 5), "always ends on the last one");
-            Assert.AreEqual(Math.Max(0f, seconds - .35f) * (taps > 1 ? 1 : 0), TapTimes.At(taps - 1, taps, seconds, .35f), 1e-4f);
-        }
     }
 }

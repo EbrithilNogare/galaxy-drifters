@@ -11730,13 +11730,9 @@ window.GDD_DATA = {
    "id": "collect",
    "group": "effects",
    "files": [
-    "collect_1",
-    "collect_2",
-    "collect_3",
-    "collect_4",
-    "collect_5"
+    "collect"
    ],
-   "taps": true,
+   "lead": 0.4,
    "on": [
     "ore.taken",
     "wreck.looted"

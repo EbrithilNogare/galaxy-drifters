@@ -4,13 +4,13 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 
 ## Built
 **The rule:** a sound may be heard 500 times an hour without getting on anyone's nerves. Quiet, dull, a soft start (at least 5 ms), next to nothing above 1 kHz, no bells, no whistles, nothing that pops out of the background.
-**The second rule:** a sound for something that lasts is exactly as long as it: it begins and ends with it, also when that is cut short.
+**The second rule:** a sound for something that lasts is exactly as long as it: it begins and ends with it, also when that is cut short. One exception, the user's pick: the pick-up sound comes only at the end.
 
 - **Music:** "Hollow pipe": noise that rings like a very long empty tube. It never changes, rises or stops; its end is blended into its start.
 - **Engines:** a low, airy push, as loud as the engines work.
 - **Lasers:** a soft hum exactly while a beam burns, with the gap between two bursts; other ships' lasers too, quieter with distance.
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam, then it dies away.
-- **Collecting ore or salvage:** "Count up": five deep taps, each a little higher, spread over the time the break-up takes (1.4 s, shorter with a Pickup Booster or skills); a very quick one has fewer taps.
+- **Collecting ore or salvage:** "Only the end": silence while the pieces fly, then one deep thud when they are in.
 - **A ship breaks up,** or one of the Hush falls apart: one deep boom, as long as the explosion.
 - **A star wakes** (the Hollow): the chord of the jump an octave lower, swelling over the whole warning, louder the nearer the star is.
 - **The jump:** "Deep choir", a low chord that hums quietly while the drive charges (`ready`), swells as the ship flies off, holds as long as the flight lasts, and slides down for 3 s while the ship brakes or when the jump is cancelled.
