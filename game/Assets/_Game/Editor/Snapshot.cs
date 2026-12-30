@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GD.EditorTools
 {
-    /// <summary>Marks a static method <c>(GameRoot, Camera)</c> that takes a feature's pictures after the boot ones; lower <see cref="Order"/> first (the world goes on from one to the next).</summary>
+    /// <summary>Marks a static method <c>(GameRoot, Camera)</c> that takes a feature's pictures after the boot ones; lower <see cref="Order"/> first (the world goes on from one to the next). From 200 on every method opens the scene itself, so the game it is given is gone: a method that uses it needs a number below 100.</summary>
     [System.AttributeUsage(System.AttributeTargets.Method)]
     public sealed class SnapshotShotAttribute : System.Attribute
     {

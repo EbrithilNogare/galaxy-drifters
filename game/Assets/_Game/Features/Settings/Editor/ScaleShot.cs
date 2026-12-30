@@ -13,7 +13,7 @@ namespace GD.Features.Settings.Editor
     /// <summary>The UI scale from end to end (scale-&lt;screen&gt;-&lt;percent&gt;[-phone|-4k].png): the HUD, the widest menu and the Settings, and the question that keeps a new size.</summary>
     public static class ScaleShot
     {
-        [SnapshotShot(227)]
+        [SnapshotShot(23)]
         public static void Shots(GameRoot root, Camera cam)
         {
             var hud = Object.FindAnyObjectByType<HudView>();
