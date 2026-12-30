@@ -4,7 +4,7 @@ using GD.Data;
 
 namespace GD.Features.Lairs.Sim
 {
-    /// <summary>What a lair does to a ship before the fight of the tick: its mines (<see cref="MineField"/>) blink and go off, its boss shouts at who is loud (LairHazards.Shout), its storm keeps the shield from recharging (Core's <see cref="ShipStats.Regen"/> is 0 inside; the fitting feature writes it
+    /// <summary>What a lair does to a ship before the fight of the tick: its mines (<see cref="MineField"/>) blink and go off, its boss shouts at who is loud (LairHazards.Shout) or draws the ships in and bites (LairHazards.Maw), its storm keeps the shield from recharging (Core's <see cref="ShipStats.Regen"/> is 0 inside; the fitting feature writes it
     /// anew each tick, so outside it is normal at once), and when one of the lair starts to hunt, every other of the same lair is told (<see cref="ShipEvents.Alarm"/>). Told once per hunt: each then gives up by itself, like any enemy.</summary>
     public sealed partial class LairHazards : ISystem, IHasStores
     {
@@ -42,6 +42,7 @@ namespace GD.Features.Lairs.Sim
                 if (l.Storm > 0f) Storm(world, l);
                 if (l.Boss != 0 && plans[l.Plan].Mines != null) Mines(sim, id, ref l, plans[l.Plan].Mines);
                 if (plans[l.Plan].Shout != null) Shout(sim, ref l, plans[l.Plan].Shout);
+                if (plans[l.Plan].Maw != null) Breathe(sim, ref l, plans[l.Plan].Maw);
                 Alarm(sim, ref l);
             }
         }
@@ -94,7 +95,7 @@ namespace GD.Features.Lairs.Sim
             }
             foreach (var d in l.Drones)
             {
-                if (d == 0 || !ships.Has(d) || !(first || ships.Get(d).Fresh)) continue;
+                if (d == 0 || !ships.Has(d) || world.Npcs.Get(d).Apart > 0 || !(first || ships.Get(d).Fresh)) continue;   // one in pieces hears it when it is whole
                 ships.Get(d).Fresh = false;
                 if (prey != 0) Tell(sim, d, prey);
             }

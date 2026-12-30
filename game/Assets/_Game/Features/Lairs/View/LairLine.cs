@@ -9,7 +9,7 @@ namespace GD.Features.Lairs.View
     {
         public const string StormText = "Dark storm: no shield recharge";
         const int Top = 64;    // the row of "Weapons locked", which shows only at a station: no lair lies near one
-        const int Rank = 2;
+        const int Rank = 4;   // over the Hush's line: a boss's warning is worth more than a star's
 
         readonly UiRoot root;
         readonly TopLine line;
@@ -34,6 +34,9 @@ namespace GD.Features.Lairs.View
 
         /// <summary>The Listener: what to do while he listens, and what came of it.</summary>
         public const string ListenText = "He listens: engines and guns off", HeardText = "He heard you", LostText = "He lost you: shoot now";
+
+        /// <summary>The Hive: shut, its mouth opens, what came of the bite.</summary>
+        public const string ShutText = "Mouth shut, nothing hurts it: keep away", OpensText = "Mouth open: shoot, fly away", BitText = "It bit you: leave the circle", MissedText = "Missed you. Mouth shut: keep away";
 
         public static string Fallen(string name, long lode, int antimatter) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" + (antimatter > 0 ? $", +{antimatter} Antimatter" : "") : $"{name} down";
 

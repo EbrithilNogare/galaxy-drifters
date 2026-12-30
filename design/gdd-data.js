@@ -175,7 +175,7 @@ window.GDD = {
     { id: "wenna", name: "Lissa",         of: "wenna", ship: "wenna_boss", at: "wehla", lair: "lissa" },
     { id: "oolm",  name: "Ullo",          of: "oolm", ship: "oolm_boss", at: "lohun", lair: "ullo" },
     { id: "tesk",  name: "The Auditor",   of: "tesk", ship: "tesk_boss", at: "setik", lair: "auditor" },
-    { id: "hive",  name: "The Hive",      of: "hush",    ship: "hive", at: "hollow" },
+    { id: "hive",  name: "The Hive",      of: "hush", ship: "hush_boss", at: "hollow", lair: "hive" },
     { id: "hush2", name: "",              of: "hush",                  at: "halo" },
   ],
 

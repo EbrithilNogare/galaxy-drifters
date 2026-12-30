@@ -177,6 +177,7 @@ namespace GD.Features.Lairs.Sim
             for (int i = 0; i < l.Drones.Length; i++)
             {
                 if (l.Drones[i] != 0 && !world.Alive(l.Drones[i])) l.Drones[i] = 0;
+                else if (l.Drones[i] != 0 && world.Npcs.Get(l.Drones[i]).Apart > 0) ships.Get(l.Drones[i]).Fresh = true;   // in pieces: it is told of the hunt again when it is whole
                 else if (l.Drones[i] != 0 && l.Boss != 0 && !ships.Get(l.Drones[i]).Fresh && world.Npcs.Get(l.Drones[i]).Follow == 0 && (world.Bodies.Get(l.Drones[i]).Pos - world.Bodies.Get(l.Boss).Pos).Length < t.EscortGap)
                 {
                     world.Destroy(l.Drones[i]);

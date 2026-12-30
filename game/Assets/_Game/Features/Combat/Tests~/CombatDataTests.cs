@@ -29,7 +29,7 @@ namespace GD.Features.Combat.Tests
                 var big = (min, max) == (10, 15);
                 if (bosses.Contains(l.Id)) { Assert.That(min, Is.EqualTo(max).And.InRange(10, 15), l.Id + ": a named boss pays the same every time, 10 to 15 pieces"); continue; }
                 Assert.That(big || (min, max) == (1, 3), Is.True, l.Id + " pays " + min + " to " + max + ": 1 to 3, or 10 to 15");
-                var ship = GD.Core.Sim.Ships.Find(data, l.Id);   // the Hive is not in the game yet: only its table is
+                var ship = GD.Core.Sim.Ships.Find(data, l.Id);   // null: a table of its own, not of a class
                 if (ship != null) Assert.That(big, Is.EqualTo(ship.Size == "Big" || ship.Size == "Max"), l.Id + ": the size of the class says which table");
                 if (top == 5) Assert.That(big, Is.True, l.Id + ": tier 5 only from big ships and bosses (the boss flag is in design/gdd-data.js, checked by tools/ship-rules.test.js)");
             }

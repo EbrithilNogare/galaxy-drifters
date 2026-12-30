@@ -196,7 +196,7 @@ namespace GD.Features.Combat.Sim
             }
             if (f.Shield > f.ShieldMax) f.Shield = f.ShieldMax;   // a saved shield waits for this tick's stats
             if (f.ShieldDown > 0) f.ShieldDown--;
-            f.Quiet++;
+            if (!(world.Npcs.Has(id) && world.Npcs.Get(id) is { Shut: true, Follow: not 0 })) f.Quiet++;   // nothing can hit it now: that is no rest from the fight, so it does not begin to mend its hull
             var drain = world.Conditions.Has(id) ? world.Conditions.Get(id).ShieldDrain : 0f;
             if (f.Silk) Spin(ref f);
             else if (f.Gel) Grow(ref f);

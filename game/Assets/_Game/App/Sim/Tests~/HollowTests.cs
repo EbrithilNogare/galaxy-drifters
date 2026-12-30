@@ -133,7 +133,7 @@ namespace GD.App.Sim.Tests
             from = sim.Tick;
             Assert.That(Until(HushPhase.Home, 600f, Note), Is.True);
             Assert.That(Until(HushPhase.Calm, 90f, Note), Is.True);
-            Assert.That((Out.Length, Enumerable.Range(1, sim.World.NextId - 1).Count(id => sim.World.Npcs.Has(id))), Is.EqualTo((0, 0)), "all gone");
+            Assert.That((Out.Length, Enumerable.Range(1, sim.World.NextId - 1).Count(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId != "hive")), Is.EqualTo((0, 0)), "all gone; only their boss lies in its lair");
             from = sim.Tick;
             Assert.That(Until(HushPhase.Waking, 600f, Note), Is.True);
             Assert.That(Seconds(sim.Tick - from), Is.EqualTo(150f).Within(.1f), "calm enough to mine");

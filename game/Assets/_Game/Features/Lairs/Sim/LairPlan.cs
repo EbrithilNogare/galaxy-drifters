@@ -27,6 +27,8 @@ namespace GD.Features.Lairs.Sim
         public TornPieces Pieces { get; }
         /// <summary>The boss listens and shouts (the Listener), or null.</summary>
         public Shout Shout { get; }
+        /// <summary>The boss breathes in and bites (the Hive), or null.</summary>
+        public Maw Maw { get; }
         /// <summary>The radius of the dark storm round the lair's middle, in which a ship's shield does not recharge (0: no storm).</summary>
         public float Storm { get; }
         /// <summary>What the kill pays at once, every time: Lode and Antimatter.</summary>
@@ -56,6 +58,8 @@ namespace GD.Features.Lairs.Sim
             Spires = f.Has("spires") ? f.Object("spires", s => new SpireRing(s)) : null;
             Pieces = f.Has("pieces") ? f.Object("pieces", p => new TornPieces(p)) : null;
             Shout = f.Has("shout") ? f.Object("shout", p => new Shout(p)) : null;
+            Maw = f.Has("maw") ? f.Object("maw", m => new Maw(m)) : null;
+            if (Maw != null && (Spires != null || Shout != null)) throw f.Bad("maw", $"goes with no spires and no shout: each of them says when the boss is open or holds its fire");
             if (Pieces != null && (Drones == null || Spires != null)) throw f.Bad("pieces", $"needs drones (the ships that are the pieces) and no spires");
             if (Spires is { Pack: > 0 } && Drones == null) throw f.Bad("spires", $"needs drones: the ships they call");
             if (Spires is { Pack: > 0 } && Spires.Pack > Drones.Alive) throw f.Bad("spires", $"call {Spires.Pack}, but only {Drones.Alive} drones may be out");
@@ -154,42 +158,6 @@ namespace GD.Features.Lairs.Sim
             Alive = LairPlan.Whole(f, "alive", 1, 16); Stock = LairPlan.Whole(f, "stock", 1, 200); EverySeconds = LairPlan.Range(f, "everySeconds", 0.2f, 600f);
             if (f.Has("circle")) Circle = LairPlan.Range(f, "circle", 1f, 90f);
         }
-    }
-
-    /// <summary>What comes off a boss (Ullo): a piece for every <see cref="Per"/> points of hull it loses, flung <see cref="Fling"/> cells out; it swims back at <see cref="Pace"/> cells a second and gives <see cref="Heal"/> points when it arrives.</summary>
-    public sealed class TornPieces
-    {
-        public float Per { get; }
-        public float Heal { get; }
-        public float Fling { get; }
-        public float Pace { get; }
-
-        internal TornPieces(Fields f)
-        {
-            Per = LairPlan.Range(f, "per", 1f, 100000f); Heal = LairPlan.Range(f, "heal", 0f, 100000f); Fling = LairPlan.Range(f, "fling", 5f, 100f); Pace = LairPlan.Range(f, "pace", 0.5f, 50f);
-            if (Heal >= Per) throw f.Bad("heal", $"is {Heal}, must be less than per, {Per}: else the fight never ends");
-        }
-    }
-
-    /// <summary>A boss that listens and shouts (the Listener): while it fights, every <see cref="EverySeconds"/> it holds its fire and listens for <see cref="ListenSeconds"/>, then shouts. Whoever is within <see cref="Reach"/> cells takes up to <see cref="Damage"/>, by how loud
-    /// the ship is at that moment (Core's <see cref="Noise"/>); at <see cref="Quiet"/> or less it hears nobody. When it heard nobody it stays <see cref="LostSeconds"/> without firing.</summary>
-    public sealed class Shout
-    {
-        public float EverySeconds { get; }
-        public float ListenSeconds { get; }
-        public float LostSeconds { get; }
-        public float Reach { get; }
-        public float Damage { get; }
-        public float Quiet { get; }
-
-        internal Shout(Fields f)
-        {
-            EverySeconds = LairPlan.Range(f, "everySeconds", 1f, 600f); ListenSeconds = LairPlan.Range(f, "listenSeconds", 0.5f, 30f); LostSeconds = LairPlan.Range(f, "lostSeconds", 0f, 30f);
-            Reach = LairPlan.Range(f, "reach", 5f, 300f); Damage = LairPlan.Range(f, "damage", 0f, 100000f); Quiet = LairPlan.Range(f, "quiet", Noise.Idle, 0.95f);
-        }
-
-        /// <summary>What a ship that loud takes.</summary>
-        public float Hurt(float loud) => loud <= Quiet ? 0f : Damage * (loud - Quiet) / (1f - Quiet);
     }
 
     /// <summary>The spires round a boss (Akkra's nest): <see cref="Count"/> of them stand <see cref="From"/> cells from the middle, evenly round it, the first at <see cref="FirstDegrees"/> (from east toward north). While the lair fights, one after

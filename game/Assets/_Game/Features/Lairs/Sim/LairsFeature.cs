@@ -19,6 +19,8 @@ namespace GD.Features.Lairs.Sim
         public const string TornOff = "lair.piece", Rejoined = "lair.rejoined";
         /// <summary>The boss starts to listen (Entity: the boss); it shouted (Value: how many ships it heard, Other: the first of them, Point: where from).</summary>
         public const string Listens = "lair.listens", Shouted = "lair.shouted";
+        /// <summary>The mouth of a boss opens (Entity: the boss, Point: where); it breathes in; it bit (Value: how many ships, Other: the first of them).</summary>
+        public const string Opens = "lair.opens", Inhales = "lair.inhales", Bit = "lair.bit";
         /// <summary>It spun new silk: entity = the boss, other = the first of the new spinners, point = where, value = how many.</summary>
         public const string Spun = "lair.spun";
         /// <summary>The player beat this lair's boss: entity = the player (data/skilltuning.json waits for it by name).</summary>

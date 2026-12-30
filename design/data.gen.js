@@ -2097,6 +2097,40 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.45,
    "pack": "hush"
+  },
+  {
+   "id": "hive",
+   "class": "max",
+   "name": "The Hive",
+   "color": "#e04fc0",
+   "boss": true,
+   "hull": 34000,
+   "shield": 0,
+   "dps": 300,
+   "reach": 800,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.6
+  },
+  {
+   "id": "hive_brood",
+   "class": "nano",
+   "name": "Hush",
+   "color": "#e04fc0",
+   "hull": 2600,
+   "shield": 0,
+   "mends": 40,
+   "dps": 60,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.45
   }
  ],
  "galaxies": [
@@ -3844,7 +3878,7 @@ window.GDD_DATA = {
    "y": -330,
    "radius": 14,
    "lode": 16000,
-   "antimatter": 14,
+   "antimatter": 8,
    "backMinutes": 60,
    "boss": {
     "foe": "ullo",
@@ -3898,7 +3932,7 @@ window.GDD_DATA = {
    "y": 590,
    "radius": 14,
    "lode": 20000,
-   "antimatter": 20,
+   "antimatter": 12,
    "backMinutes": 60,
    "boss": {
     "foe": "auditor",
@@ -3914,6 +3948,41 @@ window.GDD_DATA = {
     "alive": 5,
     "stock": 12,
     "everySeconds": 3,
+    "circle": 35
+   }
+  },
+  {
+   "id": "hive",
+   "system": "hollow",
+   "x": 330,
+   "y": 320,
+   "radius": 14,
+   "lode": 24000,
+   "antimatter": 14,
+   "backMinutes": 60,
+   "boss": {
+    "foe": "hive",
+    "class": "max",
+    "model": "hush_boss"
+   },
+   "maw": {
+    "shutSeconds": 8,
+    "openSeconds": 2.5,
+    "breathSeconds": 6,
+    "reach": 60,
+    "pull": 16,
+    "bite": 20,
+    "damage": 2500
+   },
+   "drones": {
+    "ship": {
+     "foe": "hive_brood",
+     "class": "nano",
+     "model": "hush_scout"
+    },
+    "alive": 3,
+    "stock": 3,
+    "everySeconds": 2,
     "circle": 35
    }
   }
@@ -5067,13 +5136,23 @@ window.GDD_DATA = {
    "drops": [
     {
      "resource": "core",
-     "min": 4,
-     "max": 6
+     "min": 5,
+     "max": 5
     },
     {
      "resource": "relic",
-     "min": 6,
-     "max": 9
+     "min": 8,
+     "max": 8
+    }
+   ]
+  },
+  {
+   "id": "hive_brood",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
     }
    ]
   },
@@ -5338,6 +5417,14 @@ window.GDD_DATA = {
     {
      "id": "listener",
      "text": "The Listener"
+    },
+    {
+     "id": "hive",
+     "text": "The Hive"
+    },
+    {
+     "id": "hive_brood",
+     "text": "Hush"
     },
     {
      "id": "auditor",
@@ -11232,6 +11319,10 @@ window.GDD_DATA = {
     {
      "id": "auditor",
      "event": "lair.beaten:auditor"
+    },
+    {
+     "id": "hive",
+     "event": "lair.beaten:hive"
     },
     {
      "id": "the-listener",

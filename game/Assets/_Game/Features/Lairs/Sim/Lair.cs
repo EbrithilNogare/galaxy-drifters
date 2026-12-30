@@ -25,6 +25,9 @@ namespace GD.Features.Lairs.Sim
         public int Stock, NextDrone;
         /// <summary>A boss that shouts: ticks until it listens again (while it fights), ticks until the shout (above 0: it listens now), ticks it stays lost after it heard nobody.</summary>
         public int NextShout, Listening, Lost;
+        /// <summary>A boss that breathes in: what its mouth does, and the ticks until it does the next thing.</summary>
+        public MawPhase Mouth;
+        public int MouthLeft;
         /// <summary>Somebody of the lair hunts: the whole lair was told.</summary>
         public bool Alarmed;
         /// <summary>The unix second the boss died (Core's <see cref="WallClock"/>), -1 while it lives: noted once, saved as it is.</summary>
@@ -55,13 +58,17 @@ namespace GD.Features.Lairs.Sim
             for (int i = 0; i < l.Mines.Length; i++) h = SimHash.Mix(SimHash.Mix(h, SimHash.Bits(l.Mines[i])), (uint)l.Fuse[i]);
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)l.Blown << 32) | (uint)l.Stock), ((ulong)(uint)l.NextDrone << 1) | (l.Alarmed ? 1UL : 0UL));
             if (l.NextShout != 0 || l.Listening != 0 || l.Lost != 0) h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)l.NextShout << 32) | (uint)l.Listening), (uint)l.Lost);
+            if (l.Mouth != 0 || l.MouthLeft != 0) h = SimHash.Mix(h, 0x3A3000000000UL | ((ulong)l.Mouth << 32) | (uint)l.MouthLeft);
             return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)l.Back << 32) | (uint)l.Lives), (ulong)l.Died);
         }
 
         internal static void State(in Lair l, Json e) =>
             e.Add("lair", Json.Of(l.Id)).Add("boss", Json.Of(l.Boss)).Add("back", Json.Of(l.Back)).Add("lives", Json.Of(l.Lives)).Add("alarmed", Json.Of(l.Alarmed)).Add("escorts", Json.Of(l.Escorts)).Add("drones", Json.Of(l.DronesOut))
-                .Add("stock", Json.Of(l.Stock)).Add("mines", Json.Of(l.Lying)).Add("blinking", Json.Of(l.Blinking)).Add("blown", Json.Of(l.Blown)).Add("storm", SimHash.ToJson(l.Storm)).Add("listening", Json.Of(l.Listening));
+                .Add("stock", Json.Of(l.Stock)).Add("mines", Json.Of(l.Lying)).Add("blinking", Json.Of(l.Blinking)).Add("blown", Json.Of(l.Blown)).Add("storm", SimHash.ToJson(l.Storm)).Add("listening", Json.Of(l.Listening)).Add("mouth", Json.Of((int)l.Mouth));
     }
+
+    /// <summary>The mouth of a boss that breathes in (<see cref="Maw"/>): shut, open as a warning, breathing in.</summary>
+    public enum MawPhase : byte { Shut, Opens, Breathes }
 
     public enum LairRole : byte { Boss, Escort, Drone, Spire }
 

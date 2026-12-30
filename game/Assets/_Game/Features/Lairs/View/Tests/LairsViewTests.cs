@@ -176,6 +176,45 @@ namespace GD.Features.Lairs.View.Tests
             Assert.IsEmpty(view.GetComponentsInChildren<MeshRenderer>(true));
         }
 
+        /// <summary>The Hive's mouth does that now, drawn (nothing hunts here, so a tick would shut it again: only drawn).</summary>
+        int Mouth(MawPhase phase)
+        {
+            ref var l = ref Of("hive", out var id);
+            l.Mouth = phase; l.MouthLeft = 10; l.Alarmed = true;
+            view.Draw();
+            return id;
+        }
+
+        [Test]
+        public void ABreathShowsHowFarItBitesAndTheWordsSayWhatToDo()
+        {
+            Game("hollow");
+            Put(Of("hive", out _).At + new Vec2(0f, 55f));
+            var id = Mouth(MawPhase.Shut);
+            Assert.AreEqual(((0f, 0f), LairLine.ShutText), (view.BreathOf(id), view.Line.Text));
+            Mouth(MawPhase.Opens);
+            Assert.AreEqual(20f, view.BreathOf(id).Ring, "the circle is the bite of the data");
+            Assert.That(view.BreathOf(id).Dust, Is.InRange(.1f, .5f));
+            Mouth(MawPhase.Breathes);
+            Assert.AreEqual((1f, 20f), view.BreathOf(id));
+            Mouth(MawPhase.Shut);
+            Assert.AreEqual((0f, 0f), view.BreathOf(id));
+            Assert.IsFalse(view.GetComponentsInChildren<LineRenderer>().Any(r => r.enabled));
+            root.Driver.Run(NewGame.In("sol", 1, GameData.Load(), out _));
+            root.Driver.Step(3);
+            Snapshot.DrawAll(root);
+            Assert.IsEmpty(view.GetComponentsInChildren<LineRenderer>(true), "nothing of it stays in another game");
+        }
+
+        [Test]
+        public void AFrameOfABreathAllocatesNothing()
+        {
+            Game("hollow");
+            Put(Of("hive", out _).At + new Vec2(0f, 55f));
+            Mouth(MawPhase.Breathes); view.Draw();
+            Assert.That(() => view.Draw(), Is.Not.AllocatingGCMemory());
+        }
+
         [TestCase("oru")]
         [TestCase("quiet")]
         public void AFrameAllocatesNothing(string lair)

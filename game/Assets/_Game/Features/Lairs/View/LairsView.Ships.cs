@@ -42,6 +42,7 @@ namespace GD.Features.Lairs.View
                 if (s.Role == LairRole.Drone) ship.Model.localScale = Vector3.one * Coming(world, id, l, s);
                 if (ship.Mouth && ship.Mouth.childCount > 0) Bare(ship);
                 if (ship.Glow && s.Role == LairRole.Spire) Light(ship, SpireLight(l));
+                else if (ship.Glow && s.Role == LairRole.Boss && plans[l.Id].Maw != null) MouthLight(ship, l, plans[l.Id]);
                 else if (ship.Glow) Wake(ship, world.Npcs.Get(id).Silent);
             }
         }
@@ -101,7 +102,7 @@ namespace GD.Features.Lairs.View
             var ship = new ShipLook { Lair = s.Lair, Role = s.Role, Foe = member.Foe, Class = member.Class, Model = body.transform, Fire = Exhaust.Fit(body) };
             ModelParts.Show(body, Side.Outside);
             foreach (var t in body.GetComponentsInChildren<Transform>(true)) if (ModelParts.IsAnchor(t.name, "laser_") && t.name.EndsWith(Growth, System.StringComparison.Ordinal)) ship.Mouth = t;
-            var glow = s.Role == LairRole.Spire ? SpireGlow : plan.Silent && s.Role == LairRole.Boss ? HushGlow : null;
+            var glow = s.Role == LairRole.Spire ? SpireGlow : (plan.Silent || plan.Maw != null) && s.Role == LairRole.Boss ? HushGlow : null;
             if (glow != null && ModelTint.Own(body, glow).TryGetValue(glow, out ship.Glow)) { ship.Awake = ship.Glow.GetColor(GlowId); ship.Skin = ship.Glow.GetColor(SkinId); }
             view.Bodies.Add(id, body, heights.Npc);
             if (member.Color != null) ShipPaint.Apply(body, new PaintColours(LairPlace.Hex(member.Color), LairPlace.Hex(member.Accent)));

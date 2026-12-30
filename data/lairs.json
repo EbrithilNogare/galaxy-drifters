@@ -12,14 +12,18 @@
   { "id": "lissa", "system": "wehla", "x": -330, "y": -480, "radius": 14, "lode": 12000, "antimatter": 18, "backMinutes": 60,
     "boss": { "foe": "lissa", "class": "max", "model": "wenna_boss" },
     "spires": { "ship": { "foe": "wenna_spinner", "class": "mids", "model": "wenna_spinner" }, "count": 4, "from": 44, "firstDegrees": 45, "turn": 4, "openSeconds": 50, "charge": 0.5, "chargeKeep": 16 } },
-  { "id": "ullo", "system": "lohun", "x": 520, "y": -330, "radius": 14, "lode": 16000, "antimatter": 14, "backMinutes": 60,
+  { "id": "ullo", "system": "lohun", "x": 520, "y": -330, "radius": 14, "lode": 16000, "antimatter": 8, "backMinutes": 60,
     "boss": { "foe": "ullo", "class": "max", "model": "oolm_boss" },
     "drones": { "ship": { "foe": "ullo_piece", "class": "micro", "model": "oolm_piece" }, "alive": 12, "stock": 200, "everySeconds": 1 },
     "pieces": { "per": 1500, "heal": 1450, "fling": 24, "pace": 2.5 } },
   { "id": "listener", "system": "uloh", "x": 470, "y": -330, "radius": 14, "lode": 14000, "antimatter": 2, "backMinutes": 60,
     "boss": { "foe": "listener", "class": "max", "model": "umbra_boss" },
     "shout": { "everySeconds": 12, "listenSeconds": 3.5, "lostSeconds": 3, "reach": 70, "damage": 1500, "quiet": 0.35 } },
-  { "id": "auditor", "system": "setik", "x": -230, "y": 590, "radius": 14, "lode": 20000, "antimatter": 20, "backMinutes": 60,
+  { "id": "auditor", "system": "setik", "x": -230, "y": 590, "radius": 14, "lode": 20000, "antimatter": 12, "backMinutes": 60,
     "boss": { "foe": "auditor", "class": "max", "model": "tesk_boss" },
-    "drones": { "ship": { "foe": "tesk_clerk", "class": "micro", "model": "tesk_scout" }, "alive": 5, "stock": 12, "everySeconds": 3, "circle": 35 } }
+    "drones": { "ship": { "foe": "tesk_clerk", "class": "micro", "model": "tesk_scout" }, "alive": 5, "stock": 12, "everySeconds": 3, "circle": 35 } },
+  { "id": "hive", "system": "hollow", "x": 330, "y": 320, "radius": 14, "lode": 24000, "antimatter": 14, "backMinutes": 60,
+    "boss": { "foe": "hive", "class": "max", "model": "hush_boss" },
+    "maw": { "shutSeconds": 8, "openSeconds": 2.5, "breathSeconds": 6, "reach": 60, "pull": 16, "bite": 20, "damage": 2500 },
+    "drones": { "ship": { "foe": "hive_brood", "class": "nano", "model": "hush_scout" }, "alive": 3, "stock": 3, "everySeconds": 2, "circle": 35 } }
 ]

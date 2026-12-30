@@ -67,6 +67,7 @@ test('loot: 1–3 from small and mid enemies, 10–15 from big ones and bosses, 
   for (const f of D.factions.filter(f => f.stance !== 'pilot')) for (const s of f.ships) {
     const L = Object.entries(s.loot), sum = i => L.reduce((a, [, v]) => a + v[i], 0); for (const [r] of L) assert.ok(S.RES[r] && (S.RES[r].tier < 5 || s.boss), s.id + ' ' + r);
     const big = s.boss || ['Big', 'Max'].includes(D.ships.find(x => x.id === (s.like || s.id)).size);
+    if (D.lairs.some(l => l.boss.foe === s.id)) { assert.ok(sum(0) === sum(1) && sum(0) >= 10 && sum(0) <= 15, s.id + ': a named boss pays the same every time'); continue; }
     assert.ok(L.length); assert.deepEqual([sum(0), sum(1)], big ? [10, 15] : [1, 3], s.id);
   }
 });

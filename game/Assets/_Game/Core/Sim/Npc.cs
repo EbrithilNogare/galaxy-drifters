@@ -29,6 +29,8 @@ namespace GD.Core.Sim
         public bool Silent;
         /// <summary>Shelled: something takes every hit for it (Lissa's silk), so no beam hurts it while this is set (Combat); it fights as ever. In the hash and the state only when set.</summary>
         public bool Shell;
+        /// <summary>Shut: no beam hurts it while this is set, like <see cref="Shell"/>, but it is its own hide and not a web round it (the Hive with its mouth shut), so nothing is drawn round it. While it hunts, this time is no rest: its hull does not mend. In the hash and the state only when set.</summary>
+        public bool Shut;
         /// <summary>It holds its fire: it hunts as ever, but no beam burns while this is set (Combat; the Listener while he listens). In the hash and the state only when set.</summary>
         public bool Holds;
         /// <summary>Ticks it still lies in pieces (0: whole). One that cannot be killed (the Hush) falls apart instead; Combat counts it down and then it is whole again. Until then it does nothing and nothing can aim at it. In the hash and the state only when set.</summary>
@@ -43,6 +45,7 @@ namespace GD.Core.Sim
             if (n.Foe != null) h = SimHash.Text(h, n.Foe);   // mixed only when set: a game whose foes are their classes hashes as before
             if (n.Guard || n.Silent) h = SimHash.Mix(h, 0x6A00UL | (n.Guard ? 1UL : 0UL) | (n.Silent ? 2UL : 0UL));
             if (n.Shell) h = SimHash.Mix(h, 0x5E11UL);
+            if (n.Shut) h = SimHash.Mix(h, 0x5407UL);
             if (n.Holds) h = SimHash.Mix(h, 0x401DUL);
             if (n.Apart != 0) h = SimHash.Mix(h, 0xA9A4700000000UL | (uint)n.Apart);
             return n.Asleep ? SimHash.Mix(h, 0x51EEB5UL) : h;
@@ -58,6 +61,7 @@ namespace GD.Core.Sim
             if (n.Guard) e.Add("guard", Json.Of(true));
             if (n.Silent) e.Add("silent", Json.Of(true));
             if (n.Shell) e.Add("shell", Json.Of(true));
+            if (n.Shut) e.Add("shut", Json.Of(true));
             if (n.Holds) e.Add("holds", Json.Of(true));
             if (n.Apart != 0) e.Add("apart", Json.Of(n.Apart));
         }

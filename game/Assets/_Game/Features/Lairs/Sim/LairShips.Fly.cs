@@ -22,6 +22,7 @@ namespace GD.Features.Lairs.Sim
             ref var b = ref world.Bodies.Get(id);
             ref var n = ref world.Npcs.Get(id);
             if (s.Role == LairRole.Drone && plan.Pieces != null) { Swim(l, plan, ref s, ref b); return; }
+            if (n.Apart > 0 || (s.Role == LairRole.Boss && l.Mouth != MawPhase.Shut)) { b.Vel += b.Vel * (-t.Steer * Simulation.Dt); return; }   // its pieces drift to rest; a boss that breathes in stays where it is
             var top = speeds.Cells(n.Class) * Conditions.SpeedOf(world, id);
             Vec2 want;
             if (n.Follow != 0 && world.Bodies.Has(n.Follow))
@@ -88,6 +89,8 @@ namespace GD.Features.Lairs.Sim
         void Part(in Lair l)
         {
             var count = 1 + l.Escort.Length + l.Drones.Length;
+            var still = l.Boss != 0 && l.Mouth != MawPhase.Shut;   // nobody pushes a boss that breathes in
+            var place = still ? world.Bodies.Get(l.Boss) : default;
             for (int i = 0; i < count; i++)
                 for (int j = i + 1; j < count; j++)
                 {
@@ -98,6 +101,7 @@ namespace GD.Features.Lairs.Sim
                     var gap = (length[world.Npcs.Get(x).Class] + length[world.Npcs.Get(y).Class]) * 0.5f * t.PushGap;
                     Pursuit.Part(ref a, ref b, gap, t.Push);
                 }
+            if (still) world.Bodies.Get(l.Boss) = place;
         }
 
         static int Member(in Lair l, int i) => i == 0 ? l.Boss : i <= l.Escort.Length ? l.Escort[i - 1] : l.Drones[i - 1 - l.Escort.Length];

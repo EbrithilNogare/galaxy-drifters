@@ -70,6 +70,9 @@ namespace GD.App.Sim.Tests
         public bool OnlyBoss;
         /// <summary>It stops its engines and guns while the boss listens (the Listener).</summary>
         public bool Hushes;
+        /// <summary>It flies back when the boss opens its mouth, to the edge of its own guns, and shoots on from there; with <see cref="Rest"/> it also stays out of the boss's guns while the mouth is shut (the Hive).</summary>
+        public bool BacksOff;
+        const float Edge = 36f, Reach = 39f, Out = 47f;
         public float Range = 29f;
         /// <summary>How far from the nearest of them it stops to rest: out of their guns.</summary>
         public float Clear = 45f;
@@ -113,7 +116,7 @@ namespace GD.App.Sim.Tests
                 var f = fighters.Get(player);
                 var target = Target(world, lairs.Get(lair), me, out var nearest);
                 if (OnlyBoss) target = boss;
-                if (Rest && resting == 0 && f.Shield < f.ShieldMax * 0.1f && nearest < 60f) { resting = 1; r.Passes++; }
+                if (Rest && !BacksOff && resting == 0 && f.Shield < f.ShieldMax * 0.1f && nearest < 60f) { resting = 1; r.Passes++; }
                 if (resting == 1 && f.Shield > f.ShieldMax * 0.95f) resting = 0;
                 if (Hushes && lairs.Get(lair).Listening > 0)
                 {
@@ -132,6 +135,20 @@ namespace GD.App.Sim.Tests
                 }
                 var at = world.Bodies.Get(target).Pos;
                 var to = at - me;
+                if (BacksOff && Rest && from >= 0 && lairs.Get(lair).Mouth == MawPhase.Shut && (world.Bodies.Get(boss).Pos - me).Length is var off && off < Out)
+                {
+                    sim.Send(new Command(Commands.MoveTo, player, me + (me - world.Bodies.Get(boss).Pos) * (20f / Math.Max(off, 0.1f))));   // it shoots now and nothing hurts it: out of its guns
+                    if (target != boss && to.Length < 34f && !(f.Target == target && f.Firing)) sim.Send(new Command(CombatApi.Fire, target));
+                    continue;
+                }
+                if (BacksOff && lairs.Get(lair).Mouth != MawPhase.Shut)
+                {
+                    var gone = me - world.Bodies.Get(boss).Pos;
+                    var far = Math.Max(gone.Length, 0.1f);
+                    sim.Send(new Command(Commands.MoveTo, player, world.Bodies.Get(boss).Pos + gone * ((far < Edge ? Edge + 14f : Edge) / far)));
+                    if (far < Reach && !(f.Target == boss && f.Firing)) sim.Send(new Command(CombatApi.Fire, boss));
+                    continue;
+                }
                 sim.Send(new Command(Commands.MoveTo, player, from < 0 ? plan.At : at - to * (Range / Math.Max(to.Length, 0.1f))));
                 if (to.Length < 34f && !(f.Target == target && f.Firing)) sim.Send(new Command(CombatApi.Fire, target));
             }
@@ -146,7 +163,7 @@ namespace GD.App.Sim.Tests
             var best = 45f;
             foreach (var id in l.Escort.Concat(l.Drones))
             {
-                if (id == 0 || !world.Alive(id)) continue;
+                if (id == 0 || !world.Alive(id) || world.Npcs.Get(id).Apart > 0) continue;   // nobody aims at one in pieces
                 var d = (world.Bodies.Get(id).Pos - me).Length;
                 nearest = Math.Min(nearest, d);
                 if (d < best) { best = d; target = id; }
