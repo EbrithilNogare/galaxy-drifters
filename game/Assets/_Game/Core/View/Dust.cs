@@ -24,6 +24,9 @@ namespace GD.Core.View
             public Mesh Mesh;
         }
 
+        /// <summary>How many of the data's pieces are shown (Settings, Space dust): 0 none, 1 the data's, more adds pieces between them. The meshes follow in the next frame.</summary>
+        public static float Share { get; set; } = 1f;
+
         GameCamera view;
         DustField field;
         DustShapes shapes;
@@ -85,6 +88,7 @@ namespace GD.Core.View
             var cam = view ? view.Camera : null;
             if (!cam) return;
             var eye = cam.transform.position;
+            if (field.Share != Share) { field.Share = Share; made = false; }
             var aspect = Application.isPlaying ? cam.aspect : Mathf.Max(cam.aspect, WidestPicture);
             foreach (var part in parts)
             {

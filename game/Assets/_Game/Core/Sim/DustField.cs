@@ -112,12 +112,15 @@ namespace GD.Core.Sim
             };
         }
 
+        /// <summary>How many of the pieces there are: 1 is the data's density. With more the pieces of 1 stay where they are and others come between them.</summary>
+        public float Share { get; set; } = 1f;
+
         /// <summary>Adds the pieces of one chunk of a slab: the same every time.</summary>
         public void Fill(int slab, int cx, int cz, List<DustPiece> into)
         {
             var s = slabs[slab];
             var h = Seed(seed + slab * 7919, cx, cz);
-            var n = (int)(s.Density * s.Chunk * s.Chunk + Next(ref h));
+            var n = (int)(s.Density * Share * s.Chunk * s.Chunk + Next(ref h));
             var inv = 1.0 / (1.0 - kind.Falloff);
             for (int i = 0; i < n; i++)
             {

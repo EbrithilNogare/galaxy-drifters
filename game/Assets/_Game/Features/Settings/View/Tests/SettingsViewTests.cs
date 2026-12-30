@@ -48,7 +48,7 @@ namespace GD.Features.Settings.View.Tests
             return null;
         }
 
-        /// <summary>The user, 2026-12-20: a preset sets anti-aliasing, quality and glow at once; a change of one of them alone is the preset that matches, or Custom (-1).</summary>
+        /// <summary>The user, 2026-12-20: a preset sets anti-aliasing, resolution and glow at once; a change of one of them alone is the preset that matches, or Custom (-1).</summary>
         [Test]
         public void APresetSetsThreeChoicesAtOnceAndOneChangeLightsCustom()
         {
@@ -59,15 +59,18 @@ namespace GD.Features.Settings.View.Tests
             GraphicsPrefs.Start(g, true);
             Assert.AreEqual(g.PresetPhone, names[GraphicsPrefs.Preset()], "a phone on its own");
             GraphicsPrefs.SetPreset(0);
-            Assert.AreEqual((GraphicsPrefs.Aa.Off, GraphicsPrefs.Quality.Low, GlowLevel.Off), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Detail, GraphicsPrefs.Glow), "Low: all three");
+            Assert.AreEqual((GraphicsPrefs.Aa.Off, 65, GlowLevel.Off), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Resolution, GraphicsPrefs.Glow), "Low: all three");
             GraphicsPrefs.Set(GlowLevel.On);
             Assert.AreEqual(-1, GraphicsPrefs.Preset(), "one switch away from Low is Custom");
             GraphicsPrefs.Set(GlowLevel.Off);
             Assert.AreEqual(0, GraphicsPrefs.Preset(), "and back is Low again");
             GraphicsPrefs.SetPreset(names.Length - 1);
-            Assert.AreEqual((GraphicsPrefs.Aa.Msaa4, GraphicsPrefs.Quality.High, GlowLevel.On), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Detail, GraphicsPrefs.Glow), "Ultra: all three");
+            Assert.AreEqual((GraphicsPrefs.Aa.Msaa4, 100, GlowLevel.On), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Resolution, GraphicsPrefs.Glow), "Ultra: all three");
             GraphicsPrefs.Set(GraphicsPrefs.Aa.Fxaa);
             Assert.AreEqual(-1, GraphicsPrefs.Preset(), "FXAA with the rest of Ultra is nobody's preset");
+            GraphicsPrefs.SetPreset(names.Length - 1);
+            GraphicsPrefs.SetDust(2); GraphicsPrefs.SetLimit(0);
+            Assert.AreEqual(names.Length - 1, GraphicsPrefs.Preset(), "dust and the frame limit are no part of a preset");
             GraphicsPrefs.Start(g, false);
         }
 
@@ -198,6 +201,17 @@ namespace GD.Features.Settings.View.Tests
                     Assert.GreaterOrEqual(((RectTransform)(b.transform.Find("Reach") ?? b.transform)).rect.height, min, $"{section}: {b.name}");   // what takes the press may be larger than the drawing
             }
             hud.Close();
+        }
+
+        [Test]
+        public void TheFpsNumberCountsHalfASecondOfFramesAndGoesWhenSwitchedOff()
+        {
+            FpsCounter.Show(true);
+            var counter = Object.FindAnyObjectByType<FpsCounter>();
+            for (var i = 0; i < 30; i++) counter.Count(1f / 60f);
+            Assert.AreEqual("60 FPS", FpsCounter.Text);
+            FpsCounter.Show(false);
+            Assert.IsNull(FpsCounter.Text);
         }
     }
 }

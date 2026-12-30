@@ -59,4 +59,14 @@
   else createUnityInstance($('unity-canvas'), config, progress => { line.style.transform = `scaleX(${progress})`; })
     .then(() => { loader.hidden = true; })
     .catch(fail);
+
+  // The first start on this device: how fast is its graphics card (gpu-test.js)? While the files load; two frames first, so the page shows what it does.
+  const note = $('loader-note');
+  if (window.gdGpuTest && !window.gdGpuKnown()) {
+    note.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      try { window.gdGpuTest(false); } catch (e) { console.warn(e); }
+      note.hidden = true;
+    }));
+  }
 })();

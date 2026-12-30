@@ -2256,11 +2256,9 @@ window.GDD_DATA = {
    "uiMost": 400,
    "uiStep": 5,
    "uiAsk": 10,
-   "qualityScales": {
-    "low": 0.65,
-    "medium": 0.8,
-    "high": 1
-   },
+   "resolutionLeast": 50,
+   "resolutionStep": 5,
+   "mirrorFrom": 80,
    "presets": [
     "low",
     "medium",
@@ -2273,11 +2271,11 @@ window.GDD_DATA = {
     "msaa2",
     "msaa4"
    ],
-   "presetQuality": [
-    "low",
-    "medium",
-    "high",
-    "high"
+   "presetResolution": [
+    65,
+    80,
+    100,
+    100
    ],
    "presetGlow": [
     "off",
@@ -2286,7 +2284,25 @@ window.GDD_DATA = {
     "on"
    ],
    "presetDesktop": "ultra",
-   "presetPhone": "medium"
+   "presetPhone": "medium",
+   "presetCost": [
+    0.4,
+    1.3,
+    1.3,
+    1.45
+   ],
+   "testBudget": 8,
+   "dust": [
+    0,
+    1,
+    2
+   ],
+   "frameLimits": [
+    30,
+    60,
+    0
+   ],
+   "foundSeconds": 8
   }
  ],
  "heights": [
@@ -2305,6 +2321,9 @@ window.GDD_DATA = {
    "id": "default",
    "tilt": 34,
    "fov": 30,
+   "ambient": 0.8,
+   "key": 0.6,
+   "hall": 0.12,
    "rebuildSeconds": 0.4,
    "dashFps": 30,
    "discMetres": 4,
@@ -5720,6 +5739,7 @@ window.GDD_DATA = {
      "id": "fit",
      "do": "Buy a Shield and fit it on the grid",
      "say": "Raiders near Mars. The Office suggests a Shield. The grid is full: Cargo makes way. Sell the hold down first.",
+     "dock": true,
      "check": {
       "event": "fit.changed",
       "command": "fit.place:shield:"

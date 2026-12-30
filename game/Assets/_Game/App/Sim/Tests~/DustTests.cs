@@ -196,5 +196,16 @@ namespace GD.App.Sim.Tests
             Assert.That(total, Is.LessThan(3_700_000f));
             Assert.That(biggest, Is.LessThan(4300f));
         }
+
+        [Test]
+        public void MoreDustKeepsEveryPieceWhereItIsAndNoneIsNone()
+        {
+            var field = Field(Data, "grit");
+            List<DustPiece> At(float share) { var into = new List<DustPiece>(); field.Share = share; for (var x = 0; x < 6; x++) for (var z = 0; z < 6; z++) field.Fill(2, x, z, into); return into; }
+            var normal = At(1f); var more = At(2f);
+            Assert.That(more.Count, Is.InRange(normal.Count * 1.7f, normal.Count * 2.3f));
+            foreach (var p in normal) Assert.That(more.Any(q => q.X == p.X && q.Z == p.Z && q.Depth == p.Depth), "a piece moved");
+            Assert.That(At(0f), Is.Empty);
+        }
     }
 }

@@ -12,6 +12,7 @@
 <link rel="manifest" href="TemplateData/manifest.webmanifest">
 <link rel="stylesheet" href="TemplateData/style.css">
 <script defer src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script defer src="TemplateData/gpu-test.js"></script>
 <script defer src="TemplateData/boot.js"></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
 <div id="loader">
 <div id="loader-name">{{{ PRODUCT_NAME }}}</div>
 <div id="loader-track"><div id="loader-line"></div></div>
+<div id="loader-note" hidden>Testing your graphics</div>
 <div id="loader-error" hidden></div>
 </div>
 <button id="fullscreen" type="button" title="Fullscreen" aria-label="Fullscreen" hidden>
