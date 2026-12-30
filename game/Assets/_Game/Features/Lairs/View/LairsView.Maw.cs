@@ -12,7 +12,7 @@ namespace GD.Features.Lairs.View
     public sealed partial class LairsView
     {
         const int Streaks = 60, StreakPoints = 8;
-        const float ShutGlow = .22f, OpenGlow = 1.7f, StreakLong = .16f, StreakWide = .34f, StreakSpin = .8f, SnapSeconds = .5f, OpensSeconds = 2f, GlowPerSecond = 1.4f;
+        const float ShutGlow = .22f, OpenGlow = 1.7f, StreakLong = .16f, StreakWide = .34f, StreakSpin = .8f, SnapSeconds = .5f, OpensSeconds = 2f, WordSeconds = 3f, GlowPerSecond = 1.4f;
         static readonly Color Rose = new Color(.93f, .42f, .82f, 1f), Teeth = new Color(1f, .42f, .5f, 1f), Safe = new Color(.72f, .5f, .95f, 1f);
 
         sealed class Breath { public SoundWaves Ring; public LineRenderer[] Dust; public float Strength, Snapped = float.MinValue, Drawn = float.MinValue; public Vector3 At; }
@@ -89,7 +89,7 @@ namespace GD.Features.Lairs.View
         void Hint(in Lair l, float now)
         {
             if (!l.Alarmed) { hinted.Remove(l.Plan); return; }
-            if (l.Mouth == MawPhase.Shut && hinted.Add(l.Plan)) line.Say(LairLine.ShutText, Palette.Amber, now + look.LineSeconds * Simulation.TickRate);
+            if (l.Mouth == MawPhase.Shut && hinted.Add(l.Plan)) line.Say(LairLine.ShutText, Palette.Amber, now + WordSeconds * Simulation.TickRate);
         }
 
         readonly HashSet<int> hinted = new HashSet<int>();
@@ -105,7 +105,7 @@ namespace GD.Features.Lairs.View
         /// <summary>The events of a boss that breathes in.</summary>
         void Breathed(Simulation sim, in GD.Core.Sim.Event e)
         {
-            var until = sim.Tick + look.LineSeconds * Simulation.TickRate;
+            var until = sim.Tick + WordSeconds * Simulation.TickRate;
             if (e.Type == LairsFeature.Opens) line.Say(LairLine.OpensText, Palette.Good, sim.Tick + OpensSeconds * Simulation.TickRate);   // gone before the pull: on a phone it may lie over the mouth
             else if (e.Type == LairsFeature.Bit)
             {

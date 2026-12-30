@@ -31,6 +31,12 @@ namespace GD.Features.Lairs.View
                 ref var l = ref lairs.Get(id);
                 if (!plans.TryGetValue(l.Id, out var plan)) continue;
                 if (plan.Pieces != null) { DrawPieces(id, l, now); continue; }
+                if (plan.Maw == null && plan.Drones is { Circle: > 0f })   // the Auditor's clerks
+                {
+                    if (!l.Alarmed) warned.Remove(id);
+                    else if (l.DronesOut > 0 && warned.Add(id)) line.Say(LairLine.ClerkText, Palette.Amber, now + look.LineSeconds * Simulation.TickRate);
+                    continue;
+                }
                 if (plan.Spires == null || plan.Spires.OpenTicks == 0) continue;
                 if (!l.Alarmed) warned.Remove(id);
                 else if (l.SpiresUp > 0 && warned.Add(id)) line.Say(LairLine.SilkText, Palette.Amber, now + look.LineSeconds * Simulation.TickRate);

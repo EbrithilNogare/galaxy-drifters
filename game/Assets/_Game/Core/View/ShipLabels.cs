@@ -79,13 +79,21 @@ namespace GD.Core.View
         /// <summary>Where the foot of a label stands over a ship whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells: up the screen from its edge (before it is pushed toward the camera).</summary>
         public Vector3 Foot(Vector3 at, float radius, bool quietLook = false, bool below = false) => at + cam.transform.up * ((radius + (quietLook ? quiet : look).Pad * Unit(at)) * (below ? -1f : 1f));
 
-        /// <summary>The label of ship <paramref name="id"/>, whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells: above it. A ship off the screen has none.</summary>
+        /// <summary>How near the screen's edges (shares of it) the foot of the focused ship's label may come: its name and bars stand above it.</summary>
+        const float EdgeX = .12f, EdgeLow = .05f, EdgeHigh = .82f;
+
+        /// <summary>The label of ship <paramref name="id"/>, whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells: above it. A ship off the screen has none, but the focused one's stays at the edge.</summary>
         public void Label(int id, Vector3 at, float radius, in LabelInfo info)
         {
             labels.TryGetValue(id, out var label);
             if (label != null) label.Stamp = frame;
             var foot = Foot(at, radius, info.Quiet, info.Below);
             var vp = cam.WorldToViewportPoint(foot);
+            if (info.Bars && !info.Below && vp.z > 0f && vp.x > -1f && vp.x < 2f && vp.y > -1f && vp.y < 2f)   // the ship you fight: a little off the screen its name and bars wait at the edge
+            {
+                var held = new Vector3(Mathf.Clamp(vp.x, EdgeX, 1f - EdgeX), Mathf.Clamp(vp.y, EdgeLow, EdgeHigh), vp.z);
+                if (held != vp) { vp = held; foot = cam.ViewportToWorldPoint(held); }
+            }
             var on = vp.z > 0f && vp.x > -.15f && vp.x < 1.15f && vp.y > -.2f && vp.y < 1.25f;
             if (!on) { label?.Show(false); return; }
             if (label == null) { label = labels[id] = new ShipLabel(parent, id, info.Quiet ? quiet : look); label.Stamp = frame; }

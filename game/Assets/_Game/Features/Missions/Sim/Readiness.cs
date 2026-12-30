@@ -67,9 +67,9 @@ namespace GD.Features.Missions.Sim
             }
             if (n.Weapons)
             {
-                if (ship.Armed) rows.Add(new ReadyRow("Laser", "fitted", "fitted", ReadyState.Ok, null));
-                else if (ship.Outer <= 0) rows.Add(new ReadyRow("Laser", "fitted", "no slot", ReadyState.Cannot, "This class has no laser slot"));
-                else rows.Add(new ReadyRow("Laser", "fitted", "none", ReadyState.Fix, "Fit a laser outside the grid"));
+                if (ship.Armed) rows.Add(new ReadyRow("Laser", "one", "one", ReadyState.Ok, null));
+                else if (ship.Outer <= 0) rows.Add(new ReadyRow("Laser", "one", "no slot", ReadyState.Cannot, "This class has no laser slot"));
+                else rows.Add(new ReadyRow("Laser", "one", "none", ReadyState.Fix, "Fit a laser outside the grid"));
             }
             return rows;
         }

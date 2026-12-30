@@ -66,6 +66,8 @@ namespace GD.Features.Lairs.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "auditor-fight");
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "auditor-fight-phone");
                 HudShot.Take(root, cam, hud, 844, 390, true, "auditor-fight-tight");
+                Hold(new Vec2(4f, -40f), .5f);   // he is beyond the top edge of a phone: his name and bars wait at the edge
+                HudShot.Take(root, cam, hud, 844, 390, true, "auditor-far-tight");
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "auditor-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
                 HudShot.Take(root, cam, hud, 844, 390, true, "auditor-map-tight", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
                 hud.Close();

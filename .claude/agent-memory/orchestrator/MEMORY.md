@@ -22,3 +22,4 @@ Lessons about running the team. Short lines, no run log.
 - A worktree made by the Agent tool rewrites `core.hooksPath` to the full path of `.githooks`: the guard still runs, but `check.js` calls the hook off. Set it back with `git config core.hooksPath .githooks` after each one.
 - A rule about prices, paints or loot can change `tests/scenarios/*.json`: name that folder in the brief's "May change".
 - Read the user's pick on the Design choices page once more right before shipping what was picked: a pick can change while it is being built (planets, J became H).
+2026-12-30 — a playtest's finding can be a decision of the user: search docs/decisions.md for its words before fixing it (the way there on the HUD, built and taken out again).

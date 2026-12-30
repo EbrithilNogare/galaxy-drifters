@@ -50,7 +50,7 @@ namespace GD.Features.Missions.View
             if (pick == null) foreach (var r in rows) if (r.State == ReadyState.Fix) { pick = r; break; }
             if (pick == null) return null;
             var p = pick.Value;
-            return p.What + ": have " + p.Have + " of " + p.Asks + (p.FixText != null ? ". " + p.FixText : "");
+            return p.What + ": " + (char.IsDigit(p.Have[0]) ? "have " + p.Have + " of " + p.Asks : p.Have) + (p.FixText != null ? ". " + p.FixText : "");
         }
 
         /// <summary>The Payment block in one line, the same words: "5000 LD / XP / technology ???".</summary>

@@ -35,6 +35,9 @@ namespace GD.Features.Lairs.View
         /// <summary>The Listener: what to do while he listens, and what came of it.</summary>
         public const string ListenText = "He listens: engines and guns off", HeardText = "He heard you", LostText = "He lost you: shoot now";
 
+        /// <summary>The Auditor: what flies out of him.</summary>
+        public const string ClerkText = "His clerks circle you: shoot them first";
+
         /// <summary>The Hive: shut, its mouth opens, what came of the bite.</summary>
         public const string ShutText = "Mouth shut, nothing hurts it: keep away", OpensText = "Mouth open: shoot, fly away", BitText = "It bit you: leave the circle", MissedText = "Missed you. Mouth shut: keep away";
 
