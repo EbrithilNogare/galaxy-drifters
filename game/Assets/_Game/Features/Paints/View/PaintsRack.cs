@@ -80,17 +80,20 @@ namespace GD.Features.Paints.View
             float room = w - 16f - 2f * chip;
             Kit.Text(into, p.Name, 6f, 6f, Palette.White, Fit(p.Name, room, 1.7f), 0, TextLook.Glow);
             var (status, colour) = now.Worn ? ("Worn", Palette.Holo) : now.Has ? ("Owned", Palette.Good) : p.Price > 0 ? ("For sale", Palette.Label) : ("Locked", Palette.Bad);
-            Kit.Text(into, status, 6f, 21f, colour, Fit(status, room, 1f));
-            float kh = 15f, kw = 46f, ky = h - kh - 5f;
+            float kh = 15f, kw = 46f, ky = h - kh - 5f, y = h - 5f - UiFont.Cap * .85f;
             var sale = !now.Has && p.Price > 0;
+            var cost = UiWords.Spaced(p.Price) + UiWords.LD;
+            bool low = now.Why != null && sale && y - 10f < 21f + UiFont.Cap + 2f, lowKey = now.Why == null && sale && ky + 3f < 21f + UiFont.Cap + 2f;   // a phone's low card has no line of its own for the status: it goes before the price, or small over it beside the key
+            float beside = w - kw - 16f;
+            if (low) Kit.Text(into, status, 6f, y, colour, Fit(status, w - 18f - UiFont.Width(cost, .85f), .85f));
+            else Kit.Text(into, status, 6f, 21f, colour, Fit(status, lowKey ? beside : room, 1f));
             if (now.Why != null)
             {
-                var y = h - 5f - UiFont.Cap * .85f;
-                if (sale) Kit.Text(into, UiWords.Spaced(p.Price) + UiWords.LD, w - 6f, y, now.Short ? Palette.Bad : Palette.LodeText, .85f, 1f);
+                if (sale) Kit.Text(into, cost, w - 6f, y, now.Short ? Palette.Bad : Palette.LodeText, .85f, 1f);
                 Kit.Text(into, now.Why, 6f, y - (sale ? 10f : 0f), Palette.Dim, Fit(now.Why, w - 12f, .85f));
                 return Rect.zero;
             }
-            if (sale) { var price = UiWords.Spaced(p.Price) + UiWords.LD; Kit.Text(into, price, 6f, ky + 3f, now.Short ? Palette.Bad : Palette.LodeText, Fit(price, w - kw - 16f, 1.3f)); }
+            if (sale) { var size = Fit(cost, beside, 1.3f); Kit.Text(into, cost, 6f, lowKey ? ky + kh - UiFont.Cap * size : ky + 3f, now.Short ? Palette.Bad : Palette.LodeText, size); }
             var label = Label(now);
             var key = Kit.Button(into, w - kw - 5f, ky, (int)kw, (int)kh, label, () => { }, Fit(label, kw - 6f, 1f));   // a picture of a key: the screen makes the press area over it
             key.Interactable = now.May;

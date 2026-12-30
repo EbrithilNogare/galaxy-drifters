@@ -2,6 +2,7 @@ using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
 using GD.Features.Hud.Sim;
+using GD.UI;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -78,6 +79,38 @@ namespace GD.Features.Garage.View.Tests
             Assert.IsNull(screen.BackKey);
             Assert.IsTrue(screen.OnRack[0].On, "and the ship wears its own paint again");
             hud.Close();
+        }
+
+        [TestCase(2340, 1080)]
+        [TestCase(844, 390)]
+        public void NoLineOfThePaintCardLiesOnAnother(int width, int height)
+        {
+            var hud = Game(out var root);
+            Dock(hud, root);
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, true);
+            var screen = Open(hud, "nano");
+            var cards = 0;
+            for (var i = 0; i < 12; i++)
+            {
+                screen.PickRack(i);
+                var card = screen.GetComponentsInChildren<RectTransform>(true).FirstOrDefault(r => r.name == "Rack card");
+                if (!card) continue;   // the paint worn
+                cards++;
+                var lines = card.GetComponentsInChildren<UiText>(true).Where(t => t.transform.parent == card).Select(t => (t.Text, Box: Capitals(t))).ToList();
+                for (var a = 0; a < lines.Count; a++)
+                    for (var b = 0; b < a; b++)
+                        Assert.IsFalse(lines[a].Box.Overlaps(lines[b].Box), $"{lines[a].Text} {lines[a].Box} lies on {lines[b].Text} {lines[b].Box}");
+            }
+            Assert.Greater(cards, 0, "this phone shows the card");
+            hud.Close();
+        }
+
+        /// <summary>Where a line's capitals are in its parent, from the top left.</summary>
+        static Rect Capitals(UiText t)
+        {
+            var r = (RectTransform)t.transform;
+            var high = UiFont.Cap * t.Size;
+            return new Rect(r.anchoredPosition.x - r.pivot.x * t.Width, -r.anchoredPosition.y - high, t.Width, high);
         }
     }
 }
