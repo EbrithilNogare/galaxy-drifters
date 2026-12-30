@@ -8,8 +8,8 @@ namespace GD.Core.Sim
     /// <summary>How the ground of a kind of planet is made: bare rock, bands of gas, or the model's own land and sea under a sky.</summary>
     public enum PlanetGround { Rock = 0, Gas = 1, Land = 2 }
 
-    /// <summary>The look of the planets of some models (data/light.json → paint.planets; drawn by Core/View/Resources/Planet.shader): soft ground whose colours flow into each other, a little relief where day meets night,
-    /// and clouds with a shadow on Earth. A system tints it (data/systems.json tint, mute).</summary>
+    /// <summary>The look of the planets of some models (data/light.json → paint.planets; drawn by Core/View/Resources/Planet.shader): soft pale ground in a dusty haze, almost no relief,
+    /// and thin clouds on Earth. A system tints it (data/systems.json tint, mute).</summary>
     public sealed class PlanetTuning
     {
         /// <summary>One colour and its place: on rock 0 is the dark plains and 1 the pale dust, on gas 0 is the south pole and 1 the north pole.</summary>
@@ -62,6 +62,8 @@ namespace GD.Core.Sim
         public float Dusk { get; }
         /// <summary>How strong the air's rim is; 0: no air.</summary>
         public float Air { get; }
+        /// <summary>How misty the planet is, 0 to 1: its colours go toward one pale dust, its clouds are thin and its rim fades into space.</summary>
+        public float Haze { get; }
         /// <summary>The seconds clouds or bands take round the planet.</summary>
         public float Turn { get; }
         /// <summary>The pole cap's or the storm's colour (null: none) and where it is along the axis, -1 to 1: the cap's edge, the storm's middle.</summary>
@@ -77,7 +79,7 @@ namespace GD.Core.Sim
             var ground = f.String("ground");
             Ground = ground == "rock" ? PlanetGround.Rock : ground == "gas" ? PlanetGround.Gas : ground == "land" ? PlanetGround.Land : throw f.Bad("ground", $"is \"{ground}\", must be rock, gas or land");
             Axis = PaintTuning.Way(f, "axis");
-            Relief = LightTuning.Range(f, "relief", 0f, 4f); Night = LightTuning.Unit(f, "night"); Dusk = LightTuning.Unit(f, "dusk"); Air = LightTuning.Range(f, "air", 0f, 4f); Turn = LightTuning.Range(f, "turn", 10f, 100000f);
+            Relief = LightTuning.Range(f, "relief", 0f, 4f); Night = LightTuning.Unit(f, "night"); Dusk = LightTuning.Unit(f, "dusk"); Air = LightTuning.Range(f, "air", 0f, 4f); Turn = LightTuning.Range(f, "turn", 10f, 100000f); Haze = LightTuning.Unit(f, "haze");
             Craters = f.Has("craters") ? f.Int("craters") : 0;
             if (Craters < 0 || Craters > MostCraters) throw f.Bad("craters", $"is {Craters}, must be 0 to {MostCraters}");
             if (f.Has("cap")) { Cap = LightTuning.Colour(f, "cap"); CapAt = LightTuning.Range(f, "capAt", -1f, 1f); }

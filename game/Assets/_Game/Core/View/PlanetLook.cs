@@ -50,7 +50,7 @@ namespace GD.Core.View
             var spin = look.Ground == PlanetGround.Rock ? 360f * Chance(0) : 0f;   // which side of the rock is seen; a storm and Earth's land face the camera
             var turn = Quaternion.AngleAxis(spin, Vector3.up) * Quaternion.FromToRotation(new Vector3(look.Axis[0], look.Axis[1], look.Axis[2]), Vector3.up);
             m.SetVector("_Turn", new Vector4(turn.x, turn.y, turn.z, turn.w));
-            m.SetVector("_Seed", new Vector4(Chance(1), Chance(2), Chance(3)));
+            m.SetVector("_Seed", new Vector4(Chance(1), Chance(2), Chance(3), look.Haze));
             m.SetVector("_Ground", new Vector4(look.Relief, look.Craters, look.Night, look.Air));
             var cap = Linear(look.Cap, look.Cap == null ? 2f : look.CapAt);
             if (look.Ground == PlanetGround.Gas) cap = Vector4.Lerp(new Vector4(cap.y, cap.y, cap.y, cap.w), cap, Mathf.InverseLerp(-.1f, .1f, tint.r - tint.b));   // a cold planet's storm is only darker, not red

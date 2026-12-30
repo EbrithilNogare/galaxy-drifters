@@ -10,7 +10,7 @@ Shader "GD/Planet"
         _Dusk ("How far day reaches round", Float) = 0.12
         _Tint ("Tint, mute", Vector) = (1, 1, 1, 0)
         _Turn ("The turn that puts the axis on y", Vector) = (0, 0, 0, 1)
-        _Seed ("Its place in the noise", Vector) = (0, 0, 0, 0)
+        _Seed ("Its place in the noise, haze", Vector) = (0, 0, 0, 0)
         _Ground ("Relief, craters, night, air", Vector) = (1, 0, 0.3, 0)
         _Cap ("Pole cap or storm: colour, where", Vector) = (1, 1, 1, 2)
         _Cloud ("Clouds: colour, cover", Vector) = (1, 1, 1, 0)
@@ -147,16 +147,19 @@ Shader "GD/Planet"
                     float3 bend = (puffs.rbg - 0.5) * 0.16;
                     float thin = 1.0 - _Cloud.w, fluff = (puffs.r - 0.5) * 0.16 + (puffs.a - 0.5) * 0.12;
                     float here = Clouds(one, bend) + fluff, there = Clouds(one + way * 0.065, bend) + fluff;
-                    white = smoothstep(thin, thin + 0.13, here);
+                    white = smoothstep(thin, thin + 0.13 + 0.16 * _Seed.w, here) * (1.0 - 0.3 * _Seed.w);   // in haze the clouds are thin veils
                     shaded = 1.0 - _Sky.x * smoothstep(thin - 0.02, thin + 0.09, there) * (1.0 - white);
                     color = lerp(color * shaded, _Cloud.rgb * _Tint.rgb * (1.0 - 0.9 * saturate(there - here) * 3.0 - 0.1 * saturate((thin + 0.16 - here) * 6.0)), white);
                     slope *= 1.0 - white;
                 }
 
+                color = lerp(color, lerp(Light(color), _Tint.rgb * 0.3, 0.4), 0.45 * _Seed.w);   // the haze: every colour a step toward one pale dust of the planet's own tint
+
                 float edge = smoothstep(-_Dusk - 0.15, 0.1, sun) * (1.0 - 0.8 * smoothstep(0.2, 0.9, sun));   // where day meets night the relief shows most, in the night none
                 float day = smoothstep(-_Dusk, 1.0, sun - clamp(slope * _Ground.x, -0.5, 0.5) * edge);
                 color *= lerp(_GDShadow.rgb * _Ground.z * _GDDim.x, _GDKey.rgb * _GDDim.y, day);
                 float grazing = 1.0 - saturate(dot(n, normalize(i.eye)));
+                color *= 1.0 - 0.85 * _Seed.w * grazing * sqrt(grazing);   // in haze the rim fades into space
                 color += _GDAir.rgb * (_Ground.w * (0.12 + 0.88 * day) * (pow(grazing, 3.0) + 0.02));
                 return half4(color, 1.0);
             }

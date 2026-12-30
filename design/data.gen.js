@@ -4248,11 +4248,11 @@ window.GDD_DATA = {
        "mars_3",
        "mars_ice"
       ],
-      "relief": 0.9,
-      "craters": 12,
+      "relief": 0.3,
       "night": 0.75,
-      "dusk": 0.15,
+      "dusk": 0.7,
       "air": 0,
+      "haze": 1,
       "turn": 100000,
       "cap": "#e6e9ee",
       "capAt": 0.9,
@@ -4290,11 +4290,12 @@ window.GDD_DATA = {
        "moon_2",
        "moon_3"
       ],
-      "relief": 1.1,
-      "craters": 12,
+      "relief": 0.4,
+      "craters": 6,
       "night": 0.75,
-      "dusk": 0.15,
+      "dusk": 0.6,
       "air": 0,
+      "haze": 0.8,
       "turn": 100000,
       "ramp": [
        {
@@ -4333,9 +4334,10 @@ window.GDD_DATA = {
        "sand_4"
       ],
       "relief": 0,
-      "night": 0.6,
-      "dusk": 0.55,
+      "night": 0.75,
+      "dusk": 0.85,
       "air": 0,
+      "haze": 0.9,
       "turn": 2400,
       "cap": "#bd6c48",
       "capAt": 0.08,
@@ -4481,15 +4483,16 @@ window.GDD_DATA = {
       "hidden": [
        "cloud"
       ],
-      "relief": 0.6,
-      "night": 0.35,
-      "dusk": 0.4,
-      "air": 1,
+      "relief": 0.2,
+      "night": 0.6,
+      "dusk": 0.8,
+      "air": 0.6,
+      "haze": 0.65,
       "turn": 600,
       "clouds": {
        "colour": "#ffffff",
        "cover": 0.5,
-       "shadow": 0.7
+       "shadow": 0.25
       },
       "patches": [
        {

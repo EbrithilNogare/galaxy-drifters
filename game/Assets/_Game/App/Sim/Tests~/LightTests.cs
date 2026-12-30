@@ -50,7 +50,7 @@ namespace GD.App.Sim.Tests
         [Test]
         public void ABrokenPlanetLookIsRefused()
         {
-            foreach (var (from, to) in new[] { ("\"ground\": \"gas\"", "\"ground\": \"jelly\""), ("\"craters\": 12", "\"craters\": 13"), ("\"at\": 0.35, \"colour\": \"#8a6a5c\"", "\"at\": 0.01, \"colour\": \"#8a6a5c\""), ("[\"planet_moon\"]", "[\"planet_rocky\"]") })
+            foreach (var (from, to) in new[] { ("\"ground\": \"gas\"", "\"ground\": \"jelly\""), ("\"craters\": 6", "\"craters\": 13"), ("\"haze\": 1,", "\"haze\": 2,"), ("\"at\": 0.35, \"colour\": \"#8a6a5c\"", "\"at\": 0.01, \"colour\": \"#8a6a5c\""), ("[\"planet_moon\"]", "[\"planet_rocky\"]") })
             {
                 var files = AppSimTests.RepoFiles();
                 Assert.That(files["light"], Does.Contain(from), "the test changes this part of data/light.json");
