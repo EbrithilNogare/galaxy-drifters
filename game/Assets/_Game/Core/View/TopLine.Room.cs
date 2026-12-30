@@ -5,7 +5,7 @@ namespace GD.Core.View
 {
     /// <summary>Where a line in its own row goes on a phone (TopLine.cs): clear of the status panel and the lines under it, the menu keys, the map and the lines ranked above it. It stays in its row while there is
     /// room: in the middle, made a little smaller if that is enough,
-    /// or else moved sideways only as far as needed; where neither does, it goes under what is in the way.</summary>
+    /// or else moved sideways only as far as needed; where neither does, it goes under what is in the way. The middle of the screen is the player's ship: no line lies on it. One that would have to go below the ship looks for room higher up first, beside the status panel.</summary>
     public sealed partial class TopLine
     {
         /// <summary>Units kept between a line and what it goes round, and from the screen's sides.</summary>
@@ -14,6 +14,9 @@ namespace GD.Core.View
         const float Least = 1.25f;
         /// <summary>A line that stands lower than it could goes up again only when there is this much room to spare: a letter more or less does not move it back and forth.</summary>
         const float Slack = 24f;
+        /// <summary>Half the square round the middle of the screen that is kept free for the ship, and the row a line looks from when its own has room only below the ship.</summary>
+        const float Ship = 30f;
+        const int Beside = 40;
 
         static int created;   // a number only: among equal ranks the line made first stands first
         readonly int born = created++;
@@ -28,20 +31,30 @@ namespace GD.Core.View
             hud.TopBefore(this, around);
             var k = hud.TopScale / root.Scale;
             for (var i = 0; i < around.Count; i++) around[i] = new Rect(around[i].x * k, around[i].y * k, around[i].width * k, around[i].height * k);
+            var ship = new Rect(root.Width / 2f - Ship, root.Height / 2f - Ship, Ship * 2f, Ship * 2f);
+            around.Add(ship);
+            var found = Down(Top, wide, full);
+            if (found.y > ship.yMin && Top > Beside && Down(Beside, wide, full) is var higher && higher.y < ship.yMin) found = higher;
+            heldY = found.y;
+            return found;
+        }
+
+        /// <summary>The first row from there down that has room for the line.</summary>
+        (float y, float x, float size) Down(float y, float wide, float full)
+        {
             var high = PillHigh(full);
-            float y = Top;
             while (true)
             {
                 var spare = heldY >= 0f && y < heldY ? Slack : 0f;
                 var (x, size) = Across(y, high, wide, full, spare);
-                if (size >= Mathf.Min(Least, full)) { heldY = y; return (y, x, size); }
+                if (size >= Mathf.Min(Least, full)) return (y, x, size);
                 var next = float.MaxValue;   // the next row down: under the nearest thing that ends below this one
                 foreach (var r in around)
                 {
                     var under = Mathf.Ceil(r.yMax + Clear);
                     if (under > y && under < next) next = under;
                 }
-                if (next == float.MaxValue) { heldY = y; return (y, x, size); }   // nothing left to go under
+                if (next == float.MaxValue) return (y, x, size);   // nothing left to go under
                 y = next;
             }
         }

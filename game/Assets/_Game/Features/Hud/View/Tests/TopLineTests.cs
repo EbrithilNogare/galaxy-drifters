@@ -183,6 +183,7 @@ namespace GD.Features.Hud.View.Tests
                         var at = $"{w}x{h} row {row} {pill} {words}";
                         foreach (var (name, rect) in drawn) Assert.IsFalse(pill.Overlaps(rect), at + " covers " + name + " " + rect);
                         Assert.That(pill.xMin >= 0 && pill.xMax <= ui.Width && pill.yMax <= ui.Height, at + " leaves the screen");
+                        Assert.IsFalse(pill.Overlaps(new Rect(ui.Width / 2f - 28f, ui.Height / 2f - 28f, 56f, 56f)), at + " covers the ship");
                         foreach (var other in lines) Assert.IsFalse(pill.Overlaps(Pill(other)), at + " covers another line");
                     }
                     lines.Add(line);
@@ -192,13 +193,35 @@ namespace GD.Features.Hud.View.Tests
             }
         }
 
+        /// <summary>On a low phone the row under the status panel is where the ship is: a line goes beside the ship, or up beside the panel, and one too long for that below the ship.</summary>
         [Test]
-        public void ALineStaysInItsRowWhereThereIsRoomAndDoesNotJumpBackForALetter()
+        public void OnALowPhoneALineGoesRoundTheShip()
         {
             var hud = Game();
             var cam = Object.FindAnyObjectByType<GameCamera>().Camera;
             hud.DrawThrough(cam, 844, 390, true);
             var ui = Canvas("Test phone", cam, 844, 390, true);
+            var line = new TopLine(hud.Slots, ui, "Line", TopLine.UnderStatus, 1);
+            Mission(hud, Order, Goal);
+            var ship = new Rect(ui.Width / 2f - 28f, ui.Height / 2f - 28f, 56f, 56f);
+            line.Show("Dark: you see little, and so do they.", Palette.Amber);
+            Assert.AreEqual((float)TopLine.UnderStatus, Pill(line).y, "in its row");
+            Assert.Greater(Pill(line).xMin, ship.xMax, "beside the ship");
+            var lower = new TopLine(hud.Slots, ui, "Lower", 186, 1);
+            lower.Show("Oolm: you are too bright. Go away.", Palette.Amber);
+            Assert.Less(Pill(lower).yMax, ship.yMin, "its row is the ship's: up beside the status panel");
+            lower.Hide();
+            line.Show(Longest, Palette.Amber);
+            Assert.Greater(Pill(line).yMin, ship.yMax, "too long for both: below the ship");
+        }
+
+        [Test]
+        public void ALineStaysInItsRowWhereThereIsRoomAndDoesNotJumpBackForALetter()
+        {
+            var hud = Game();
+            var cam = Object.FindAnyObjectByType<GameCamera>().Camera;
+            hud.DrawThrough(cam, 844, 560, true);   // high enough that the row is well above the ship in the middle
+            var ui = Canvas("Test phone", cam, 844, 560, true);
             var line = new TopLine(hud.Slots, ui, "Line", TopLine.UnderStatus, 1);
             Mission(hud, "", "");
             line.Show("Radiation eats your shield. Your HP is safe.", Palette.Amber);
