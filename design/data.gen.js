@@ -1573,7 +1573,9 @@ window.GDD_DATA = {
    "powerPerSlot": 1,
    "energy": 60,
    "minPower": 0.25,
-   "viewAngle": 80
+   "viewAngle": 80,
+   "restLight": 0.16,
+   "restColour": 0.5
   }
  ],
  "flight": [

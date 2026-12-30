@@ -111,6 +111,39 @@ namespace GD.Features.Fit.View.Tests
             }
         }
 
+        /// <summary>The user's pick "Lights off" (card #489): the ship is dark, the grid and every engine have a frame, an empty place has a plus.</summary>
+        [Test]
+        public void WhatThePlayerCannotChangeIsDarkAndTheirPlacesAreFramed()
+        {
+            var hud = Game(out var root);
+            Board(root, "nano");
+            hud.Open(FitView.Screen);
+            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
+            screen.ShowLayer(0);
+            var id = Shader.PropertyToID("_Rest");
+            var tuning = new FitRules(GameData.Load()).Tuning;
+            var seen = 0;
+            foreach (var r in screen.ShipCopy.GetComponentsInChildren<Renderer>(true))
+            {
+                var thruster = false;
+                for (var t = r.transform; t && t != screen.ShipCopy; t = t.parent) thruster |= t.name.StartsWith("part:thruster", System.StringComparison.Ordinal);
+                foreach (var m in r.sharedMaterials)
+                    if (m && m.HasProperty(id)) { Assert.AreEqual(thruster ? 1f : tuning.RestLight, m.GetVector(id).x, .001f, r.name + ": " + m.name); seen++; }
+            }
+            Assert.Greater(seen, 20);
+            Transform Marks() => GameObject.Find("Fit marks").transform;   // another ship brings new ones
+            int Count(string name) => Marks().Cast<Transform>().Count(t => t.name == name && t.gameObject.activeSelf);
+            Assert.AreEqual(2, Count("Frame"), "the Nano's grid and its one engine");
+            screen.ShowLayer(1);
+            Assert.AreEqual(screen.Places().Count(), Count("Frame"), "a frame on every laser place");
+            Board(root, "mids");
+            screen.Refresh();
+            screen.ShowLayer(0);
+            Assert.AreEqual(screen.Places().Count(), Count("Plus"), "a new Mid Speed is empty: a plus on every place");
+            foreach (var m in Marks().GetComponentsInChildren<Renderer>(true)) Assert.AreEqual(1f, m.sharedMaterial.HasProperty(id) ? m.sharedMaterial.GetVector(id).x : 1f, "the player's own things keep their light");
+            hud.Close();
+        }
+
         [Test]
         public void OnlyTheDeckShownIsLitByItsLampsAndTheHullByNone()
         {

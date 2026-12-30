@@ -37,10 +37,13 @@ namespace GD.Features.Fit.View
 
         /// <summary>Null when the ship has no model to copy.</summary>
         /// <param name="angle">How high the camera looks from, degrees above the horizon (data/fit.json viewAngle; 90 = straight down).</param>
-        public static FitPicture Make(ViewContext view, int pixelsW, int pixelsH, float angle)
+        /// <param name="light">What is left of the ship's own light, and <paramref name="colour"/> of its colour (<see cref="FitRest"/>).</param>
+        public static FitPicture Make(ViewContext view, int pixelsW, int pixelsH, float angle, float light, float colour)
         {
             var ship = ShipPicture.Make(view, "Fit picture", pixelsW, pixelsH);
-            return ship != null ? new FitPicture(ship, angle, view.Data) : null;
+            if (ship == null) return null;
+            FitRest.Dim(ship.Copy, light, colour);
+            return new FitPicture(ship, angle, view.Data);
         }
 
         FitPicture(ShipPicture ship, float angle, DataSet data)

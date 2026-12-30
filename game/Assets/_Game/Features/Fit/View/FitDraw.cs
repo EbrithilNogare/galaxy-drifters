@@ -12,7 +12,7 @@ namespace GD.Features.Fit.View
     /// tiles under the engine anchors, the laser anchors) and every fitted module stands on its places as its own model; a 2 × 2 module covers exactly four cells.</summary>
     public sealed partial class FitScreen
     {
-        static readonly Color CellEdge = Palette.A(Palette.Holo, .55f), CellFill = Palette.A(Palette.Glass, .2f), EngineEdge = Palette.Hex("#4fd1c5c0"), GunEdge = Palette.Hex("#ff6a5fd0"),
+        static readonly Color CellEdge = Palette.A(Palette.Holo, .45f), CellFill = Palette.Hex("#6f7c88a0"), EngineEdge = Palette.Hex("#4fd1c5ff"), GunEdge = Palette.Hex("#ff6a5fff"),
             FitsEdge = Palette.Chosen, LandEdge = Palette.Good, LandFill = Palette.A(Palette.Good, .38f), NoEdge = Palette.Bad, NoFill = Palette.A(Palette.Bad, .38f), Clear = new Color(0, 0, 0, 0);
 
         float zt;
@@ -71,7 +71,7 @@ namespace GD.Features.Fit.View
             image.color = new Color(0, 0, 0, 0);
             image.raycastTarget = true;
             stage.gameObject.AddComponent<FitStage>().Screen = this;
-            picture = FitPicture.Make(view, Mathf.RoundToInt((shipRect.width - 4) * scale), Mathf.RoundToInt((shipRect.height - 4) * scale), ViewAngle ?? rules.Tuning.ViewAngle);
+            picture = FitPicture.Make(view, Mathf.RoundToInt((shipRect.width - 4) * scale), Mathf.RoundToInt((shipRect.height - 4) * scale), ViewAngle ?? rules.Tuning.ViewAngle, rules.Tuning.RestLight, rules.Tuning.RestColour);
             if (picture == null) return;
             marks = new FitMarks(picture, Resources.Load<ModelSet>(ModuleIcons.Resource));
             Made.Add((this, picture, marks));
@@ -107,6 +107,7 @@ namespace GD.Features.Fit.View
             marks.Clear(); fittedModels.Clear(); normalEdge.Clear();
             if (!outside) Deck(shape, fitting, layer); else Hull(shape, fitting);
             Thrusters(shape, fitting);
+            foreach (var s in marks.Spots) if (rules.At(shape, fitting, s.Cell) < 0) marks.Empty(s.Centre, s.Cell < shape.Inner ? Palette.Holo : normalEdge[s.Cell]);
             fits.Clear();
             foreach (var s in marks.Spots)
             {
@@ -126,8 +127,9 @@ namespace GD.Features.Fit.View
             for (var y = 0; y < shape.H; y++)
                 for (var x = 0; x < shape.W; x++)
                     Place(shape.W * shape.H * floor + y * shape.W + x, picture.Grid(x + .5f, y + .5f, shape.W, shape.H, floor), CellEdge);
+            marks.Frame(picture.Grid(shape.W / 2f, shape.H / 2f, shape.W, shape.H, floor), shape.W, shape.H, Palette.Holo);
             for (var s = 0; s < shape.Engines; s++)
-                if (EngineAt(shape, s, out var at, out var deck) && deck == floor) Place(shape.Inner + s, at, EngineEdge);
+                if (EngineAt(shape, s, out var at, out var deck) && deck == floor) { Place(shape.Inner + s, at, EngineEdge); marks.Frame(at, .8f, .8f, EngineEdge); }   // inside its cell: two engines side by side keep their frames apart
             foreach (var p in fitting)
             {
                 var kind = rules.Module(p.Module);
@@ -161,6 +163,7 @@ namespace GD.Features.Fit.View
                 var at = picture.Anchor("laser_", i, out var node) ? node.position
                     : picture.Grid(i % 2 == 0 ? -1f : shape.W + 1f, .5f + i / 2 * 1.5f, shape.W, shape.H, Mathf.Max(0, picture.Decks - 1));
                 Place(cell, at, GunEdge);
+                marks.Frame(at, .94f, .94f, GunEdge);
                 var placed = fitting.FindIndex(p => p.Cell == cell);
                 if (placed >= 0) fittedModels[cell] = marks.Model(ModelOf(fitting[placed].Module, fitting[placed].Mark), at, 0f);
             }

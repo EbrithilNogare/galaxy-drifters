@@ -21,6 +21,8 @@ namespace GD.Features.Fit.View
 
         /// <summary>How high above the floor the tiles lie (over the kit's grid plates) and how wide a tile's edge is, in cells.</summary>
         const float Lift = .03f, Border = .07f;
+        /// <summary>A frame's distance from the places it holds, the width of its line and of its glow (cells), and how strong the glow starts.</summary>
+        const float FrameOff = .04f, FrameWide = .055f, GlowWide = .3f, GlowShare = .32f;
 
         readonly FitPicture picture;
         readonly ModelSet set;
@@ -28,7 +30,9 @@ namespace GD.Features.Fit.View
         readonly Material material, over;
         readonly Mesh ring, quad;
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
-        readonly List<GameObject> models = new List<GameObject>();
+        readonly List<GameObject> models = new List<GameObject>(), signs = new List<GameObject>();   // signs: the frames and the pluses
+        readonly Dictionary<(float w, float h, bool glow), Mesh> frames = new Dictionary<(float, float, bool), Mesh>();
+        readonly Mesh plus;
         /// <summary>The box of each fitted model in the world, measured once where it was put (a fitted model does not move until the screen is drawn again).</summary>
         readonly Dictionary<GameObject, Bounds> boxes = new Dictionary<GameObject, Bounds>();
         public readonly List<Spot> Spots = new List<Spot>();
@@ -45,7 +49,7 @@ namespace GD.Features.Fit.View
             material = new Material(shader ? shader : Shader.Find("Hidden/InternalErrorShader")) { name = "Fit mark", hideFlags = HideFlags.HideAndDontSave };
             over = new Material(material) { name = "Fit mark over", hideFlags = HideFlags.HideAndDontSave, renderQueue = 3100 };
             over.SetFloat("_ZTest", (float)CompareFunction.Always);
-            ring = Ring(Border); quad = Ring(.5f);
+            ring = Ring(Border); quad = Ring(.5f); plus = Plus();
         }
 
         /// <summary>A flat square frame one unit across with an edge <paramref name="border"/> wide (0.5: a filled square), lying on the floor.</summary>
@@ -56,9 +60,60 @@ namespace GD.Features.Fit.View
             var t = new List<int>();
             for (var k = 0; k < 4; k++) { int a = k, b = (k + 1) % 4; t.AddRange(new[] { a, b, 4 + b, a, 4 + b, 4 + a }); }
             if (border >= .5f) t.AddRange(new[] { 0, 1, 2, 0, 2, 3 });
-            var m = new Mesh { name = "Fit tile", vertices = v, triangles = t.ToArray(), hideFlags = HideFlags.HideAndDontSave };
+            return Flat("Fit tile", v, t, null);
+        }
+
+        static Mesh Flat(string name, Vector3[] v, List<int> t, Color[] colours)
+        {
+            if (colours == null) { colours = new Color[v.Length]; for (var i = 0; i < v.Length; i++) colours[i] = Color.white; }
+            var m = new Mesh { name = name, vertices = v, colors = colours, triangles = t.ToArray(), hideFlags = HideFlags.HideAndDontSave };
             m.RecalculateBounds();
             return m;
+        }
+
+        /// <summary>A plus a third of a cell across.</summary>
+        static Mesh Plus()
+        {
+            const float a = .17f, b = .028f;
+            var v = new List<Vector3>(); var t = new List<int>();
+            foreach (var (x, z) in new[] { (a, b), (b, a) })
+            {
+                var k = v.Count;
+                v.Add(new Vector3(-x, 0, -z)); v.Add(new Vector3(x, 0, -z)); v.Add(new Vector3(x, 0, z)); v.Add(new Vector3(-x, 0, z));
+                t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+            }
+            return Flat("Fit plus", v.ToArray(), t, null);
+        }
+
+        /// <summary>A frame round a field of <paramref name="w"/> x <paramref name="h"/> cells: its line, or the glow that fades outward from it.</summary>
+        static Mesh Round(float w, float h, bool glow)
+        {
+            float x = w / 2f + FrameOff, z = h / 2f + FrameOff, more = glow ? GlowWide : FrameWide;
+            var v = new[] { new Vector3(-x - more, 0, -z - more), new Vector3(x + more, 0, -z - more), new Vector3(x + more, 0, z + more), new Vector3(-x - more, 0, z + more), new Vector3(-x, 0, -z), new Vector3(x, 0, -z), new Vector3(x, 0, z), new Vector3(-x, 0, z) };
+            var t = new List<int>();
+            for (var k = 0; k < 4; k++) { int a = k, b = (k + 1) % 4; t.AddRange(new[] { a, b, 4 + b, a, 4 + b, 4 + a }); }
+            var fade = new Color(1, 1, 1, 0);
+            return Flat("Fit frame", v, t, glow ? new[] { fade, fade, fade, fade, Color.white, Color.white, Color.white, Color.white } : null);
+        }
+
+        /// <summary>A bright frame with a glow round <paramref name="w"/> x <paramref name="h"/> cells about a point of the floor: here the player can change something.</summary>
+        public void Frame(Vector3 centre, float w, float h, Color colour)
+        {
+            foreach (var glow in new[] { true, false })
+            {
+                if (!frames.TryGetValue((w, h, glow), out var mesh)) frames[(w, h, glow)] = mesh = Round(w, h, glow);
+                Sign(glow ? "Glow" : "Frame", mesh, centre + Vector3.up * (Lift + .004f) * picture.Scale, glow ? new Color(colour.r, colour.g, colour.b, GlowShare) : colour);
+            }
+        }
+
+        /// <summary>A plus on an empty place: something can go here.</summary>
+        public void Empty(Vector3 centre, Color colour) => Sign("Plus", plus, centre + Vector3.up * (Lift + .004f) * picture.Scale, colour);
+
+        void Sign(string name, Mesh mesh, Vector3 at, Color colour)
+        {
+            var r = Piece(name, mesh, at, picture.Scale);
+            block.SetColor("_Color", colour); r.SetPropertyBlock(block);
+            signs.Add(r.gameObject);
         }
 
         /// <summary>Takes away every tile and model (the module in hand stays).</summary>
@@ -68,6 +123,8 @@ namespace GD.Features.Fit.View
             Spots.Clear();
             foreach (var m in models) Scrap.OffAndKill(m);
             models.Clear();
+            foreach (var s in signs) Scrap.OffAndKill(s);
+            signs.Clear();
             boxes.Clear();
         }
 
@@ -232,7 +289,8 @@ namespace GD.Features.Fit.View
             Clear();
             if (held) Scrap.OffAndKill(held);
             if (root) Scrap.OffAndKill(root.gameObject);
-            Scrap.Kill(material); Scrap.Kill(over); Scrap.Kill(ring); Scrap.Kill(quad);
+            Scrap.Kill(material); Scrap.Kill(over); Scrap.Kill(ring); Scrap.Kill(quad); Scrap.Kill(plus);
+            foreach (var m in frames.Values) Scrap.Kill(m);
         }
     }
 }

@@ -27,19 +27,20 @@ Shader "GD/FitMark"
                 half4 _Color;
             CBUFFER_END
 
-            struct Attributes { float3 pos : POSITION; };
-            struct Varyings { float4 clip : SV_POSITION; };
+            struct Attributes { float3 pos : POSITION; half4 colour : COLOR; };   // a mark's mesh always has colours: white, or the fading edge of a frame's glow
+            struct Varyings { float4 clip : SV_POSITION; half fade : TEXCOORD0; };
 
             Varyings vert(Attributes i)
             {
                 Varyings o;
                 o.clip = TransformObjectToHClip(i.pos);
+                o.fade = i.colour.a;
                 return o;
             }
 
             half4 frag(Varyings i) : SV_Target
             {
-                return _Color;
+                return half4(_Color.rgb, _Color.a * i.fade);
             }
             ENDHLSL
         }

@@ -5,34 +5,6 @@ using GD.Data;
 
 namespace GD.Features.Fit.Sim
 {
-    /// <summary>The numbers of fitting, data/fit.json (one entry, "default"; design/gdd-data.js → shipRules): the built-in power is
-    /// <see cref="PowerBase"/> + <see cref="PowerPerSlot"/> for every engine and laser slot, the built-in battery <see cref="Energy"/>, and with an empty battery modules never run slower than <see cref="MinPower"/>.
-    /// <see cref="ViewAngle"/> is only for the Fit screen's 3D camera (its View reads it).</summary>
-    public sealed class FitTuning : IEntry
-    {
-        public const string Default = "default";
-
-        public string Id { get; }
-        public float PowerBase { get; }
-        public float PowerPerSlot { get; }
-        public float Energy { get; }
-        public float MinPower { get; }
-        /// <summary>How high the Fit screen's camera looks from, in degrees above the horizon (90 = straight down; 80 = nearly top-down, the ship's shape still reads).</summary>
-        public float ViewAngle { get; }
-
-        public FitTuning(Fields f)
-        {
-            Id = f.String("id"); PowerBase = f.Float("powerBase"); PowerPerSlot = f.Float("powerPerSlot"); Energy = f.Float("energy"); MinPower = f.Float("minPower"); ViewAngle = f.Float("viewAngle");
-            if (!(PowerBase >= 0 && PowerBase <= 50)) throw f.Bad("powerBase", $"is {PowerBase}, must be 0 to 50");
-            if (!(PowerPerSlot >= 0 && PowerPerSlot <= 50)) throw f.Bad("powerPerSlot", $"is {PowerPerSlot}, must be 0 to 50");
-            if (!(Energy >= 0 && Energy <= 1000)) throw f.Bad("energy", $"is {Energy}, must be 0 to 1000");
-            if (!(MinPower > 0 && MinPower <= 1)) throw f.Bad("minPower", $"is {MinPower}, must be above 0 and at most 1");
-            if (!(ViewAngle >= 30 && ViewAngle <= 90)) throw f.Bad("viewAngle", $"is {ViewAngle}, must be 30 to 90 degrees above the horizon");
-        }
-
-        public static Topic<FitTuning> Topic() => new Topic<FitTuning>("fit", f => new FitTuning(f));
-    }
-
     /// <summary>What a ship with a fitting makes of it (tools/ship-rules.js → stats): the numbers the rest of the game reads (<see cref="Stats"/>) and the power figures of the Fit screen.
     /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken. <see cref="ShipStats.Speed"/> is the fitted thrust over the class's mass (<see cref="ShipSpeeds.Of"/>): 0 with no engine.</summary>
     public struct FitReport

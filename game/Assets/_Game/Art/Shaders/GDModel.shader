@@ -12,6 +12,7 @@ Shader "GD/Model"
         roughnessFactor ("Roughness", Range(0, 1)) = 0.45
         kind ("Kind: 0 painted, 1 glass, 2 rock, 3 planet, 4 vein", Float) = 0
         picture ("Material picture: 0 none, 1 the first of data/light.json", Float) = 0
+        _Rest ("What is left of its light and of its colour (Fit: the part of a ship nobody can change)", Vector) = (1, 1, 0, 0)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
     }
     SubShader
@@ -29,6 +30,7 @@ Shader "GD/Model"
             float kind;
             float picture;
             float _Cull;
+            float4 _Rest;
         CBUFFER_END
         ENDHLSL
 
@@ -108,7 +110,8 @@ Shader "GD/Model"
                 p.shade = i.baked.r;
                 p.marks = i.baked.gba;
                 p.screen = GetNormalizedScreenSpaceUV(i.positionCS);
-                return half4(GDPaint(p), 1.0);
+                float3 lit = GDPaint(p);
+                return half4(lerp(dot(lit, float3(0.2126, 0.7152, 0.0722)).xxx, lit, _Rest.y) * _Rest.x, 1.0);
             }
             ENDHLSL
         }
