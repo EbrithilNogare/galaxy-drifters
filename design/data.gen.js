@@ -4209,9 +4209,6 @@ window.GDD_DATA = {
      "lamps": 0.25,
      "blur": 0.012,
      "least": 0.12,
-     "mirror": 1,
-     "mirrorBlur": 0.011,
-     "floor": 0.5,
      "rooms": [
       {
        "id": "garage",
@@ -4220,6 +4217,8 @@ window.GDD_DATA = {
        "pool": 1.2,
        "poolSoft": 1,
        "outside": 0.6,
+       "floor": 0.625,
+       "mirror": 0,
        "tubes": {
         "colour": "#dcecff",
         "gain": 0.8,
@@ -4243,6 +4242,9 @@ window.GDD_DATA = {
        "pool": 0.68,
        "poolSoft": 0.6,
        "outside": 0.3,
+       "floor": 0.5,
+       "mirror": 0.55,
+       "mirrorBlur": 0.045,
        "seams": {
         "colours": [
          "#6fddff",

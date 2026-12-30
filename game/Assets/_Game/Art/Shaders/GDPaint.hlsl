@@ -130,7 +130,7 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
     float lamplit = 1.0;
     UNITY_BRANCH if (stage) lamplit = GDStageLit(i.positionWS, n, pixel);
     turned *= lamplit;
-    if (polished) albedo *= _GDStageFloor.z;
+    if (polished) albedo *= _GDStageFloor.z * (_GDStageFloor.x > 0.0 ? 1.0 : 1.0 + (t.brush.a - 0.5) * 0.4);   // a matte floor shows its grain
     float3 added = 0.0;   // the room's tubes and lit seams
     UNITY_BRANCH if (stage && i.kind != GD_GLASS)
     {
@@ -139,7 +139,7 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
         if (_GDStageRight.w > 0.0)
         {
             float dark = lerp(0.45, 1.0, lamplit);
-            added += GDStageTubes(place, way, GDStageWay(i.viewWS), albedo * dark, (polished ? 0.5 * dark : 0.18 + i.gloss * 2.1) * _GDTubeColour.w, polished ? 9000.0 : 160.0);
+            added += GDStageTubes(place, way, GDStageWay(i.viewWS), albedo * dark, (polished ? 0.0 : 0.18 + i.gloss * 2.1) * _GDTubeColour.w, 160.0);
         }
     }
     float3 lit = lerp(_GDShadow.rgb, _GDMid.rgb, smoothstep(0.0, 0.34 + calm * 0.2, turned)) * _GDDim.x;
@@ -166,7 +166,7 @@ half3 GDLight(GDPainting i, GDStroke t, float3 albedo)
     LIGHT_LOOP_END
 #endif
     color += added * lerp(0.5, 1.0, open);
-    UNITY_BRANCH if (polished && _GDStageFloor.x > 0.0) color = GDStageMirror(color, grazing, t.brush.r, i.screen, pixel);
+    UNITY_BRANCH if (polished && _GDStageFloor.x > 0.0) color = GDStageMirror(color, grazing, i.screen, pixel);
     if (dot(i.emission, 1.0) > 0.0) color = i.emission * (i.kind == GD_VEIN ? 1.0 : _GDLine.w) + albedo * 0.3;
     return color;
 }

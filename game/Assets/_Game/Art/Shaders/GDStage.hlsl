@@ -52,13 +52,13 @@ float GDStageLit(float3 positionWS, float3 n, float2 pixel)
 
 bool GDStageIsFloor(float3 positionWS, float3 n) { return _GDStage.x > 0.0 && n.y > 0.9 && abs(positionWS.y - _GDStage.z) < _GDStage.w; }
 
-// The room in the polished floor, more the flatter it is looked at; where it is worn (patch) it is duller.
-float3 GDStageMirror(float3 color, float grazing, float patch, float2 screen, float2 pixel)
+// The room as a soft shimmer in the floor, more the flatter it is looked at.
+float3 GDStageMirror(float3 color, float grazing, float2 screen, float2 pixel)
 {
-    float turn = GDStageTurn(pixel), worn = smoothstep(0.35, 0.75, patch);
+    float turn = GDStageTurn(pixel);
     float3 seen = 0.0;
-    [unroll] for (int i = 0; i < 12; i++) seen += min(SAMPLE_TEXTURE2D_LOD(_GDStageMirror, sampler_GDStageMirror, screen + GDStageDisc(i, 12, turn) * (_GDStageFloor.y * lerp(0.3, 1.0, worn)) * float2(0.6, 1.7), 0).rgb, 4.0);
-    float share = (0.22 + 0.78 * grazing * grazing * grazing) * _GDStageFloor.x * lerp(1.0, 0.6, worn);
+    [unroll] for (int i = 0; i < 12; i++) seen += min(SAMPLE_TEXTURE2D_LOD(_GDStageMirror, sampler_GDStageMirror, screen + GDStageDisc(i, 12, turn) * _GDStageFloor.y * float2(0.6, 1.7), 0).rgb, 4.0);
+    float share = (0.22 + 0.78 * grazing * grazing * grazing) * _GDStageFloor.x;
     return color * (1.0 - share * 0.5) + seen / 12.0 * share;
 }
 

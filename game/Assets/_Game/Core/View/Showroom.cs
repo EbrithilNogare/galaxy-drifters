@@ -62,11 +62,14 @@ namespace GD.Core.View
             pool = new Vector4(at.x, at.y, room.Pool * wide / (2f * reach), room.PoolSoft);
             shade = new Vector4(stage.Blur * wide / (2f * reach), wide * .0025f / (2f * reach), stage.Least, wide / 25f);
 
-            glass = new RenderTexture(Mathf.Max(64, picture.Texture.width / 2), Mathf.Max(64, picture.Texture.height / 2), 24, RenderTextureFormat.DefaultHDR) { name = "Showroom floor", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            mirror = Eye("Showroom mirror", glass);
+            if (room.Mirror > 0f)   // a matte floor needs no picture of the room
+            {
+                glass = new RenderTexture(Mathf.Max(64, picture.Texture.width / 2), Mathf.Max(64, picture.Texture.height / 2), 24, RenderTextureFormat.DefaultHDR) { name = "Showroom floor", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                mirror = Eye("Showroom mirror", glass);
+                PictureStudio.Around(mirror, () => { GL.invertCulling = true; Light(0f); }, () => { GL.invertCulling = false; Dark(); });
+            }
 
-            PictureStudio.Around(camera, () => Light(Mirrors ? stage.Mirror : 0f), Dark);
-            PictureStudio.Around(mirror, () => { GL.invertCulling = true; Light(0f); }, () => { GL.invertCulling = false; Dark(); });
+            PictureStudio.Around(camera, () => Light(Mirrors ? room.Mirror : 0f), Dark);
         }
 
         Camera Eye(string name, RenderTexture into)
@@ -87,7 +90,7 @@ namespace GD.Core.View
         public void Draw()
         {
             lamp.Render();
-            if (Mirrors) Reflect();
+            if (Mirrors && mirror) Reflect();
             camera.Render();
         }
 
@@ -116,7 +119,7 @@ namespace GD.Core.View
             Shader.SetGlobalVector(StageId, new Vector4(1f, stage.Lamps, floor, thick));
             Shader.SetGlobalVector(ShadeId, shade);
             Shader.SetGlobalVector(PoolId, pool);
-            Shader.SetGlobalVector(FloorId, new Vector4(mirrors, stage.MirrorBlur, stage.Floor, room.Outside));
+            Shader.SetGlobalVector(FloorId, new Vector4(mirrors, room.MirrorBlur, room.Floor, room.Outside));
             Shader.SetGlobalVector(AtId, foot);
             Shader.SetGlobalVector(RightId, right);
             Shader.SetGlobalVector(BackId, back);

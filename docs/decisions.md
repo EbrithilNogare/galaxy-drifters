@@ -272,7 +272,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-25 — The Trade screen's room is the Crane line: the goods on platforms hanging from the dock's crane, the planet far below. — User
 - 2026-12-25 — Every system has its own painted sky (`data/skies.json`), dim enough that ships and ores stand out. — User
 - 2026-12-26 — Hull paint, bare metal, rock, decks and solar panels each share one grey picture of tone and wear, all five. — User
-- 2026-12-26 — The 3D pictures in the menus get the Showroom look (a dark stage, one big lamp, a mirror floor), and the models in them keep the painted look. The floor mirrors only from Medium quality up. — User
+- 2026-12-26 — The 3D pictures in the menus get the Showroom look (a dark stage, one big lamp), and the models in them keep the painted look. Floors (2026-12-30, #485): the Garage's is matte, no shine at all; the Lab's has only a soft shimmer, from Medium quality up. — User
 - 2026-12-26 — On top of the Showroom the Garage is lit by ceiling tubes (#438) and the Lab by glowing wall seams in the colour of each third (#439), both drawn by the shader without pictures. — User
 - 2026-12-27 — Solar panels look like real ones (#472): true rectangles, the lines of cells square to every edge, small cells, a thin clean metal frame, no worn paint. The plate picture goes only on faces where plates could be laid, never on a round hub or stretched; every model's UV map is made for its materials. — User
 - 2026-12-25 — As much of a look as possible is baked or made ahead (Blender), so that it is almost free while playing. — User

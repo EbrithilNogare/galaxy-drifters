@@ -17,10 +17,6 @@ namespace GD.Core.Sim
         /// <summary>The shadow's soft rim, and how much of the lamp still reaches into a shadow.</summary>
         public float Blur { get; }
         public float Least { get; }
-        /// <summary>The floor: how strongly it mirrors, how blurred (a share of the picture), and its own tone.</summary>
-        public float Mirror { get; }
-        public float MirrorBlur { get; }
-        public float Floor { get; }
         /// <summary>What differs from room to room.</summary>
         public StageRoom[] Rooms { get; }
 
@@ -31,7 +27,6 @@ namespace GD.Core.Sim
             Rim = LightTuning.Colour(f, "rim"); RimGain = LightTuning.Range(f, "rimGain", 0f, 4f);
             Lamps = LightTuning.Unit(f, "lamps");
             Blur = LightTuning.Range(f, "blur", 0f, 0.1f); Least = LightTuning.Unit(f, "least");
-            Mirror = LightTuning.Unit(f, "mirror"); MirrorBlur = LightTuning.Range(f, "mirrorBlur", 0f, 0.1f); Floor = LightTuning.Unit(f, "floor");
             Rooms = f.Records("rooms", r => new StageRoom(r));
             foreach (var id in new[] { "garage", "lab" }) if (Room(id) == null) throw f.Bad("rooms", $"has no \"{id}\"");
         }
@@ -53,6 +48,10 @@ namespace GD.Core.Sim
         public float Pool { get; }
         public float PoolSoft { get; }
         public float Outside { get; }
+        /// <summary>The floor: its own tone, how strongly it mirrors the room (0: matte, and the room is drawn once less) and how blurred (a share of the picture).</summary>
+        public float Floor { get; }
+        public float Mirror { get; }
+        public float MirrorBlur { get; }
         /// <summary>Null: the room has none.</summary>
         public StageTubes Tubes { get; }
         public StageSeams Seams { get; }
@@ -62,12 +61,13 @@ namespace GD.Core.Sim
             Id = f.String("id");
             KeyGain = LightTuning.Range(f, "keyGain", 0f, 8f); Ambient = LightTuning.Unit(f, "ambient");
             Pool = LightTuning.Range(f, "pool", 0.05f, 4f); PoolSoft = LightTuning.Range(f, "poolSoft", 0.01f, 1f); Outside = LightTuning.Unit(f, "outside");
+            Floor = LightTuning.Unit(f, "floor"); Mirror = LightTuning.Unit(f, "mirror"); if (Mirror > 0f) MirrorBlur = LightTuning.Range(f, "mirrorBlur", 0f, 0.1f);
             if (f.Has("tubes")) Tubes = f.Object("tubes", t => new StageTubes(t));
             if (f.Has("seams")) Seams = f.Object("seams", t => new StageSeams(t));
         }
     }
 
-    /// <summary>Long light tubes under the ceiling, from the front to the back: soft light on everything, a streak in what shines and in the polished floor. Places are measured from the room's own origin.</summary>
+    /// <summary>Long light tubes under the ceiling, from the front to the back: soft light on everything, a streak in what shines. Places are measured from the room's own origin.</summary>
     public sealed class StageTubes
     {
         /// <summary>The shader's list (GDStage.hlsl).</summary>
