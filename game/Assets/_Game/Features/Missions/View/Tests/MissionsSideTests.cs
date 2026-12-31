@@ -98,5 +98,39 @@ namespace GD.Features.Missions.View.Tests
             screen.Show(MissionsScreen.TabDone);
             CollectionAssert.Contains(Words(), "RAIDERS AT THE BELT");
         }
+
+        [Test]
+        public void EarthControlSaysASideMissionWhenItOpensOnceNoScreenCoversTheFlightAndShowsIt()
+        {
+            Open(Pilot(), 1920, 1080, false);
+            root.Driver.Sim.Send(new Command(MissionsFeature.Skip, 1));
+            root.Driver.Step(2);
+            var comms = Object.FindAnyObjectByType<Comms>();
+            comms.Refresh();
+            ref var o = ref root.Driver.Sim.World.Find<Orders>().Get(1);
+            o.MainDone.Add("night-shift"); o.Version++;
+            comms.Refresh();
+            Assert.IsFalse(comms.Showing, "the Missions screen covers the flight: it waits");
+            hud.Close();
+            comms.Refresh();
+            StringAssert.Contains("A Wakeful ship is stripping the belt", comms.Line);
+            comms.GetComponentsInChildren<UiButton>().Single(b => b.name == "Show").Button.onClick.Invoke();
+            Assert.AreEqual(MissionsView.Screen, hud.OpenScreen);
+            CollectionAssert.Contains(Words(), "RAIDERS AT THE BELT");
+            Assert.IsFalse(comms.Showing);
+            hud.Close();
+            comms.Refresh();
+            Assert.IsFalse(comms.Showing, "said once");
+        }
+
+        [Test]
+        public void ASideMissionThatWasOpenWhenTheGameStartedIsNotSaidAgain()
+        {
+            Open(Pilot("night-shift", "past-mars"), 1920, 1080, false);
+            hud.Close();
+            var comms = Object.FindAnyObjectByType<Comms>();
+            comms.Refresh(); comms.Refresh();
+            Assert.IsFalse(comms.Showing);
+        }
     }
 }

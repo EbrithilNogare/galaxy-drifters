@@ -34,6 +34,9 @@ namespace GD.Core.View
         public PickupNotes Notes => notes ? notes : notes = PickupNotes.Create(this);
         /// <summary>True while a spoken message card (Earth Control's) is on screen: popups that would cover it wait.</summary>
         public bool Speaking { get; set; }
+        /// <summary>The menu screen that covers the flight now (null: none), and how a feature opens one by its id; the HUD puts them here.</summary>
+        public System.Func<string> ScreenNow { get; set; }
+        public System.Action<string> OpenScreen { get; set; }
 
         public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null, HudSlots hud = null)
         {

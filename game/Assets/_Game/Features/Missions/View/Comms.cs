@@ -9,7 +9,8 @@ namespace GD.Features.Missions.View
 {
     /// <summary>Earth Control's line (task teach-chain; decisions 2026-12-16 "The first hour is taught like an MMO"): when a step of the main mission's chain opens, a small glass card under the HUD's status block
     /// says its words for a few seconds, with a Skip key that sends <c>missions.skip</c>. It is no modal and never pauses the game: it takes presses only on its own card. It has a canvas of its own under the HUD's
-    /// (screens cover it) and reads <see cref="Orders"/> afresh every frame; the card is made again only when the step, the time or the screen size change. A game that starts mid-chain says the open step once.</summary>
+    /// (screens cover it) and reads <see cref="Orders"/> afresh every frame; the card is made again only when the step, the time or the screen size change. A game that starts mid-chain says the open step once.
+    /// It also says the words of a side mission when it opens (once no screen covers the flight), with a key that shows it on the Missions screen; one that was open when the game started is not said again.</summary>
     [DefaultExecutionOrder(150)]
     public sealed class Comms : MonoBehaviour
     {
@@ -24,6 +25,10 @@ namespace GD.Features.Missions.View
         float placedAt = -1;   // where the HUD's lines ended when the card was made
         string say;
         float until;
+        readonly HashSet<string> known = new HashSet<string>();   // the side missions that were open at the last look
+        readonly Queue<MainMission> fresh = new Queue<MainMission>();   // opened, not said yet
+        MainMission side;   // the side mission the card speaks of (null: a step of the chain)
+        int seen = -1;   // the orders' version at the last look
 
         public bool Showing => say != null && Time.unscaledTime < until;
         public string Line => Showing ? say : null;
@@ -55,11 +60,40 @@ namespace GD.Features.Missions.View
             }
             else if (say != null && Time.unscaledTime >= until) Hide();
             else if (say != null && placedAt != view.Hud.LinesBottom) Rebuild();   // the HUD was made again (another size): follow its lines
+            Sides(o);
+        }
+
+        /// <summary>Notes the side missions that opened since the last look and says the next of them when nothing else is said and no screen covers the flight.</summary>
+        void Sides(in Orders o)
+        {
+            if (o.Version != seen)
+            {
+                var first = seen < 0;
+                seen = o.Version;
+                for (int i = 0; i < missions.Count; i++)
+                    if (missions[i].Side && MissionsFeature.IsOpen(missions, o, i) && known.Add(missions[i].Id) && !first) fresh.Enqueue(missions[i]);
+            }
+            if (fresh.Count == 0 || say != null || opened != null || view.ScreenNow?.Invoke() != null) return;
+            var next = fresh.Dequeue();
+            if (MissionsFeature.Story(missions, o, MissionsFeature.SideKey(next.Id)) == null) return;   // done in the meantime
+            Say(next.Ask);
+            side = next;
+            Rebuild();
+        }
+
+        /// <summary>Opens the Missions screen on the side mission the card speaks of.</summary>
+        void Show()
+        {
+            var key = MissionsFeature.SideKey(side.Id);
+            Hide();
+            view.OpenScreen?.Invoke(MissionsView.Screen);
+            if (FindAnyObjectByType<MissionsScreen>() is { } screen && screen) screen.Show(MissionsScreen.TabActive, key);
         }
 
         /// <summary>Shows a line now (a step opening calls it; pictures and tests too).</summary>
         public void Say(string words)
         {
+            side = null;
             say = words;
             until = Time.unscaledTime + Seconds;
             Rebuild();
@@ -97,9 +131,10 @@ namespace GD.Features.Missions.View
             int x = Mathf.RoundToInt(view.Hud.StatusLeft), y = Mathf.CeilToInt(placedAt) + 8;   // under the HUD's small lines
             var card = Kit.Card(root.Art, x, y, w, h, 5, FrameStyle.Glass);
             Kit.Rule(card.transform, 10, 0, w - 20, .9f);
-            Kit.Text(card.transform, From, pad, (head - UiFont.Cap * z) / 2f, Palette.Label, z);
-            int kw = Kit.KeyWidth("Skip", z), kh = big ? head - 8 : 12;
-            Kit.Button(card.transform, w - pad - kw, (head - kh) / 2, kw, kh, "Skip", Skip, z).name = "Skip";
+            Kit.Text(card.transform, side == null ? From : side.Name, pad, (head - UiFont.Cap * z) / 2f, Palette.Label, z);
+            var key = side == null ? "Skip" : "Show";
+            int kw = Kit.KeyWidth(key, z), kh = big ? head - 8 : 12;
+            Kit.Button(card.transform, w - pad - kw, (head - kh) / 2, kw, kh, key, side == null ? Skip : Show, z).name = key;
             for (int i = 0; i < words.Count; i++) Kit.Text(card.transform, words[i], pad, head + i * 12 * z, Palette.White, z);
         }
 

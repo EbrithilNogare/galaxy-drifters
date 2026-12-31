@@ -27,6 +27,7 @@ namespace GD.Features.Missions.Editor
             HudShot.Crisp(() =>
             {
                 Orders();
+                Opened();
                 Away();
                 Done();
                 Space();
@@ -87,6 +88,22 @@ namespace GD.Features.Missions.Editor
             full.Bounties.Taken.Clear();
             if (!Load(full)) return;
             Both("side-contracts", s => s.Show(MissionsScreen.TabActive, MissionsFeature.SideKey("raiders-belt")));
+        }
+
+        /// <summary>Earth Control's card the moment the first side mission opens.</summary>
+        static void Opened()
+        {
+            if (!Load(Pilot("sol", 89f, 6f))) return;
+            root.Driver.Sim.Send(new Command(MissionsFeature.Skip, 1));
+            root.Driver.Step(2);
+            var comms = Object.FindAnyObjectByType<Comms>();
+            comms.Refresh();
+            ref var o = ref root.Driver.Sim.World.Find<Orders>().Get(1);
+            o.MainDone.Add("night-shift"); o.Version++;
+            root.Driver.Step(1);
+            comms.Refresh();
+            foreach (var phone in new[] { false, true })
+                HudShot.Take(root, cam, hud, phone ? 844 : 1920, phone ? 390 : 1080, phone, phone ? "side-opened-phone" : "side-opened", h => { h.Close(); comms.Refresh(); });
         }
 
         static readonly string[] BeforeOru = { "night-shift", "past-mars", "copper", "impossible-star", "sieve", "pulse", "other-side", "raiders-belt", "where-sleep" };

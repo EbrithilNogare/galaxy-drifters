@@ -65,6 +65,8 @@ namespace GD.Features.Hud.View
             self.Build();
             self.Draw();
             ScreenRemote.Open = self.opener = self.Show;
+            view.ScreenNow = () => self ? self.OpenScreen : null;
+            view.OpenScreen = self.Open;
             return self;
         }
 
