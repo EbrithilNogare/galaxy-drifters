@@ -57,6 +57,7 @@ namespace GD.DevTools.Bot
             while (Now < endTick && !Stuck)
             {
                 if (Now >= readyAt) Think();
+                CountTick();
                 sim.Step();
                 for (int i = 0; i < sim.Events.Count; i++) OnEvent(sim.Events.Items[i]);
                 var next = galaxy?.Follow(sim, v == null ? 1 : v.Id, Now);
@@ -71,7 +72,7 @@ namespace GD.DevTools.Bot
             var owned = Json.Arr();
             foreach (var s in end.Owned) owned.Add(Json.Of(s));
             return Json.Obj().Add("tick", Json.Of(Now)).Add("level", Json.Of(end.Level)).Add("xp", Json.Of(end.Xp)).Add("lode", Json.Of(end.Lode)).Add("ship", Json.Of(end.Ship))
-                .Add("owned", owned).Add("contractsDone", Json.Of(end.ContractsDone)).Add("shipsLost", Json.Of(shipsLost)).Add("fights", Json.Of(fights));
+                .Add("owned", owned).Add("contractsDone", Json.Of(end.ContractsDone)).Add("shipsLost", Json.Of(shipsLost)).Add("fights", Json.Of(fights)).Add("time", TimeSpent());
         }
 
         // ---- looking
@@ -115,7 +116,7 @@ namespace GD.DevTools.Bot
             mode = Mode.Idle;
             var pause = (int)((Now - actionStart) * (1f / skill - 1f));
             if (pause <= 0) return false;
-            readyAt = Now + pause;
+            readyAt = restUntil = Now + pause;
             return true;
         }
 
@@ -198,16 +199,17 @@ namespace GD.DevTools.Bot
             switch (e.Type)
             {
                 case "jump.done": jumped = true; break;
-                case "ore.taken": Ms.Add("ore:first", t, (int)e.Value + " pieces taken"); break;
-                case "cargo.sold": if (pendingSell != null) Ms.Add("sold:" + pendingSell, t, (int)e.Value + " for " + e.Other + " lode"); break;
+                case "ore.taken": rocksTaken++; piecesTaken += (int)e.Value; Ms.Add("ore:first", t, (int)e.Value + " pieces taken"); break;
+                case "cargo.sold": fromMarket += e.Other; if (pendingSell != null) Ms.Add("sold:" + pendingSell, t, (int)e.Value + " for " + e.Other + " lode"); break;
                 case "module.bought": Ms.Add("module:any", t, "for " + e.Other); if (pendingModule != null) Ms.Add("module:" + pendingModule, t, "for " + e.Other); break;
                 case "ship.bought": if (pendingShip != null) Ms.Add("ship:" + pendingShip, t, "for " + e.Other); break;
                 case "mission.done":
+                    fromMissions += e.Other;
                     var done = Math.Max(missionsSeen, v.MainDone);   // a game begun before has some behind it
                     if (done < data.Missions.Count) Ms.Add("mission:" + data.Missions[done], t, "paid " + e.Other);
                     missionsSeen = done + 1;
                     break;
-                case "contract.done": contractsSeen++; Ms.Add("contracts:" + contractsSeen, t, "paid " + e.Other); break;
+                case "contract.done": contractsSeen++; fromContracts += e.Other; Ms.Add("contracts:" + contractsSeen, t, "paid " + e.Other); break;
                 case "ship.destroyed": if (e.Other > 0) kills.Add(new KeyValuePair<int, int>(e.Other, t)); break;
                 case "ship.lost": shipsLost++; Ms.Add("lost:" + shipsLost, t, "the ship was lost"); break;
             }

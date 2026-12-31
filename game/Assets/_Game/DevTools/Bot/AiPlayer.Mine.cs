@@ -14,7 +14,7 @@ namespace GD.DevTools.Bot
             var only = away != null && away.System == galaxy.Here && Missing(away) > 0 ? away.Resource : null;   // in the mission's system: its ore alone
             var pool = new List<Thing>();
             foreach (var r in v.Rocks) if (r.Amount > 0 && !v.Queued.Contains(r.Id) && (only == null || r.Kind == only)) pool.Add(r);
-            if (pool.Count == 0) { readyAt = Now + Simulation.TickRate; return; }   // wait for the field to grow back
+            if (pool.Count == 0) { readyAt = waitUntil = Now + Simulation.TickRate; return; }   // wait for the field to grow back
             var from = v.Pos;
             var space = v.CargoMax - v.CargoUsed;
             int taken = 0, clicks = 0;
@@ -26,6 +26,7 @@ namespace GD.DevTools.Bot
                 var rock = pool[pick];
                 pool.RemoveAt(pick);
                 Send(Pickups.Take, rock.Id);
+                gaps += (rock.Pos - from).Length; clicked++;
                 taken += rock.Amount; clicks++; from = rock.Pos;
             }
             Begin(Mode.Mining);

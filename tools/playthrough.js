@@ -126,13 +126,24 @@ function diff(base, now) {
   return lines.length ? lines : [`The same as the baseline over the first ${limit / 3600} game hours.`];
 }
 
+/* Where the hours went, and the numbers the plan only guesses (tools/balance.js → jobs): seconds a rock, pieces and Lode an hour. */
+function timeSpent(doc) {
+  const t = doc.end.time;
+  if (!t) return [];
+  const hours = doc.ticks / TICKS_PER_HOUR, all = Object.values(t.ticks).reduce((a, b) => a + b, 0) || 1, paid = t.market + t.contracts + t.missions;
+  const share = Object.entries(t.ticks).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${Math.round(n / all * 100)} %`).join(', ');
+  return ['## Where the time went', '', `${share}.`, '',
+    `Ore: ${t.rocks} rocks, ${t.pieces} pieces, ${Math.round(t.pieces / hours)} pieces an hour, ${(t.ticks.mining / 30 / Math.max(1, t.rocks)).toFixed(1)} s of mining a rock, ${t.gap.toFixed(0)} cells to the next one.`,
+    `Lode: ${Math.round(paid / hours)} an hour (market ${Math.round(t.market)}, contracts ${Math.round(t.contracts)}, missions ${Math.round(t.missions)}).`, ''];
+}
+
 function report(o, doc, tableText) {
   const e = doc.end, minutes = t => (t / TICKS_PER_HOUR * 60).toFixed(0);
   const lines = [`# Playthrough: ${o.hours} game hours, skill ${o.skill}, seed ${o.seed}`, '',
     'The bot clicks without reading or hesitating: its times are a floor, not a human\'s.', '',
     `Played ${(doc.ticks / TICKS_PER_HOUR).toFixed(2)} game hours in ${doc.wallSeconds.toFixed(1)} s of computer time.${doc.stuck ? ' **STUCK: ' + doc.stuckNote + '**' : ''}`,
     `At the end: level ${e.level} (${e.xp} XP), flying the ${e.ship}, owning ${e.owned.join(', ')}, ${e.lode} lode, ${e.contractsDone} contracts done, ${e.fights} fight(s), ${e.shipsLost} ship(s) lost.`, '', tableText, '',
-    ...encounters(doc), '## Everything that happened first', ''];
+    ...timeSpent(doc), ...encounters(doc), '## Everything that happened first', ''];
   const shown = doc.milestones.filter(m => !/^contracts:/.test(m.key) || [1, 10, 25, 50, 100, 200].includes(+m.key.split(':')[1]));
   for (const m of shown) lines.push(`- ${hms(m.tick / TICKS_PER_HOUR)} (${minutes(m.tick)} min) \`${m.key}\` ${m.note}`);
   return lines.join('\n') + '\n';

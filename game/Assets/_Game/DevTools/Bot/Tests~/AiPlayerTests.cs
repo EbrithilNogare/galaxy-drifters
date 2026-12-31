@@ -85,6 +85,11 @@ namespace GD.DevTools.Bot.Tests
             Assert.That(kill, Is.GreaterThan(0), "the Nano with the Shield wins");
             Assert.That(kill, Is.LessThan(bot.Ms.TickOf("mission:night-shift")), "the fight comes before the Night shift is handed in");
             Assert.That(bot.Summary()["shipsLost"].AsFloat(), Is.Zero);
+            var time = bot.Summary()["time"];
+            var ticks = 0f;
+            foreach (var doing in new[] { "mining", "flying", "fighting", "jumping", "station", "resting", "waiting" }) ticks += time["ticks"][doing].AsFloat();
+            Assert.That(ticks, Is.EqualTo((float)bot.Ticks), "every tick of the run is counted once");
+            Assert.That(time["pieces"].AsFloat(), Is.GreaterThan(time["rocks"].AsFloat()).And.GreaterThan(0f), "and the ore it mined");
         }
 
         [Test]
