@@ -19,7 +19,7 @@ namespace GD.Features.Missions.Sim
             {
                 var key = MissionsFeature.Contract(i);
                 var j = o.Active[i];
-                into.Add(new OrderFlag(Where(data, none, o, key, ship), j.Delivers ? FlagKinds.Deliver : FlagKinds.Collect, key, j.N + " " + Resource.Find(data, j.Resource).Name, o.Track == key));
+                into.Add(new OrderFlag(Where(data, none, o, key, ship), j.Delivers ? FlagKinds.Deliver : FlagKinds.Collect, key, MissionsFeature.Num(j.N) + " " + Resource.Find(data, j.Resource).Name, o.Track == key));
             }
         }
 

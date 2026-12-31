@@ -156,7 +156,7 @@ namespace GD.Features.Missions.View
             var step = d < 100f ? 5 : 10;
             var cells = Mathf.Max(step, Mathf.RoundToInt(d / step) * step);
             var angle = Mathf.Atan2(off.Y, off.X) * Mathf.Rad2Deg;
-            return cells + " cells " + Compass[Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8];
+            return cells + "\u00A0cells\u00A0" + Compass[Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8];
         }
 
         /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there).</summary>

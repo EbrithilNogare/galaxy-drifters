@@ -134,6 +134,7 @@ namespace GD.Features.Trade.View
             var purse = purses.Get(view.Player);
             z = big ? 2 : 1; zf = big ? 1.6f : 1f;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y; th = big ? view.Hud.TapMin : 22; top = th + 8 * z;
+            var made = !pictureFrame;
             EnsureHall();
             tab = Mathf.Clamp(tab, 0, TabNames.Length - 1);
             var tabs = Kit.Tabs(root, 0, 0, th, TabNames, tab, Show, zf, 4 * z);
@@ -154,6 +155,7 @@ namespace GD.Features.Trade.View
             else if (tab == 1) Shop(sim, purse, shop, message);
             else Sell(sim);
             if (purse.Message != null) Kit.Text(root, purse.Message, w / 2f, tab == 1 || foreign ? h - 10 * z : h - SellFoot, Palette.Bad, z, .5f);
+            if (made && hall != null) { hall.Set(0f); hall.Draw(true); }   // at once: until the next frame the picture would show the hall from above
         }
 
         /// <summary>Lode and antimatter top right, each a picture and a number (antimatter only when the game keeps it).</summary>

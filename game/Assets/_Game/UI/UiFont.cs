@@ -32,7 +32,8 @@ namespace GD.UI
             if (string.IsNullOrEmpty(s)) return "";
             var c = s.ToUpperInvariant().ToCharArray();
             for (var i = 0; i < c.Length; i++)
-                if (Characters.IndexOf(c[i]) < 0 && !IsMoney(c[i])) c[i] = '?';
+                if (c[i] == '\u00A0') c[i] = ' ';   // it holds two words on one line (UiWords), and is drawn as a space
+                else if (Characters.IndexOf(c[i]) < 0 && !IsMoney(c[i])) c[i] = '?';
             return new string(c);
         }
 

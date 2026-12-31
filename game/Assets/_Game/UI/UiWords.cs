@@ -18,7 +18,7 @@ namespace GD.UI
             return s;
         }
 
-        /// <summary>The words of a text; a number in groups of three ("10 000") is one word, never cut in half by a line's end.</summary>
+        /// <summary>The words of a text, as a line's end may part them: a number in groups of three ("10 000") is one word, and a currency's mark or a "%" stays with its number.</summary>
         static List<string> Words(string text)
         {
             var words = new List<string>();
@@ -26,7 +26,7 @@ namespace GD.UI
             {
                 if (word.Length == 0) continue;
                 var last = words.Count - 1;
-                if (last >= 0 && char.IsDigit(words[last][words[last].Length - 1]) && Group(word)) words[last] += " " + word;
+                if (last >= 0 && char.IsDigit(words[last][words[last].Length - 1]) && (Group(word) || word[0] == LodeMark || word[0] == AmMark || word[0] == '%')) words[last] += " " + word;
                 else words.Add(word);
             }
             return words;

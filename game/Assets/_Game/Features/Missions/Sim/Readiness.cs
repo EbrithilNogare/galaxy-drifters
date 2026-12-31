@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using GD.Core.Sim;
 using GD.Data;
 
@@ -97,6 +96,6 @@ namespace GD.Features.Missions.Sim
 
         static ReadyRow Row(string what, int asks, int have, ReadyState state, string fix) => new ReadyRow(what, Num(asks), Num(have), state, fix);
 
-        static string Num(int n) => n.ToString(CultureInfo.InvariantCulture);
+        static string Num(int n) => MissionsFeature.Num(n);
     }
 }

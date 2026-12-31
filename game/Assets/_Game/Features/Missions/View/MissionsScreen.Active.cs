@@ -63,25 +63,25 @@ namespace GD.Features.Missions.View
             var rows = Check(o, b.Key);
             if (o.Message != null) y = Lines(o.Message, y, w, u, Palette.Bad, 2) + S(1);   // what the last press was refused with
             else if (FixLine(rows) is { } fix) y = Lines(fix, y, w, u, StateColour(Worst(rows)), big ? 3 : 2) + S(1);
-            y = Lines(PayLine(o, b), y, w, (big ? 1f : 1.25f) * u, Palette.White, 1);
+            y = Lines(PayLine(o, b), y, w, (big ? 1f : 1.25f) * u, Palette.White, 2);
             if (y + S(9) <= h)
             {
                 var small = big ? u : .9f * u;
                 Kit.Icon(words, "Speech", S(5), y + S(4), .45f * u);
-                Kit.Text(words, Cut(Asked(o, b), w - S(13), small), S(13), y + S(1), Palette.Dim, small);
+                Lines(Asked(o, b), y + S(1), w - S(13), small, Palette.Dim, Mathf.Max(1, Mathf.FloorToInt((h - y - S(1)) / (11 * small))), S(13));   // as much of Earth's words as there is room for
             }
             var press = words.gameObject.AddComponent<Image>();
             press.color = Color.clear;
             words.gameObject.AddComponent<Button>().onClick.AddListener(() => Tell(!told));
         }
 
-        /// <summary>A text wrapped into at most <paramref name="most"/> lines, the last cut with ".."; returns the y under it.</summary>
-        int Lines(string text, int y, int w, float size, Color32 colour, int most)
+        /// <summary>A text wrapped into at most <paramref name="most"/> lines from <paramref name="x"/>, the last cut with ".."; returns the y under it.</summary>
+        int Lines(string text, int y, int w, float size, Color32 colour, int most, int x = 0)
         {
-            var lines = UiWords.WrapChars(text, Mathf.Max(8, Mathf.FloorToInt((w - S(4)) / (UiFont.Advance * size))));   // the wrap counts letters: a little room for wide ones
+            var lines = UiWords.Wrap(text, w, size);
             for (var i = 0; i < Mathf.Min(lines.Count, most); i++)
             {
-                Kit.Text(words, Cut(i == most - 1 && lines.Count > most ? lines[i] + " " + lines[i + 1] : lines[i], w, size), 0, y, colour, size);
+                Kit.Text(words, Cut(i == most - 1 && lines.Count > most ? lines[i] + " " + lines[i + 1] : lines[i], w, size), x, y, colour, size);
                 y += Mathf.RoundToInt(11 * size);
             }
             return y;

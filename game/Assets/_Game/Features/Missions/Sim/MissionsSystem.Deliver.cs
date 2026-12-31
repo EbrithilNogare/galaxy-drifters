@@ -57,7 +57,7 @@ namespace GD.Features.Missions.Sim
         {
             var main = hand.Main;
             var job = main == null && hand.Index >= 0 ? o.Active[hand.Index] : default;
-            var goods = job.Delivers ? job.N.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + Resource.Find(data, job.Resource).Name : null;
+            var goods = job.Delivers ? MissionsFeature.Num(job.N) + " " + Resource.Find(data, job.Resource).Name : null;
             switch (hand.Refusal)
             {
                 case HandInRefusal.NoOrder: return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
@@ -69,7 +69,7 @@ namespace GD.Features.Missions.Sim
                     return job.Aboard ? "Hand it over at " + hand.Station + " in " + tuning.Deliver.Route(job.To).Name + "." : "Load the " + goods + " at " + hand.Station + ".";
                 case HandInRefusal.Aboard: return "Already aboard.";
                 case HandInRefusal.NoCargo: return "No " + Resource.Find(data, hand.Resource).Name + (main != null && main.Salvaged ? " in your salvage." : " in the hold.");
-                case HandInRefusal.NoRoom: return "No room for " + goods + ": make " + job.N + " pieces of room in the hold.";
+                case HandInRefusal.NoRoom: return "No room for " + goods + ": make " + MissionsFeature.Num(job.N) + " pieces of room in the hold.";
                 default: return null;
             }
         }

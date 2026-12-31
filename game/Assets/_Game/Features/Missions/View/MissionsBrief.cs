@@ -67,7 +67,7 @@ namespace GD.Features.Missions.View
                 var way = MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? ", " + MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.To(o.Progress)) : In(main.Goal.Where);
                 return (main.Loads ? "Carry " + main.Cargo + " to " : "Fly to ") + main.Goal.Who + way;
             }
-            if (b.Carry) return b.Aboard ? "Carry them to " + b.Route?.Station + In(b.Route?.Name) : "Load " + b.N + " " + ResName(b.Resource) + " at " + b.Tuning.From;
+            if (b.Carry) return b.Aboard ? "Carry them to " + b.Route?.Station + In(b.Route?.Name) : "Load " + UiWords.Spaced(b.N) + " " + ResName(b.Resource) + " at " + b.Tuning.From;
             if (b.Counts)
             {
                 var what = main.Objective(b.Resource == null ? null : ResName(b.Resource));
@@ -78,7 +78,7 @@ namespace GD.Features.Missions.View
             if (!next.Gather) return (Picked(o, b.Key) >= b.N ? "Hand in at " : "The hold is full: hand in at ") + b.Station;
             var lack = b.N - Picked(o, b.Key);
             var from = b.IsMain && main.Salvaged ? " from: " + Resource.Find(view.Data, main.Resource).Where : In(b.IsMain && main.Where != null ? main.Where : TableChart.Find(Chart(), next.System)?.Name);
-            return "Pick up " + lack + (lack < b.N ? " more " : " ") + ResName(b.Resource) + from;
+            return "Pick up " + UiWords.Spaced(lack) + (lack < b.N ? " more " : " ") + ResName(b.Resource) + from;
         }
 
         /// <summary>Where the order leads now (<see cref="TableStops"/>); false when there is no such order.</summary>
@@ -93,23 +93,25 @@ namespace GD.Features.Missions.View
             if (b.Deliver && b.Main.Loads) { have = o.Progress; need = 2; return o.Progress < 1 ? "Load" : "Hand over"; }   // half: aboard, full: handed over
             if (b.Carry) { have = b.Aboard ? 1 : 0; need = 2; return b.Aboard ? "Hand over" : "Load"; }
             have = o.Progress; need = b.N;
-            if (b.Deliver) return b.Main.Marks.Length > 0 ? have + " / " + need : "Find it";
-            if (b.Counts) return b.Main.Kind == MainMission.Escape ? "Get away" : have + " / " + need;
+            if (b.Deliver) return b.Main.Marks.Length > 0 ? Of(have, need) : "Find it";
+            if (b.Counts) return b.Main.Kind == MainMission.Escape ? "Get away" : Of(have, need);
             have = b.N - b.Left;
             picked = Picked(o, b.Key);
-            return picked >= b.N ? "Hand in" : picked + " / " + b.N;
+            return picked >= b.N ? "Hand in" : Of(picked, b.N);
         }
 
-        /// <summary>What an order pays, in one line: "5000 LD / 10 AM / 60 XP / Jump drive"; a technology is ??? while it is secret or the parts are not aboard.</summary>
+        static string Of(int have, int need) => UiWords.Spaced(have) + " / " + UiWords.Spaced(need);
+
+        /// <summary>What an order pays, in one line: "5 000 LD / 10 AM / 60 XP / Jump drive"; a technology is ??? while it is secret or the parts are not aboard.</summary>
         string PayLine(in Orders o, Brief b)
         {
             var s = new List<string>();
-            if (b.Lode > 0) s.Add(b.Lode + UiWords.LD);
-            if (b.Antimatter > 0) s.Add(b.Antimatter + UiWords.AM);
+            if (b.Lode > 0) s.Add(UiWords.Spaced(b.Lode) + UiWords.LD);
+            if (b.Antimatter > 0) s.Add(UiWords.Spaced(b.Antimatter) + UiWords.AM);
             if (b.Xp > 0) s.Add(b.Xp + " XP");
             if (b.IsMain && b.Main.Extra != null) s.Add(b.Main.Extra);
-            if (b.IsMain && b.Main.GivesName != null) s.Add(b.Main.Secret || b.Deliver && o.Progress < 1 ? "Technology ???" : b.Main.GivesName);
-            return string.Join(" / ", s);
+            if (b.IsMain && b.Main.GivesName != null) s.Add(b.Main.Secret || b.Deliver && o.Progress < 1 ? "Technology\u00A0???" : b.Main.GivesName);
+            return string.Join("\u00A0/ ", s);   // a line never starts with the stroke
         }
 
         /// <summary>Earth's own words about an order.</summary>

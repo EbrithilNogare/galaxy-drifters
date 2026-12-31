@@ -172,7 +172,7 @@ namespace GD.Features.Lab.View
             if (room == null) { Kit.Text(root, "No lab on this ship.", w / 2f, h / 2f, Palette.Dim, 2, .5f); return; }
             shown = Key(room);
             btn = big ? view.Hud.TapMin : 22;
-            EnsurePicture(room);
+            var made = EnsurePicture(room);
             if (picture == null) { Kit.Text(root, "The lab is dark. Its room did not load.", w / 2f, h / 2f, Palette.Dim, z, .5f); return; }
             picture.Show(room);
             BuildDisplays(room);
@@ -182,16 +182,18 @@ namespace GD.Features.Lab.View
             FillDisplays(room);
             picture.Layered();
             foreach (var update in live) update(room);
+            if (made) picture.Draw(true);   // at once: until the next frame the picture would show the room from above
         }
 
-        void EnsurePicture(LabRoom room)
+        /// <summary>Makes the room's picture once; whether it was made now.</summary>
+        bool EnsurePicture(LabRoom room)
         {
-            if (pictureFrame) return;
+            if (pictureFrame) return false;
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
             if (lastOwner == null && last.picture != null) { last.stage?.Dispose(); last.picture.Dispose(); }   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
             picture = LabPicture.Make(view, room.Plan, GasColor, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale));
-            if (picture == null) return;
+            if (picture == null) return false;
             stage = new LabStage(picture, g => GasColor(room.Plan.GasId[g]), room.Plan.Gases);
             var image = Kit.Rect("Room picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = picture.Texture;
@@ -200,6 +202,7 @@ namespace GD.Features.Lab.View
             pictureFrame = image.transform;
             pictureFrame.SetAsFirstSibling();
             last = (picture, stage); lastOwner = this;
+            return true;
         }
 
         void OnDestroy() { board?.Dispose(); stage?.Dispose(); picture?.Dispose(); if (lastOwner == this) last = default; }

@@ -69,7 +69,8 @@ namespace GD.Features.Map.View
             mapX = (W - 2) / 2f; mapY = (H - 2) / 2f;
             mapR = Mathf.Floor(Mathf.Min(mapX - rail, mapY - (UiFont.Cap + 16) * ts));   // room for the north mark above the rim
             labels.Clear();
-            labels.Add(Corner);   // the system's name and what is written under it named.Clear();
+            labels.Add(Corner);   // the system's name and what is written under it
+            named.Clear();
             labels.Add(new Rect(mapX - 14 * ts, mapY - 14 * ts, 28 * ts, 28 * ts));   // the star
             cellPx = mapR / radius;
             var tap = Kit.Rect("Tap", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<Image>();   // under everything: a tap anywhere flies there

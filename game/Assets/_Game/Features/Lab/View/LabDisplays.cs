@@ -151,6 +151,7 @@ namespace GD.Features.Lab.View
             d.Title.Text = LabKit.Short(title, inner - (time.Length > 0 ? UiFont.Width(time, d.Size) + 2f * d.Size : 0f), d.Size);
             if ((gas || d.Id == "store") && chosen != d.Id) d.Title.Color = level == 0 ? Palette.Dim : up >= 0 && time.Length == 0 ? Palette.Chosen : Palette.White;   // a shut collector is dim
             if (d.Line == null) return true;
+            if (gas && level == 0 && UiFont.WidthUnits(line, d.Size) > inner) line = "Lv " + plan.Opens[part];   // a tablet's narrow display: the number is what counts
             d.Line.Text = LabKit.Short(line, inner, d.Size);
             d.Line.Color = point || full ? Palette.Chosen : gas && level == 0 ? Palette.Dim : Palette.Menu;
             return true;

@@ -80,9 +80,10 @@ namespace GD.Features.Paints.View
             var p = now.Shown;
             if (p == null) return Rect.zero;
             float w = into.sizeDelta.x, h = into.sizeDelta.y, chip = Mathf.Round(h * .34f);
-            Chip(into, w - 6f - 2f * chip, 6f, chip, chip, Palette.Hex(p.Color));
-            Chip(into, w - 6f - chip, 6f, chip, chip, Palette.Hex(p.Accent));
-            float room = w - 16f - 2f * chip;
+            float wide = Mathf.Clamp(Mathf.Floor((w - 16f - UiFont.Width(p.Name, 1.7f)) / 2f), Mathf.Round(chip * .45f), chip);   // the two colours give way to a long name
+            Chip(into, w - 6f - 2f * wide, 6f, wide, chip, Palette.Hex(p.Color));
+            Chip(into, w - 6f - wide, 6f, wide, chip, Palette.Hex(p.Accent));
+            float room = w - 16f - 2f * wide;
             Kit.Text(into, p.Name, 6f, 6f, Palette.White, Fit(p.Name, room, 1.7f), 0, TextLook.Glow);
             var (status, colour) = now.Worn ? ("Worn", Palette.Holo) : now.Has ? ("Owned", Palette.Good) : p.Price > 0 ? ("For sale", Palette.Label) : ("Locked", Palette.Bad);
             float kh = 15f, kw = 46f, ky = h - kh - 5f, y = h - 5f - UiFont.Cap * .85f;

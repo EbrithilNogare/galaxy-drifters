@@ -1,10 +1,14 @@
 using System.Linq;
+using GD.App.View;
 using GD.Core.Sim;
 using GD.Core.View;
+using GD.EditorTools;
+using GD.Features.Hud.View;
 using GD.UI;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEditor.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace GD.Features.Map.View.Tests
 {
@@ -70,6 +74,35 @@ namespace GD.Features.Map.View.Tests
             screen.Pose(2f, "System");
             Assert.AreEqual(1, screen.IceRingsShown);
             CollectionAssert.Contains(Words(screen), "ICE RING");
+        }
+
+        /// <summary>The Kilns' two stations stand where the name of the way to the Swallow would go: it moves along its arc.</summary>
+        [TestCaseSource(nameof(Crowded))]
+        public void TheNameOfAWayOutLiesOnNoOtherNameOnAPhone(string system)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = system, Level = 40 });
+            root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(2);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            hud.Root.Apply(844, 390, true);
+            hud.Draw();
+            var screen = Open(hud, "System");
+            Assert.Greater(screen.ArcsShown, 0, system);
+            var names = screen.GetComponentsInChildren<UiText>().Where(t => t.transform.parent == screen.GetComponentsInChildren<UiText>().First(a => a.name == "Arc").transform.parent && t.Text != "N").ToArray();
+            foreach (var arc in names.Where(t => t.name == "Arc"))
+                foreach (var other in names.Where(t => t != arc))
+                    Assert.IsFalse(Box(arc).Overlaps(Box(other)), system + ": " + arc.Text + " lies on " + other.Text);
+        }
+
+        static readonly string[] Crowded = { "sol", "narrows", "sieve", "fence", "drain", "swallow", "kilns", "trikk", "burn", "wehla", "kett", "skarr", "ulwen", "senn", "leaving", "lohun", "uloh", "hollow", "tessar", "scar", "setik", "shallows", "greyfield", "breakers", "lastlight" };
+
+        static Rect Box(UiText t)
+        {
+            var at = t.GetComponent<RectTransform>().anchoredPosition;
+            return new Rect(at.x, -at.y, t.Width, 6f);
         }
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using GD.Core.Sim;
 using GD.Data;
 
@@ -148,6 +147,6 @@ namespace GD.Features.Missions.Sim
         }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
-        static string Num(int n) => n.ToString(CultureInfo.InvariantCulture);
+        static string Num(int n) => MissionsFeature.Num(n);
     }
 }

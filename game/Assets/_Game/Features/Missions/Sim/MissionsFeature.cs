@@ -99,7 +99,7 @@ namespace GD.Features.Missions.Sim
         {
             var route = j.To != null ? t.Deliver?.Route(j.To) : null;
             var lines = route != null ? t.Deliver.Lines : t.Lines;
-            var text = lines[j.Line % lines.Length].Replace("{n}", j.N.ToString(CultureInfo.InvariantCulture)).Replace("{ore}", Resource.Find(data, j.Resource).Name);
+            var text = lines[j.Line % lines.Length].Replace("{n}", Num(j.N)).Replace("{ore}", Resource.Find(data, j.Resource).Name);
             return route == null ? text : text.Replace("{to}", route.Name).Replace("{station}", route.Station);
         }
 
@@ -118,8 +118,11 @@ namespace GD.Features.Missions.Sim
         /// <summary>The lode a Deliver contract of <paramref name="n"/> pieces over <paramref name="jumps"/> jumps pays: pieces x jumps x <see cref="DeliverTuning.Rate"/>.</summary>
         public static int DeliverPay(DeliverTuning d, int n, int jumps) => (int)System.Math.Round((double)n * jumps * d.Rate);
 
+        /// <summary>A count as the player reads it, with a space between thousands: "60 000".</summary>
+        public static string Num(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', ' ');
+
         /// <summary>A contract in the words of a row: "300 Iron", a Deliver one "Deliver 300 Iron".</summary>
-        public static string JobName(DataSet data, in Job j) => (j.To != null ? "Deliver " : "") + j.N.ToString(CultureInfo.InvariantCulture) + " " + Resource.Find(data, j.Resource).Name;
+        public static string JobName(DataSet data, in Job j) => (j.To != null ? "Deliver " : "") + Num(j.N) + " " + Resource.Find(data, j.Resource).Name;
     }
 
     /// <summary>One job: bring <see cref="N"/> pieces of a resource; <see cref="Done"/> are handed in. <see cref="Pay"/> is paid when all are; <see cref="Line"/> picks what Earth says.

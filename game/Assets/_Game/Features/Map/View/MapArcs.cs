@@ -95,7 +95,7 @@ namespace GD.Features.Map.View
             {
                 var words = "TO " + a.Name.ToUpperInvariant();
                 float w = UiFont.Width(words, LabelSize), h = UiFont.Cap * LabelSize;
-                var placed = Beside(a.Degrees, w, h) ?? Within(a, w, h);
+                var placed = Beside(a, w, h) ?? Within(a, w, h);
                 labels.Add(placed);
                 arcNames.Add((words, placed));
             }
@@ -103,7 +103,16 @@ namespace GD.Features.Map.View
 
         bool Free(Rect r) => !labels.Exists(t => t.Overlaps(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6)));
 
-        /// <summary>Outside the rim by the middle of the arc: on the arc's side of the circle, over or under it for an arc that looks north or south. Null when that runs off the stage, under the level keys or under the system's name.</summary>
+        /// <summary>Outside the rim, by the middle of the arc or as near to it as there is room: on the arc's side of the circle, over or under it for an arc that looks north or south. Null when that runs off the stage, under the level keys or under the system's name.</summary>
+        Rect? Beside(ArcSketch a, float w, float h)
+        {
+            foreach (var turn in Turns) if (Beside(a.Degrees + a.Width * turn, w, h) is { } r) return r;
+            return null;
+        }
+
+        /// <summary>Where along its arc a name looks for a place, in shares of the arc's width: its middle first, then to both ends.</summary>
+        static readonly float[] Turns = { 0f, .15f, -.15f, .3f, -.3f, .45f, -.45f };
+
         Rect? Beside(float degrees, float w, float h)
         {
             float cos = Mathf.Cos(degrees * Mathf.Deg2Rad), sin = Mathf.Sin(degrees * Mathf.Deg2Rad);
@@ -120,7 +129,7 @@ namespace GD.Features.Map.View
         Rect Within(ArcSketch a, float w, float h)
         {
             Rect? first = null;
-            foreach (var turn in new[] { 0f, .15f, -.15f, .3f, -.3f, .45f, -.45f })
+            foreach (var turn in Turns)
                 for (var units = mapR - 11 * ts; units > mapR * a.From * .85f; units -= 3f)
                 {
                     var at = Out(a.Degrees + a.Width * turn, units);

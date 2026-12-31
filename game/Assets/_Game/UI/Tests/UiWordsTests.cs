@@ -21,6 +21,9 @@ namespace GD.UI.Tests
             Assert.IsEmpty(UiWords.Wrap("", width, 1f));
             Assert.AreEqual(new[] { "Pick", "up", "10 000", "rocks." }, UiWords.Wrap("Pick up 10 000 rocks.", 1f, 1f).ToArray(), "a number is never cut in half");
             Assert.AreEqual(new[] { "2", "1000", "rocks" }, UiWords.WrapChars("2 1000 rocks", 1).ToArray(), "two numbers are two words");
+            Assert.AreEqual(new[] { "80 %", "of", "150" + UiWords.LD, "now" }, UiWords.Wrap("80 % of 150" + UiWords.LD + " now", 1f, 1f).ToArray(), "a mark stays with its number");
+            Assert.AreEqual(new[] { "to", "5\u00A0cells\u00A0N" }, UiWords.Wrap("to 5\u00A0cells\u00A0N", 1f, 1f).ToArray(), "a hard space holds words together");
+            Assert.AreEqual("5 CELLS N", UiFont.Normalize("5\u00A0cells\u00A0N"), "and is drawn as a space");
         }
 
         [Test]

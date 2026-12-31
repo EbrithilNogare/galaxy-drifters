@@ -70,7 +70,7 @@ namespace GD.Features.Lab.View
             if (chosen != "specimen" && !(gas >= 0 && room.Level[gas] == 0)) Upgrade(room, part);
             if (chosen == "crafter") { cy += 2 * z; Queue(room); }   // last: a phone scrolls to it, and the queue has a display of its own
             var tall = Mathf.CeilToInt(cy);
-            var no = room.Message != null ? LabKit.Wrap(room.Message, inner, z) : null;   // a refusal stands under the list, seen wherever it is scrolled to
+            var no = room.Message != null ? UiWords.Wrap(room.Message, inner, z) : null;   // a refusal stands under the list, seen wherever it is scrolled to
             var foot = no == null ? 0f : no.Count * LineH + 2 * z;
             var bodyH = Mathf.Min(tall, Mathf.Max(btn, most - titleH - 2 * pad - foot));
             for (var i = 0; no != null && i < no.Count; i++) Kit.Text(panel.transform, no[i], pad, pad + titleH + bodyH + 2 * z + i * LineH, Palette.Bad, z);
@@ -95,7 +95,7 @@ namespace GD.Features.Lab.View
         UiText Words(string text, Color32 colour, float width = 0)
         {
             UiText first = null;
-            foreach (var line in LabKit.Wrap(text, width > 0 ? width : cardInner, z))
+            foreach (var line in UiWords.Wrap(text, width > 0 ? width : cardInner, z))
             {
                 var t = Kit.Text(cardBody, line, cx, cy, colour, z);
                 first ??= t;
@@ -126,7 +126,7 @@ namespace GD.Features.Lab.View
             var kw = Kit.KeyWidth(label, z, big ? 3 * btn / 2 : 44);
             var top = cy;
             var textW = cardInner - kw - 6 * z;
-            var lines = LabKit.Wrap(text, textW, z).Count + (second == null ? 0 : LabKit.Wrap(second, textW, z).Count);
+            var lines = UiWords.Wrap(text, textW, z).Count + (second == null ? 0 : UiWords.Wrap(second, textW, z).Count);
             var rowH = Mathf.Max(lines * LineH, btn);
             cy = top + Mathf.Round((rowH - lines * LineH) / 2f);
             Words(text, colour, textW);
@@ -177,7 +177,7 @@ namespace GD.Features.Lab.View
                 else
                 {
                     var text = (i + 1) + " " + LabText.Job(room, i) + "  waiting";
-                    cy = top + Mathf.Round((btn - LabKit.Wrap(text, free, z).Count * LineH) / 2f);
+                    cy = top + Mathf.Round((btn - UiWords.Wrap(text, free, z).Count * LineH) / 2f);
                     Words(text, Palette.Text, free);
                 }
                 cy = top;
@@ -267,7 +267,7 @@ namespace GD.Features.Lab.View
             var textW = beside ? cardInner - kw - 6 * z : cardInner;
             var top = cy;
             var lines = 0;
-            if (beside) { foreach (var s in says) lines += LabKit.Wrap(s.Text, textW, z).Count; cy = top + Mathf.Max(0f, Mathf.Round((btn - lines * LineH) / 2f)); }
+            if (beside) { foreach (var s in says) lines += UiWords.Wrap(s.Text, textW, z).Count; cy = top + Mathf.Max(0f, Mathf.Round((btn - lines * LineH) / 2f)); }
             foreach (var s in says) Words(s.Text, s.Ink, textW);
             var end = cy;
             if (beside) cy = top + Mathf.Max(0f, Mathf.Round((lines * LineH - btn) / 2f));

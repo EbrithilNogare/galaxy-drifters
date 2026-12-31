@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,7 +5,7 @@ using UnityEngine.UI;
 namespace GD.Features.Lab.View
 {
     /// <summary>The small parts of the Lab screen's displays and card, all from the kit's sprites and colours (docs/design-system.md):
-    /// the design system's bar in any colour (live: its fill follows a share) and words cut or wrapped to a width.</summary>
+    /// the design system's bar in any colour (live: its fill follows a share) and words cut to a width.</summary>
     static class LabKit
     {
         /// <summary>A text cut with a full stop until it is at most <paramref name="width"/> units wide at text size <paramref name="size"/>.</summary>
@@ -14,22 +13,6 @@ namespace GD.Features.Lab.View
         {
             while (text.Length > 3 && UiFont.WidthUnits(text, size) > width) text = text.Substring(0, text.Length - 2) + ".";
             return text;
-        }
-
-        /// <summary>The words of a text in lines no wider than <paramref name="width"/> units at text size <paramref name="size"/> (a word wider than that has a line of its own).</summary>
-        public static List<string> Wrap(string text, float width, float size)
-        {
-            var lines = new List<string>();
-            var line = "";
-            foreach (var word in text.Split(' '))
-            {
-                if (word.Length == 0) continue;
-                var next = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && UiFont.WidthUnits(next, size) > width) { lines.Add(line); next = word; }
-                line = next;
-            }
-            if (line.Length > 0) lines.Add(line);
-            return lines;
         }
     }
 
