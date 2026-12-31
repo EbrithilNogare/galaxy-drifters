@@ -60,5 +60,26 @@ namespace GD.Features.Lab.View.Tests
             root.Driver.Step(2);
             Assert.IsTrue(Dot(), "full again: news again");
         }
+
+        /// <summary>A phone's battery: the dashes in a lit pipe need no more than 30 pictures of the room a second, and a room where nothing moves needs none.</summary>
+        [Test]
+        public void WhileAPipeRunsTheRoomIsDrawnThirtyTimesASecondAndARestingRoomNotAtAll()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(2);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            hud.Draw();
+            hud.Open(LabView.Screen);
+            var screen = hud.FrameRoot.GetComponentInChildren<LabScreen>();
+            int Second() { for (var i = 0; i < 5; i++) screen.Tick(1f / 60f); var from = screen.Draws; for (var i = 0; i < 60; i++) screen.Tick(1f / 60f); return screen.Draws - from; }
+            Assert.AreEqual(0, Second(), "nothing moves");
+            LabFeature.RoomOf(root.Driver.Sim.World, 1).Gas[0] = 1_000_000;
+            screen.Pick("hydrogen");   // its pipe is lit
+            screen = hud.FrameRoot.GetComponentInChildren<LabScreen>();
+            Assert.That(Second(), Is.InRange(28, 32));
+        }
     }
 }

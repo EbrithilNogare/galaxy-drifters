@@ -72,7 +72,7 @@ namespace GD.Features.Lab.View
         }
 
         /// <summary>Lights the pipe of the chosen gas (-1: none) and, while a job crafts, of every gas it uses; a shut collector's pipe stays dark.</summary>
-        /// <returns>True while a strip is lit: its dashes move, so the picture must be drawn every frame.</returns>
+        /// <returns>True while a strip is lit: its dashes move, so the picture must be drawn again and again.</returns>
         public bool Update(LabRoom room, int chosenGas)
         {
             var plan = room.Plan;

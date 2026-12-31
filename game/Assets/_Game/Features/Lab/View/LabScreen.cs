@@ -104,7 +104,7 @@ namespace GD.Features.Lab.View
             if (picture != null)
             {
                 picture.Show(room);
-                if (stage != null && stage.Update(room, GasIndex(chosen))) picture.Touch();
+                Flow(stage != null && stage.Update(room, GasIndex(chosen)), dt);
                 FillDisplays(room);
                 DropBoard(dt);
                 picture.Draw();
@@ -113,6 +113,18 @@ namespace GD.Features.Lab.View
             if (nextLive > 0f && !all) return;
             nextLive = 0.2f;
             foreach (var update in live) update(room);
+        }
+
+        /// <summary>Pictures of the room a second while nothing but the dashes in the lit pipes moves: a phone need not draw the whole room more often for them.</summary>
+        const float FlowDraws = 30f;
+        bool flowing;
+        float sinceFlow;
+
+        void Flow(bool lit, float dt)
+        {
+            sinceFlow += dt;
+            if (lit != flowing) { flowing = lit; picture.Touch(); }
+            else if (lit && sinceFlow >= 1f / FlowDraws - .002f) { sinceFlow = 0f; picture.Stir(); }   // a hair early, so a 60 Hz screen gets every second frame
         }
 
         /// <summary>Shows the screen as a picture or scenario wants it: <paramref name="tab"/> "Room" chooses nothing, "Pick-&lt;id&gt;" chooses that machine (a gas id, crafter, rack, store, desk, specimen); null leaves it.
@@ -203,6 +215,7 @@ namespace GD.Features.Lab.View
         // ---- what the tests read
 
         /// <summary>The level of stack the picture shows for a gas, its liquid's share of the tank and tint, and whether its floor pipe is lit; 0, clear or false without a picture.</summary>
+        public int Draws => picture?.Draws ?? 0;
         public int StackLevel(int gas) => picture?.ShownLevel(gas) ?? 0;
         public bool StackShown(int gas, int level) => picture != null && picture.StackShown(gas, level);
         public float LiquidShare(int gas) => picture?.LiquidShare(gas) ?? 0f;

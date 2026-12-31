@@ -8,7 +8,7 @@ namespace GD.Core.View
     /// turned the way the camera looks and scaled so that it keeps one size on the screen (the GUI's unit: a desktop or a phone, <see cref="UiScale"/>). It stands a little in front of the ship, on the line from the camera, so the hull never hides it
     /// and it never moves against the ship, and never snapped to whole pixels. Each feature that labels ships (Combat the ones that fight, Sol the friendly pilots) owns one of these, so removing the feature takes its labels away.
     /// A frame is <see cref="Begin"/>, one <see cref="Label"/> for each ship, <see cref="End"/>.</summary>
-    public sealed class ShipLabels
+    public sealed partial class ShipLabels
     {
         /// <summary>Cells toward the camera, besides the ship's own radius, that a label or a bracket stands in front of its ship: clear of its hull and of the ships behind it.</summary>
         public const float Push = 2f;
@@ -33,7 +33,7 @@ namespace GD.Core.View
         public static void Picture(int width, int height, bool phone) { pictured = true; pictureW = width; pictureH = height; pictureBig = phone; }
 
         /// <summary>The screen decides again.</summary>
-        public static void NoPicture() => pictured = false;
+        public static void NoPicture() { pictured = false; panels.Clear(); }
 
         public static ShipLabels Create(Transform parent) => new ShipLabels(parent);
 
@@ -99,9 +99,30 @@ namespace GD.Core.View
             if (label == null) { label = labels[id] = new ShipLabel(parent, id, info.Quiet ? quiet : look); label.Stamp = frame; }
             label.Show(true);
             label.Set(info);
-            var p = Front(foot, radius + Push);
-            label.Place(p, cam.transform.rotation, Unit(p));
+            Stand(label, foot, at, radius, info);
             label.Note(cam, at, radius);
+        }
+
+        /// <summary>Whether the label has room under its ship; then <paramref name="foot"/> is that place. The one of the ship you fight may go lower, past every panel in its way.</summary>
+        bool RoomUnder(ShipLabel label, ref Vector3 foot, Vector3 at, float radius, in LabelInfo info)
+        {
+            var low = Foot(at, radius, info.Quiet, true);
+            var slack = label.Under ? -Back / 2f : 0f;   // one that hangs already stays through a graze: no flicker
+            if (!info.Bars)
+            {
+                if (Behind(Seen(label, low, radius, true), slack, out _)) return false;
+                foot = low;
+                return true;
+            }
+            var vp = cam.WorldToViewportPoint(low);
+            vp = new Vector3(Mathf.Clamp(vp.x, EdgeX, 1f - EdgeX), Mathf.Min(vp.y, 1f), vp.z);   // its ship may have left the screen
+            for (var step = 0; step <= panels.Count; step++)
+            {
+                low = cam.ViewportToWorldPoint(vp);
+                if (!Behind(Seen(label, low, radius, true), 0f, out var panel)) { foot = low; return true; }
+                vp.y = (panel.yMin - Under + 1f) / 2f;
+            }
+            return false;
         }
 
         /// <summary>How far a ship reaches from its middle, in cells, at any heading: the farthest corner of the boxes of its drawn parts (height too), at least 2. A label's foot stands this far up the screen from the ship, so it clears the hull whichever way it turns.

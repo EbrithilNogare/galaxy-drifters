@@ -263,11 +263,16 @@ namespace GD.Features.Lab.View
 
         /// <summary>Draws the picture again at the next <see cref="Draw"/>.</summary>
         public void Touch() => dirty = 2;
+        /// <summary>Draws it once at the next <see cref="Draw"/>: something in the room moved, no words changed.</summary>
+        public void Stir() => dirty = Mathf.Max(dirty, 1);
+        /// <summary>How often the picture was drawn (the tests count it).</summary>
+        public int Draws { get; private set; }
         /// <summary>Renders the picture when something changed since the last time (or always, <paramref name="force"/>).</summary>
         public void Draw(bool force = false)
         {
             if (dirty <= 0 && !force) return;
             dirty = Mathf.Max(0, dirty - 1);
+            Draws++;
             Canvas.ForceUpdateCanvases();
             if (ShipPicture.CanDraw) { if (show != null) show.Draw(); else picture.Camera.Render(); }
         }

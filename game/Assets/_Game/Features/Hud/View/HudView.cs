@@ -73,6 +73,7 @@ namespace GD.Features.Hud.View
         void OnDestroy()
         {
             if (ScreenRemote.Open == opener) ScreenRemote.Open = null;
+            ShipLabels.Panels(Array.Empty<Rect>());
         }
 
         void Build()
@@ -142,23 +143,24 @@ namespace GD.Features.Hud.View
             if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenRefresh>()) screen.Refresh();   // an open screen follows the Sim
         }
 
-        readonly List<Rect> covered = new List<Rect>();
+        readonly List<Rect> covered = new List<Rect>(), shares = new List<Rect>();
 
-        /// <summary>Tells the warning lines what of a phone's top is taken (<see cref="HudSlots.Take"/>).</summary>
+        /// <summary>Tells the warning lines what of a phone's top is taken (<see cref="HudSlots.Take"/>), and the names over the ships what the HUD covers (<see cref="ShipLabels.Panels"/>).</summary>
         void Cover()
         {
-            covered.Clear();
-            if (root.Big)
+            covered.Clear(); shares.Clear();
+            var big = root.Big;
+            status.Cover(view.Hud, covered);
+            covered.Add(new Rect(MenuRow.MapX(root.Width, big), MenuRow.Margin, MenuRow.MapWidth(big), MenuRow.MapSize(big)));
+            var keys = MenuButtons;
+            if (keys > 0)
             {
-                status.Cover(view.Hud, covered);
-                covered.Add(new Rect(MenuRow.MapX(root.Width, true), MenuRow.Margin, MenuRow.MapWidth(true), MenuRow.MapSize(true)));
-                var keys = MenuButtons;
-                if (keys > 0)
-                {
-                    var from = MenuRow.Slot(0, keys, root.Width, true).x;
-                    covered.Add(new Rect(from, MenuRow.Margin, MenuRow.MapX(root.Width, true) - MenuRow.Gap - from, MenuRow.KeyHeight(true)));
-                }
+                var from = MenuRow.Slot(0, keys, root.Width, big).x;
+                covered.Add(new Rect(from, MenuRow.Margin, MenuRow.MapX(root.Width, big) - MenuRow.Gap - from, MenuRow.KeyHeight(big)));
             }
+            foreach (var r in covered) shares.Add(root.Share(r));
+            ShipLabels.Panels(shares);
+            if (!big) covered.Clear();
             view.Hud.Take(covered, root.Scale);
         }
 

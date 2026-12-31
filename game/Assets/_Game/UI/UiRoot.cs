@@ -138,6 +138,13 @@ namespace GD.UI
             Resized?.Invoke();
         }
 
+        /// <summary>A place on <see cref="Art"/> (units from its top left corner) as shares of the whole screen from its lower left corner, as a camera counts them.</summary>
+        public Rect Share(Rect on)
+        {
+            float w = Mathf.Max(1, shownW) / Scale, h = Mathf.Max(1, shownH) / Scale;
+            return new Rect((InsetLeft + on.x) / w, 1f - (InsetTop + on.yMax) / h, on.width / w, on.height / h);
+        }
+
         /// <summary>The Input System's UI module: one EventSystem for mouse, touch and pen, with the default actions made in code.</summary>
         public static void EnsureEventSystem()
         {

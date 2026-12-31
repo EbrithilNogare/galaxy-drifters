@@ -47,6 +47,7 @@ namespace GD.Features.Sol.View.Tests
             var model = root.Bodies.Of(id);
             var start = camera.Focus;
             float worst = 0f;
+            ShipLabels.Panels(new Rect[0]);   // no panel in the way: every label stands over its ship
             for (int i = 0; i < 80; i++)
             {
                 camera.LookAt(start + new Vector3(i * .037f, 0f, i * .023f));   // a smooth pan, a fraction of a pixel a frame

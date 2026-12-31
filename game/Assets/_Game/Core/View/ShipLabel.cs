@@ -120,11 +120,14 @@ namespace GD.Core.View
         }
 
         /// <summary>The part of the picture the words and bars cover, in <see cref="Seen"/>'s measure.</summary>
-        public Rect Box(Camera cam)
+        public Rect Box(Camera cam) => Box(cam, root.position, root.rotation, root.lossyScale.x, below);
+
+        /// <summary>The same if it stood at that place, or hung from it (<paramref name="under"/>).</summary>
+        internal Rect Box(Camera cam, Vector3 at, Quaternion facing, float unit, bool under)
         {
-            float h = root.sizeDelta.y, y = below ? -h : 0f;
-            var a = Seen(cam, root.TransformPoint(new Vector3(-wide / 2f, y, 0f)));
-            var b = Seen(cam, root.TransformPoint(new Vector3(wide / 2f, y + h, 0f)));
+            float h = root.sizeDelta.y, y = under ? -h : 0f;
+            var a = Seen(cam, at + facing * new Vector3(-wide / 2f, y, 0f) * unit);
+            var b = Seen(cam, at + facing * new Vector3(wide / 2f, y + h, 0f) * unit);
             return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
         }
 
@@ -171,7 +174,6 @@ namespace GD.Core.View
                 tagText.gameObject.SetActive(hasTag);
                 dirty = true;
             }
-            if (i.Below != below) { below = i.Below; root.pivot = new Vector2(.5f, below ? 1f : 0f); }
             if (!i.Color.Equals(shownColor)) { shownColor = i.Color; nameText.Color = i.Color; tagText.Color = i.Color; }
             var key = i.RankOf != null ? -i.Level - 1 : i.Level;
             if (key != leadKey) { leadKey = key; Lead(i); dirty = true; }
@@ -189,6 +191,17 @@ namespace GD.Core.View
             if (alert) pillBlink.alpha = i.Alert;
             if (dirty) Layout();
         }
+
+        /// <summary>It hangs under its anchor instead of standing on it.</summary>
+        internal void Hang(bool under)
+        {
+            if (under == below) return;
+            below = under;
+            root.pivot = new Vector2(.5f, below ? 1f : 0f);
+        }
+
+        /// <summary>It hangs under its ship because a panel of the HUD is where it would stand (<see cref="ShipLabels"/> decides).</summary>
+        public bool Under { get; internal set; }
 
         /// <summary>What stands in front of the name: the rank's star, else the level's number, else nothing.</summary>
         void Lead(in LabelInfo i)

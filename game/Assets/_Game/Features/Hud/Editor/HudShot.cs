@@ -112,6 +112,7 @@ namespace GD.Features.Hud.Editor
         public static void Take(GameRoot root, Camera cam, HudView hud, int w, int h, bool big, string name, System.Action<HudView> then = null)
         {
             ShipLabels.Picture(w, h, big);   // the labels over the ships are in the world: every feature's are sized for the picture before the world is drawn
+            hud.Root.Apply(w, h, big); hud.Draw();   // it says where its panels are: the names keep clear of them
             Snapshot.DrawAll(root);
             Object.FindAnyObjectByType<GameCamera>().LookAt(Focus ?? root.Bodies.Of(1).position);
             var world = new RenderTexture(w, h, 24);

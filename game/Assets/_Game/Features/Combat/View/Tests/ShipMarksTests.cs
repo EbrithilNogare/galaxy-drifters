@@ -29,6 +29,7 @@ namespace GD.Features.Combat.View.Tests
         {
             if (home) Object.DestroyImmediate(home);
             if (camGo) Object.DestroyImmediate(camGo);
+            ShipLabels.Panels(new Rect[0]);
         }
 
         void Frame(System.Action draw) { marks.Begin(cam); draw(); marks.End(); }
@@ -101,6 +102,41 @@ namespace GD.Features.Combat.View.Tests
             Both(new Vector3(.3f, 0f, .1f), false);
             Assert.Less(marks.LabelOf(2).Solid, .5f, "words on words: the farther ship's give way");
             Assert.AreEqual(1f, marks.LabelOf(1).Solid, "and the nearer one's stay");
+        }
+
+        /// <summary>The user's phone, card #470: the status panel lies over the name of an enemy flying under it.</summary>
+        [Test]
+        public void ANameThatWouldStandBehindAPanelOfTheHudHangsUnderItsShip()
+        {
+            float Y(Vector3 at) => cam.WorldToViewportPoint(at).y;
+            void One(Vector3 at, bool focus = false) => Frame(() => marks.Label(1, at, 2f, "Crew", "Hostile", Color.white, focus ? .5f : -1f, .5f));
+            Vector3 On(float x, float y) { var ray = cam.ViewportPointToRay(new Vector3(x, y)); return ray.GetPoint(-ray.origin.y / ray.direction.y); }
+            ShipLabels.Panels(new[] { new Rect(0f, .75f, .33f, .25f) });
+            var under = On(.2f, .68f);
+            One(under);
+            Assert.IsTrue(marks.LabelOf(1).Under);
+            Assert.Less(Y(marks.LabelOf(1).Position), Y(under), "it hangs under the ship");
+            One(On(.6f, .68f));
+            Assert.IsFalse(marks.LabelOf(1).Under, "beside the panel: over the ship as always");
+            Assert.Greater(Y(marks.LabelOf(1).Position), .68f);
+            One(On(.2f, .9f));
+            Assert.IsFalse(marks.LabelOf(1).Under, "the whole ship is behind the panel: its name too");
+            One(On(.2f, .9f), true);
+            Assert.IsTrue(marks.LabelOf(1).Under, "but never the one you fight");
+            Assert.Less(Y(marks.LabelOf(1).Position), .75f, "it hangs from the panel's edge");
+            One(On(-.2f, 1.2f), true);
+            Assert.Less(Y(marks.LabelOf(1).Position), .75f, "also when its ship has left the screen there");
+            One(On(.2f, .3f));
+            Assert.IsFalse(marks.LabelOf(1).Under, "far from the panel: over the ship again");
+            ShipLabels.Panels(new[] { new Rect(0f, .75f, .33f, .25f), new Rect(0f, .715f, .3f, .02f), new Rect(0f, .67f, .3f, .02f) });   // two orders of missions close under the panel
+            One(On(.2f, .9f), true);
+            Assert.IsTrue(marks.LabelOf(1).Under);
+            Assert.Less(Y(marks.LabelOf(1).Position), .67f, "past the lines under the panel too");
+            for (var i = 0; i < 40; i++)
+            {
+                One(On(.2f, .66f + .0004f * (i % 2)));
+                Assert.IsTrue(marks.LabelOf(1).Under, "a trembling ship: no flicker");
+            }
         }
 
         [Test]
