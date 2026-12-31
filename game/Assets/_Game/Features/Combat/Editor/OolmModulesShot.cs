@@ -18,9 +18,11 @@ namespace GD.Features.Combat.Editor
         {
             Show("lightless", 0);
             Show("budding", 1);
+            Show("lightless", 0, true);
+            Show("budding", 1, true);
         }
 
-        static void Show(string module, int pedestal)
+        static void Show(string module, int pedestal, bool turned = false)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var root = Object.FindAnyObjectByType<GameRoot>();
@@ -28,7 +30,7 @@ namespace GD.Features.Combat.Editor
             save.Lab.Done.Add("oolm");
             save.Ships.Add(new OwnedShip { Id = "mili", Paint = "steel", Hp = 300 });
             foreach (var id in new[] { "lightless", "budding", "thruster" }) save.Stock.Add(new Stocked(id, id == "thruster" ? 1 : 3, 1));
-            save.Setups.Add(new Core.Sim.ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed(module, 3, 0) } });
+            save.Setups.Add(new Core.Sim.ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed(module, 3, 0, turned) } });
             typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
             var cam = root.Show();
             root.Driver.Freeze();
@@ -38,8 +40,8 @@ namespace GD.Features.Combat.Editor
             HudShot.Crisp(() =>
             {
                 Snapshot.DrawAll(root);
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "oolm-fit-" + module, h => ScreenRemote.Open?.Invoke("Fit", -1f, null));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "oolm-shop-" + module, h => ScreenRemote.Open?.Invoke("Trade", -1f, "Buy-Pick-" + pedestal));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "oolm-fit-" + module + (turned ? "-turned" : ""), h => ScreenRemote.Open?.Invoke("Fit", -1f, null));
+                if (!turned) HudShot.Take(root, cam, hud, 1920, 1080, false, "oolm-shop-" + module, h => ScreenRemote.Open?.Invoke("Trade", -1f, "Buy-Pick-" + pedestal));
             });
         }
     }

@@ -163,8 +163,8 @@ namespace GD.Features.Fit.View
             s.FillR.enabled = fill.a > .001f;
         }
 
-        /// <summary>A copy of a module's model, its middle on <paramref name="centre"/>, lying along the ship or across it (<paramref name="turned"/>, degrees), with its library parts and the game's finish; null when there is no such model.</summary>
-        public GameObject Model(string id, Vector3 centre, float turned)
+        /// <summary>A copy of a module's model, its middle on <paramref name="centre"/>, lying along the ship or across it (<paramref name="turned"/>), with its library parts and the game's finish; null when there is no such model.</summary>
+        public GameObject Model(string id, Vector3 centre, ModuleLie turned)
         {
             var go = Make(id);
             if (!go) return null;
@@ -189,14 +189,14 @@ namespace GD.Features.Fit.View
             return go;
         }
 
-        void Put(Transform t, Vector3 centre, float turned)
+        void Put(Transform t, Vector3 centre, ModuleLie turned)
         {
-            t.SetPositionAndRotation(centre, root.rotation * Quaternion.Euler(0f, turned, 0f));
-            t.localScale = Vector3.one * picture.Scale;
+            t.SetPositionAndRotation(centre, root.rotation * Quaternion.Euler(0f, turned.Degrees, 0f));
+            t.localScale = new Vector3(turned.Mirrored ? -1f : 1f, 1f, 1f) * picture.Scale;
         }
 
         /// <summary>The module in hand: its model at <paramref name="at"/> (null: not over the ship, nothing shows), lying along or across. A new model only when the module changes.</summary>
-        public void Hold(string id, Vector3? at, float turned)
+        public void Hold(string id, Vector3? at, ModuleLie turned)
         {
             if (id != heldId || !held)
             {

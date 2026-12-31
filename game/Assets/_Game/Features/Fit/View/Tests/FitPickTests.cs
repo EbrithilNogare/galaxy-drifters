@@ -26,6 +26,37 @@ namespace GD.Features.Fit.View.Tests
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
+        [Test]
+        public void EveryModuleThatIsNoRectangleLiesOnItsOwnCellsWhenItIsTurned()
+        {
+            foreach (var kind in GameData.Load().Get(ModuleKind.Topic()))
+            {
+                if (kind.Cells == null) continue;
+                var lie = ModuleLie.Of(kind, true);
+                Assert.IsTrue(ModuleLie.Lands(kind, Mathf.RoundToInt(lie.Degrees / 90f), lie.Mirrored), kind.Id);
+                if (kind.Id == "lightless" || kind.Id == "budding") Assert.IsTrue(lie.Mirrored, kind.Id + " is not its own mirror image");
+                if (kind.Id == "silkcargo") Assert.AreEqual((270f, false), (lie.Degrees, lie.Mirrored), "as it always lay");
+            }
+        }
+
+        [TestCase("lightless", true, -1f)]
+        [TestCase("lightless", false, 1f)]
+        [TestCase("silkcargo", true, 1f)]
+        public void ATurnedModuleThatIsNotItsOwnMirrorImageIsDrawnMirrored(string module, bool turned, float side)
+        {
+            var save = new SaveData { Flying = "mili" };
+            save.Ships.Add(new OwnedShip { Id = "mili", Paint = "steel", Hp = 300 });
+            save.Stock.Add(new Stocked(module, 1, 1));
+            save.Setups.Add(new Core.Sim.ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed(module, 1, 0, turned) } });
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
+            var hud = Game(out _);
+            hud.Open("Fit");
+            var drawn = System.Array.Find(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None), t => t.name.StartsWith("module_" + module, System.StringComparison.Ordinal) && t.GetComponentInChildren<Renderer>());
+            Assert.IsTrue(drawn, "the fitted module stands in the picture");
+            Assert.AreEqual(side, Mathf.Sign(drawn.localScale.x));
+            hud.Close();
+        }
+
         internal static HudView Game(out GameRoot root)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);

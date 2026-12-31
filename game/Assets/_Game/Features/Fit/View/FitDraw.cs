@@ -138,10 +138,10 @@ namespace GD.Features.Fit.View
                 if (kind.Kind == SlotKind.Inner)
                 {
                     var (f, x, y) = rules.Corner(shape, p);
-                    if (f == floor) fittedModels[p.Cell] = marks.Model(ModelOf(p.Module, p.Mark), picture.Grid(x + mw / 2f, y + mh / 2f, shape.W, shape.H, floor), Turn(p.Module, p.Turned));
+                    if (f == floor) fittedModels[p.Cell] = marks.Model(ModelOf(p.Module, p.Mark), picture.Grid(x + mw / 2f, y + mh / 2f, shape.W, shape.H, floor), ModuleLie.Of(rules.Module(p.Module), p.Turned));
                 }
                 else if (kind.Kind == SlotKind.Engine && EngineAt(shape, p.Cell - shape.Inner, out var at, out var deck) && deck == floor)
-                    fittedModels[p.Cell] = marks.Model(ModelOf(p.Module, p.Mark), at, 0f);
+                    fittedModels[p.Cell] = marks.Model(ModelOf(p.Module, p.Mark), at, default);
             }
         }
 
@@ -165,7 +165,7 @@ namespace GD.Features.Fit.View
                 Place(cell, at, GunEdge);
                 marks.Frame(at, .94f, .94f, GunEdge);
                 var placed = fitting.FindIndex(p => p.Cell == cell);
-                if (placed >= 0) fittedModels[cell] = marks.Model(ModelOf(fitting[placed].Module, fitting[placed].Mark), at, 0f);
+                if (placed >= 0) fittedModels[cell] = marks.Model(ModelOf(fitting[placed].Module, fitting[placed].Mark), at, default);
             }
         }
 
@@ -193,11 +193,11 @@ namespace GD.Features.Fit.View
             var shape = rules.Ship(cls).Shape;
             var land = new HashSet<int>();
             Vector3? at = null;
-            var turned = 0f;
+            ModuleLie turned = default;
             List<Placed> after = null;
             if (held != null && hover >= 0 && Landing(shape, fitting, stock, out var landed, out after))
             {
-                turned = Turn(landed.Module, landed.Turned);
+                turned = ModuleLie.Of(rules.Module(landed.Module), landed.Turned);
                 at = Centre(shape, landed, land);
             }
             foreach (var s in marks.Spots)
@@ -246,9 +246,6 @@ namespace GD.Features.Fit.View
             landed = after[after.Count - 1];
             return true;
         }
-
-        /// <summary>How far round (degrees) a turned module lies: across the ship; one with a shape of its own looks the other way, which is what changing its x and y places does to an L.</summary>
-        float Turn(string module, bool turned) => !turned ? 0f : rules.Module(module) is not { Cells: not null } m || m.BoxW == 1 || m.BoxH == 1 ? 90f : m.BoxW == m.BoxH ? 180f : 270f;   // turned = rows and columns swapped: an L goes half round, a T its stem to the right
 
         /// <summary>The middle of the places a module takes, in the world, with those places added to <paramref name="cells"/>.</summary>
         Vector3 Centre(ShipShape shape, in Placed p, HashSet<int> cells)
