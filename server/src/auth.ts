@@ -1,4 +1,4 @@
-/* Accounts: register, sign in and out, who am I, change the password, deactivate the account (DELETE /account; docs/architecture.md → Server, docs/security.md).
+/* Accounts: register, sign in and out, who am I, change the password, deactivate the account (POST /account/delete, or DELETE /account; docs/architecture.md → Server, docs/security.md).
    No bot check (docs/security.md): the cheap limits come first (RL_AUTH, closed, body, then the one try per 2 seconds or the storage guard and 8 new accounts a day), bcrypt last. */
 import type { Env } from './env';
 import { ApiError, json, noContent, readJson, type Done } from './http';

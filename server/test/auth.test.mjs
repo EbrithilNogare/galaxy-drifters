@@ -128,7 +128,7 @@ test('fail closed: without PEPPER (or a short one) the account routes are 503 ac
         closed.env.DB.prepare("INSERT INTO users (id, nickname, password_hash, created) VALUES (1, 'Early', 'x', 1)"),
         closed.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created, expires) VALUES (?, 1, 1, ?)').bind(sha(token), Date.now() + 864e5 * 89),
       ]);
-      for (const [method, path, opts] of [['POST', '/auth/register', {}], ['POST', '/auth/login', {}], ['POST', '/auth/password', { token }], ['DELETE', '/account', { token }]]) {
+      for (const [method, path, opts] of [['POST', '/auth/register', {}], ['POST', '/auth/login', {}], ['POST', '/auth/password', { token }], ['DELETE', '/account', { token }], ['POST', '/account/delete', { token }]]) {
         closed.harness.clearLogs();
         const res = await closed.send(method, path, { body: { nickname: 'Early', password: PASSWORD, newPassword: PASSWORD }, ...opts });
         assert.equal(res.status, 503, `${path} ${JSON.stringify(secrets)}`);

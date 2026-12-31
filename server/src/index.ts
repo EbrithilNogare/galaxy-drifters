@@ -40,7 +40,8 @@ const ROUTES = new Map<string, Record<string, Handler>>([
   ['/auth/logout-all', { POST: logoutAll }],
   ['/auth/me', { GET: me }],
   ['/auth/password', { POST: changePassword }],
-  ['/account', { DELETE: deleteAccount }],
+  ['/account', { DELETE: deleteAccount }], // the same as the next line, for games that still send it: some Android versions may drop the body of a DELETE
+  ['/account/delete', { POST: deleteAccount }],
   ['/admin/players/list', { POST: listPlayers }],
   ['/admin/players/edit', { POST: editPlayer }],
   ['/admin/players/password', { POST: setPlayerPassword }],

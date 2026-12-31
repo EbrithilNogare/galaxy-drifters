@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { GAME, newKey } from './helpers.mjs';
-import { errorOf, startAccounts } from './accounts.mjs';
+import { PASSWORD, errorOf, startAccounts } from './accounts.mjs';
 
 let s;
 before(async () => { s = await startAccounts(); });
@@ -153,7 +153,7 @@ test('a token is never a guest key and a guest key is never a token', async () =
 });
 
 test('CORS: preflight on every account route; X-Revision is exposed; a wrong method is 405 with Allow', async () => {
-  for (const path of ['/auth/register', '/auth/login', '/auth/logout', '/auth/logout-all', '/auth/me', '/auth/password', '/account', '/save']) {
+  for (const path of ['/auth/register', '/auth/login', '/auth/logout', '/auth/logout-all', '/auth/me', '/auth/password', '/account', '/account/delete', '/save']) {
     const pre = await s.harness.fetch(path, { method: 'OPTIONS', headers: { origin: GAME, 'access-control-request-method': 'POST' } });
     assert.equal(pre.status, 204, path);
     assert.match(pre.headers.get('access-control-allow-methods'), /POST/);
@@ -163,11 +163,19 @@ test('CORS: preflight on every account route; X-Revision is exposed; a wrong met
   const { token } = await s.account();
   const res = await putAs(token, 'x', 0, { origin: GAME });
   assert.match(res.headers.get('access-control-expose-headers'), /x-revision/);
-  for (const [method, path, allow] of [['GET', '/auth/login', 'POST, OPTIONS'], ['POST', '/account', 'DELETE, OPTIONS'], ['PUT', '/auth/me', 'GET, OPTIONS'], ['POST', '/save', 'GET, PUT, DELETE, OPTIONS']]) {
+  for (const [method, path, allow] of [['GET', '/auth/login', 'POST, OPTIONS'], ['POST', '/account', 'DELETE, OPTIONS'], ['DELETE', '/account/delete', 'POST, OPTIONS'], ['PUT', '/auth/me', 'GET, OPTIONS'], ['POST', '/save', 'GET, PUT, DELETE, OPTIONS']]) {
     const r = await s.harness.fetch(path, { method });
     assert.equal(r.status, 405, path);
     assert.equal(r.headers.get('allow'), allow);
   }
+});
+
+test('another web page cannot delete an account, even with the token and the password', async () => {
+  const { token } = await s.account();
+  const res = await s.send('POST', '/account/delete', { token, body: { password: PASSWORD }, headers: { origin: 'https://elsewhere.example' } });
+  assert.equal(res.status, 403);
+  assert.equal(await errorOf(res), 'origin_not_allowed');
+  assert.equal((await s.send('GET', '/auth/me', { token })).status, 200, 'the account is still active');
 });
 
 test('a full database refuses a new account save with 503 storage_full; an existing one keeps saving', async () => {

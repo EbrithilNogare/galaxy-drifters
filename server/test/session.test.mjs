@@ -88,14 +88,16 @@ test('password change: wrong current password is 403; one try per 2 s per accoun
   assert.equal((await s.login(nickname, { password: 'a brand new password' })).status, 200);
 });
 
-test('DELETE /account asks for the password, then only deactivates: tokens and sign-in stop, the nickname stays taken, no row is removed', async () => {
+for (const [method, path] of [['POST', '/account/delete'], ['DELETE', '/account']]) test(`${method} ${path} asks for the password, then only deactivates: tokens and sign-in stop, the nickname stays taken, no row is removed`, async () => {
   const { token, nickname, userId } = await s.account();
   const other = (await (await s.login(nickname)).json()).token;
   await s.send('PUT', '/save', { token, body: 'bye', headers: { 'x-base-revision': '0' } });
-  const wrong = await s.send('DELETE', '/account', { token, body: { password: 'not my password at all' } });
+  const wrong = await s.send(method, path, { token, body: { password: 'not my password at all' } });
   assert.equal(wrong.status, 403);
+  assert.equal((await me(token)).status, 200, 'a wrong password changes nothing');
   await s.forgetTries();
-  assert.equal((await s.send('DELETE', '/account', { token, body: { password: PASSWORD } })).status, 204);
+  assert.equal(await errorOf(await s.send(method, path, { body: { password: PASSWORD } })), 'signed_out', 'the password alone is not enough');
+  assert.equal((await s.send(method, path, { token, body: { password: PASSWORD } })).status, 204);
   const user = await s.env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
   assert.ok(Math.abs(user.deactivated - Date.now()) < 60_000, 'marked with its time');
   assert.ok(await s.env.DB.prepare('SELECT * FROM saves WHERE user_id = ?').bind(userId).first(), 'the save stays');
