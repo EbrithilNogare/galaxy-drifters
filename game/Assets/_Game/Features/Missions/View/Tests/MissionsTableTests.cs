@@ -27,9 +27,15 @@ namespace GD.Features.Missions.View.Tests
 
         GameRoot root;
         HudView hud;
+        /// <summary>Every mission, read once after the bake: reading the data takes long, and the tests here ask for each mission many times.</summary>
+        static MainMission[] missions;
 
         [OneTimeSetUp]
-        public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");
+        public void Bake()
+        {
+            Assert.IsEmpty(DataBake.Run(), "data/ has problems");
+            missions = GameData.Load().Get(MainMission.Topic()).ToArray();
+        }
 
         [SetUp]
         public void Game()
@@ -51,7 +57,7 @@ namespace GD.Features.Missions.View.Tests
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
-        static bool Beside(string id) => GameData.Load().Get(MainMission.Topic()).Single(m => m.Id == id).Side;
+        static bool Beside(string id) => missions.Single(m => m.Id == id).Side;
 
         /// <summary>The key of the order of <c>Chain[main]</c>: the main one's, or the side mission's own.</summary>
         static string Story(int main) => Beside(Chain[main]) ? MissionsFeature.SideKey(Chain[main]) : MissionsFeature.Main;
@@ -61,7 +67,7 @@ namespace GD.Features.Missions.View.Tests
         {
             ref var o = ref root.Driver.Sim.World.Find<Orders>().Get(1);
             o.MainDone = Chain.Take(main).Where(id => !Beside(id)).ToList();
-            o.SideDone = GameData.Load().Get(MainMission.Topic()).Where(m => m.Arc == "wakeful").Select(m => m.Id).Concat(Chain.Take(main).Where(Beside)).ToList();
+            o.SideDone = missions.Where(m => m.Arc == "wakeful").Select(m => m.Id).Concat(Chain.Take(main).Where(Beside)).ToList();
             o.Active = jobs.ToList();
             o.Progress = 0;
             o.Version++;
