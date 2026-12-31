@@ -1070,10 +1070,10 @@ window.GDD_DATA = {
    "refreshMinutes": 10,
    "collect": 1.2,
    "loads": [
-    0.75,
-    1,
-    1.25,
-    1.5
+    0.3,
+    0.4,
+    0.5,
+    0.6
    ],
    "step": 50,
    "ores": [
@@ -1342,9 +1342,37 @@ window.GDD_DATA = {
      1000,
      2500,
      5000,
-     10000,
-     20000,
-     40000
+     10000
+    ],
+    "hauls": [
+     {
+      "n": 20000,
+      "level": 10,
+      "until": 13,
+      "ship": "Mid Transporter"
+     },
+     {
+      "n": 45000,
+      "level": 14,
+      "until": 24,
+      "ship": "Big Transporter"
+     },
+     {
+      "n": 95000,
+      "level": 40,
+      "until": 41,
+      "ship": "Max Transporter"
+     },
+     {
+      "n": 105000,
+      "level": 42,
+      "ship": "Max Transporter"
+     },
+     {
+      "n": 140000,
+      "level": 42,
+      "ship": "Max Transporter"
+     }
     ],
     "resources": [
      "iron",
@@ -1376,6 +1404,11 @@ window.GDD_DATA = {
       "station": "Harrow Station",
       "jumps": 5
      }
+    ],
+    "haulLines": [
+     "{n} {ore} to {station}, in one hold, in one go. We asked everyone else. They laughed.",
+     "Somebody is building a city at {to}. This is what it is made of: {n} {ore}. Bring the big ship.",
+     "{n} {ore} for {station}. Two trips will not do. They have waited through two trips before."
     ],
     "lines": [
      "{n} {ore} to {station}, {to}. They have been waiting. Nobody said for what.",
@@ -9292,7 +9325,6 @@ window.GDD_DATA = {
    "engines": 1,
    "outer": 1,
    "hull": 100,
-   "cargo": 200,
    "mass": 4,
    "length": 6.6
   },
@@ -9302,14 +9334,13 @@ window.GDD_DATA = {
    "size": "Small",
    "role": "Starter",
    "level": 1,
-   "price": 5000,
+   "price": 4000,
    "floors": 1,
    "w": 2,
    "h": 3,
    "engines": 1,
    "outer": 1,
    "hull": 160,
-   "cargo": 300,
    "mass": 4.6,
    "length": 6.6
   },
@@ -9319,14 +9350,13 @@ window.GDD_DATA = {
    "size": "Small",
    "role": "All-round",
    "level": 3,
-   "price": 31000,
+   "price": 27000,
    "floors": 1,
    "w": 3,
    "h": 3,
    "engines": 1,
    "outer": 2,
    "hull": 300,
-   "cargo": 500,
    "mass": 5.2,
    "length": 7.9
   },
@@ -9336,14 +9366,13 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Speed",
    "level": 6,
-   "price": 105000,
+   "price": 96000,
    "floors": 2,
    "w": 2,
    "h": 5,
    "engines": 4,
    "outer": 4,
    "hull": 400,
-   "cargo": 600,
    "mass": 12,
    "length": 9.8
   },
@@ -9353,14 +9382,13 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Transporter",
    "level": 10,
-   "price": 405000,
+   "price": 390000,
    "floors": 2,
    "w": 3,
    "h": 6,
    "engines": 2,
    "outer": 4,
    "hull": 700,
-   "cargo": 5000,
    "mass": 12.2,
    "length": 10.5
   },
@@ -9370,14 +9398,13 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Speed",
    "level": 14,
-   "price": 850000,
+   "price": 1100000,
    "floors": 2,
    "w": 3,
    "h": 7,
    "engines": 6,
    "outer": 6,
    "hull": 800,
-   "cargo": 1000,
    "mass": 16,
    "length": 12.8
   },
@@ -9387,14 +9414,13 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Transporter",
    "level": 20,
-   "price": 2080000,
+   "price": 2000000,
    "floors": 2,
    "w": 4,
    "h": 8,
    "engines": 4,
    "outer": 6,
    "hull": 1500,
-   "cargo": 15000,
    "mass": 27,
    "length": 12.6
   },
@@ -9404,14 +9430,13 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "All-round",
    "level": 25,
-   "price": 3300000,
+   "price": 3900000,
    "floors": 2,
    "w": 5,
    "h": 8,
    "engines": 4,
    "outer": 10,
    "hull": 2400,
-   "cargo": 5000,
    "mass": 23.5,
    "length": 13
   },
@@ -9421,14 +9446,13 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Speed",
    "level": 30,
-   "price": 4450000,
+   "price": 4000000,
    "floors": 2,
    "w": 4,
    "h": 6,
    "engines": 8,
    "outer": 8,
    "hull": 1200,
-   "cargo": 1500,
    "mass": 18.2,
    "length": 12.4
   },
@@ -9438,14 +9462,13 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Fighter",
    "level": 35,
-   "price": 6150000,
+   "price": 5550000,
    "floors": 2,
    "w": 4,
    "h": 7,
    "engines": 4,
    "outer": 16,
    "hull": 3000,
-   "cargo": 1500,
    "mass": 17.7,
    "length": 13.8
   },
@@ -9455,14 +9478,13 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Transporter",
    "level": 40,
-   "price": 8150000,
+   "price": 7450000,
    "floors": 3,
    "w": 5,
    "h": 9,
    "engines": 6,
    "outer": 8,
    "hull": 3500,
-   "cargo": 40000,
    "mass": 48,
    "length": 14.4
   }

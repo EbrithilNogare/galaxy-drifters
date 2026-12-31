@@ -9,7 +9,7 @@ namespace GD.DevTools.Bot
     public sealed class ShipInfo
     {
         public string Id;
-        public int Level, Price, Floors, W, H, Engines, Outer, Hull, Cargo;
+        public int Level, Price, Floors, W, H, Engines, Outer, Hull;
         public int Inner => Floors * W * H;
     }
 
@@ -72,7 +72,7 @@ namespace GD.DevTools.Bot
         {
             var d = new BotData();
             foreach (var s in Topic(files, "ships"))
-                d.Ships[Str(s, "id")] = new ShipInfo { Id = Str(s, "id"), Level = I(s, "level"), Price = I(s, "price"), Floors = I(s, "floors"), W = I(s, "w"), H = I(s, "h"), Engines = I(s, "engines"), Outer = I(s, "outer"), Hull = I(s, "hull"), Cargo = I(s, "cargo") };
+                d.Ships[Str(s, "id")] = new ShipInfo { Id = Str(s, "id"), Level = I(s, "level"), Price = I(s, "price"), Floors = I(s, "floors"), W = I(s, "w"), H = I(s, "h"), Engines = I(s, "engines"), Outer = I(s, "outer"), Hull = I(s, "hull") };
             foreach (var m in Topic(files, "modules"))
             {
                 var slot = Str(m, "slot");

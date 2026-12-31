@@ -13,6 +13,14 @@ namespace GD.App.Sim.Tests
         /// <summary>The game's data: every topic of data/ (the repo root is the folder with global.json).</summary>
         internal static DataSet RepoData([CallerFilePath] string here = "") => DataSet.Load(RepoFiles(here), FeatureList.Topics());
 
+        /// <summary>The save with one Cargo module on the Nano: a ship without one takes no ore.</summary>
+        internal static SaveData WithCargo(SaveData save)
+        {
+            save.Stock.Add(new Stocked("cargo", 1, 1));
+            save.Setups.Add(new ShipSetup { Ship = "nano", Fitting = new List<Placed> { new Placed("cargo", 1, 2) } });
+            return save;
+        }
+
         /// <summary>The text of every file of data/, by topic name (tests change a piece of it to see what the loader refuses).</summary>
         internal static Dictionary<string, string> RepoFiles([CallerFilePath] string here = "")
         {

@@ -21,6 +21,7 @@ namespace GD.Features.Missions.Tests
         static Simulation Game(string system, out int player, bool docked = true, SaveData save = null, bool drive = true)
         {
             save = save ?? new SaveData();
+            if (save.Setups.Count == 0) AppSimTests.WithCargo(save);
             if (drive)   // Deliver contracts come with the jump drive: the mission that gives it is done
             {
                 save.Missions = save.Missions ?? new MissionsSave();
@@ -132,7 +133,7 @@ namespace GD.Features.Missions.Tests
         public void LoadingNeedsTheExchangesDockAndRoomForAllThePiecesAndTakesNoSpaceOnceAboard()
         {
             var sim = Game("sol", out var p, docked: false);
-            var cap = sim.World.Find<Hold>().Get(p).Capacity;   // the ship's own hold (Mining writes it every tick)
+            var cap = sim.World.Find<Hold>().Get(p).Capacity;   // the ship's one Cargo module (Mining writes it every tick)
             Assert.That(cap, Is.GreaterThan(10));
             Take(sim, p, "narrows", cap);
             Do(sim, p, MissionsFeature.GiveOf("c0"));

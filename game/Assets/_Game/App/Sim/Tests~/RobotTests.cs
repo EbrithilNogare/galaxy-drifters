@@ -18,12 +18,12 @@ namespace GD.App.Sim.Tests
         /// <summary>A pilot with the skill and the module, standing among the rocks of the belt.</summary>
         static Simulation Game(out int p, bool fit = true)
         {
-            var save = new SaveData { System = "sieve" };
+            var save = AppSimTests.WithCargo(new SaveData { System = "sieve" });
             save.Skills.Learned.Add("robot");
             var sim = NewGame.Create(1, Data, out p, save, 0);
             sim.Step(2);
             Locker.Of(sim.World, p).Items.Add("robot", 1, 1);
-            if (fit) { sim.Send(new Command(FitFeature.PlaceOf("robot", 1), p, new Vec2(2, 0))); sim.Step(1); }
+            if (fit) { sim.Send(new Command(FitFeature.PlaceOf("robot", 1), p, new Vec2(1, 0))); sim.Step(1); }
             var w = sim.World;
             var rock = Enumerable.Range(1, w.NextId - 1).First(i => w.Pickups.Has(i) && !w.Pickups.Get(i).IsWreck && w.Pickups.Get(i).Taken == 0);
             w.Bodies.Set(p, Body.At(w.Bodies.Get(rock).Pos + new Vec2(20f, 0f)));

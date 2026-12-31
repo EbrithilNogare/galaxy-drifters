@@ -84,7 +84,7 @@ namespace GD.Features.Hud.Editor
                 var angle = (30f + 60f * side) * Mathf.Deg2Rad;
                 sim.World.Bodies.Get(1) = Body.At(station - new Vec2(Mathf.Sin(angle), Mathf.Cos(angle)) * 150f);
                 root.Driver.Step(1);
-                if (side == 0) { ref var hold = ref sim.World.Find<Hold>().Get(1); hold.Capacity = 72000; hold.Items.Add("iron", 71998); }
+                if (side == 0) { ref var hold = ref sim.World.Find<Hold>().Get(1); hold.Capacity = 144000; hold.Items.Add("iron", 143998); }
                 if (side < 6) Take(root, cam, hud, 2340, 1080, true, "hud-side-" + side);
                 else Take(root, cam, hud, 1920, 1080, false, "hud-side-desktop");
             }

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "name": "ship-lost",
-  "note": "The loss of a ship from end to end (task lost-ship-flow). A Micro is bought (6000 Lode from the debug grant, 5000 for the ship), boarded, given a Thruster (300 Lode; no engine, no flight) and flown out past the rim of Sol, where the stray asteroids wear down its shield and hull: it is lost at tick 3650 at about (833, 18), the Sim at once puts the free Nano in the dock of Earth Station (89, 6) and the Micro joins the lost ones. The real build shows what the Sim does not: the camera stays at the place for 2 s while the Micro bursts (snapshots 0, 0.1, 0.6 and 1.5 s in), then the Garage opens by itself on the Micro with a line about it (two snapshots, the second so that the pictures of the classes are drawn). There the Micro is repaired at once for 10 % of its price (500 Lode): the Sim repairs at once, the Garage plays 5 s of repair on the large picture (snapshots at the start, 1 and 4 s), the Micro is boarded during it (4 s in) and flown on. Every number is the Sim's; npm run play -- tests/scenarios/ship-lost.json takes the pictures.",
+  "note": "The loss of a ship from end to end (task lost-ship-flow). A Micro is bought (5000 Lode from the debug grant, 4000 for the ship), boarded, given a Thruster (300 Lode; no engine, no flight) and flown out past the rim of Sol, where the stray asteroids wear down its shield and hull: it is lost at tick 3650 at about (833, 18), the Sim at once puts the free Nano in the dock of Earth Station (89, 6) and the Micro joins the lost ones. The real build shows what the Sim does not: the camera stays at the place for 2 s while the Micro bursts (snapshots 0, 0.1, 0.6 and 1.5 s in), then the Garage opens by itself on the Micro with a line about it (two snapshots, the second so that the pictures of the classes are drawn). There the Micro is repaired at once for 10 % of its price (400 Lode): the Sim repairs at once, the Garage plays 5 s of repair on the large picture (snapshots at the start, 1 and 4 s), the Micro is boarded during it (4 s in) and flown on. Every number is the Sim's; npm run play -- tests/scenarios/ship-lost.json takes the pictures.",
   "start": { "seed": 1 },
   "steps": [
     { "at": 1, "command": { "type": "move.to", "entity": 1, "point": [89, 6] } },
-    { "at": 400, "command": { "type": "debug.lode", "entity": 1, "point": [6000, 0] } },
+    { "at": 400, "command": { "type": "debug.lode", "entity": 1, "point": [5000, 0] } },
     { "at": 401, "command": { "type": "garage.buy:micro", "entity": 1 } },
     { "at": 411, "command": { "type": "garage.board:micro", "entity": 1 } },
     { "at": 415, "command": { "type": "trade.buy:thruster:1", "entity": 1 } },
@@ -29,7 +29,7 @@
     { "at": 3740, "command": { "type": "garage.buy:micro", "entity": 1 } },
     { "at": 3742, "snapshot": "repair-start" },
     { "at": 3742, "expect": { "event": "ship.bought", "entity": 1, "count": 2 } },
-    { "at": 3742, "expect": { "path": "entities[id=1].lode", "value": 700 } },
+    { "at": 3742, "expect": { "path": "entities[id=1].lode", "value": 800 } },
     { "at": 3772, "snapshot": "repair-1s" },
     { "at": 3862, "snapshot": "repair-4s" },
     { "at": 3863, "command": { "type": "garage.board:micro", "entity": 1 } },

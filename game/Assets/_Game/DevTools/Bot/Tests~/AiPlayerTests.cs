@@ -141,13 +141,13 @@ namespace GD.DevTools.Bot.Tests
             var module = bot.Ms.TickOf("module:cargo:2");
             var back = bot.Ms.TickOf("jump:sol");
             Assert.That(there, Is.GreaterThan(0), "it flew into the arc and jumped");
-            Assert.That(module, Is.GreaterThan(there), "Cargo Mark 2 is sold at the Narrows' station, and 3000 is a tenth of the next ship");
+            Assert.That(module, Is.GreaterThan(there), "Cargo Mark 2 is sold at the Narrows' station, and 3000 is a ninth of the next ship");
             Assert.That(back, Is.GreaterThan(module), "it came home");
             Assert.That(bot.Ms.TickOf("mission:copper"), Is.GreaterThan(back), "the copper is handed in at Earth");
             var fitted = GD.DevTools.Scenarios.StateJson.Of(bot.Sim)["entities"].Items[0]["fitted"];   // the Micro's setup, whatever the bot flies by now
             Assert.That(fitted["micro_2"].AsString(), Is.EqualTo("cargo:2"), "it fitted it in two cells");
             Assert.That(fitted["micro_4"], Is.Null, "the cell below is the module's own");
-            Assert.That(bot.Ms.TickOf("module:thruster:2"), Is.EqualTo(-1), "a Thruster Mark 2 (6000) is no detour before a ship of 31000");
+            Assert.That(bot.Ms.TickOf("module:thruster:2"), Is.EqualTo(-1), "a Thruster Mark 2 (6000) is no detour before a ship of 27000");
             Assert.That(bot.Stuck, Is.False);
         }
 

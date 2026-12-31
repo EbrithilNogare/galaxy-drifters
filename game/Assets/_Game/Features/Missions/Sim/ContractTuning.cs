@@ -22,6 +22,28 @@ namespace GD.Features.Missions.Sim
         }
     }
 
+    /// <summary>One size of the big Deliver jobs (data/contracts.json "deliver" → "hauls"; the user, 2026-12-31: the need for a Transporter's grid): <see cref="N"/> pieces at once, offered to pilots of level <see cref="Level"/> to
+    /// <see cref="Until"/>, more than any class but <see cref="Ship"/> (and bigger ones that come later) holds with the Cargo modules of that level (a test proves it).</summary>
+    public sealed class Haul
+    {
+        public int N { get; }
+        public int Level { get; }
+        /// <summary>The last level it is offered at (data "until"; left out: for good).</summary>
+        public int Until { get; }
+        public string Ship { get; }
+
+        internal Haul(Fields f)
+        {
+            N = f.Int("n"); Level = f.Int("level"); Until = f.Has("until") ? f.Int("until") : int.MaxValue; Ship = f.String("ship");
+            if (N < 1 || N > 1000000) throw f.Bad("n", $"is {N}, must be 1 to 1000000");
+            if (Level < 1 || Level > 500) throw f.Bad("level", $"is {Level}, must be 1 to 500");
+            if (f.Has("until") && Until > 500) throw f.Bad("until", $"is {Until}, must be at most 500");
+            if (Until < Level) throw f.Bad("until", $"is {Until}, must not be below the level {Level}");
+        }
+
+        public bool At(int level) => level >= Level && level <= Until;
+    }
+
     /// <summary>How Deliver contracts are offered (data/contracts.json "deliver"): goods of the exchange carried to a station in another star system. <see cref="Offers"/> of them come after the collect offers, each
     /// <see cref="Amounts"/> pieces of one of <see cref="Resources"/> to one of <see cref="Routes"/>, paying pieces x jumps x <see cref="Rate"/> Lode; Earth's words are <see cref="Lines"/> with {n}, {ore}, {to} and {station} filled in.</summary>
     public sealed class DeliverTuning
@@ -32,6 +54,9 @@ namespace GD.Features.Missions.Sim
         public string[] Resources { get; }
         public DeliverRoute[] Routes { get; }
         public string[] Lines { get; }
+        /// <summary>The big jobs and Earth's words for them (none in a data set without them).</summary>
+        public Haul[] Hauls { get; }
+        public string[] HaulLines { get; }
         /// <summary>A technology (data/technologies.json) the pilot must own before Deliver contracts are offered; null: from the start.</summary>
         public string Technology { get; }
 
@@ -39,6 +64,9 @@ namespace GD.Features.Missions.Sim
         {
             Technology = f.Has("technology") ? f.String("technology") : null;
             Rate = f.Float("rate"); Offers = f.Int("offers"); Amounts = f.Ints("amounts"); Resources = f.Strings("resources"); Routes = f.Records("routes", g => new DeliverRoute(g)); Lines = f.Strings("lines");
+            Hauls = f.Has("hauls") ? f.Records("hauls", g => new Haul(g)) : new Haul[0]; HaulLines = Hauls.Length > 0 ? f.Strings("haulLines") : new string[0];
+            if (Hauls.Length > 0 && HaulLines.Length == 0) throw f.Bad("haulLines", $"is empty");
+            foreach (var h in Hauls) if (System.Array.IndexOf(Amounts, h.N) >= 0) throw f.Bad("hauls", $"has {h.N}, which is one of the amounts too");
             if (!(Rate >= 0 && Rate <= 1000)) throw f.Bad("rate", $"is {Rate}, must be 0 to 1000");
             if (Offers < 1 || Offers > 6) throw f.Bad("offers", $"is {Offers}, must be 1 to 6");
             if (Amounts.Length == 0 || Amounts.Length > 32) throw f.Bad("amounts", $"has {Amounts.Length}, must be 1 to 32");
@@ -48,6 +76,13 @@ namespace GD.Features.Missions.Sim
             if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
             var seen = new HashSet<string>();
             foreach (var r in Routes) if (!seen.Add(r.System)) throw f.Bad("routes", $"has the system \"{r.System}\" twice");
+        }
+
+        /// <summary>Is a job of so many pieces one of the big ones?</summary>
+        public bool IsHaul(int n)
+        {
+            foreach (var h in Hauls) if (h.N == n) return true;
+            return false;
         }
 
         /// <summary>The route to a system (an id), or null when the exchange sends nothing there.</summary>
@@ -127,7 +162,7 @@ namespace GD.Features.Missions.Sim
             if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
             if (Deliver != null)
             {
-                if (Offers + Deliver.Offers > 12) throw f.Bad("offers", $"{Offers} collect and {Deliver.Offers} deliver offers are more than the 12 a table shows");
+                if (Offers + Deliver.Offers + Deliver.Hauls.Length > 12) throw f.Bad("offers", $"{Offers} collect, {Deliver.Offers} deliver and {Deliver.Hauls.Length} big offers are more than the 12 a table shows");
             }
         }
 

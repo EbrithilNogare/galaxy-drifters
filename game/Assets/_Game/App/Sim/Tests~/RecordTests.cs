@@ -34,7 +34,7 @@ namespace GD.App.Sim.Tests
         {
             var data = AppSimTests.RepoData();
             NewGame.Create(1, data, out var player);
-            var save = new SaveData();
+            var save = AppSimTests.WithCargo(new SaveData());
             save.Ships.Add(new OwnedShip { Id = "micro" }); save.Ships.Add(new OwnedShip { Id = "mili" });
             save.Stock.Add(new Stocked("shield", 4, 1));
             var sim = NewGame.Create(1, data, out player, save, 0);

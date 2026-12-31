@@ -15,7 +15,6 @@ namespace GD.Core.Sim
         public int Price { get; }
         public ShipShape Shape { get; }
         public int Hull { get; }
-        public int Cargo { get; }
         /// <summary>What the engines have to move: the speed of a ship is its fitted thrust over this.</summary>
         public float Mass { get; }
         /// <summary>How long the ship is, nose to tail, in cells (measured from its model; a test keeps it true): pickups are taken from a ship length away.</summary>
@@ -26,11 +25,11 @@ namespace GD.Core.Sim
             Id = f.String("id"); Name = f.String("name"); Size = f.String("size"); Role = f.String("role");
             Level = AtLeastOne(f, "level", MostLevel); Price = Whole(f, "price", MostPrice);
             Shape = new ShipShape(AtLeastOne(f, "floors", MostFloors), AtLeastOne(f, "w", MostSide), AtLeastOne(f, "h", MostSide), Whole(f, "engines", MostEngines), Whole(f, "outer", MostOuter));
-            Hull = Whole(f, "hull", MostHull); Cargo = Whole(f, "cargo", MostCargo); Mass = Positive(f, "mass", 1000f); Length = Positive(f, "length", 150f);
+            Hull = Whole(f, "hull", MostHull); Mass = Positive(f, "mass", 1000f); Length = Positive(f, "length", 150f);
         }
 
         // Generous caps, ten times the largest ship of data/ships.json: data (a number from the server too) can never make a ship the Sim cannot hold, or a number that overflows.
-        const int MostPrice = 77_300_000, MostFloors = 30, MostSide = 90, MostEngines = 80, MostOuter = 160, MostHull = 35_000, MostCargo = 400_000, MostLevel = 400;
+        const int MostPrice = 77_300_000, MostFloors = 30, MostSide = 90, MostEngines = 80, MostOuter = 160, MostHull = 35_000, MostLevel = 400;
 
         static int AtLeastOne(Fields f, string name, int most)
         {

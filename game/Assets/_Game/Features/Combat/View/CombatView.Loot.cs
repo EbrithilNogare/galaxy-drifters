@@ -6,7 +6,7 @@ namespace GD.Features.Combat.View
     public sealed partial class CombatView
     {
         /// <summary>Said when ore that fell off a ship did not fit into the hold: it stays where it lies.</summary>
-        public const string NoRoomText = "Hold full: the ore stays there";
+        public const string NoRoomText = "No room in the hold: the ore stays there";
         long noRoomUntil;
 
         /// <summary>After every tick: what a wreck gave the player, one pickup line for each thing in it (docs/design/02-resources.md → How to collect).</summary>

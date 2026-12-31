@@ -13,6 +13,7 @@ namespace GD.Features.Fit.Sim
         readonly FitRules rules;
         readonly StartKit start;
         readonly DataSet data;
+        readonly Dictionary<string, int> places = new Dictionary<string, int>();   // each class's place in the data
         Store<Fitted> fitted;
         Store<Hold> holds;
         Store<Battery> batteries;
@@ -22,6 +23,7 @@ namespace GD.Features.Fit.Sim
             this.data = data;
             rules = new FitRules(data);
             start = StartKit.Of(data);
+            foreach (var s in data.Get(Ships.Topic())) places[s.Id] = places.Count;
             var ship = rules.Ship(start.Ship);
             var test = new List<Placed>();
             var stock = new ModuleStock();
@@ -91,12 +93,14 @@ namespace GD.Features.Fit.Sim
         void Spares(World world, int id, string cls, List<Placed> fitting)
         {
             var stock = Locker.Of(world, id).Items;
-            var key = (long)fitted.Get(id).Version * 1000003L ^ (long)stock.Hash(5);
+            var key = ((long)fitted.Get(id).Version * 1000003L ^ (long)stock.Hash(5)) * 31L + places[cls];   // another ship flown changes what is of use
             if (!world.Spares.Has(id)) world.Spares.Set(id, new Spare { Free = new ModuleStock(), Useful = new ModuleStock(), Key = -1 });
             ref var spare = ref world.Spares.Get(id);
             if (spare.Key == key) return;
             spare.Key = key;
             foreach (var s in fitted.Get(id).Setups) if (s.Ship != cls) s.Fitting = Owned(s, stock);   // a module no longer owned leaves the ships that stand in the garage
+            spare.Rooms = new List<(string, int)>();
+            foreach (var s in fitted.Get(id).Setups) spare.Rooms.Add((s.Ship, (int)rules.Report(s.Ship, s.Fitting).Stats.Cargo));
             spare.Free = new ModuleStock();
             for (int i = 0; i < stock.Entries; i++)
             {
@@ -207,7 +211,7 @@ namespace GD.Features.Fit.Sim
             if (holds == null || !holds.Has(ship)) return null;
             int Room(List<Placed> fitting) => Perks.Whole(world, ship, Perk.Cargo, (int)rules.Report(shipClass, fitting).Stats.Cargo);
             var room = Room(next);
-            return holds.Get(ship).Items.Total > room && room < Room(now) ? "Your cargo would not fit any more." : null;
+            return holds.Get(ship).Load > room && room < Room(now) ? holds.Get(ship).Goods > 0 ? "The cargo of a contract would not fit any more." : "Your cargo would not fit any more." : null;
         }
     }
 }

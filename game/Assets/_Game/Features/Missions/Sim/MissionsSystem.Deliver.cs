@@ -6,7 +6,7 @@ using GD.Data;
 namespace GD.Features.Missions.Sim
 {
     /// <summary>The Deliver contracts (docs/design/08-progress.md → Contracts): the exchange's goods are loaded at its station with the same command as the main mission's delivery (<see cref="MissionsFeature.Give"/>, "Load"), carried to the station of another
-    /// star system and handed over there with the same command, which pays. Loaded goods take no cargo space once aboard (like Past Mars' parts), are never sold, and are lost with the ship.</summary>
+    /// star system and handed over there with the same command, which pays. Loaded goods take no cargo space once aboard (like Past Mars' parts), are never sold, are lost with the ship, and keep the ship and its hold as they are (<see cref="Hold.Goods"/>).</summary>
     public sealed partial class MissionsSystem
     {
         readonly List<DeliverRoute> routes = new List<DeliverRoute>();   // the routes an offer may take, made again for every offer
@@ -30,7 +30,23 @@ namespace GD.Features.Missions.Sim
                 var n = d.Amounts[rng.Next(d.Amounts.Length)];
                 o.Offers.Add(new Job { Resource = res, N = n, Pay = Perks.Whole(sim.World, id, Perk.Pay, MissionsFeature.DeliverPay(d, n, route.Jumps)), Line = rng.Next(d.Lines.Length), To = route.System });
             }
+            var level = Rank.LevelOf(sim.World, id);
+            foreach (var haul in d.Hauls)   // the jobs only a Transporter has the grid for, one of each size at its levels
+            {
+                if (!haul.At(level)) continue;
+                var route = routes[rng.Next(routes.Count)];
+                o.Offers.Add(new Job { Resource = d.Resources[rng.Next(d.Resources.Length)], N = haul.N, Pay = Perks.Whole(sim.World, id, Perk.Pay, MissionsFeature.DeliverPay(d, haul.N, route.Jumps)), Line = rng.Next(d.HaulLines.Length), To = route.System });
+            }
             o.Offers.Sort(first, o.Offers.Count - first, Comparer<Job>.Create((a, b) => a.Pay.CompareTo(b.Pay)));
+        }
+
+        /// <summary>Tells the hold how many pieces of contract goods are aboard (<see cref="Hold.Goods"/>).</summary>
+        static void CountGoods(World world, int ship, in Orders o)
+        {
+            if (!(world.Find<Hold>() is { } holds) || !holds.Has(ship)) return;
+            var n = 0;
+            foreach (var j in o.Active) if (j.Aboard) n += j.N;
+            holds.Get(ship).Goods = n;
         }
 
         /// <summary>The press on a Deliver contract that <see cref="HandIn.Of"/> allows: not aboard, it loads the goods at the exchange; aboard, it hands them over at the destination and pays.</summary>

@@ -156,7 +156,7 @@ namespace GD.Features.Garage.View
 
         float DealHeight() => Mathf.Ceil(2f * pad + UiFont.Cap * 1.2f * zf + 5f * zf + UiFont.Cap * 1.6f * zf + 7f * zf + KeyH);
 
-        /// <summary>The deal card: the class's name and state, what it costs (or that it is yours), and the one key that deals; <paramref name="compact"/>: the price and the key on the right, HP, cargo and speed against the ship you fly on the left.</summary>
+        /// <summary>The deal card: the class's name and state, what it costs (or that it is yours), and the one key that deals; <paramref name="compact"/>: the price and the key on the right, HP, grid and engines against the ship you fly on the left.</summary>
         void Deal(ShipClass ship, float x, float y, float aw, float ah, bool compact)
         {
             var g = Hangar;

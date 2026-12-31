@@ -27,7 +27,7 @@ namespace GD.Features.Missions.Sim
             this.system = system;
             home = StartKit.Of(data).SystemId;
             tuning = ContractTuning.Of(data);
-            foreach (var s in data.Get(Ships.Topic())) holds[s.Id] = s.Cargo;
+            foreach (var s in data.Get(Ships.Topic())) least[s.Id] = Hold.Standard(data, s);
             missions = data.Get(MainMission.Topic());
             refreshTicks = Math.Max(1, Simulation.Ticks(tuning.RefreshMinutes * 60f));
         }
@@ -98,6 +98,7 @@ namespace GD.Features.Missions.Sim
                 Counted(sim, ref o, id);
                 Know(id, o);
                 Teach(sim, id, ref o);
+                CountGoods(world, id, o);
             }
         }
 

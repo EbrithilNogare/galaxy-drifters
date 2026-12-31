@@ -22,7 +22,7 @@ namespace GD.App.Sim.Tests
         static StarSystem Hollow => StarSystem.Find(Data, Id);
         static HushPlan Plan => HushFeature.Of(Data, Id);
         static Foe Kind(string id) => Data.Get(Foe.Topic()).Single(f => f.Id == id);
-        static readonly LairKit Max = new LairKit { Ship = "max", Mark = 3, Inner = new[] { ("generator", 3), ("shield", 9) } };
+        static readonly LairKit Max = new LairKit { Ship = "max", Mark = 3, Inner = new[] { ("generator", 3), ("shield", 9), ("cargo", 1) } };
         Simulation sim;
         int player;
 

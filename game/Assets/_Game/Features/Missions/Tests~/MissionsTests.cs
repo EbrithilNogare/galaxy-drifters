@@ -41,7 +41,7 @@ namespace GD.Features.Missions.Tests
             {
                 Assert.That(j.Resource, Is.EqualTo("iron"));
                 Assert.That(j.N % t.Step, Is.Zero);
-                Assert.That(j.N, Is.InRange(150, 300), "0.75 to 1.5 holds of the Nano");
+                Assert.That(j.N, Is.InRange(150, 300), "0.3 to 0.6 holds of the Nano");
                 Assert.That(j.Pay, Is.EqualTo((int)System.Math.Round(j.N * 1.2)), "Iron sells for 1, a contract pays 1.2 times that");
             }
             Assert.That(o.Offers.Where(j => !j.Delivers).Select(j => j.Pay), Is.Ordered, "cheapest first");
@@ -66,11 +66,11 @@ namespace GD.Features.Missions.Tests
             Assert.That(Table("mids", "copper").Select(j => j.Resource).Distinct(), Is.EquivalentTo(new[] { "iron", "cobalt", "copper" }));
             var far = Table("bigs", "burn");
             Assert.That(far.Select(j => j.Resource), Does.Contain("aurelite").And.Contain("cryonite"));
-            Assert.That(far.Select(j => j.N), Is.All.InRange(750, 1500), "0.75 to 1.5 holds of a Big Speed");
-            Assert.That(Table("maxt", "burn").Select(j => j.N), Is.All.InRange(30000, 60000));
+            Assert.That(far.Select(j => j.N), Is.All.InRange(2100, 4200), "0.3 to 0.6 holds of a Big Speed with Cargo M1 in a third of its 42 cells: a ship nobody fitted yet");
+            Assert.That(Table("maxt", "burn").Select(j => j.N), Is.All.InRange(6750, 13500));
             var t = ContractTuning.Of(data);
             foreach (var s in data.Get(Ships.Topic()))
-                Assert.That(MissionsSystem.Amount(t, s.Cargo, t.Loads.Max()), Is.LessThanOrEqualTo(Loadout.Ceiling(data, s)), s.Id + ": Cargo modules can hold the biggest order");
+                Assert.That(MissionsSystem.Amount(t, GD.Core.Sim.Hold.Standard(data, s), t.Loads.Max()), Is.LessThanOrEqualTo(Loadout.Ceiling(data, s, s.Level)), s.Id + ": Cargo modules can hold the biggest order");
         }
 
         [Test]

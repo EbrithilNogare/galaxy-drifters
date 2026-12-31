@@ -124,7 +124,7 @@ const KIND = { ship: ['Ship', '#5fe0ff'], mission: ['Mission', '#7fd8ff'], side:
 const shipSteps = G.balance.path.filter((p, i) => i > 0).map(p => {
   const s = SHIP[p.ship], last = p.mark === 4;
   return { h: p.by, kind: 'ship', name: last ? `${s.name} with M4` : s.name, pic: p.ship, big: true, at: null,
-    do: last ? 'Every ship owned, every best module fitted: the year is done' : `Buy it (level ${s.level}): ${s.role}, grid ${s.w}×${s.h}, cargo ${s.cargo.toLocaleString('en')}`,
+    do: last ? 'Every ship owned, every best module fitted: the year is done' : `Buy it (level ${s.level}): ${s.role}, grid ${s.w}×${s.h}`,
     gets: last ? '' : `${s.price.toLocaleString('en')} LD`, check: last ? null : { ship: p.ship } };
 });
 const all = [...Y.steps, ...shipSteps].sort((a, b) => a.h - b.h);
@@ -167,7 +167,7 @@ $('filters').addEventListener('click', e => { const b = e.target.closest('button
 // Cheat sheet
 const firstAt = name => all.find(s => s.name === name);
 $('shipcards').innerHTML = G.ships.map(s => { const st = G.balance.path.find(p => p.ship === s.id);
-  return `<div class="card">${img(s.id, s.name)}<b>${esc(s.name)}</b><small>${esc(s.role)} · level ${s.level} · grid ${s.w}×${s.h}, ${s.floors} floor${s.floors > 1 ? 's' : ''}<br>cargo ${s.cargo.toLocaleString('en')} · ${s.price ? s.price.toLocaleString('en') + ' LD' : 'the start'}${st ? ' · ' + when(st.by) : ''}</small></div>`; }).join('');
+  return `<div class="card">${img(s.id, s.name)}<b>${esc(s.name)}</b><small>${esc(s.role)} · level ${s.level} · grid ${s.w}×${s.h}, ${s.floors} floor${s.floors > 1 ? 's' : ''}<br>${s.price ? s.price.toLocaleString('en') + ' LD' : 'the start'}${st ? ' · ' + when(st.by) : ''}</small></div>`; }).join('');
 const where = r => G.universe.systems.filter(x => x.ores.includes(r.id)).map(x => x.name).join(', ');
 $('orecards').innerHTML = G.resources.map(r => `<div class="card"><div class="row"><i class="ore" style="width:18px;height:18px;background:${esc(r.color)}"></i><b>${esc(r.name)}</b></div>
   <small>${r.src === 'asteroid' ? 'ore' : r.src} · tier ${r.tier}<br>${esc(r.src === 'asteroid' ? where(r) : r.where || '')}</small></div>`).join('');

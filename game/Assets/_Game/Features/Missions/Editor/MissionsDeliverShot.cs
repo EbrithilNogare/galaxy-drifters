@@ -35,6 +35,7 @@ namespace GD.Features.Missions.Editor
                 foreach (var (ore, n, pay) in new[] { ("copper", 1250, 3000), ("cryonite", 60000, 216000) }) o.Offers.Add(new Job { Resource = ore, N = n, Pay = pay, Line = 1 });   // a first ship's job to a Max Transporter's
                 o.Offers.Add(Delivery("iron", 500, "narrows", false, 850));
                 o.Offers.Add(Delivery("copper", 2500, "greyfield", false, 21250));
+                o.Offers.Add(Delivery("copper", 140000, "greyfield", false, 1190000));   // the biggest job, the longest numbers
                 o.Version++; o.Message = null;
                 var items = sim.World.Find<Hold>().Get(1).Items;
                 foreach (var id in new[] { "iron", "copper", "cobalt" }) items.Add(id, -items.Of(id));

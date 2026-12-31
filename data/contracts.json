@@ -1,5 +1,5 @@
 [
-  { "id": "default", "xp": 40, "rec": 3, "bestShip": "Transporter", "from": "Earth Station", "slots": 3, "offers": 4, "refreshMinutes": 10, "collect": 1.2, "loads": [0.75, 1, 1.25, 1.5], "step": 50,
+  { "id": "default", "xp": 40, "rec": 3, "bestShip": "Transporter", "from": "Earth Station", "slots": 3, "offers": 4, "refreshMinutes": 10, "collect": 1.2, "loads": [0.3, 0.4, 0.5, 0.6], "step": 50,
     "ores": [
       { "system": "sol",       "name": "Sol",          "zone": "frontier", "relay": 0.4, "resources": ["iron"] },
       { "system": "narrows",   "name": "The Narrows",  "zone": "frontier", "relay": 3, "resources": ["cobalt", "copper"] },
@@ -33,13 +33,25 @@
     ],
     "deliver": {
       "rate": 1.7, "offers": 2, "technology": "jump-drive",
-      "amounts": [150, 300, 500, 1000, 2500, 5000, 10000, 20000, 40000],
+      "amounts": [150, 300, 500, 1000, 2500, 5000, 10000],
+      "hauls": [
+        { "n": 20000,  "level": 10, "until": 13, "ship": "Mid Transporter" },
+        { "n": 45000,  "level": 14, "until": 24, "ship": "Big Transporter" },
+        { "n": 95000,  "level": 40, "until": 41, "ship": "Max Transporter" },
+        { "n": 105000, "level": 42, "ship": "Max Transporter" },
+        { "n": 140000, "level": 42, "ship": "Max Transporter" }
+      ],
       "resources": ["iron", "cobalt", "copper"],
       "routes": [
         { "system": "narrows",   "name": "The Narrows",  "station": "Rime Station",   "jumps": 1 },
         { "system": "shallows",  "name": "The Shallows", "station": "Adit Station",   "jumps": 1 },
         { "system": "sieve",     "name": "The Sieve",    "station": "Riddle Station", "jumps": 4 },
         { "system": "greyfield", "name": "Greyfield",    "station": "Harrow Station", "jumps": 5 }
+      ],
+      "haulLines": [
+        "{n} {ore} to {station}, in one hold, in one go. We asked everyone else. They laughed.",
+        "Somebody is building a city at {to}. This is what it is made of: {n} {ore}. Bring the big ship.",
+        "{n} {ore} for {station}. Two trips will not do. They have waited through two trips before."
       ],
       "lines": [
         "{n} {ore} to {station}, {to}. They have been waiting. Nobody said for what.",

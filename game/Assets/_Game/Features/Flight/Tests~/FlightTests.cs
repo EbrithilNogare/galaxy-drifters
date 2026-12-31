@@ -12,8 +12,8 @@ namespace GD.Features.Flight.Tests
         // Two ship classes with one engine slot each, the standard engine (a thrust of 400 at M1) and the tuning of data/flight.json. A class has no speed of its own: the speed is thrust over mass,
         // 400 ÷ 4 = 100 px a second (5 cells) for the Nano and 400 ÷ 2 = 200 px (10 cells) for the Fast.
         const string ShipsJson = "[" +
-            "{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"mass\":4,\"length\":6.6}," +
-            "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"mass\":2,\"length\":6.6}]";
+            "{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"mass\":4,\"length\":6.6}," +
+            "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"mass\":2,\"length\":6.6}]";
         const string FlightJson = "[{\"id\":\"default\",\"steer\":2.2,\"approach\":0.55,\"drag\":1.6,\"arrive\":6,\"turn\":5,\"turnFrom\":8,\"keysReach\":300,\"noticeSeconds\":3}]";
 
         const string ModulesJson = "[{\"id\":\"thruster\",\"name\":\"Thruster\",\"model\":\"thruster\",\"cat\":\"engine\",\"slot\":\"engine\",\"price\":300,\"use\":2,\"out\":{\"thrust\":400},\"needs\":{},\"note\":\"Speed.\"}]";

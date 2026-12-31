@@ -20,15 +20,14 @@ namespace GD.Features.Mining.Tests
         /// <summary>What the fixed rocks (all rich 1.5) hold: data/mining.json perRock x 1.5, rounded as the Sim does.</summary>
         static int RockLeft() => (int)(MiningTuning.Of(AppSimTests.RepoData()).PerRock * 1.5f + 0.5f);
 
-        /// <summary>smallHold: the cargo module of the fitted Nano gives nothing and the Nano's own hold is cut to one rock and a half (a cap test must not depend on the fitting feature's start gear).</summary>
+        /// <summary>smallHold: the cargo module of the fitted Nano is cut to one rock and a half (a cap test must not depend on the fitting feature's start gear).</summary>
         static Simulation Game(out int player, bool smallHold = false)
         {
             var data = AppSimTests.RepoData();
             if (smallHold)
             {
                 var files = AppSimTests.RepoFiles();
-                files["modules"] = Replaced(files["modules"], "\"cargo\":500", "\"cargo\":0");
-                files["ships"] = Replaced(files["ships"], "\"cargo\": 200", "\"cargo\": " + (RockLeft() + RockLeft() / 2));
+                files["modules"] = Replaced(files["modules"], "\"cargo\":500", "\"cargo\":" + (RockLeft() + RockLeft() / 2));
                 data = GD.Data.DataSet.Load(files, FeatureList.Topics());
             }
             var sim = NewGame.Create(1, data, out player);

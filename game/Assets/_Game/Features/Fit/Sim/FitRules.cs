@@ -262,7 +262,7 @@ namespace GD.Features.Fit.Sim
             var supply = tuning.PowerBase + tuning.PowerPerSlot * (s.Shape.Engines + s.Shape.Outer) + power;
             return new FitReport
             {
-                Stats = new ShipStats { Cloak = cloak, Robot = robot, Shard = shard, Prism = prism, Web = web, Dim = dim, Bud = bud, Safe = safe, Remote = remote, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
+                Stats = new ShipStats { Cloak = cloak, Robot = robot, Shard = shard, Prism = prism, Web = web, Dim = dim, Bud = bud, Safe = safe, Remote = remote, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
                 Supply = supply, Use = use, Energy = tuning.Energy + energy,
                 Low = use > 0 ? Math.Max(tuning.MinPower, Math.Min(1f, supply / use)) : 1f,
                 Cells = s.Shape.Inner, Used = used,

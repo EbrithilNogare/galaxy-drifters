@@ -88,7 +88,7 @@ namespace GD.Features.Missions.Tests
         }
 
         [Test]
-        public void ALoadoutIsReadFromCoreAndTheClassCeilingIsAboveItsOwnHold()
+        public void ALoadoutIsReadFromCoreAndTheClassCeilingIsItsWholeGridOfCargo()
         {
             var sim = NewGame.Create(1, Data, out var player);
             sim.Step(2);
@@ -96,7 +96,7 @@ namespace GD.Features.Missions.Tests
             var hold = sim.World.Find<Hold>().Get(player);
             Assert.That((ship.Level, ship.Capacity, ship.Used), Is.EqualTo((1, hold.Capacity, hold.Items.Total)));
             Assert.That(ship.Fuel, Is.EqualTo(sim.World.Find<Cells>().Get(player).Count));
-            Assert.That(ship.CargoCeiling, Is.GreaterThan(Ships.Find(Data, sim.World.Ships.Get(player).Class).Cargo));
+            Assert.That(ship.CargoCeiling, Is.EqualTo(1500), "three cells at the 500 a cell of Cargo M1: a pilot of level 1 can buy no better");
             Assert.That(ship.Outer, Is.GreaterThan(0));
 
             var before = sim.Hash();

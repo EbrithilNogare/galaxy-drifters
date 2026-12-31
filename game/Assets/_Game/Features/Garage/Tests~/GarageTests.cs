@@ -47,17 +47,17 @@ namespace GD.Features.Garage.Tests
             var sim = Game(out var player);
             Dock(sim, player, true);
             Do(sim, GarageFeature.BuyOf("micro"), player);
-            Assert.That(Hangar(sim, player).Message, Is.EqualTo("Not enough lode."), "a Micro is 5000, the start is 500");
+            Assert.That(Hangar(sim, player).Message, Is.EqualTo("Not enough lode."), "a Micro is 4000, the start is 500");
             Rich(sim, player, 100000);
             Do(sim, GarageFeature.BuyOf("mili"), player);
             Assert.That(Hangar(sim, player).Message, Is.EqualTo("Needs level 3."));
             Do(sim, GarageFeature.BuyOf("micro"), player);
             Assert.That(Hangar(sim, player).Message, Is.Null);
             Assert.That(Hangar(sim, player).Owned, Is.EqualTo(new[] { "nano", "micro" }));
-            Assert.That(Lode(sim, player), Is.EqualTo(100500 - 5000), "paid through the wallet, settled by Trade");
+            Assert.That(Lode(sim, player), Is.EqualTo(100500 - 4000), "paid through the wallet, settled by Trade");
             Do(sim, GarageFeature.BuyOf("micro"), player);
             Assert.That(Hangar(sim, player).Message, Is.EqualTo("You own this ship already."));
-            Assert.That(Lode(sim, player), Is.EqualTo(95500));
+            Assert.That(Lode(sim, player), Is.EqualTo(96500));
             Do(sim, GarageFeature.BuyOf("nothing"), player);
             Assert.That(Hangar(sim, player).Message, Is.EqualTo("There is no such ship."));
         }
@@ -71,12 +71,26 @@ namespace GD.Features.Garage.Tests
             Do(sim, GarageFeature.BuyOf("micro"), player);
             Do(sim, GarageFeature.BoardOf("mili"), player);
             Assert.That(Hangar(sim, player).Message, Is.EqualTo("You do not own this ship."));
-            sim.World.Find<Hold>().Get(player).Items.Add("iron", 250);
+            Stock Cargo() => sim.World.Find<Hold>().Get(player).Items;
+            Cargo().Add("iron", 1);
             Do(sim, GarageFeature.BoardOf("micro"), player);
-            Assert.That(sim.World.Ships.Get(player).Class, Is.EqualTo("micro"), "250 fit a Micro's 300");
-            sim.World.Find<Hold>().Get(player).Items.Add("iron", 1);
+            Assert.That((sim.World.Ships.Get(player).Class, Cargo().Total, sim.World.Find<Hold>().Get(player).Capacity), Is.EqualTo(("micro", 1, 0)), "a ship never flown has no Cargo module: the ore comes along, nothing more goes in");
+            Cargo().Clear();
+            Locker.Of(sim.World, player).Items.Add("cargo", 1, 1);
+            foreach (var cell in new[] { 0, 1 }) sim.Send(new Command("fit.place:cargo:1", player, new Vec2(cell, 0)));
+            sim.Step(3);
+            Assert.That(sim.World.Find<Hold>().Get(player).Capacity, Is.EqualTo(1000));
+            Cargo().Add("iron", 501);
             Do(sim, GarageFeature.BoardOf("nano"), player);
-            Assert.That(Hangar(sim, player).Message, Does.Contain("too small"), "251 do not fit a Nano's 200");
+            Assert.That(Hangar(sim, player).Message, Does.Contain("too small"), "501 do not fit the Nano's one Cargo module");
+            Cargo().Add("iron", -1);
+            Do(sim, GarageFeature.BoardOf("nano"), player);
+            Assert.That(sim.World.Ships.Get(player).Class, Is.EqualTo("nano"), "500 do");
+            Do(sim, GarageFeature.BoardOf("micro"), player);
+            sim.World.Find<Hold>().Get(player).Goods = 900;   // what Missions says of a contract's goods; it writes 0 again at the end of the tick
+            sim.Send(new Command(GarageFeature.BoardOf("nano"), player));
+            sim.Step();
+            Assert.That(Hangar(sim, player).Message, Does.Contain("contract"), "a big job is not carried on by a small ship");
             Assert.That(sim.World.Ships.Get(player).Class, Is.EqualTo("micro"));
             var micro = GameSave.Capture(sim, player, null, 0).Ships.Find(s => s.Id == "micro");   // Core's save: the HP the fight holds for the ship flown
             Assert.That(micro.Hp, Is.EqualTo(160), "the Micro's own hull, whole");
@@ -120,7 +134,7 @@ namespace GD.Features.Garage.Tests
             Assert.That(Hangar(sim, player).Message, Does.Contain("Repair it first"));
             var before = Lode(sim, player);
             Do(sim, GarageFeature.BuyOf("micro"), player);
-            Assert.That(before - Lode(sim, player), Is.EqualTo(500), "10% of 5000 (data/garage.json lostShare)");
+            Assert.That(before - Lode(sim, player), Is.EqualTo(400), "10% of 4000 (data/garage.json lostShare)");
             Assert.That(Hangar(sim, player).Lost, Is.Empty);
             Assert.That(Hangar(sim, player).Owns("micro"), Is.True);
         }

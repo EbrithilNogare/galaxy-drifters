@@ -99,13 +99,16 @@ namespace GD.Features.Garage.Sim
             var world = sim.World;
             if (!g.Owns(ship.Id)) return g.HasLost(ship.Id) ? "That ship was lost. Repair it first." : "You do not own this ship.";
             if (world.Ships.Get(player).Class == ship.Id) return "You are flying it.";
-            var holds = world.Find<Hold>();   // Mining's; the new ship's own hold before modules is what surely fits
+            var holds = world.Find<Hold>();   // Mining's
             if (holds != null && holds.Has(player))
             {
-                int Own(ShipClass c) => Perks.Whole(world, player, Perk.Cargo, (int)c.Cargo);
-                var hold = holds.Get(player);
-                var room = hold.Items.Total > hold.Capacity ? Own(Ships.Find(data, world.Ships.Get(player).Class)) : hold.Items.Total;   // too full already (cargo a vault kept): any ship with no smaller a hold will do, so the repaired one can be boarded again
-                if (Own(ship) < room) return "Its hold is too small for your cargo. Sell first.";
+                ref var hold = ref holds.Get(player);
+                var fitted = world.Spares.Has(player) && world.Spares.Get(player).Rooms != null ? world.Spares.Get(player).RoomOf(ship.Id) : Hold.Standard(data, ship);
+                var room = Perks.Whole(world, player, Perk.Cargo, Math.Max(0, fitted));
+                var wants = fitted < 0 ? hold.Goods : hold.Load;   // a ship just bought has no Cargo module yet and can only be fitted when it is flown: the pilot's own ore comes along
+                if (room < Math.Min(wants, hold.Capacity))   // too full already (cargo a vault kept, an old save): any ship with no smaller a hold will do
+                    return hold.Goods > 0 ? "The cargo of a contract is aboard and its hold is too small for it. Hand it over first." : "Its hold is too small for your cargo. Sell first.";
+                hold.Capacity = room;   // from now on, not from the next tick: nothing is loaded with the room of the ship left behind
             }
             world.Ships.Get(player).Class = ship.Id;
             g.Flown = ship.Id;

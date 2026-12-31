@@ -98,7 +98,7 @@ namespace GD.Features.Missions.Sim
         public static string Line(DataSet data, ContractTuning t, in Job j)
         {
             var route = j.To != null ? t.Deliver?.Route(j.To) : null;
-            var lines = route != null ? t.Deliver.Lines : t.Lines;
+            var lines = route != null ? t.Deliver.IsHaul(j.N) ? t.Deliver.HaulLines : t.Deliver.Lines : t.Lines;
             var text = lines[j.Line % lines.Length].Replace("{n}", Num(j.N)).Replace("{ore}", Resource.Find(data, j.Resource).Name);
             return route == null ? text : text.Replace("{to}", route.Name).Replace("{station}", route.Station);
         }

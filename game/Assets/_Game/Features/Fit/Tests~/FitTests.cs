@@ -38,7 +38,7 @@ namespace GD.Features.Fit.Tests
             var sim = Game(out var player);
             var s = sim.World.Stats.Get(player);
             Assert.That(s.Speed, Is.EqualTo(160f).Within(1e-3), "640 thrust / 4 mass, all of it from the engine (docs/design/01-ship.md)");
-            Assert.That((s.Cargo, s.Shield, s.Dps), Is.EqualTo((700f, 50f, 20f)), "200 + 500, 50, 20: the modules, not combat.json's start gear");
+            Assert.That((s.Cargo, s.Shield, s.Dps), Is.EqualTo((500f, 50f, 20f)), "500, 50, 20: the modules, not combat.json's start gear");
         }
 
         [Test]
@@ -95,9 +95,9 @@ namespace GD.Features.Fit.Tests
             sim.World.Ships.Get(player).CombatUntil = 0;
             var holds = sim.World.Find<Hold>();
             if (holds == null) { Assert.Pass("no Mining: no hold"); return; }
-            holds.Get(player).Items.Add("iron", 600);
+            holds.Get(player).Items.Add("iron", 1);
             Do(sim, FitFeature.Take, player, 2);
-            Assert.That(Refused(sim, player), Does.Contain("cargo"), "600 pieces do not fit the 200 of the bare hull");
+            Assert.That(Refused(sim, player), Does.Contain("cargo"), "without its Cargo module the ship has no hold");
         }
 
         [Test]

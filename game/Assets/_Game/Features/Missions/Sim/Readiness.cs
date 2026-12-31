@@ -55,8 +55,8 @@ namespace GD.Features.Missions.Sim
             {
                 var room = System.Math.Max(0, ship.Capacity - ship.Used + held);
                 if (room >= n.Cargo) rows.Add(Row("Hold room", n.Cargo, room, ReadyState.Ok, null));
-                else if (n.Cargo > ship.CargoCeiling) rows.Add(Row("Hold room", n.Cargo, room, ReadyState.Cannot, "No grid of this class could hold it: fly a " + Biggest(data)));
                 else if (ship.Capacity >= n.Cargo) rows.Add(Row("Hold room", n.Cargo, room, ReadyState.Fix, "Sell or hand in something: " + Num(n.Cargo - room) + " more room"));
+                else if (n.Cargo > ship.CargoCeiling) rows.Add(Row("Hold room", n.Cargo, room, ReadyState.Cannot, "No grid of this class could hold it: fly a " + Biggest(data)));
                 else rows.Add(Row("Hold room", n.Cargo, room, ReadyState.Fix, "Fit Cargo modules in the grid"));
             }
             if (n.Fuel > 0 && !ship.FreeJumps)
@@ -86,11 +86,11 @@ namespace GD.Features.Missions.Sim
             return fix == 0 ? Ready : Num(fix) + " FIX";
         }
 
-        /// <summary>The role of the class with the biggest hold (data/ships.json: "Transporter"), for the way out of a hold that is too small.</summary>
+        /// <summary>The role of the class with the biggest grid (data/ships.json: "Transporter"), for the way out of a hold that is too small.</summary>
         static string Biggest(DataSet data)
         {
             ShipClass best = null;
-            foreach (var c in data.Get(Ships.Topic())) if (best == null || c.Cargo > best.Cargo) best = c;
+            foreach (var c in data.Get(Ships.Topic())) if (best == null || c.Shape.Inner > best.Shape.Inner) best = c;
             return best == null ? "bigger ship" : best.Role;
         }
 

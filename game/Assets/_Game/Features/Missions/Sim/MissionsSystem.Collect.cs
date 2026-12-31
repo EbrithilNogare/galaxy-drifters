@@ -7,7 +7,7 @@ namespace GD.Features.Missions.Sim
     /// <summary>The Collect contracts (docs/design/08-progress.md → Contracts): they grow with the pilot, by the ores of the systems reached and the hold of the ship flown.</summary>
     public sealed partial class MissionsSystem
     {
-        readonly Dictionary<string, float> holds = new Dictionary<string, float>();   // each class's own hold (data/ships.json), without Cargo modules
+        readonly Dictionary<string, int> least = new Dictionary<string, int>();   // the hold an offer reckons with at least, by class (Hold.Standard): a ship just bought has no Cargo module yet
         readonly List<string> wanted = new List<string>();                            // the ores an offer may ask, made again for every table
 
         /// <summary>New offers: <see cref="ContractTuning.Offers"/> collect jobs of a resource and an amount; the old ones go. Of two ores drawn the dearer is asked, so the table follows the pilot outward without forgetting Iron.
@@ -17,11 +17,12 @@ namespace GD.Features.Missions.Sim
             var rng = new Rng(((ulong)(uint)sim.Tick << 20) ^ ((ulong)(uint)id * 0x9E3779B97F4A7C15UL) ^ 0x4D495353UL);
             o.Offers.Clear();
             Want(o);
+            var hold = Math.Max(least[sim.World.Ships.Get(id).Class], sim.World.Find<Hold>() is { } holds && holds.Has(id) ? holds.Get(id).Capacity : 0);
             for (int i = 0; i < tuning.Offers; i++)
             {
                 string res = wanted[rng.Next(wanted.Count)], other = wanted[rng.Next(wanted.Count)];
                 if (Resource.Find(data, other).Tier > Resource.Find(data, res).Tier) res = other;
-                var n = Amount(tuning, holds[sim.World.Ships.Get(id).Class], tuning.Loads[rng.Next(tuning.Loads.Length)]);
+                var n = Amount(tuning, hold, tuning.Loads[rng.Next(tuning.Loads.Length)]);
                 o.Offers.Add(new Job { Resource = res, N = n, Pay = Perks.Whole(sim.World, id, Perk.Pay, MissionsFeature.Pay(data, tuning, market, res, n)), Line = rng.Next(tuning.Lines.Length) });
             }
             o.Offers.Sort((a, b) => a.Pay.CompareTo(b.Pay));

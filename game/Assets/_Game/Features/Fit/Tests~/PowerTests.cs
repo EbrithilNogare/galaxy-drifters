@@ -66,7 +66,7 @@ namespace GD.Features.Fit.Tests
             Assert.That(s.Dps, Is.EqualTo(16f).Within(1e-3), "laser damage x 0.8");
             Assert.That(s.Regen, Is.EqualTo(1.6f).Within(1e-3), "shield recharge x 0.8");
             Assert.That(s.Speed, Is.EqualTo(160f * 0.8f).Within(1e-3), "all of the speed is thrust: x 0.8");
-            Assert.That((s.Shield, s.Cargo), Is.EqualTo((50f, 700f)), "shield points and cargo stay");
+            Assert.That((s.Shield, s.Cargo), Is.EqualTo((50f, 500f)), "shield points and cargo stay");
         }
 
         [Test]

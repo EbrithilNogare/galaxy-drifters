@@ -12,7 +12,7 @@ namespace GD.Features.Mining.Sim
     {
         readonly MiningTuning tuning;
         readonly List<RockSpot> spots = new List<RockSpot>();
-        readonly Dictionary<string, ShipClass> classes = new Dictionary<string, ShipClass>();
+        readonly Dictionary<string, int> standard = new Dictionary<string, int>();   // the hold of a class when no feature fits ships
         readonly string[] oreIds;
         readonly int[] oreTiers;
         readonly int[] cargoPlaces;   // where each ore sits in the save's cargo list
@@ -24,7 +24,7 @@ namespace GD.Features.Mining.Sim
         public MiningSystem(DataSet data, string system, bool scenery = true)
         {
             tuning = MiningTuning.Of(data);
-            foreach (var s in data.Get(Ships.Topic())) classes[s.Id] = s;
+            foreach (var s in data.Get(Ships.Topic())) standard[s.Id] = Hold.Standard(data, s);
             var ids = new List<string>();
             var looks = new Dictionary<string, string>();
             foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Asteroid) { ids.Add(r.Id); looks[r.Id] = r.Look; }
@@ -67,7 +67,7 @@ namespace GD.Features.Mining.Sim
             {
                 if (!world.Ships.Has(id)) continue;
                 if (!holds.Has(id)) holds.Set(id, new Hold { Items = new Stock(oreIds) });
-                holds.Get(id).Capacity = world.Stats.Has(id) ? (int)world.Stats.Get(id).Cargo : classes[world.Ships.Get(id).Class].Cargo;   // the fitted modules' cargo when ships are fitted
+                holds.Get(id).Capacity = world.Stats.Has(id) ? (int)world.Stats.Get(id).Cargo : standard[world.Ships.Get(id).Class];   // the fitted modules' cargo when ships are fitted
             }
             foreach (var c in sim.Commands)
                 if (c.Type == Mining.Fill && holds.Has(c.Entity) && spots.Count > 0)

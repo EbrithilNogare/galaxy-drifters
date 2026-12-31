@@ -39,7 +39,7 @@ namespace GD.Features.Robot.View.Tests
         {
             World.Perks.Set(1, new Perks { Percent = new int[Perks.Ids().Length], Big = 1 << (int)BigPerk.Robot });
             Locker.Of(World, 1).Items.Add("robot", 1, 1);
-            root.Driver.Sim.Send(new Command("fit.place:robot:1", 1, new Vec2(2, 0)));
+            root.Driver.Sim.Send(new Command("fit.place:robot:1", 1, new Vec2(1, 0)));
             root.Driver.Step(1);
             Assert.IsTrue(RobotFeature.Has(World, 1), "fitted");
             var rock = Enumerable.Range(1, World.NextId - 1).First(i => World.Pickups.Has(i) && !World.Pickups.Get(i).IsWreck);

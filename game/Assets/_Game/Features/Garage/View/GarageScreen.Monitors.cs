@@ -14,7 +14,7 @@ namespace GD.Features.Garage.View
     {
         /// <summary>The canvases' widths in their own units: the main monitor is 2 : 1, the side ones 4 : 3 (art/specs/place_garage.md).</summary>
         const float MainUnits = 160f, SideUnits = 100f;
-        const int StatRows = 5;
+        const int StatRows = 4;
 
         void Monitors()
         {
@@ -27,14 +27,14 @@ namespace GD.Features.Garage.View
             dock.Layer();
         }
 
-        /// <summary>The class's numbers as the old requisition form listed them, all of them more is better: HP, cargo, how many modules' cells its grid has, engine slots, laser slots. No speed: a ship has none without engines (the user, card #479).</summary>
+        /// <summary>The class's numbers as the old requisition form listed them, all of them more is better: HP, how many modules' cells its grid has, engine slots, laser slots. No speed and no cargo: those come from modules (the user, card #479).</summary>
         (string icon, string name, float value, string text)[] Stats(ShipClass c)
         {
             var s = c.Shape;
             var cells = s.W * s.H * Mathf.Max(1, s.Floors);
             return new (string, string, float, string)[]
             {
-                ("Hp", "HP", c.Hull, UiWords.Spaced(c.Hull)), ("Cargo", "Cargo", c.Cargo, UiWords.Spaced(c.Cargo)),
+                ("Hp", "HP", c.Hull, UiWords.Spaced(c.Hull)),
                 ("Grid", "Grid", cells, cells.ToString(CultureInfo.InvariantCulture)), ("Engine", "Engines", s.Engines, s.Engines.ToString(CultureInfo.InvariantCulture)),
                 ("Laser", "Laser slots", s.Outer, s.Outer.ToString(CultureInfo.InvariantCulture)),
             };

@@ -69,7 +69,7 @@
       lasts: use > supply ? energy / (use - supply) : Infinity,                // seconds of combat at full speed
       hull: s.hull, shield: g('shield'), regen: g('regen') * level,
       repair: s.hull * R.hullRepair * (1 + g('repair') / 100),
-      speed: g('thrust') / s.mass * level, cargo: s.cargo + g('cargo'),
+      speed: g('thrust') / s.mass * level, cargo: g('cargo'),
       dps: g('dps') * level, pickup: 1 + g('pickup') / 100,
       cells: s.floors * s.w * s.h, used: setup.inner.reduce((n, p) => n + cellsOf(p).length, 0),
     };

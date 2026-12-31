@@ -19,6 +19,7 @@ namespace GD.App.Sim.Tests
             ShipShape shape = default;
             foreach (var c in data.Get(Ships.Topic())) if (c.Id == ship) shape = c.Shape;
             Locker.Of(sim.World, player).Items.Add("thruster", thruster, shape.Engines);
+            sim.Send(new Command("fit.place:cargo:1", player, new Vec2(0, 0)));   // room for the rock: no ship has a hold of its own
             for (var e = 0; e < shape.Engines; e++) sim.Send(new Command($"fit.place:thruster:{thruster}", player, new Vec2(shape.Inner + e, 0)));
             sim.Step(3);
             Assert.That(sim.World.Stats.Get(player).Speed, Is.GreaterThan(0f));

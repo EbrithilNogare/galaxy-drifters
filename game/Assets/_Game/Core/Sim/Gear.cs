@@ -115,11 +115,20 @@ namespace GD.Core.Sim
 
     /// <summary>What the player's modules could do next, written by the fitting feature and read by Trade (which must not know the fitting rules): <see cref="Free"/> counts the copies of
     /// each module and mark that are owned but not fitted; <see cref="Useful"/> holds a 1 for each module and mark that would go in a free place, or replace a fitted one it improves on.
+    /// <see cref="Rooms"/> is the hold of every ship as it is fitted, for who changes ships (Garage).
     /// <see cref="Key"/> is what the fitting feature computed it from, so it only works it out again when that changes (it is not part of the state).</summary>
     public struct Spare
     {
         public ModuleStock Free, Useful;
+        public System.Collections.Generic.List<(string ship, int room)> Rooms;
         public long Key;
+
+        /// <summary>The hold a class has with the modules that wait in it, before the pilot's skills; -1 for one that was never flown.</summary>
+        public readonly int RoomOf(string ship)
+        {
+            if (Rooms != null) foreach (var r in Rooms) if (r.ship == ship) return r.room;
+            return -1;
+        }
 
         public static ulong Hash(ulong h, in Spare s) => s.Useful.Hash(s.Free.Hash(h));
 

@@ -116,18 +116,19 @@ namespace GD.Features.Mining.View
             if (!cam) return;
             brackets.Begin(cam);
             Mark(sim, store, clock);
-            Full(ship, isFull, clock);
+            Full(ship, isFull, sim.World.Find<Hold>() is { } holds && holds.Has(view.Player) && holds.Get(view.Player).Capacity <= 0, clock);
             brackets.End();
         }
 
-        /// <summary>While the hold is full, "HOLD FULL" under the ship in the warning colour; it blinks while a refusal is fresh.</summary>
-        void Full(Transform ship, bool isFull, float clock)
+        /// <summary>While the hold is full, "HOLD FULL" under the ship in the warning colour; it blinks while a refusal is fresh. A ship without a Cargo module says so only then.</summary>
+        void Full(Transform ship, bool isFull, bool none, float clock)
         {
-            if (!isFull || !ship) return;
+            if (!isFull && !none || !ship) return;
             var fresh = false;
             foreach (var at in refused.Values) if (clock - at < tuning.FullSeconds) fresh = true;
+            if (none && !fresh) return;
             var c = fresh && Mathf.Repeat(clock * 6f, 1f) < 0.5f ? (Color32)Color.white : fullColour;
-            brackets.Tag(ship, "HOLD FULL", c);
+            brackets.Tag(ship, none ? "NO CARGO MODULE" : "HOLD FULL", c);
         }
 
         /// <summary>The rocks the ship has been told to take, in the order of its queue (the one it flies to first).</summary>

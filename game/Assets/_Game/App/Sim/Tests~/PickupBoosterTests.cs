@@ -21,7 +21,7 @@ namespace GD.App.Sim.Tests
             if (booster)
             {
                 Locker.Of(sim.World, player).Items.Add("pickup", mark, 1);
-                sim.Send(new Command(FitFeature.PlaceOf("pickup", mark), player, new Vec2(2, 0)));   // on the Cargo's cell
+                sim.Send(new Command(FitFeature.PlaceOf("pickup", mark), player, new Vec2(1, 0)));   // on the Generator's cell
                 sim.Step(2);
             }
             sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(8).Pos + new Vec2(1, 0));
@@ -43,7 +43,7 @@ namespace GD.App.Sim.Tests
             if (mark > 0)
             {
                 Locker.Of(sim.World, player).Items.Add("pickup", mark, 1);
-                sim.Send(new Command(FitFeature.PlaceOf("pickup", mark), player, new Vec2(2, 0)));
+                sim.Send(new Command(FitFeature.PlaceOf("pickup", mark), player, new Vec2(1, 0)));
                 sim.Step(2);
             }
             sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(8).Pos + new Vec2(60, 0));
