@@ -148,13 +148,12 @@ namespace GD.Features.Garage.View.Tests
             var main = Node(Room(), "Monitor main");
             var words = Words(main);
             CollectionAssert.Contains(words, "AGAINST YOUR NANO");
-            CollectionAssert.Contains(words, "3500 +3 400", "the Max Transporter's HP and how much more that is");
+            foreach (var w in new[] { "100", "3 500", "+3 400" }) CollectionAssert.Contains(words, w, "the Nano's HP, the Max Transporter's and how much more that is");
             ShipShape Of(string id) => GameData.Load().Get(Ships.Topic()).Single(c => c.Id == id).Shape;
             int Cells(string id) => Of(id).W * Of(id).H * Mathf.Max(1, Of(id).Floors);
-            CollectionAssert.Contains(words, Cells("maxt") + " +" + (Cells("maxt") - Cells("nano")), "the grid as a number of cells (the user, card #479)");
+            CollectionAssert.Contains(words, "+" + (Cells("maxt") - Cells("nano")), "the grid as a number of cells (the user, card #479)");
             Assert.IsFalse(words.Any(w => w.StartsWith("SPEED")), "a ship has no speed without engines");
-            var bars = main.GetComponentsInChildren<Image>(true).Where(i => i.name == "Bar").Select(i => (Color32)i.color).ToList();
-            Assert.IsTrue(bars.Any(c => c.Equals(Palette.Good)), "green where it is better than the Nano");
+            Assert.IsTrue(((Color32)main.GetComponentsInChildren<UiText>(true).First(t => t.Text == "3 500").Color).Equals(Palette.Good), "green where it is better than the Nano");
             hud.Close();
         }
 

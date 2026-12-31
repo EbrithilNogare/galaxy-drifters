@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Garage.View
 {
-    /// <summary>What the Dry dock's three monitors show (world-space canvases over their faces, <see cref="GarageDock.Monitor"/>): the main one the class shown against the ship you fly, stat by stat as bars whose end is the best any class has
-    /// (grey your ship's value, then green where the one shown is better, red where it is worse); the left one what it is (name, size and role, its state, its length, the level it needs); the right one your hangar (level, lode, ships) and what is going on
+    /// <summary>What the Dry dock's three monitors show (world-space canvases over their faces, <see cref="GarageDock.Monitor"/>): the main one the class shown against the ship you fly, number by number: from yours, to its own, and the change;
+    /// the left one what it is (name, size and role, its state, its length, the level it needs); the right one your hangar (level, lode, ships) and what is going on
     /// (the robots at work, the Sim's refusal, the line about the loss).</summary>
     public sealed partial class GarageScreen
     {
@@ -28,15 +28,15 @@ namespace GD.Features.Garage.View
         }
 
         /// <summary>The class's numbers as the old requisition form listed them, all of them more is better: HP, cargo, how many modules' cells its grid has, engine slots, laser slots. No speed: a ship has none without engines (the user, card #479).</summary>
-        (string name, float value, string text)[] Stats(ShipClass c)
+        (string icon, string name, float value, string text)[] Stats(ShipClass c)
         {
             var s = c.Shape;
             var cells = s.W * s.H * Mathf.Max(1, s.Floors);
-            return new (string, float, string)[]
+            return new (string, string, float, string)[]
             {
-                ("HP", c.Hull, c.Hull.ToString(CultureInfo.InvariantCulture)), ("Cargo", c.Cargo, UiWords.Spaced(c.Cargo)),
-                ("Grid", cells, cells.ToString(CultureInfo.InvariantCulture)), ("Engines", s.Engines, s.Engines.ToString(CultureInfo.InvariantCulture)),
-                ("Laser slots", s.Outer, s.Outer.ToString(CultureInfo.InvariantCulture)),
+                ("Hp", "HP", c.Hull, UiWords.Spaced(c.Hull)), ("Cargo", "Cargo", c.Cargo, UiWords.Spaced(c.Cargo)),
+                ("Grid", "Grid", cells, cells.ToString(CultureInfo.InvariantCulture)), ("Engine", "Engines", s.Engines, s.Engines.ToString(CultureInfo.InvariantCulture)),
+                ("Laser", "Laser slots", s.Outer, s.Outer.ToString(CultureInfo.InvariantCulture)),
             };
         }
 
@@ -48,42 +48,62 @@ namespace GD.Features.Garage.View
             return best;
         }
 
+        /// <summary>The class shown against the ship you fly (the user's pick, card #484), a row per number: icon and name, your ship's value, an arrow, the new value large (green better, red worse, white the same) and the change at the end.
+        /// The ship you fly itself: only its values. The two columns on the right get smaller together when the longest pair would touch.</summary>
         void Compare(RectTransform into, ShipClass ship, ShipClass flown)
         {
             if (into == null) return;
             float mw = into.sizeDelta.x, mh = into.sizeDelta.y;
             Frame(into, mw, mh);
-            var title = ship.Id == flown.Id ? "The ship you fly" : "Against your " + flown.Name;
-            Kit.Text(into, title, 6, 5, Palette.Label, Fit(title, mw - 12f, .9f));
-            float top = 18f, step = (mh - top - 4f) / StatRows;
-            Bars(into, Stats(ship), Stats(flown), Best(), StatRows, 6f, top, mw - 12f, step, Mathf.Min(.85f, (step - 4f) / UiFont.Cap), 1f, true);
+            var own = ship.Id == flown.Id;
+            var title = own ? "The ship you fly" : "Against your " + flown.Name;
+            Kit.Text(into, title, 7, 6, Palette.Label, Fit(title, mw - 14f, .85f));
+            var mine = Stats(ship);
+            var yours = Stats(flown);
+            const float top = 16f, from = 78f, to = 95f, name = .6f, old = .75f, change = .7f;
+            float step = (mh - top - 5f) / StatRows, right = mw - 7f, big = Mathf.Min(1.05f, (step - 4f) / UiFont.Cap), k = 1f;
+            for (var i = 0; i < StatRows; i++) k = Mathf.Min(k, (right - to - 4f) / (UiFont.Width(mine[i].text, big) + UiFont.Width(Change(mine[i].value, yours[i].value), change)));
+            for (var i = 0; i < StatRows; i++)
+            {
+                var more = mine[i].value - yours[i].value;
+                var colour = own || more == 0f ? Palette.White : more > 0f ? Palette.Good : Palette.Bad;
+                var middle = top + (i + .5f) * step;
+                void Word(string text, float x, float size, Color32 c, float align = 0f) => Kit.Text(into, text, x, middle - UiFont.Cap * size / 2f, c, size, align);
+                if (i > 0) Bar(into, 6f, top + i * step - .2f, mw - 12f, .4f, Palette.A(Palette.Holo, .2f));
+                Kit.Icon(into, mine[i].icon, 10.5f, middle, 8f / Icons.Size).color = Palette.Label;
+                Word(mine[i].name, 17f, name, Palette.Label);
+                if (own) { Word(mine[i].text, right, big, colour, 1f); continue; }
+                Word(yours[i].text, from, old, Palette.Dim, 1f);
+                Kit.Icon(into, "Arrow", (from + to) / 2f, middle, 11f / Icons.Size).color = Palette.Dim;
+                Word(mine[i].text, to, big * k, colour);
+                Word(Change(mine[i].value, yours[i].value), right, change * k, more == 0f ? Palette.Dim : colour, 1f);
+            }
         }
 
-        /// <summary>The first <paramref name="rows"/> numbers of the class shown against the ship you fly, a row each from (x, top), <paramref name="width"/> wide, <paramref name="step"/> apart: the name, a bar ending at <paramref name="best"/> (grey your ship's value,
-        /// then green where the one shown is longer, red where it is shorter) and its value in the same colour, with the difference after it; <paramref name="stacked"/>: the bar under the name and the value, as wide as the row. <paramref name="unit"/> is how many units the bars' fixed sizes are (the GUI's size factor).</summary>
-        static void Bars(RectTransform into, (string name, float value, string text)[] mine, (string name, float value, string text)[] yours, float[] best, int rows, float x, float top, float width, float step, float size, float unit, bool stacked = false)
+        /// <summary>How much more (or less) <paramref name="mine"/> is, in words.</summary>
+        static string Change(float mine, float yours)
         {
-            rows = Mathf.Min(rows, mine.Length);
-            float barH = Mathf.Max(2f, Mathf.Round(Mathf.Min(step * .45f, UiFont.Cap * size * .8f))), labelW = 0f, valueW = 0f;
-            var values = new string[rows];
-            for (var i = 0; i < rows; i++) { labelW = Mathf.Max(labelW, UiFont.Width(mine[i].name, size)); 
-                var more = Mathf.RoundToInt(mine[i].value) - Mathf.RoundToInt(yours[i].value);
-                values[i] = more == 0 ? mine[i].text : mine[i].text + (more > 0 ? " +" : " -") + UiWords.Spaced(Mathf.Abs(more));
-                if (stacked && UiFont.Width(mine[i].name, size) + UiFont.Width(values[i], size) + 4f * unit > width) values[i] = mine[i].text;   // a narrow card: no room for the difference
-                valueW = Mathf.Max(valueW, UiFont.Width(values[i], size));
-            }
-            var gap = 3f * unit;
-            if (stacked && UiFont.Cap * size + gap + barH > step) { gap = unit; barH = Mathf.Max(2f, step - UiFont.Cap * size - 2f * unit); }   // a low monitor: a thinner bar, closer under its words
-            float x0 = stacked ? x : x + labelW + 5f * unit, bw = stacked ? width : x + width - x0 - valueW - 5f * unit;
+            var more = Mathf.RoundToInt(mine) - Mathf.RoundToInt(yours);
+            return more == 0 ? "same" : (more > 0 ? "+" : "-") + UiWords.Spaced(Mathf.Abs(more));
+        }
+
+        /// <summary>The first <paramref name="rows"/> numbers of the class shown against the ship you fly on a small card, a row each from (x, top), <paramref name="width"/> wide, <paramref name="step"/> apart: the name, its value with the difference after it, and under them
+        /// a bar ending at <paramref name="best"/> (grey your ship's value, then green where the one shown is longer, red where it is shorter). <paramref name="unit"/> is how many units the bars' fixed sizes are (the GUI's size factor).</summary>
+        static void Bars(RectTransform into, (string icon, string name, float value, string text)[] mine, (string icon, string name, float value, string text)[] yours, float[] best, int rows, float x, float top, float width, float step, float size, float unit)
+        {
+            float barH = Mathf.Max(2f, Mathf.Round(Mathf.Min(step * .45f, UiFont.Cap * size * .8f))), gap = 3f * unit;
+            if (UiFont.Cap * size + gap + barH > step) { gap = unit; barH = Mathf.Max(2f, step - UiFont.Cap * size - 2f * unit); }   // a low card: a thinner bar, closer under its words
             for (var i = 0; i < rows; i++)
             {
-                float y = top + i * step, a = mine[i].value, b = yours[i].value, most = Mathf.Max(1e-3f, best[i]), by = stacked ? y + UiFont.Cap * size + gap : y + (UiFont.Cap * size - barH) / 2f;
+                float y = top + i * step, a = mine[i].value, b = yours[i].value, most = Mathf.Max(1e-3f, best[i]), by = y + UiFont.Cap * size + gap;
+                var text = a == b ? mine[i].text : mine[i].text + " " + Change(a, b);
+                if (UiFont.Width(mine[i].name, size) + UiFont.Width(text, size) + 4f * unit > width) text = mine[i].text;   // a narrow card: no room for the difference
                 Kit.Text(into, mine[i].name, x, y, Palette.Dim, size);
-                Bar(into, x0, by, bw, barH, Palette.A(Palette.Dim, .25f));   // the track
-                Bar(into, x0, by, bw * b / most, barH, Palette.A(Palette.Text, .55f));   // grey: the ship you fly
-                if (a > b) Bar(into, x0 + bw * b / most, by, bw * (a - b) / most, barH, Palette.Good);
-                else if (a < b) Bar(into, x0 + bw * a / most, by, bw * (b - a) / most, barH, Palette.Bad);
-                Kit.Text(into, values[i], x + width, y, a > b ? Palette.Good : a < b ? Palette.Bad : Palette.Text, size, 1f);
+                Bar(into, x, by, width, barH, Palette.A(Palette.Dim, .25f));   // the track
+                Bar(into, x, by, width * b / most, barH, Palette.A(Palette.Text, .55f));   // grey: the ship you fly
+                if (a > b) Bar(into, x + width * b / most, by, width * (a - b) / most, barH, Palette.Good);
+                else if (a < b) Bar(into, x + width * a / most, by, width * (b - a) / most, barH, Palette.Bad);
+                Kit.Text(into, text, x + width, y, a > b ? Palette.Good : a < b ? Palette.Bad : Palette.Text, size, 1f);
             }
         }
 

@@ -20,7 +20,7 @@ namespace GD.Features.Garage.View.Tests
     public partial class GarageViewTests
     {
         [Test]
-        public void TheLeftMonitorShowsEveryClassWholeAndTheBarsKeepTheirScale()
+        public void TheMonitorsShowEveryClassWholeAndNoTwoNumbersTouch()
         {
             var hud = Game(out var root);
             Dock(hud, root);
@@ -34,10 +34,22 @@ namespace GD.Features.Garage.View.Tests
                     Assert.LessOrEqual(at.x + t.Width, left.sizeDelta.x - 4f, c.Id + ": " + t.Text);
                     Assert.LessOrEqual(-at.y, left.sizeDelta.y - 3f, c.Id + ": " + t.Text);
                 }
-                var bars = Node(Room(), "Monitor main").GetComponentsInChildren<Image>(true).Where(x => x.name == "Bar").Select(x => x.rectTransform.sizeDelta.x).ToList();
-                Assert.AreEqual(Mathf.Max(1.5f, bars[0] * 100f / 3500f), bars[1], .01f, c.Id + ": the Nano's HP on a scale that ends at the most HP any class has");
+                var main = (RectTransform)Node(Room(), "Monitor main");
+                var words = main.GetComponentsInChildren<UiText>(true).Select(t => (t.Text, box: Box(t))).ToList();
+                foreach (var (text, box) in words)
+                {
+                    Assert.IsTrue(box.xMin >= 4f && box.xMax <= main.sizeDelta.x - 4f && box.yMax <= main.sizeDelta.y - 2f, c.Id + ": " + text + " is off the monitor");
+                    foreach (var other in words) Assert.IsFalse(other.box != box && other.box.Overlaps(box), c.Id + ": " + text + " touches " + other.Text);
+                }
                 hud.Close();
             }
+        }
+
+        /// <summary>Where a word stands on its monitor, from the top-left corner, with a little air round it.</summary>
+        static Rect Box(UiText t)
+        {
+            var rt = (RectTransform)t.transform;
+            return new Rect(rt.anchoredPosition.x - rt.pivot.x * t.Width - .75f, -rt.anchoredPosition.y - UiFont.Cap * t.Size, t.Width + 1.5f, UiFont.Cap * t.Size);
         }
 
         [Test]
