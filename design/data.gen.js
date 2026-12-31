@@ -1432,6 +1432,7 @@ window.GDD_DATA = {
     "prey": [
      {
       "system": "narrows",
+      "jumps": 1,
       "way": 1700,
       "foes": [
        {
@@ -1443,6 +1444,7 @@ window.GDD_DATA = {
      },
      {
       "system": "sieve",
+      "jumps": 4,
       "way": 6800,
       "foes": [
        {
@@ -1454,6 +1456,7 @@ window.GDD_DATA = {
      },
      {
       "system": "fence",
+      "jumps": 2,
       "way": 3400,
       "foes": [
        {
@@ -1465,6 +1468,7 @@ window.GDD_DATA = {
      },
      {
       "system": "drain",
+      "jumps": 3,
       "way": 5100,
       "foes": [
        {
@@ -1476,6 +1480,7 @@ window.GDD_DATA = {
      },
      {
       "system": "breakers",
+      "jumps": 6,
       "way": 10200,
       "foes": [
        {
@@ -1492,6 +1497,7 @@ window.GDD_DATA = {
      },
      {
       "system": "lastlight",
+      "jumps": 7,
       "way": 11900,
       "foes": [
        {
@@ -1508,6 +1514,7 @@ window.GDD_DATA = {
      },
      {
       "system": "swallow",
+      "jumps": 4,
       "way": 10800,
       "foes": [
        {
@@ -1519,6 +1526,7 @@ window.GDD_DATA = {
      },
      {
       "system": "kilns",
+      "jumps": 5,
       "way": 13500,
       "foes": [
        {
@@ -1530,6 +1538,7 @@ window.GDD_DATA = {
      },
      {
       "system": "trikk",
+      "jumps": 6,
       "way": 16200,
       "foes": [
        {
@@ -1541,6 +1550,7 @@ window.GDD_DATA = {
      },
      {
       "system": "burn",
+      "jumps": 5,
       "way": 13500,
       "foes": [
        {
@@ -1557,6 +1567,7 @@ window.GDD_DATA = {
      },
      {
       "system": "wehla",
+      "jumps": 6,
       "way": 16200,
       "foes": [
        {
@@ -1573,6 +1584,7 @@ window.GDD_DATA = {
      },
      {
       "system": "kett",
+      "jumps": 7,
       "way": 18900,
       "foes": [
        {
@@ -1584,6 +1596,7 @@ window.GDD_DATA = {
      },
      {
       "system": "skarr",
+      "jumps": 8,
       "way": 21600,
       "foes": [
        {
@@ -1595,6 +1608,7 @@ window.GDD_DATA = {
      },
      {
       "system": "ulwen",
+      "jumps": 7,
       "way": 18900,
       "foes": [
        {
@@ -1606,6 +1620,7 @@ window.GDD_DATA = {
      },
      {
       "system": "senn",
+      "jumps": 8,
       "way": 21600,
       "foes": [
        {
@@ -1617,6 +1632,7 @@ window.GDD_DATA = {
      },
      {
       "system": "leaving",
+      "jumps": 5,
       "way": 45000,
       "foes": [
        {
@@ -1628,6 +1644,7 @@ window.GDD_DATA = {
      },
      {
       "system": "lohun",
+      "jumps": 6,
       "way": 54000,
       "foes": [
        {
@@ -1644,6 +1661,7 @@ window.GDD_DATA = {
      },
      {
       "system": "uloh",
+      "jumps": 6,
       "way": 54000,
       "foes": [
        {
@@ -1660,6 +1678,7 @@ window.GDD_DATA = {
      },
      {
       "system": "tessar",
+      "jumps": 6,
       "way": 54000,
       "foes": [
        {
@@ -1676,6 +1695,7 @@ window.GDD_DATA = {
      },
      {
       "system": "scar",
+      "jumps": 6,
       "way": 54000,
       "foes": [
        {
@@ -1697,6 +1717,7 @@ window.GDD_DATA = {
      },
      {
       "system": "setik",
+      "jumps": 6,
       "way": 54000,
       "foes": [
        {

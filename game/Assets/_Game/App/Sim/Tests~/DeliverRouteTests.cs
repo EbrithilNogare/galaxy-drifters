@@ -12,7 +12,8 @@ namespace GD.App.Sim.Tests
     /// system. Missions knows no map, so the two features meet here (like MissionFuelTests).</summary>
     public class DeliverRouteTests
     {
-        static int Jumps(MapPlan plan, string from, string to)
+        /// <param name="holes">The black holes between galaxies: one more jump each.</param>
+        static int Jumps(MapPlan plan, string from, string to, IReadOnlyList<(int From, int To)> holes = null)
         {
             var seen = new Dictionary<int, int> { [plan.SystemIndex(from)] = 0 };
             var queue = new Queue<int>(seen.Keys);
@@ -20,6 +21,7 @@ namespace GD.App.Sim.Tests
             {
                 var at = queue.Dequeue();
                 foreach (var n in plan.Neighbours(at)) if (n >= 0 && seen.TryAdd(n, seen[at] + 1)) queue.Enqueue(n);
+                if (holes != null) foreach (var h in holes) if (h.From == at && seen.TryAdd(h.To, seen[at] + 1)) queue.Enqueue(h.To);
             }
             return seen[plan.SystemIndex(to)];
         }
@@ -42,6 +44,21 @@ namespace GD.App.Sim.Tests
                 Assert.That(r.System, Is.Not.EqualTo(home), "a delivery never stays in one system");
                 Assert.That(r.Jumps, Is.EqualTo(Jumps(plan, home, r.System)), r.System + ": jumps on the star map");
             }
+        }
+
+        [Test]
+        public void TheJumpsToEveryHuntAreTheMaps()
+        {
+            var data = AppSimTests.RepoData();
+            var plan = new MapPlan(data);
+            var holes = new List<(int, int)>();
+            foreach (var s in GD.Data.Json.Parse(AppSimTests.RepoFiles()["systems"]).Items)
+            {
+                if (!s.Has("hole")) continue;
+                holes.Add((plan.SystemIndex(s["id"].AsString()), plan.SystemIndex(s["hole"]["to"].AsString())));
+                if (s["hole"].Has("on")) holes.Add((plan.SystemIndex(s["id"].AsString()), plan.SystemIndex(s["hole"]["on"]["to"].AsString())));
+            }
+            foreach (var p in ContractTuning.Of(data).Hunt.Prey) Assert.That(p.Jumps, Is.EqualTo(Jumps(plan, StartKit.Of(data).SystemId, p.System, holes)), p.System);
         }
 
         [Test]

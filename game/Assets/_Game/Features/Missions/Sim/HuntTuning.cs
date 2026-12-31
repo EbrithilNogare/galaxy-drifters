@@ -24,14 +24,17 @@ namespace GD.Features.Missions.Sim
     public sealed class Prey
     {
         public string System { get; }
+        /// <summary>The jumps from the exchange (a test checks them against the star map).</summary>
+        public int Jumps { get; }
         /// <summary>The Lode for the flight there and back, whatever the number of enemies: more for a system further from Earth.</summary>
         public int Way { get; }
         public PreyFoe[] Foes { get; }
 
         internal Prey(Fields f)
         {
-            System = f.String("system"); Way = f.Int("way"); Foes = f.Records("foes", g => new PreyFoe(g));
+            System = f.String("system"); Jumps = f.Int("jumps"); Way = f.Int("way"); Foes = f.Records("foes", g => new PreyFoe(g));
             if (System.Length == 0 || System.Length > 32) throw f.Bad("system", $"is \"{System}\", must be 1 to 32 characters");
+            if (Jumps < 1 || Jumps > 100) throw f.Bad("jumps", $"is {Jumps}, must be 1 to 100");
             if (Way < 0 || Way > 10000000) throw f.Bad("way", $"is {Way}, must be 0 to 10000000");
             if (Foes.Length == 0) throw f.Bad("foes", $"is empty");
             var seen = new HashSet<string>();

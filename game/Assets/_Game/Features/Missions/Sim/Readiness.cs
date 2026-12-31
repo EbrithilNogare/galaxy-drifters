@@ -29,10 +29,10 @@ namespace GD.Features.Missions.Sim
         public static Needs Of(MainMission m, in Orders o) => m.Needs.With(m.Kind == MainMission.Collect && !m.Salvaged ? System.Math.Max(0, m.N - o.Progress) : 0, m.Hunts);
 
         /// <summary>What a contract asks: the data's for every contract plus room for the pieces still to bring. A Deliver contract asks room for its pieces until they are aboard (then they take none) and one cell for every jump
-        /// there until then; the way back is the player's choice. A Hunt contract asks a laser.</summary>
-        public static Needs Of(ContractTuning t, in Job j)
+        /// there until then; the way back is the player's choice. A Hunt contract asks a laser, and one cell for every jump there while the ship is still at the exchange's system (<paramref name="home"/>): on the way they are being used up.</summary>
+        public static Needs Of(ContractTuning t, in Job j, bool home = true)
         {
-            if (j.Hunts) return t.Needs.With(0, true);
+            if (j.Hunts) return t.Needs.With(0, true, j.Done > 0 || !home ? 0 : t.Hunt?.In(j.FoeSystem)?.Jumps ?? 0);
             if (!j.Delivers) return t.Needs.With(j.Left, false);
             var route = t.Deliver?.Route(j.To);
             return j.Aboard ? t.Needs : t.Needs.With(j.N, false, route == null ? 0 : route.Jumps);

@@ -140,5 +140,17 @@ namespace GD.Features.Missions.Tests
             files["contracts"] = AppSimTests.RepoFiles()["contracts"].Replace("\"step\": 50,", "\"needs\": { \"level\": 3 }, \"step\": 50,");
             Assert.That(ContractTuning.Of(DataSet.Load(files, FeatureList.Topics())).Needs.Level, Is.EqualTo(3), "a contract's needs are optional data too");
         }
+
+        [Test]
+        public void AHuntAsksALaserAndAtHomeTheFuelOfTheWayThere()
+        {
+            var t = ContractTuning.Of(Data);
+            var hunt = new Job { Foe = "krett_scout", FoeSystem = "trikk", N = 3 };
+            var needs = Readiness.Of(t, hunt);
+            Assert.That((needs.Weapons, needs.Cargo, needs.Fuel), Is.EqualTo((true, 0, 6)), "six jumps to Trikk");
+            Assert.That(Readiness.Of(t, hunt, home: false).Fuel, Is.Zero, "on the way and there: the cells are used up, not missing");
+            hunt.Done = 2;
+            Assert.That((Readiness.Of(t, hunt).Weapons, Readiness.Of(t, hunt).Fuel), Is.EqualTo((true, 0)), "already been there");
+        }
     }
 }

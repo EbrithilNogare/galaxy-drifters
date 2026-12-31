@@ -20,7 +20,7 @@ namespace GD.Features.Missions.Sim
             for (int i = 0; Reached(tuning, missions, o, home, system, i, out var at); i++)
                 if (at != null && h.In(at.System) is { } prey && !grounds.Contains(prey)) grounds.Add(prey);
             if (grounds.Count == 0) return;
-            var rng = new Rng(((ulong)(uint)sim.Tick << 20) ^ ((ulong)(uint)id * 0x9E3779B97F4A7C15UL) ^ 0x48554E54UL ^ ((ulong)(uint)o.ContractsDone * 0xD1B54A32D192ED03UL) ^ ((ulong)(uint)o.Active.Count << 40));   // a load or a jump starts at tick 1 again: the same table until a job is taken or done
+            var rng = new Rng(Seed(sim, id, o, 0x48554E54UL));
             int first = o.Offers.Count;
             for (int i = 0; i < h.Offers; i++)
             {

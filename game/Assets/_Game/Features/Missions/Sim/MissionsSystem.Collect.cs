@@ -14,7 +14,7 @@ namespace GD.Features.Missions.Sim
         /// The random numbers come from the tick and the ship, never from the world's.</summary>
         void Offer(Simulation sim, int id, ref Orders o, in Market market)
         {
-            var rng = new Rng(((ulong)(uint)sim.Tick << 20) ^ ((ulong)(uint)id * 0x9E3779B97F4A7C15UL) ^ 0x4D495353UL);
+            var rng = new Rng(Seed(sim, id, o, 0x4D495353UL));
             o.Offers.Clear();
             Want(o);
             var hold = Math.Max(least[sim.World.Ships.Get(id).Class], sim.World.Find<Hold>() is { } holds && holds.Has(id) ? holds.Get(id).Capacity : 0);
@@ -31,6 +31,10 @@ namespace GD.Features.Missions.Sim
             o.OffersAt = sim.Tick + refreshTicks;
             o.Version++;
         }
+
+        /// <summary>The random numbers of one kind of offer. A load or a jump starts the Sim at tick 1 again, so the contracts done and taken count too: the first table is the same until a job is taken or done, and a reload cannot choose.</summary>
+        static ulong Seed(Simulation sim, int id, in Orders o, ulong kind) =>
+            ((ulong)(uint)sim.Tick << 20) ^ ((ulong)(uint)id * 0x9E3779B97F4A7C15UL) ^ kind ^ ((ulong)(uint)o.ContractsDone * 0xD1B54A32D192ED03UL) ^ ((ulong)(uint)o.Active.Count << 40);
 
         /// <summary>So many holds of a ship in pieces, to the next <see cref="ContractTuning.Step"/>.</summary>
         public static int Amount(ContractTuning t, float hold, float loads) => Math.Max(1, (int)Math.Round(hold * loads / t.Step)) * t.Step;

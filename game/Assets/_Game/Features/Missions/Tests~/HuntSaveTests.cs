@@ -60,6 +60,19 @@ namespace GD.Features.Missions.Tests
             Assert.That(back.Missions.Track, Is.EqualTo("c0"));
         }
 
+        [TestCase("c2", "c1", TestName = "the tracked contract moves down with the one before it left out")]
+        [TestCase("c0", "c0", TestName = "one before the gap stays")]
+        [TestCase("c1", "m", TestName = "a tracked contract that is gone gives way to the main mission")]
+        [TestCase("c4", "m", TestName = "one past the slots gives way to the main mission")]
+        [TestCase("", "", TestName = "nothing tracked stays nothing")]
+        public void TheTrackedOrderIsStillTheSameOneWhenAContractIsLeftOut(string before, string after)
+        {
+            var save = new SaveData { Missions = new MissionsSave { Track = before, Contracts = { new SavedJob("iron", 150, 0, 180, 0), new SavedJob("newore", 150, 0, 180, 0), new SavedJob("iron", 300, 0, 360, 0), new SavedJob("iron", 450, 0, 540, 0), new SavedJob("iron", 600, 0, 720, 0) } } };
+            var sim = Game("sol", out var p, save);
+            Assert.That(Orders(sim, p).Active.Select(j => j.N), Is.EqualTo(new[] { 150, 300, 450 }), "three slots");
+            Assert.That(GameSave.Capture(sim, p, null, 0).Missions.Track, Is.EqualTo(after));
+        }
+
         [Test]
         public void TheStateCountsTheHuntOffersApart()
         {
@@ -83,8 +96,9 @@ namespace GD.Features.Missions.Tests
             Bad("\"offers\": 1, \"counts\"", "\"offers\": 2, \"counts\"");   // more than a table shows
             Bad("\"counts\": [3, 5, 8]", "\"counts\": [0]");
             Bad("\"way\": 1700, \"foes\"", "\"way\": -1, \"foes\"");
+            Bad("\"jumps\": 1, \"way\"", "\"jumps\": 0, \"way\"");
             Bad("\"Wakeful kiters\", \"pay\": 500", "\"Wakeful kiters\", \"pay\": 0");
-            Bad("{ \"system\": \"trikk\", \"way\"", "{ \"system\": \"nowhere\", \"way\"");
+            Bad("{ \"system\": \"trikk\", \"jumps\"", "{ \"system\": \"nowhere\", \"jumps\"");
         }
     }
 }

@@ -181,6 +181,7 @@ namespace GD.Features.Missions.View.Tests
                     Assert.IsTrue(screen.TableShown);
                     if (picture == Vector2.zero) picture = screen.TableSize;
                     Assert.AreEqual(picture, screen.TableSize, $"mission {main}, {order}: choosing another order moves the screen");
+                    foreach (var r in screen.Plates) Assert.IsTrue(r.xMin >= 0f && r.xMax <= picture.x && r.yMin >= 0f && r.yMax <= picture.y, $"mission {main}, {order}: the plate {r} leaves the picture {picture}");
                     var room = screen.WordsRoom.rect;
                     foreach (var text in screen.WordsRoom.GetComponentsInChildren<UiText>())
                     {

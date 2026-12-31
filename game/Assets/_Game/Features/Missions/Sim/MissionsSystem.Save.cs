@@ -28,30 +28,41 @@ namespace GD.Features.Missions.Sim
             var current = MissionsFeature.Current(missions, o);
             o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Loads ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
             o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
-            foreach (var j in m.Contracts)
+            string track = m.Track;   // "c1" is the second contract of the save: one before it that is left out moves it down, and left out itself it is tracked no more
+            for (int k = 0; k < m.Contracts.Count; k++)
             {
-                if (o.Active.Count >= tuning.Slots || j.N < 1) continue;
-                if (j.Foe != null)   // a Hunt contract: the exchange must still pay for that enemy there; all of them down, it waits for the hand-in
-                {
-                    if (tuning.Hunt?.In(j.To)?.Of(j.Foe) == null) continue;
-                    o.Active.Add(new Job { Foe = j.Foe, FoeSystem = j.To, N = j.N, Done = Math.Max(0, Math.Min(j.Done, j.N)), Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line) });
-                    continue;
-                }
-                if (!Known(j.Resource)) continue;
-                if (j.To != null)   // a Deliver contract: its destination must still be one the exchange sends to; nothing is handed in a part at a time
-                {
-                    if (tuning.Deliver?.Route(j.To) == null) continue;
-                    o.Active.Add(new Job { Resource = j.Resource, N = j.N, Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line), To = j.To, Aboard = j.Aboard });
-                    continue;
-                }
-                o.Active.Add(new Job { Resource = j.Resource, N = j.N, Done = Math.Max(0, Math.Min(j.Done, j.N - 1)), Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line) });
+                var tracked = m.Track == MissionsFeature.Contract(k);
+                if (tracked) track = null;
+                if (o.Active.Count >= tuning.Slots || !Fits(m.Contracts[k], out var job)) continue;
+                if (tracked) track = MissionsFeature.Contract(o.Active.Count);
+                o.Active.Add(job);
             }
             o.ContractsDone = Math.Max(0, m.ContractsDone);
-            o.Track = m.Track == "" ? null : m.Track;
+            o.Track = track == null ? "" : track == "" ? null : track;   // "" is no order at all: the main mission takes its place below
             if (o.Track == MissionsFeature.Main ? current == null : o.Track != null && !(o.Track.Length > 1 && o.Track[0] == 'c' && Index(o.Track.Substring(1), o.Active.Count, out _)))
                 o.Track = current != null ? MissionsFeature.Main : null;
             orders.Set(player, o);
             loaded.Add(player);
+        }
+
+        /// <summary>A contract of the save as today's data knows it; false when it names something that is gone.</summary>
+        bool Fits(in SavedJob j, out Job job)
+        {
+            job = new Job { N = j.N, Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line) };
+            if (j.N < 1) return false;
+            if (j.Foe != null)   // a Hunt contract: the exchange must still pay for that enemy there; all of them down, it waits for the hand-in
+            {
+                job.Foe = j.Foe; job.FoeSystem = j.To; job.Done = Math.Max(0, Math.Min(j.Done, j.N));
+                return tuning.Hunt?.In(j.To)?.Of(j.Foe) != null;
+            }
+            job.Resource = j.Resource;
+            if (j.To != null)   // a Deliver contract: its destination must still be one the exchange sends to; nothing is handed in a part at a time
+            {
+                job.To = j.To; job.Aboard = j.Aboard;
+                return Known(j.Resource) && tuning.Deliver?.Route(j.To) != null;
+            }
+            job.Done = Math.Max(0, Math.Min(j.Done, j.N - 1));
+            return Known(j.Resource);
         }
 
         HashSet<string> Ids()

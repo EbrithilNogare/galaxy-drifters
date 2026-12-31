@@ -198,6 +198,8 @@ namespace GD.Features.Missions.View
                     words = jumps == 1 ? "1 jump" : jumps + " jumps" + (free ? "" : ", " + jumps + " fuel cells");
                     var cells = Sim.World.Find<Cells>();
                     if (!free && cells != null && cells.Has(view.Player) && cells.Get(view.Player).Count < jumps) words += ", you have " + cells.Get(view.Player).Count;
+                    if (!free && UiFont.WidthUnits(words, ps) + P(12) > tableSize.x - 4)   // a phone: the same in short
+                        words = jumps + (jumps == 1 ? " jump, " : " jumps, ") + (cells != null && cells.Has(view.Player) ? Mathf.Min(jumps, cells.Get(view.Player).Count) : 0) + "/" + jumps + " cells";
                 }
             }
             if (name == null) return;

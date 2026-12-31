@@ -139,6 +139,14 @@ namespace GD.Features.Missions.Tests
                 var j = Orders(sim, p).Offers.Single(x => x.Hunts);
                 return j.Foe + " " + j.FoeSystem + " " + j.N;
             }
+            string Others(int done)
+            {
+                var save = Reached("night-shift", "past-mars", "copper");
+                save.Missions.ContractsDone = done;
+                var sim = Game("sol", out var p, save);
+                return string.Join(",", Orders(sim, p).Offers.Where(x => !x.Hunts).Select(x => x.Resource + x.N + x.To));
+            }
+            Assert.That(Enumerable.Range(0, 8).Select(Others).Distinct().Count(), Is.GreaterThan(5), "the Collect and Deliver offers change too");
             Assert.That(Enumerable.Range(0, 12).Select(n => First(n, 0)).Distinct().Count(), Is.EqualTo(Hunt.Counts.Length), "every size comes up from one contract to the next");
             Assert.That(Enumerable.Range(0, 12).Any(n => First(n, 0) != First(n, 1)), Is.True, "taking one changes the next");
             Assert.That(First(5, 0), Is.EqualTo(First(5, 0)), "a reload cannot choose");
@@ -244,12 +252,10 @@ namespace GD.Features.Missions.Tests
         }
 
         [Test]
-        public void DroppingLosesTheCountOnlyAndTheChipAsksALaser()
+        public void DroppingLosesTheCountOnly()
         {
             var sim = Game("sol", out var p);
             Take(sim, p, "krett_scout", "trikk", 3, 2);
-            var needs = Readiness.Of(Tuning, Orders(sim, p).Active[0]);
-            Assert.That((needs.Weapons, needs.Cargo, needs.Fuel), Is.EqualTo((true, 0, 0)));
             var lode = Lode(sim, p);
             Do(sim, p, MissionsFeature.DropOf(0));
             Assert.That((Orders(sim, p).Active.Count, Lode(sim, p)), Is.EqualTo((0, lode)));

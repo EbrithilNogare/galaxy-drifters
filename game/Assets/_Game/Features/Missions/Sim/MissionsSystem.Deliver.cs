@@ -21,7 +21,7 @@ namespace GD.Features.Missions.Sim
             routes.Clear();
             foreach (var r in d.Routes) if (r.System != home && r.System != system) routes.Add(r);
             if (routes.Count == 0) return;
-            var rng = new Rng(((ulong)(uint)sim.Tick << 20) ^ ((ulong)(uint)id * 0x9E3779B97F4A7C15UL) ^ 0x44454C56UL);
+            var rng = new Rng(Seed(sim, id, o, 0x44454C56UL));
             int first = o.Offers.Count;
             for (int i = 0; i < d.Offers; i++)
             {

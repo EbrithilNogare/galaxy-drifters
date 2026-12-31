@@ -115,13 +115,11 @@ normal.forEach((r, i) => {
   const common = r.foes.filter(e => !e.boss); if (!common.some(e => e.win)) bad.push(`${r.ship} M${r.mark} cannot beat any normal enemy in ${r.place}`);
 });
 /** Hunt contracts (data/contracts.json "hunt"): Lode an hour of jobs of the middle size, flown from home and back, one alone and all the slots on one trip: the jumps (a system across at the slowest class's speed plus the charge), then finding and shooting each one. */
-const HOLES = [['drain', 'swallow'], ['swallow', 'leaving']], beside = (a, b) => { const q = a.hex[0] - b.hex[0], r = a.hex[1] - b.hex[1]; return a.galaxy === b.galaxy ? Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) === 1 : HOLES.some(h => h.includes(a.id) && h.includes(b.id)); };
-const JUMPS = { sol: 0 }; for (const at of (function* () { const line = ['sol']; for (const id of line) { yield id; for (const t of D.starmap) if (!(t.id in JUMPS) && beside(t, D.starmap.find(s => s.id === id))) { JUMPS[t.id] = JUMPS[id] + 1; line.push(t.id); } } })()) void at;
 const HUNTER = { milky: 'mids', ember: 'bigs', shroud: 'maxf' };   // who hunts there: the plan's ship of the time, in Shroud the Fighter
 const hunts = D.contracts[0].hunt.prey.flatMap(p => { const place = D.starmap.find(s => s.id === p.system).galaxy, ship = HUNTER[place], step = B.path.find(x => x.ship === ship), me = S.stats(ship, fill(ship, step.mark)), counts = D.contracts[0].hunt.counts, n = sum(counts, x => x) / counts.length;
   return p.foes.map(f => { const foe = D.foes.find(x => x.id === f.foe), hp = (foe.hull || S.SHIP[foe.class || foe.id].hull) + (foe.shield || 0) + (foe.silk || 0) + (foe.gel || 0);
-    const way = 2 * (JUMPS[p.system] * (SLOWEST * CROSS / (me.speed * A.straight) + D.jump[0].chargeSeconds) + A.dock), job = p.way + n * f.pay, at = k => 3600 * A.busy * k * job / (way + k * n * (A.findEnemy + hp / me.dps)), j = jobs(ship, step.mark, step.place, step.level || 1);
-    return { system: p.system, place, foe: f.foe, ship, jumps: JUMPS[p.system], job, alone: at(1), hour: at(D.contracts[0].slots), mine: j.mine, collect: j.collect }; }); });
+    const way = 2 * (p.jumps * (SLOWEST * CROSS / (me.speed * A.straight) + D.jump[0].chargeSeconds) + A.dock), job = p.way + n * f.pay, at = k => 3600 * A.busy * k * job / (way + k * n * (A.findEnemy + hp / me.dps)), j = jobs(ship, step.mark, step.place, step.level || 1);
+    return { system: p.system, place, foe: f.foe, ship, jumps: p.jumps, job, alone: at(1), hour: at(D.contracts[0].slots), mine: j.mine, collect: j.collect }; }); });
 for (const h of hunts) if (h.hour < h.mine * 0.8) bad.push(`hunts for ${h.foe} in ${h.system} pay ${c(h.hour).trim()} Lode/h, under 80% of mining (${c(h.mine).trim()})`);
 { const best = hunts.filter(h => h.ship === 'maxf').reduce((a, b) => b.hour > a.hour ? b : a); if (best.hour <= Math.max(best.mine, best.collect)) bad.push(`the best hunt contract pays the Max Fighter ${c(best.hour).trim()} Lode/h, less than mining or collecting`); }
 const JOB = { Transporter: 'deliver', Speed: 'mine', Fighter: 'hunt' };
