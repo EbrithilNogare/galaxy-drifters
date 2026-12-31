@@ -5,7 +5,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ## Built
 **What for:** carry the player from one session (and device) to the next. Only what the player owns and has done is saved, never the world: rocks, wrecks and enemies are made fresh from the seed when a system loads.
 
-### What is in it (version 17)
+### What is in it (version 18)
 - `v`: the format version. Upgrade steps bring an old save to today (`docs/architecture.md` → Save).
 - `at`: system id, position (x, y), the class flown (`fly`) and which way it points (`head`, optional); `back`: where the jump to Earth of the skill Earth and back began (optional).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown, `jump` 1 when the pilot owns the jump drive (version 10, `05-energy-flight.md`). HP is saved only in `ships`.
@@ -15,7 +15,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - `stock`: copies owned of each module kind and mark, placed or not. One copy may sit in the setups of many ships; the reader only checks that no setup uses more copies than owned.
 - `cargo`: a count per resource.
 - `lab` (version 3, `10-lab.md`): collector and machine levels, gas per tank (whole units), cells, parts, the queue and ticks left, the running upgrade and research, finished research, books and drops waiting, the zone, and `t` (unix second saved) so the next start knows how long the game was closed (at most 8 h).
-- `miss` (version 4, `08-progress.md`): main missions done, pieces handed in, contracts taken (at most 8; a Deliver one has two more words: its system and whether the goods are aboard; a Hunt one is six words of its own, "foe n done pay line system": the enemy instead of a resource and the system it is in), contracts finished, what the HUD tracks (a bounty as "b:id"), the step of the teaching chain (`st`, version 7). Offers are not saved.
+- `miss` (version 4, `08-progress.md`): missions done (main and side ones in one list), pieces handed in for the main one, contracts taken (at most 8; a Deliver one has two more words: its system and whether the goods are aboard; a Hunt one is six words of its own, "foe n done pay line system": the enemy instead of a resource and the system it is in), contracts finished, what the HUD tracks (a bounty as "b:id", a side mission as "s:id" since version 18), the step of the teaching chain (`st`, version 7). Offers are not saved.
 - `ach` (version 5, `08-progress.md`): ids earned (at most 32) and counters above zero (at most 32).
 - `daily` (version 9, `08-progress.md`): calendar day numbers of the player's own clock (days since 1970; `b` the first start, `s` the latest seen, `t` the day the last reward was taken, `n` its place in the row), `w` a reward waits, `u` the first main mission is done. A new save is all zeros.
 - `lairs` (version 12, `03-universe-zones.md` → Lairs; no key when no boss is away): each boss that is away and the unix second it died, "oru 1765431000,quiet 1765432000" (at most 8, none twice).
@@ -30,7 +30,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - **Stock** is `A1n A2n …` (kind, mark, count). **Cargo** is a comma list in `resources[]` order, trailing zeros left out. Counts at most 10 000 000; Lode, Antimatter, XP, HP and shield at most 1 000 000 000. Ids are 1–32 characters of a-z, 0-9, `_`, `-`.
 - **The lab** is short strings too (`lv`, `mv` one character per level, 0–9 then `a` for 10; `gas` a comma list; `q`, `done`, `books`, `drops` space-separated words; `up` = `part level ticks`; `rs` = `topic ticks`; `z` zone id; `t` unix seconds as text). A new lab is every text empty and `t` "0".
 - `Save.Write` reads its own text back before it returns; the reader throws `FormatException` and nothing else.
-- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes), 11→12 (no boss is away; nothing changes), 12→13 (no skills; nothing changes), 13→14 (no sound settings), 14→15 (no book pieces), 15→16 (the volumes become numbers), 16→17 (no bounties; nothing changes). Old saves in `tests/saves/` prove each.
+- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes), 11→12 (no boss is away; nothing changes), 12→13 (no skills; nothing changes), 13→14 (no sound settings), 14→15 (no book pieces), 15→16 (the volumes become numbers), 16→17 (no bounties; nothing changes), 17→18 (the HUD may track a side mission, `miss.tr` "s:id"; nothing changes). Old saves in `tests/saves/` prove each.
 
 ### Loading
 A game starts from a save before its first tick. What does not fit today's data or rules is made to fit, never refused:

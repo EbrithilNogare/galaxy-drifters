@@ -95,6 +95,8 @@ namespace GD.Features.Missions.Sim
             // where the other taken orders go
             var keys = new List<string>();
             if (MissionsFeature.Current(data, o) != null) keys.Add(MissionsFeature.Main);
+            var story = data.Get(MainMission.Topic());
+            for (var i = 0; i < story.Count; i++) if (MissionsFeature.IsOpen(story, o, i)) keys.Add(MissionsFeature.SideKey(story[i].Id));
             for (var i = 0; i < o.Active.Count; i++) keys.Add(MissionsFeature.Contract(i));
             for (var i = 0; taken != null && i < taken.Count; i++) keys.Add(MissionsFeature.BountyKey(taken[i].Id));
             foreach (var key in keys)

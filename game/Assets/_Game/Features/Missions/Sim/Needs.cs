@@ -25,6 +25,9 @@ namespace GD.Features.Missions.Sim
         /// <summary>The same with more asked: room for at least <paramref name="cargo"/> pieces, at least <paramref name="fuel"/> cells and, when <paramref name="weapons"/>, a laser.</summary>
         public Needs With(int cargo, bool weapons, int fuel = 0) => new Needs(Level, Mission, System.Math.Max(Cargo, cargo), System.Math.Max(Fuel, fuel), Weapons || weapons);
 
+        /// <summary>The same without the fuel: the ship is where the order leads and it finishes there.</summary>
+        public Needs There() => new Needs(Level, Mission, Cargo, 0, Weapons);
+
         internal static Needs Read(Fields f) => f.Has("needs") ? f.Object("needs", Parse) : None;
 
         static Needs Parse(Fields g)

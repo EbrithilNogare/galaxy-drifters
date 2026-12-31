@@ -109,5 +109,21 @@
     "to": { "system": "leaving", "where": "The Leaving", "x": -44, "y": -34, "radius": 14, "who": "the Sunlighters' ring" }, "needs": { "fuel": 0 },
     "gives": "shroud-map", "givesName": "Third Sunlighter map",
     "ask": "If this reaches you, we are proud of you. Go on.",
-    "learn": "The next map is in the Halo." }
+    "learn": "The next map is in the Halo." },
+  { "id": "raiders-belt", "side": true, "xp": 60, "rec": 2, "bestShip": "Nano", "thread": "wakeful", "name": "Raiders at the belt", "kind": "hunt", "n": 1, "kill": "mili", "foe": "Wakeful ship", "after": ["night-shift"], "lode": 400, "antimatter": 5,
+    "to": { "system": "sol", "where": "Sol", "x": 100, "y": 200, "radius": 40, "who": "the Wakeful ship" },
+    "ask": "A Wakeful ship is stripping the belt near Mars. Make it stop.",
+    "learn": "The Wakeful were miners once. They left the companies and took the ships." },
+  { "id": "where-sleep", "side": true, "xp": 60, "rec": 10, "bestShip": "Mid Speed", "thread": "wakeful", "name": "Where they sleep", "kind": "find", "after": ["sieve"], "lode": 5000, "antimatter": 15,
+    "to": { "system": "lastlight", "where": "Last Light", "x": -255, "y": 410, "radius": 40, "who": "where they sleep" }, "needs": { "fuel": 7 },
+    "ask": "The Wakeful have a place without a station. Look at it. Touch nothing.",
+    "learn": "They live in their ships and never dock again." },
+  { "id": "oru-again", "side": true, "xp": 60, "rec": 15, "bestShip": "Mid Speed", "thread": "wakeful", "name": "Oru, again", "kind": "hunt", "n": 1, "lair": "oru", "foe": "Oru", "named": true, "after": ["where-sleep", "other-side"], "lode": 22000, "antimatter": 25,
+    "to": { "system": "fence", "where": "The Fence", "x": -360, "y": -420, "radius": 24, "who": "Oru" }, "needs": { "fuel": 2 },
+    "ask": "Destroy a pilot called Oru. He will be back. He always is.",
+    "learn": "He laughed and said: not at the station. Please." },
+  { "id": "quiet-one", "side": true, "xp": 60, "rec": 24, "bestShip": "Big Speed", "thread": "wakeful", "name": "The quiet one", "kind": "hunt", "n": 1, "lair": "quiet", "foe": "Quiet One", "after": ["oru-again"], "lode": 38000, "antimatter": 30, "extra": "Raspberry paint",
+    "to": { "system": "fence", "where": "The Fence", "x": 110, "y": -790, "radius": 20, "who": "the Quiet One" }, "needs": { "fuel": 2 },
+    "ask": "She shut a station down for eleven minutes. Stop her before she learns to do it longer.",
+    "learn": "She wanted Earth to hear how quiet it is out here." }
 ]

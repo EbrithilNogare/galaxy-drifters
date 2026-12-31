@@ -44,7 +44,14 @@ namespace GD.Features.Missions.Sim
             {
                 var m = MissionsFeature.Current(data, o);
                 if (m == null) return false;
-                Main(data, chart, m, o, ship, out next, out final);
+                Main(data, chart, m, MissionsFeature.Main, o, ship, out next, out final);
+                return true;
+            }
+            if (MissionsFeature.SideId(key) is { } mission)
+            {
+                var m = MissionsFeature.Side(data.Get(MainMission.Topic()), o, mission);
+                if (m == null) return false;
+                Main(data, chart, m, key, o, ship, out next, out final);
                 return true;
             }
             if (MissionsFeature.BountyId(key) is { } id)
@@ -63,31 +70,32 @@ namespace GD.Features.Missions.Sim
             return true;
         }
 
-        static void Main(DataSet data, System.Collections.Generic.List<TableSystem> chart, MainMission m, in Orders o, in Bearings ship, out TableStop next, out TableStop final)
+        static void Main(DataSet data, System.Collections.Generic.List<TableSystem> chart, MainMission m, string key, in Orders o, in Bearings ship, out TableStop next, out TableStop final)
         {
-            var left = Math.Max(0, m.N - o.Progress);
+            var progress = m.Side ? 0 : o.Progress;   // a side mission keeps none
+            var left = Math.Max(0, m.N - progress);
             if (m.Counts)
             {
-                next = final = m.Kind == MainMission.Sell ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Station, Name = m.Station, Words = "Sell " + Num(left) } : m.Lair != null ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Foe, Name = "The " + m.Prey, Words = "Destroy", At = m.Goal.At } : m.Drives ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Hidden, Name = "The " + m.Prey, Words = "Drive off " + Num(left), At = m.Goal.At } : m.Hunts ? Foe(chart, m.PlaceSystem, "Destroy " + Num(left)) : Foe(chart, m.PlaceSystem, "Get away", "Pack");
+                next = final = m.Kind == MainMission.Sell ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Station, Name = m.Station, Words = "Sell " + Num(left) } : m.Aimed ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Foe, Name = Cap(m.Quarry), Words = "Destroy", At = m.Goal.At, Foe = m.Kill, Model = m.Side && m.Lair != null ? TableChart.Find(chart, m.PlaceSystem)?.LairOf(m.Lair)?.Model : null } : m.Drives ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Hidden, Name = "The " + m.Prey, Words = "Drive off " + Num(left), At = m.Goal.At } : m.Hunts ? Foe(chart, m.PlaceSystem, "Destroy " + Num(left)) : Foe(chart, m.PlaceSystem, "Get away", "Pack");
                 return;
             }
             if (m.Delivers)
             {
-                var place = new TableStop { System = m.Goal.SystemId, Kind = m.Loads ? TableKind.Miners : TableKind.Hidden, Name = Cap(m.Goal.Who), At = m.To(o.Progress).At };
-                if (m.Loads && o.Progress < 1)
+                var place = new TableStop { System = m.Goal.SystemId, Kind = m.Loads ? TableKind.Miners : TableKind.Hidden, Name = Cap(m.Goal.Who), At = m.To(progress).At };
+                if (m.Loads && progress < 1)
                 {
                     next = new TableStop { System = ship.Home, Kind = TableKind.Station, Name = m.Station, Words = "Load " + m.Cargo };
                     place.Words = "Then deliver";
                     final = place;
                     return;
                 }
-                place.Words = m.Loads ? "Hand over" : m.Marks.Length > 0 ? "Mark " + Num(o.Progress + 1) + " of " + Num(m.N) : "Fly here";
+                place.Words = m.Loads ? "Hand over" : m.Marks.Length > 0 ? "Mark " + Num(progress + 1) + " of " + Num(m.N) : "Fly here";
                 next = final = place;
                 return;
             }
             var station = new TableStop { System = m.StationSystem ?? ship.Home, Kind = TableKind.Station, Name = m.Station, Words = "Hand in" };
-            var picked = PickedUp.Of(m, o, MissionsFeature.Main, ship.Held);
-            Collect(data, chart, m.Resource, m.N - picked, picked - o.Progress, m.PlaceSystem ?? ship.Home, station, ship, MissionsFeature.OpenStep(data, o), out next, out final);
+            var picked = PickedUp.Of(m, o, key, ship.Held);
+            Collect(data, chart, m.Resource, m.N - picked, picked - progress, m.PlaceSystem ?? ship.Home, station, ship, MissionsFeature.OpenStep(data, o), out next, out final);
         }
 
         static void Contract(DataSet data, System.Collections.Generic.List<TableSystem> chart, in Orders o, string key, in Job j, in Bearings ship, out TableStop next, out TableStop final)

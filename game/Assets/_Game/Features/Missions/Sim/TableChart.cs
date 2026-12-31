@@ -18,6 +18,13 @@ namespace GD.Features.Missions.Sim
         public Vec2 At;
     }
 
+    /// <summary>One lair of a system (data/lairs.json): its id, its boss's model and how long the boss stays away once beaten.</summary>
+    public sealed class TableLair
+    {
+        public string Id, Model;
+        public int BackSeconds;
+    }
+
     /// <summary>A star system as the holo table needs it: its star (the middle, its two colours, or a black hole), its stations, the radius of its ore belt round the first station (0: no field) and the home
     /// of its first enemy crew (their ship's model: the class's own, or an alien's of data/crews.json; null: nobody).</summary>
     public sealed class TableSystem
@@ -28,6 +35,14 @@ namespace GD.Features.Missions.Sim
         public float BeltRadius;
         public readonly List<TableStation> Stations = new List<TableStation>();
         public readonly List<TableFoe> Foes = new List<TableFoe>();   // every enemy that lives there, each once
+
+        public readonly List<TableLair> Lairs = new List<TableLair>();
+
+        public TableLair LairOf(string id)
+        {
+            foreach (var l in Lairs) if (l.Id == id) return l;
+            return null;
+        }
 
         public TableFoe FoeOf(string id)
         {
@@ -62,6 +77,12 @@ namespace GD.Features.Missions.Sim
                 foreach (var t in Items(s, "stations"))
                     system.Stations.Add(new TableStation { Name = Text(t, "name"), Model = Text(t, "model"), At = new Vec2(Number(t, "x"), Number(t, "y")) });
                 Crews(own, s, system);
+                foreach (var l in Entries(files, "lairs"))
+                {
+                    if (Text(l, "system") != system.Id) continue;
+                    var boss = l.Need("boss");
+                    system.Lairs.Add(new TableLair { Id = Text(l, "id"), Model = boss.Has("model") ? Text(boss, "model") : Text(boss, "class"), BackSeconds = l.Has("backMinutes") ? (int)(Number(l, "backMinutes") * 60f) : 0 });
+                }
                 found.Add(system);
             }
             return found;

@@ -23,7 +23,7 @@ namespace GD.App.Sim.Tests
         static readonly DataSet Data = AppSimTests.RepoData();
         static StarSystem Setik => StarSystem.Find(Data, Id);
         static SystemStation Folio => Setik.Stations.Single();
-        static string[] Order => Data.Get(MainMission.Topic()).Select(m => m.Id).ToArray();
+        static string[] Order => Data.Get(MainMission.Topic()).Where(m => !m.Side).Select(m => m.Id).ToArray();   // the main story's list
         static MainMission Book => Data.Get(MainMission.Topic()).Single(m => m.Id == Ledger);
         Simulation sim;
         int player;

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Missions.View
 {
-    /// <summary>The orders of the Active tab as cards in one row: the main order first, then the contracts, each with a small 3D picture of what it is about (the ore, the miners, the enemy, the station; an icon for a place
+    /// <summary>The orders of the Active tab as cards in one row: the main order first, then the open side missions, then the contracts, each with a small 3D picture of what it is about (the ore, the miners, the enemy, the station; an icon for a place
     /// nobody has seen), its name, how far it is and a bar; a mark on the picture says the ship lacks something. The bounties taken follow the contracts. The free place after them takes a contract.
     /// With more than four in the row a card is its picture and bar alone (the words under the table name the chosen one).</summary>
     public sealed partial class MissionsScreen
@@ -20,6 +20,8 @@ namespace GD.Features.Missions.View
         {
             var list = new List<string>();
             if (MissionsFeature.Current(view.Data, o) != null) list.Add(MissionsFeature.Main);
+            var missions = view.Data.Get(MainMission.Topic());
+            for (var i = 0; i < missions.Count; i++) if (MissionsFeature.IsOpen(missions, o, i)) list.Add(MissionsFeature.SideKey(missions[i].Id));
             for (var i = 0; i < o.Active.Count; i++) list.Add(MissionsFeature.Contract(i));
             for (var i = 0; i < taken.Count; i++) list.Add(MissionsFeature.BountyKey(taken[i].Id));
             return list;
@@ -77,7 +79,7 @@ namespace GD.Features.Missions.View
             var model = thing != null && set ? set.Find(thing.Model) : null;
             if (!model)
             {
-                var kind = MissionsFeature.BountyId(key) != null ? FlagKinds.Hunt : key == MissionsFeature.Main ? OrderFlags.KindOf(MissionsFeature.Current(view.Data, o)) : OrderFlags.KindOf(o.Active[int.Parse(key.Substring(1))]);
+                var kind = MissionsFeature.BountyId(key) != null ? FlagKinds.Hunt : MissionsFeature.Story(view.Data.Get(MainMission.Topic()), o, key) is { } story ? OrderFlags.KindOf(story) : OrderFlags.KindOf(o.Active[int.Parse(key.Substring(1))]);
                 Kit.Icon(parent, char.ToUpperInvariant(kind[0]) + kind.Substring(1), x + w / 2f, y + h / 2f, .9f * u);
                 return;
             }

@@ -9,12 +9,19 @@ namespace GD.Features.Missions.Sim
     /// the hold's count only, so it needs no star system of its own.</summary>
     public static class OrderFlags
     {
-        /// <summary>Adds the flags of the main mission and of every taken contract to <paramref name="into"/>.</summary>
+        /// <summary>Adds the flags of the main mission, of every open side mission and of every taken contract to <paramref name="into"/>.</summary>
         public static void Of(DataSet data, in Orders o, in Bearings ship, List<OrderFlag> into)
         {
             var none = new List<TableSystem>();   // no chart: a flag needs the system, not the place in it
             var main = MissionsFeature.Current(data, o);
             if (main != null) into.Add(new OrderFlag(Where(data, none, o, MissionsFeature.Main, ship), KindOf(main), MissionsFeature.Main, main.Name, o.Track == MissionsFeature.Main));
+            var story = data.Get(MainMission.Topic());
+            for (int i = 0; i < story.Count; i++)
+            {
+                if (!MissionsFeature.IsOpen(story, o, i)) continue;
+                var key = MissionsFeature.SideKey(story[i].Id);
+                into.Add(new OrderFlag(Where(data, none, o, key, ship), KindOf(story[i]), key, story[i].Name, o.Track == key));
+            }
             for (int i = 0; i < o.Active.Count; i++)
             {
                 var key = MissionsFeature.Contract(i);

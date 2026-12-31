@@ -13,7 +13,7 @@ namespace GD.App.Sim.Tests
     public class EmberMissionsTests
     {
         static readonly DataSet Data = AppSimTests.RepoData();
-        static readonly string[] Order = Data.Get(MainMission.Topic()).Select(m => m.Id).ToArray();
+        static readonly string[] Order = Data.Get(MainMission.Topic()).Where(m => !m.Side).Select(m => m.Id).ToArray();   // the main story's list
         Simulation sim;
         int player;
 

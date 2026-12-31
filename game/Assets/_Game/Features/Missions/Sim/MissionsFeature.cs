@@ -5,7 +5,7 @@ using GD.Data;
 
 namespace GD.Features.Missions.Sim
 {
-    /// <summary>The missions feature (task missions-slice; docs/design/08-progress.md → Contracts, 09-world.md): the main missions of data/missions.json, one after the other (collect ones, handed in from the cargo, and delivery ones: loaded at the station, handed over by flying to their place; what a mission gives is said as an event, <see cref="Gave"/>), and the contracts
+    /// <summary>The missions feature (task missions-slice; docs/design/08-progress.md → Contracts, 09-world.md): the main missions of data/missions.json, one after the other (collect ones, handed in from the cargo, and delivery ones: loaded at the station, handed over by flying to their place; what a mission gives is said as an event, <see cref="Gave"/>), the side stories beside them (<see cref="MainMission.Side"/>), and the contracts
     /// Earth Station Control offers (data/contracts.json): collect jobs that pay above the market. Both are handed in at a station's dock from the cargo, a part at a time. Lode go through Core's
     /// <see cref="Wallet"/> (Trade folds them into the purse; without Trade nothing is paid), XP through the events <see cref="ContractDone"/> and <see cref="MissionDone"/> (data/xp.json).
     /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is MissionsView.</summary>
@@ -17,12 +17,16 @@ namespace GD.Features.Missions.Sim
         public const string Drop = "missions.drop";
         /// <summary>Hand in the cargo for the main mission (<c>missions.give:m</c>) or a contract (<c>missions.give:c&lt;index&gt;</c>, use <see cref="GiveOf"/>). Only over its station's dock.</summary>
         public const string Give = "missions.give";
-        /// <summary>Show one order on the HUD: <c>missions.track:m</c>, <c>missions.track:c&lt;index&gt;</c> or <c>missions.track:-</c> (none).</summary>
+        /// <summary>Show one order on the HUD: <c>missions.track:m</c>, <c>missions.track:c&lt;index&gt;</c>, a bounty's or a side mission's key, or <c>missions.track:-</c> (none).</summary>
         public const string Track = "missions.track";
         /// <summary>A contract was finished: entity = the ship, other = the lode it paid.</summary>
         public const string ContractDone = "contract.done";
         /// <summary>A main mission was finished: entity = the ship, other = the lode it paid.</summary>
         public const string MissionDone = "mission.done";
+        /// <summary>Every mission of a side story is done: entity = the ship; the type is <see cref="ThreadDoneOf"/> of the story ("thread.done:wakeful"), so whoever gives something for it (data/paints.json "from") needs to know no mission.
+        /// Like <see cref="Gave"/> it is said again in the first tick of a loaded game.</summary>
+        public const string ThreadDone = "thread.done";
+        public static string ThreadDoneOf(string thread) => ThreadDone + ":" + thread;
         /// <summary>The next mark of a trail was found, not the last: entity = the ship, point = the mark, value = how many now.</summary>
         public const string Marked = "mission.mark";
         /// <summary>Somebody found the ship on a trail it must fly unseen (<see cref="MainMission.Unseen"/>): it starts again at the first mark.</summary>
@@ -45,6 +49,35 @@ namespace GD.Features.Missions.Sim
         public const string OreSold = "ore.sold", PackCalled = "pack.called";
         /// <summary>The order key of the main mission (for <see cref="Give"/> and <see cref="Track"/>).</summary>
         public const string Main = "m";
+
+        /// <summary>The order key of a side mission (for <see cref="Track"/>): "s:&lt;id&gt;".</summary>
+        public static string SideKey(string mission) => "s:" + mission;
+        /// <summary>The mission's id of such a key, or null when the key is of another kind of order.</summary>
+        public static string SideId(string order) => order != null && order.StartsWith("s:", System.StringComparison.Ordinal) ? order.Substring(2) : null;
+
+        /// <summary>Whether the pilot has done the mission of that id, a main one or a side one.</summary>
+        public static bool Done(in Orders o, string mission) => o.MainDone != null && o.MainDone.Contains(mission) || o.SideDone != null && o.SideDone.Contains(mission);
+
+        /// <summary>Whether the side mission at <paramref name="i"/> of the list is open: not done, every one before it in its story done (so one of a story at a time), and every mission it comes "after". Allocates nothing.</summary>
+        public static bool IsOpen(IReadOnlyList<MainMission> missions, in Orders o, int i)
+        {
+            var m = missions[i];
+            if (!m.Side || o.MainDone == null || Done(o, m.Id)) return false;
+            for (int k = 0; k < i; k++) if (missions[k].Side && missions[k].Arc == m.Arc && !Done(o, missions[k].Id)) return false;
+            for (int k = 0; k < m.After.Length; k++) if (!Done(o, m.After[k])) return false;
+            return true;
+        }
+
+        /// <summary>The open side mission of that id, or null.</summary>
+        public static MainMission Side(IReadOnlyList<MainMission> missions, in Orders o, string mission)
+        {
+            for (int i = 0; i < missions.Count; i++) if (missions[i].Id == mission && IsOpen(missions, o, i)) return missions[i];
+            return null;
+        }
+
+        /// <summary>The mission behind an order's key: the main one the player is on ("m") or an open side one ("s:&lt;id&gt;"); null for every other order.</summary>
+        public static MainMission Story(IReadOnlyList<MainMission> missions, in Orders o, string order) =>
+            order == Main ? Current(missions, o) : SideId(order) is { } id ? Side(missions, o, id) : null;
 
         public static string AcceptOf(int offer) => Accept + ":" + offer.ToString(CultureInfo.InvariantCulture);
         public static string DropOf(int contract) => Drop + ":" + contract.ToString(CultureInfo.InvariantCulture);
@@ -81,13 +114,13 @@ namespace GD.Features.Missions.Sim
         /// <param name="system">The star system this Sim lays out (an id of data/systems.json; none: the start kit's): a delivery is handed over only there. The game's composition root says it, as it gives Jump its arcs.</param>
         public static ISystem[] Systems(DataSet data, string system = null) => new ISystem[] { new MissionsSystem(data, system ?? StartKit.Of(data).SystemId) };
 
-        /// <summary>The main mission the player is on: the first of data/missions.json not done, or null when all are done.</summary>
+        /// <summary>The main mission the player is on: the first main one of data/missions.json not done, or null when all are done. Side missions are not in its way.</summary>
         public static MainMission Current(DataSet data, in Orders o) => Current(data.Get(MainMission.Topic()), o);
 
         /// <summary>The same from the list <c>data.Get(MainMission.Topic())</c>, which a caller that asks every tick or frame reads once: this allocates nothing.</summary>
         public static MainMission Current(IReadOnlyList<MainMission> missions, in Orders o)
         {
-            for (int i = 0; i < missions.Count; i++) if (o.MainDone == null || !o.MainDone.Contains(missions[i].Id)) return missions[i];
+            for (int i = 0; i < missions.Count; i++) if (!missions[i].Side && (o.MainDone == null || !o.MainDone.Contains(missions[i].Id))) return missions[i];
             return null;
         }
 
@@ -170,11 +203,11 @@ namespace GD.Features.Missions.Sim
         }
     }
 
-    /// <summary>The player's orders, on every ship: the main missions done and the pieces handed in for the current one, the contracts taken and the ones on offer (new ones at <see cref="OffersAt"/>),
-    /// how many contracts were finished, the order shown on the HUD (<see cref="Track"/>: "m", "c0".., a bounty as "b:id", or null). <see cref="Message"/> says why the last command was refused, <see cref="Version"/> grows with every change.</summary>
+    /// <summary>The player's orders, on every ship: the main missions done and the pieces handed in for the current one, the side missions done (in the order done), the contracts taken and the ones on offer (new ones at <see cref="OffersAt"/>),
+    /// how many contracts were finished, the order shown on the HUD (<see cref="Track"/>: "m", "c0".., a bounty as "b:id", a side mission as "s:id", or null). <see cref="Message"/> says why the last command was refused, <see cref="Version"/> grows with every change.</summary>
     public struct Orders
     {
-        public List<string> MainDone;
+        public List<string> MainDone, SideDone;
         public int Progress;
         /// <summary>The step of the current main mission's chain that is open (<see cref="MainMission.Steps"/>); at the chain's length (or past it) the chain is finished.</summary>
         public int Step;
@@ -186,6 +219,7 @@ namespace GD.Features.Missions.Sim
         internal static ulong Hash(ulong h, in Orders o)
         {
             foreach (var id in o.MainDone) h = SimHash.Text(h, id);
+            if (o.SideDone is { Count: > 0 }) foreach (var id in o.SideDone) h = SimHash.Text(h, id);   // without one done, as before
             h = SimHash.Mix(h, ((ulong)(uint)o.Progress << 32) | (uint)o.ContractsDone);
             h = SimHash.Mix(h, (uint)o.Step);
             foreach (var j in o.Active) h = Job.Hash(h, j);
@@ -207,6 +241,7 @@ namespace GD.Features.Missions.Sim
             // "offers" counts the collect ones, which come first in the list (a player of the Sim takes the last of them); the Deliver ones follow, then the Hunt ones
             var missions = Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("step", Json.Of(o.Step)).Add("contracts", active)
                 .Add("offers", Json.Of(o.Offers.Count - deliver - hunt)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused));
+            if (o.SideDone is { Count: > 0 }) missions.Add("sideDone", Json.Of(o.SideDone.Count));
             if (deliver > 0) missions.Add("deliverOffers", Json.Of(deliver));
             if (hunt > 0) missions.Add("huntOffers", Json.Of(hunt));
             e.Add("missions", missions);

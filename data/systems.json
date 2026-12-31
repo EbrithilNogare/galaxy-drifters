@@ -84,7 +84,7 @@
       { "class": "mili",  "kind": "pilot",   "home": "far-east" },
       { "class": "maxf",  "kind": "pilot",   "home": "jupiter-reach" },
       { "class": "micro", "kind": "pilot",   "home": "jupiter-reach" },
-      { "class": "mili",  "kind": "crew",    "home": "mars-belt" },
+      { "class": "mili",  "kind": "crew",    "home": "mars-belt", "near": 120 },
       { "class": "midt",  "kind": "crew",    "home": "past-mars" },
       { "class": "midt",  "kind": "crew",    "home": "past-mars" },
       { "class": "micro", "kind": "traveller", "home": "arc-east", "stops": ["inner"] },

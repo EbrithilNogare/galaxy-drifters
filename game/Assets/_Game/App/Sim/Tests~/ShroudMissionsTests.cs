@@ -18,7 +18,7 @@ namespace GD.App.Sim.Tests
     {
         const string Relay = "to-keep-the-relay", Price = "tesk-price", GoOn = "go-on";
         static readonly DataSet Data = AppSimTests.RepoData();
-        static readonly MainMission[] All = Data.Get(MainMission.Topic()).ToArray();
+        static readonly MainMission[] All = Data.Get(MainMission.Topic()).Where(m => !m.Side).ToArray();   // the main story's list
         static readonly string[] Order = All.Select(m => m.Id).ToArray();
         static SystemStation Folio => StarSystem.Find(Data, "setik").Stations.Single(s => s.Name == "Folio Station");
         static MainMission Mission(string id) => All.Single(m => m.Id == id);

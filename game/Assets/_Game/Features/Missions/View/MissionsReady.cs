@@ -14,13 +14,16 @@ namespace GD.Features.Missions.View
 
         static Color32 StateColour(ReadyState s) => s == ReadyState.Ok ? Palette.Good : s == ReadyState.Fix ? Palette.Amber : Palette.Bad;
 
-        /// <summary>The rows of the main mission (<paramref name="key"/> "m"), of the contract taken in that slot ("c0") or of a bounty ("b:id").</summary>
+        /// <summary>The rows of the main mission (<paramref name="key"/> "m") or a side one ("s:id"), of the contract taken in that slot ("c0") or of a bounty ("b:id").</summary>
         List<ReadyRow> Check(in Orders o, string key)
         {
-            if (key == MissionsFeature.Main)
+            if (key == MissionsFeature.Main || MissionsFeature.SideId(key) != null)
             {
-                var m = MissionsFeature.Current(view.Data, o);
-                return m == null ? new List<ReadyRow>() : Readiness.Rows(view.Data, Readiness.Of(m, o), ship, m.Resource == null ? 0 : Hold.Count(Sim.World, view.Player, m.Resource), o.MainDone);
+                var m = MissionsFeature.Story(view.Data.Get(MainMission.Topic()), o, key);
+                if (m == null) return new List<ReadyRow>();
+                var needs = Readiness.Of(m, o);
+                if ((m.Hunts || m.Kind == MainMission.Find) && view.Hud.Here is { } here && here.Id == MissionsFeature.Leads(m)) needs = needs.There();   // it finishes here: no way left to fly
+                return Readiness.Rows(view.Data, needs, ship, m.Resource == null ? 0 : Hold.Count(Sim.World, view.Player, m.Resource), o.MainDone);
             }
             if (MissionsFeature.BountyId(key) is { } id)
             {

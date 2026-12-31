@@ -5,7 +5,7 @@ using GD.Data;
 
 namespace GD.Features.Missions.Sim
 {
-    /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions), paid <see cref="Lode"/>, <see cref="Antimatter"/> and the XP of data/xp.json "mission".
+    /// <summary>A story mission the game can play, one entry of data/missions.json (the words come from design/story-data.js → missions): a main one, in story order, or one of a side story (<see cref="Side"/>), each paid <see cref="Lode"/>, <see cref="Antimatter"/> and the XP of data/xp.json "mission".
     /// <see cref="Learn"/> is the line it adds to the history page. Its <see cref="Kind"/> is <see cref="Collect"/> (the default: bring <see cref="N"/> of a resource to the dock of a station, at home or in <see cref="StationSystem"/>, a part at a time) or
     /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount) or <see cref="Find"/> (fly to <see cref="Goal"/>: no cargo, no station) or <see cref="Hunt"/> (destroy <see cref="N"/> ships in the system of <see cref="PlaceSystem"/>: no station, finishes by itself). It may name what it <see cref="Gives"/>.</summary>
     public sealed class MainMission : IEntry, ILinks
@@ -18,8 +18,8 @@ namespace GD.Features.Missions.Sim
 
         public string Id { get; }
         public string Arc { get; }
-        /// <summary>The galaxy its story is told in, as the list says it.</summary>
-        public string Chapter => Arc == "ember" ? "Ember Reach" : Arc == "shroud" || Arc == "umbra" || Arc == "hush" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
+        /// <summary>The galaxy a main mission's story is told in, as the list says it; null for a side one, which is in no chapter.</summary>
+        public string Chapter => Side ? null : Arc == "ember" ? "Ember Reach" : Arc == "shroud" || Arc == "umbra" || Arc == "hush" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
         public string Name { get; }
         public string Kind { get; }
         public string Resource { get; }
@@ -65,6 +65,19 @@ namespace GD.Features.Missions.Sim
         public int Rec { get; }
         public string BestShip { get; }
 
+        /// <summary>A mission of a side story (data "side": true), of the story <see cref="Arc"/> names (data "thread"): it runs beside the main mission, opens when the one before it in that story and every mission of <see cref="After"/> are done, and finishes by itself
+        /// (a find with one place, or a hunt for one ship: <see cref="Aimed"/>).</summary>
+        public bool Side { get; }
+        /// <summary>The missions, main or side (ids), that must be done before a side one opens (data "after"); empty for a main one, which comes after the one before it in the list.</summary>
+        public string[] After { get; } = System.Array.Empty<string>();
+        /// <summary>A side hunt for one enemy of its system (data "kill", an id of data/foes.json, with "foe": its name and "to": where it lives): only the player's own kill of it counts. Null otherwise.</summary>
+        public string Kill { get; }
+        /// <summary>A hunt for one ship at one place: a lair's boss (<see cref="Lair"/>) or one enemy (<see cref="Kill"/>).</summary>
+        public bool Aimed => Lair != null || Kill != null;
+        /// <summary>The ship an aimed hunt is for, as a sentence says it: "the Listener", or a proper name by itself (data "named": true): "Oru".</summary>
+        public string Quarry => named ? Prey : "the " + Prey;
+        readonly bool named;
+
         /// <summary>The mission has a place to go (<see cref="Goal"/>): a delivery or a find.</summary>
         public bool Delivers => Kind == Deliver || Kind == Find;
 
@@ -93,7 +106,7 @@ namespace GD.Features.Missions.Sim
         /// <summary>A counting mission's line in the lists: "Destroy 3 / 5 Wakeful", "Sell 40 / 200 Aurelite"; an escape has no number to show.</summary>
         public string Count(int progress, string resourceName) =>
             Kind == Escape ? char.ToUpperInvariant(Words[0]) + Words.Substring(1)
-            : Lair != null ? "Destroy the " + Prey
+            : Aimed ? "Destroy " + Quarry
             : (Kind == Sell ? "Sell " : Drives ? "Drive off " : "Destroy ") + progress.ToString(CultureInfo.InvariantCulture) + " / " + N.ToString(CultureInfo.InvariantCulture) + " " + (Kind == Sell ? resourceName : Prey);
 
         /// <summary>The place's name for the screens ("The Narrows", "The Fence"); null when the mission sends nowhere.</summary>
@@ -103,7 +116,7 @@ namespace GD.Features.Missions.Sim
         public string Objective(string resourceName = null) =>
             Kind == Escape ? Words
             : Kind == Sell ? "sell " + N.ToString(CultureInfo.InvariantCulture) + " " + resourceName
-            : Lair != null ? "destroy the " + Prey
+            : Aimed ? "destroy " + Quarry
             : Drives ? (N == 1 ? "drive off one of the " : "drive off " + N.ToString(CultureInfo.InvariantCulture) + " ") + Prey
             : Kind == Hunt ? "destroy " + N.ToString(CultureInfo.InvariantCulture) + " " + Foe
             : Kind == Find ? "fly to " + Goal.Who
@@ -114,6 +127,9 @@ namespace GD.Features.Missions.Sim
         {
             Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name");
             Kind = f.Has("kind") ? f.String("kind") : Collect;
+            Side = f.Has("side") && f.Bool("side");
+            if (f.Has("after")) After = f.Strings("after");
+            named = f.Has("named") && f.Bool("named");
             Station = (Kind == Find || Counts) && !f.Has("station") ? "" : f.String("station");
             Lode = f.Int("lode"); Ask = f.String("ask"); Learn = f.String("learn");
             if (Kind != Collect && Kind != Deliver && Kind != Find && !Counts) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Collect}\", \"{Deliver}\", \"{Find}\", \"{Hunt}\", \"{Sell}\" or \"{Escape}\"");
@@ -137,13 +153,14 @@ namespace GD.Features.Missions.Sim
                     if (PlaceSystem.Length == 0 || PlaceSystem.Length > 32) throw f.Bad("place", $"system is \"{PlaceSystem}\", must be 1 to 32 characters");
                     if (PlaceWhere.Length == 0 || PlaceWhere.Length > 24) throw f.Bad("place", $"where has {PlaceWhere.Length} characters, must be 1 to 24");
                 }
-                else if (Kind == Hunt && f.Has("lair"))
+                else if (Kind == Hunt && (f.Has("lair") || Side && f.Has("kill")))
                 {
-                    Lair = f.String("lair"); Prey = f.String("foe"); Goal = f.Object("to", g => new Destination(g));
+                    if (f.Has("lair")) Lair = f.String("lair"); else Kill = f.String("kill");
+                    Prey = f.String("foe"); Goal = f.Object("to", g => new Destination(g));
                     PlaceSystem = Goal.SystemId; PlaceWhere = Goal.Where;
-                    if (Lair.Length < 1 || Lair.Length > 32 || Lair.IndexOf(':') >= 0) throw f.Bad("lair", $"is \"{Lair}\", must be 1 to 32 characters without a colon");
+                    if (Lair != null && (Lair.Length < 1 || Lair.Length > 32 || Lair.IndexOf(':') >= 0)) throw f.Bad("lair", $"is \"{Lair}\", must be 1 to 32 characters without a colon");
                     if (Prey.Length < 1 || Prey.Length > 24) throw f.Bad("foe", $"has {Prey.Length} characters, must be 1 to 24");
-                    if (N != 1) throw f.Bad("n", $"is {N}: a lair has one boss");
+                    if (N != 1) throw f.Bad("n", $"is {N}: a lair has one boss, a side hunt one ship");
                 }
                 else if (Kind == Hunt && f.Has("drives") && f.Bool("drives"))
                 {
@@ -208,6 +225,11 @@ namespace GD.Features.Missions.Sim
             if (f.Has("antimatter")) Antimatter = f.Int("antimatter");
             if (Antimatter < 0 || Antimatter > 100000) throw f.Bad("antimatter", $"is {Antimatter}, must be 0 to 100000");
             if (Steps.Length > 16) throw f.Bad("steps", $"has {Steps.Length}, must be at most 16");
+            if (!Side && After.Length > 0) throw f.Bad("after", $"is on a main mission: those come in the order of the list");
+            if (Side && (After.Length < 1 || After.Length > 4)) throw f.Bad("after", $"has {After.Length} missions, a side mission names 1 to 4");
+            if (Side && (Arc.Length == 0 || Arc.Length > 24)) throw f.Bad("thread", $"has {Arc.Length} characters, must be 1 to 24");
+            if (Side && !(Kind == Find && Marks.Length == 0 && Quiet == 0f || Kind == Hunt && Aimed)) throw f.Bad("kind", $"is \"{Kind}\": a side mission is a find with one place or a hunt with \"lair\" or \"kill\"");
+            if (Side && (Gives != null || Steps.Length > 0)) throw f.Bad("side", $"mission gives a technology or has steps: only a main one does");
             var seen = new HashSet<string>();
             foreach (var s in Steps) if (!seen.Add(s.Id)) throw f.Bad("steps", $"has the id \"{s.Id}\" twice");
         }
@@ -216,6 +238,8 @@ namespace GD.Features.Missions.Sim
         {
             if (Resource != null) yield return ("resources", Resource);
             if (Needs.Mission != null) yield return ("missions", Needs.Mission);
+            foreach (var after in After) yield return ("missions", after);
+            if (Kill != null) yield return ("foes", Kill);
             if (Gives != null) yield return ("technologies", Gives);
             foreach (var s in Steps) foreach (var l in s.Links()) yield return l;
         }

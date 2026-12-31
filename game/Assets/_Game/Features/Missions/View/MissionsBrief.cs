@@ -15,8 +15,9 @@ namespace GD.Features.Missions.View
         sealed class Brief
         {
             public string Key, Station, Resource, Title;
-            public bool IsMain, Deliver, Counts, Carry, Aboard, Hunt;   // Deliver: a main mission that flies somewhere; Carry: a Deliver contract; Hunt: a Hunt contract
+            public bool IsMain, Story, Deliver, Counts, Carry, Aboard, Hunt;   // Story: a main or a side mission (Main); Deliver: one that flies somewhere; Carry: a Deliver contract; Hunt: a Hunt contract
             public MainMission Main;
+            public int Progress;   // of the mission; a side one keeps none
             public ContractTuning Tuning;
             public DeliverRoute Route;   // where a Deliver contract goes
             public Bounty Bounty;        // a named bounty
@@ -40,14 +41,16 @@ namespace GD.Features.Missions.View
                 b.Title = b.Bounty.Name; b.N = 1; b.Lode = b.Bounty.Lode; b.Antimatter = b.Bounty.Antimatter;
                 return b;
             }
-            MissionsView.Want(view, o, key, out b.Station, out b.Resource, out b.Left);
-            if (b.IsMain)
+            if (MissionsFeature.Story(view.Data.Get(MainMission.Topic()), o, key) is { } story)
             {
+                b.Story = true; b.Main = story; b.Progress = b.IsMain ? o.Progress : 0;
+                if (b.IsMain) MissionsView.Want(view, o, key, out b.Station, out b.Resource, out b.Left);
                 b.Deliver = b.Main.Delivers; b.Counts = b.Main.Counts;
                 b.N = b.Main.N; b.Lode = b.Main.Lode; b.Antimatter = b.Main.Antimatter; b.Xp = b.Main.Xp;
                 b.Title = b.Main.Name;
                 return b;
             }
+            MissionsView.Want(view, o, key, out b.Station, out b.Resource, out b.Left);
             b.Index = int.Parse(key.Substring(1));
             var j = o.Active[b.Index];
             b.N = j.N; b.Lode = j.Pay; b.Xp = b.Tuning.Xp;   // contracts pay no Antimatter
@@ -71,8 +74,8 @@ namespace GD.Features.Missions.View
             if (b.IsMain && MissionsFeature.OpenStep(view.Data, o) is { } lesson) return lesson.Do;
             if (b.Deliver)
             {
-                if (main.Loads && o.Progress < 1) return "Load " + main.Cargo + " at " + b.Station;
-                var way = MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? ", " + MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.To(o.Progress)) : In(main.Goal.Where);
+                if (main.Loads && b.Progress < 1) return "Load " + main.Cargo + " at " + b.Station;
+                var way = MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? ", " + MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.To(b.Progress)) : In(main.Goal.Where);
                 return (main.Loads ? "Carry " + main.Cargo + " to " : "Fly to ") + main.Goal.Who + way;
             }
             if (b.Hunt)
@@ -95,6 +98,25 @@ namespace GD.Features.Missions.View
             return "Pick up " + UiWords.Spaced(lack) + (lack < b.N ? " more " : " ") + ResName(b.Resource) + from;
         }
 
+        /// <summary>A hunt for a lair's boss while the boss is away (the player beat it, before or after the mission opened): who, and when it is back; null otherwise.</summary>
+        string Gone(Brief b)
+        {
+            var seconds = b.Story ? BossAway(b.Main) : 0;
+            return seconds <= 0 ? null : char.ToUpperInvariant(b.Main.Quarry[0]) + b.Main.Quarry.Substring(1) + " is away. Back in " + MissionsFeature.Delay(seconds) + ".";
+        }
+
+        /// <summary>The seconds until the boss of the mission's lair is home again; 0: it is, or the mission hunts no lair.</summary>
+        int BossAway(MainMission m)
+        {
+            var store = m?.Lair == null ? null : Sim.World.Find<Fallen>();
+            if (store == null || !store.Has(view.Player)) return 0;
+            var died = store.Get(view.Player).At(m.Lair);
+            var lair = died < 0 ? null : TableChart.Find(Chart(), m.PlaceSystem)?.LairOf(m.Lair);
+            if (lair == null) return 0;
+            var now = WallClock.Second(Sim);
+            return (int)System.Math.Max(0, System.Math.Min(died, now) + lair.BackSeconds - now);
+        }
+
         /// <summary>Where the order leads now (<see cref="TableStops"/>); false when there is no such order.</summary>
         bool Way(in Orders o, string key, out TableStop next) => TableStops.Of(view.Data, Chart(), o, key, MissionsView.Ship(view, Sim, view.Player), out next, out _);
 
@@ -108,7 +130,7 @@ namespace GD.Features.Missions.View
             if (b.Deliver && b.Main.Loads) { have = o.Progress; need = 2; return o.Progress < 1 ? "Load" : "Hand over"; }   // half: aboard, full: handed over
             if (b.Carry) { have = b.Aboard ? 1 : 0; need = 2; return b.Aboard ? "Hand over" : "Load"; }
             if (b.Hunt) { var job = o.Active[b.Index]; have = job.Done; need = job.N; return job.Left > 0 ? Of(have, need) : "Report"; }
-            have = o.Progress; need = b.N;
+            have = b.Progress; need = b.N;
             if (b.Deliver) return b.Main.Marks.Length > 0 ? Of(have, need) : "Find it";
             if (b.Counts) return b.Main.Kind == MainMission.Escape ? "Get away" : Of(have, need);
             have = b.N - b.Left;
@@ -126,13 +148,13 @@ namespace GD.Features.Missions.View
             if (b.Antimatter > 0) s.Add(UiWords.Spaced(b.Antimatter) + UiWords.AM);
             if (b.Xp > 0) s.Add(b.Xp + " XP");
             if (b.Bounty != null) s.Add("Skill\u00A0point");
-            if (b.IsMain && b.Main.Extra != null) s.Add(b.Main.Extra);
-            if (b.IsMain && b.Main.GivesName != null) s.Add(b.Main.Secret || b.Deliver && o.Progress < 1 ? "Technology\u00A0???" : b.Main.GivesName);
+            if (b.Story && b.Main.Extra != null) s.Add(b.Main.Extra);
+            if (b.Story && b.Main.GivesName != null) s.Add(b.Main.Secret || b.Deliver && b.Progress < 1 ? "Technology\u00A0???" : b.Main.GivesName);
             return string.Join("\u00A0/ ", s);   // a line never starts with the stroke
         }
 
         /// <summary>Earth's own words about an order; a bounty's are its race's.</summary>
-        string Asked(in Orders o, Brief b) => "\"" + (b.Bounty != null ? b.Bounty.Words : b.IsMain ? b.Main.Ask : MissionsFeature.Line(view.Data, b.Tuning, o.Active[b.Index])) + "\"";
+        string Asked(in Orders o, Brief b) => "\"" + (b.Bounty != null ? b.Bounty.Words : b.Story ? b.Main.Ask : MissionsFeature.Line(view.Data, b.Tuning, o.Active[b.Index])) + "\"";
 
         /// <summary>The big key as it is shown (the tests read and press it); null without an order.</summary>
         public (string Label, UnityAction Click)? BigKey { get; private set; }
@@ -159,10 +181,12 @@ namespace GD.Features.Missions.View
             if (gives && MissionsView.Answers(view, Sim, view.Player, o, key))
                 return new Act { Label = b.Deliver && b.Main.Loads || b.Carry && !b.Aboard ? "Load" : b.Carry ? "Hand over" : "Hand in", Click = () => Send(MissionsFeature.GiveOf(key)), On = true };
             var here = view.Hud.Here?.Id ?? MissionsView.Home(view);
-            var flies = b.Deliver && (!b.Main.Loads || o.Progress >= 1) && next.System == here;   // the parts are aboard: the miners, else the station first
-            var place = flies ? b.Main.To(o.Progress).At : (Vec2?)null;
+            var flies = b.Deliver && (!b.Main.Loads || b.Progress >= 1) && next.System == here;   // the parts are aboard: the miners, else the station first
+            var lone = b.Story && b.Main.Kill != null && next.System == here;   // the one ship of a side hunt lives at one place
+            var place = flies ? b.Main.To(b.Progress).At : lone ? b.Main.Goal.At : (Vec2?)null;
             var station = next.Kind == TableKind.Station && !next.Gather && !b.Counts && docked != next.Name ? next.Name : null;
-            var label = next.System != here ? "Set course to " + (TableChart.Find(Chart(), next.System)?.Name ?? next.System) : flies || station != null ? "Set course to " + next.Name : "Show on the map";   // rocks and enemies are all over the system
+            var who = b.Story && b.Main.Side && (flies || lone) ? b.Main.Goal.Who : next.Name;   // "where they sleep", "the Wakeful ship"
+            var label = next.System != here ? "Set course to " + (TableChart.Find(Chart(), next.System)?.Name ?? next.System) : flies || lone || station != null ? "Set course to " + who : "Show on the map";   // rocks and enemies are all over the system
             return new Act { Label = label, Click = () => SetCourse(key, place, station), On = true };
         }
 
@@ -178,7 +202,7 @@ namespace GD.Features.Missions.View
             if (!Taking(o, b)) keys.Add(new Act { Label = tracked ? "On HUD" : "Track", Click = () => Send(MissionsFeature.TrackOf(tracked ? null : key)), On = tracked });
             if (b.IsMain && MissionsFeature.OpenStep(view.Data, o) != null) keys.Add(new Act { Label = "Skip lesson", Click = () => Send(MissionsFeature.Skip) });   // the comms card's Skip, kept here
             if (b.Bounty != null) { var id = b.Bounty.Id; keys.Add(new Act { Label = "Drop", Click = () => Send(MissionsFeature.DropBountyOf(id)) }); }
-            else if (!b.IsMain) keys.Add(new Act { Label = "Drop", Click = () => Send(MissionsFeature.DropOf(index)) });
+            else if (!b.Story) keys.Add(new Act { Label = "Drop", Click = () => Send(MissionsFeature.DropOf(index)) });
             return keys;
         }
     }

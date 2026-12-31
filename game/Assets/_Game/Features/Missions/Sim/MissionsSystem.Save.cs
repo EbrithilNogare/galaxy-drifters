@@ -13,6 +13,7 @@ namespace GD.Features.Missions.Sim
             if (!orders.Has(player)) return;
             var o = orders.Get(player);
             var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "", Step = o.Step };
+            m.Done.AddRange(o.SideDone);   // one list in the save: which of them are side missions is the data's to say
             foreach (var j in o.Active) m.Contracts.Add(j.Hunts ? SavedJob.Hunt(j.Foe, j.N, j.Done, j.Pay, j.Line, j.FoeSystem) : new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line, j.To, j.Aboard));
             if (into.Missions is { } before) GameSave.KeepUnknown(m.Done, before.Done, Ids().Contains, MissionsSave.MaxMissions);
             into.Missions = m;
@@ -25,7 +26,8 @@ namespace GD.Features.Missions.Sim
             var o = Fresh();
             var m = from.Missions ?? new MissionsSave();
             var known = Ids();
-            foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
+            foreach (var id in m.Done)
+                if (known.Contains(id) && !MissionsFeature.Done(o, id)) (IsSide(id) ? o.SideDone : o.MainDone).Add(id);
             var current = MissionsFeature.Current(missions, o);
             o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Loads ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
             o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
@@ -41,7 +43,9 @@ namespace GD.Features.Missions.Sim
             o.ContractsDone = Math.Max(0, m.ContractsDone);
             o.Track = track == null ? "" : track == "" ? null : track;   // "" is no order at all: the main mission takes its place below
             LoadBounties(player, from);
+            LoadFallen(sim, player, from);
             if (MissionsFeature.BountyId(o.Track) is { } bounty ? !Has(player, bounty) || Posted(sim, bounty) == null
+                : MissionsFeature.SideId(o.Track) is { } side ? MissionsFeature.Side(missions, o, side) == null
                 : o.Track == MissionsFeature.Main ? current == null : o.Track != null && !(o.Track.Length > 1 && o.Track[0] == 'c' && Index(o.Track.Substring(1), o.Active.Count, out _)))
                 o.Track = current != null ? MissionsFeature.Main : null;
             orders.Set(player, o);
@@ -66,6 +70,12 @@ namespace GD.Features.Missions.Sim
             }
             job.Done = Math.Max(0, Math.Min(j.Done, j.N - 1));
             return Known(j.Resource);
+        }
+
+        bool IsSide(string mission)
+        {
+            foreach (var m in missions) if (m.Id == mission) return m.Side;
+            return false;
         }
 
         HashSet<string> Ids()

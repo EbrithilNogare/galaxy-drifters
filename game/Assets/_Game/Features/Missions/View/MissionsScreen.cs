@@ -36,7 +36,8 @@ namespace GD.Features.Missions.View
             Backdrop.Show(root, MenuPattern.StarChart);
             z = big ? 2 : 1; rh = big ? view.Hud.TapMin : 24;
             if (Orders(out var o) && o.Track != null) chosen = o.Track;
-            if (MissionsFeature.Current(view.Data, o) == null && o.Active.Count == 0 && Bounties.Taken(Sim, view.Player).Count == 0) tab = TabContracts;   // nothing to do: show what can be taken
+            taken = Bounties.Taken(Sim, view.Player);
+            if (OrderKeys(o).Count == 0) tab = TabContracts;   // nothing to do: show what can be taken
             Build();
         }
 
@@ -67,7 +68,7 @@ namespace GD.Features.Missions.View
         bool Orders(out Orders o)
         {
             var store = Sim?.World.Find<Orders>();
-            if (store == null || !store.Has(view.Player)) { o = new Orders { MainDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>() }; return false; }
+            if (store == null || !store.Has(view.Player)) { o = new Orders { MainDone = new List<string>(), SideDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>() }; return false; }
             o = store.Get(view.Player);
             return true;
         }
@@ -93,15 +94,20 @@ namespace GD.Features.Missions.View
             var place = !big && tab == TabActive ? Place() : 0;   // only the table shows where the ship is: elsewhere a flying ship must not remake a list being read
             var logs = Sim.World.Find<BountyLog>();
             if (logs != null && logs.Has(view.Player)) hold = (long)BountyLog.Hash((ulong)hold, logs.Get(view.Player));
-            return place * 15485863L ^ (long)(wanted ?? "").GetHashCode() * 193L ^ Rank.LevelOf(Sim.World, view.Player) * 389L ^ Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
+            return place * 15485863L ^ (long)(wanted ?? "").GetHashCode() * 193L ^ Rank.LevelOf(Sim.World, view.Player) * 389L ^ Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode() ^ Bucket(BossAway(ChosenMission(o))) * 6700417L;
         }
+
+        /// <summary>The mission of the order shown; the main one when it shows none.</summary>
+        MainMission ChosenMission(in Orders o) => MissionsFeature.Story(view.Data.Get(MainMission.Topic()), o, chosen) ?? MissionsFeature.Current(view.Data, o);
+
+        static int Bucket(int seconds) => seconds < 60 ? seconds : 100 + (seconds + 30) / 60;   // as fine as the words say it
 
         /// <summary>The words that say how far the place of a delivery is while the parts are aboard, hashed: the screen draws itself again when they change.</summary>
         long Away(in Orders o)
         {
-            var m = MissionsFeature.Current(view.Data, o);
+            var m = ChosenMission(o);
             if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !Sim.World.Bodies.Has(view.Player)) return 0;
-            return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.To(o.Progress)).GetHashCode();
+            return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.To(m.Side ? 0 : o.Progress)).GetHashCode();
         }
 
         /// <summary>The system the ship is in and, coarsely, where in it (the table's "You" follows).</summary>
@@ -130,7 +136,7 @@ namespace GD.Features.Missions.View
         void Desktop(in Orders o, ScreenPanel panel, int w, int h)
         {
             var x = 0;
-            string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
+            string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + (o.SideDone?.Count ?? 0) + o.ContractsDone) };
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i, bw = UiFont.WidthUnits((names[i]), z) + 28 * z;
@@ -148,7 +154,7 @@ namespace GD.Features.Missions.View
         /// <summary>The whole screen on a phone: the tabs as a rail of keys, then the tab beside it.</summary>
         void Phone(in Orders o, int w, int h)
         {
-            string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
+            string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + (o.SideDone?.Count ?? 0) + o.ContractsDone) };
             int rw = 0, gap = 6 * z;
             foreach (var n in names) rw = Mathf.Max(rw, Kit.KeyWidth(n, z));
             for (int i = 0; i < names.Length; i++)

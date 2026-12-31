@@ -32,14 +32,16 @@ namespace GD.Features.Missions.Sim
             refreshTicks = Math.Max(1, Simulation.Ticks(tuning.RefreshMinutes * 60f));
         }
 
-        /// <summary>How many lines of the history page are filled (every main mission done adds one) and how many chapters of the story are finished: a chapter without a mission yet is not.</summary>
+        /// <summary>How many lines of the history page are filled (every mission done adds one, main or side) and how many chapters of the story are finished (main missions only): a chapter without a mission yet is not.</summary>
         public void Tally(Simulation sim, int player, ITallyBook book)
         {
             if (!orders.Has(player) || orders.Get(player).MainDone is not { } done) return;
             int lines = 0, chapters = 0;
+            var o = orders.Get(player);
             for (int i = 0; i < missions.Count; i++)
             {
-                if (done.Contains(missions[i].Id)) lines++;
+                if (MissionsFeature.Done(o, missions[i].Id)) lines++;
+                if (missions[i].Side) continue;
                 bool first = true, whole = true;
                 for (int k = 0; k < missions.Count; k++)
                 {
@@ -60,10 +62,11 @@ namespace GD.Features.Missions.Sim
             techs = world.AddStore<Techs>(Techs.Hash);
             dark = world.AddStore<LightsOut>(LightsOut.Hash, LightsOut.State);
             logs = world.AddStore<BountyLog>(BountyLog.Hash, BountyLog.State);
+            fallen = world.AddStore<Fallen>(Fallen.Hash);
         }
 
         /// <summary>A new game's orders: nothing tracked (taking the main mission, <see cref="MissionsFeature.Track"/>, is the chain's first step).</summary>
-        static Orders Fresh() => new Orders { MainDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>() };
+        static Orders Fresh() => new Orders { MainDone = new List<string>(), SideDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>() };
 
         public void Tick(Simulation sim)
         {
@@ -74,6 +77,7 @@ namespace GD.Features.Missions.Sim
             LoseGoods(sim);
             CountHunts(sim);   // before the commands: a kill never counts for a job taken in the same tick
             WonBounties(sim);
+            NoteFallen(sim);
             for (int id = 1; id < world.NextId; id++)
             {
                 if (world.Ships.Has(id) && !orders.Has(id)) orders.Set(id, Fresh());
@@ -99,6 +103,7 @@ namespace GD.Features.Missions.Sim
                 Darken(sim, id, ref o);
                 Hunt(sim, ref o, id);
                 Counted(sim, ref o, id);
+                Sides(sim, id, ref o);
                 Know(id, o);
                 Teach(sim, id, ref o);
                 CountGoods(world, id, o);
@@ -115,6 +120,7 @@ namespace GD.Features.Missions.Sim
                 if (!orders.Has(id)) continue;
                 var o = orders.Get(id);
                 foreach (var m in missions) if (m.Gives != null && o.MainDone.Contains(m.Id)) sim.Emit(new Event(MissionsFeature.GaveOf(m.Gives), id));
+                SayThreads(sim, id, o);
             }
             loaded.Clear();
         }
@@ -156,7 +162,7 @@ namespace GD.Features.Missions.Sim
                     return null;
                 case MissionsFeature.Track:
                     if (arg == "-") { o.Track = null; return null; }
-                    if (MissionsFeature.BountyId(arg) is { } bounty ? !Has(c.Entity, bounty) : arg == MissionsFeature.Main ? MissionsFeature.Current(missions, o) == null : !(arg.Length > 1 && arg[0] == 'c' && Index(arg.Substring(1), o.Active.Count, out _))) return "Nothing to track.";
+                    if (MissionsFeature.BountyId(arg) is { } bounty ? !Has(c.Entity, bounty) : MissionsFeature.SideId(arg) is { } side ? MissionsFeature.Side(missions, o, side) == null : arg == MissionsFeature.Main ? MissionsFeature.Current(missions, o) == null : !(arg.Length > 1 && arg[0] == 'c' && Index(arg.Substring(1), o.Active.Count, out _))) return "Nothing to track.";
                     o.Track = arg;
                     return null;
                 case MissionsFeature.TakeBounty:
@@ -230,18 +236,24 @@ namespace GD.Features.Missions.Sim
             return null;
         }
 
+        /// <summary>What a finished mission pays, main or side, and the events that say it is done.</summary>
+        static void Reward(Simulation sim, int ship, MainMission done)
+        {
+            var wallets = sim.World.Find<Wallet>();
+            if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(done.Lode);
+            Antimatter.Give(sim.World, ship, done.Antimatter);
+            sim.Emit(new Event(MissionsFeature.MissionDone, ship, done.Lode));
+            sim.Emit(new Event(MissionsFeature.DoneOf(done.Id), ship));
+        }
+
         /// <summary>The main mission is done: it is written down, pays its lode and Antimatter and says so (<see cref="MissionsFeature.MissionDone"/>, and <see cref="MissionsFeature.GaveOf"/> of what it gives, in this tick: a system that runs later in it
         /// sees both). The next mission starts at its first step; the HUD keeps showing the main order when it was shown, which is now the next one.</summary>
         void Finish(Simulation sim, int ship, MainMission main, ref Orders o)
         {
-            var wallets = sim.World.Find<Wallet>();
             o.MainDone.Add(main.Id);
             o.Progress = 0;
             o.Step = 0;   // the next mission's chain, if it has one
-            if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
-            Antimatter.Give(sim.World, ship, main.Antimatter);
-            sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
-            sim.Emit(new Event(MissionsFeature.DoneOf(main.Id), ship));
+            Reward(sim, ship, main);
             if (main.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(main.Gives), ship));
             if (main.Gives != null && main.Gives == tuning.Deliver?.Technology) o.OffersAt = 0;   // the Deliver contracts are offered at once
             if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;

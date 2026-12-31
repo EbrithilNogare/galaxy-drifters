@@ -181,6 +181,12 @@ namespace GD.Core.Sim
             if (save["bounties"] != null) throw new FormatException("save: bounties came in version 17, but this version 16 save has them");
         }
 
+        /// <summary>Version 18 may track a side mission (<c>miss.tr</c> "s:id"): a version 17 save tracked none, so nothing changes.</summary>
+        public static void V17ToV18(Json save)
+        {
+            if (save["miss"]?["tr"] is { } tracked && tracked.AsString().StartsWith("s:", StringComparison.Ordinal)) throw new FormatException("save: a tracked side mission came in version 18, but this version 17 save has one");
+        }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {

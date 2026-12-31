@@ -45,6 +45,8 @@ namespace GD.Features.Sol.Sim
         public bool Asleep { get; }
         /// <summary>The key "stops" (only for a traveller, which needs it): the homes it flies to after its own, one after the other, then back to its own and round again.</summary>
         public string[] Stops { get; } = Array.Empty<string>();
+        /// <summary>The key "near" (only for a crew; 0: <see cref="PilotTuning.Near"/>): killed, it comes back once the player is this many cells from its spot, for an enemy a mission needs close to a station.</summary>
+        public float Near { get; }
         public bool Friendly => Kind != CastKind.Crew;
         /// <summary>The foe's id: <see cref="Foe"/>, else the class.</summary>
         public string FoeId => Foe ?? Class;
@@ -72,6 +74,12 @@ namespace GD.Features.Sol.Sim
             {
                 Asleep = f.Bool("asleep");
                 if (Asleep && Kind != CastKind.Crew) throw f.Bad("asleep", $"is on a {kind}: only a crew sleeps");
+            }
+            if (f.Has("near"))
+            {
+                Near = f.Float("near");
+                if (Kind != CastKind.Crew) throw f.Bad("near", $"is on a {kind}: only a crew has it");
+                if (!(Near >= 100 && Near <= 1000)) throw f.Bad("near", $"is {Near}, must be 100 to 1000: nobody appears on the screen");
             }
             if (Kind == CastKind.Traveller || f.Has("stops"))
             {

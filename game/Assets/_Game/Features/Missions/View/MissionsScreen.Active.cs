@@ -59,8 +59,15 @@ namespace GD.Features.Missions.View
             var size = Mathf.Min((big ? 1.6f : 2.1f) * u, w / Mathf.Max(1f, UiFont.Width(b.Title, 1)));
             Kit.Text(words, b.Title, 0, 0, Palette.White, size);
             var y = Mathf.RoundToInt(UiFont.Cap * size) + S(big ? 5 : 7);
+            if (b.Story && b.Main.Side)   // beside the title when it fits there, so Earth's words keep their line
+            {
+                var story = "Side story: the " + char.ToUpperInvariant(b.Main.Arc[0]) + b.Main.Arc.Substring(1);
+                if (UiFont.Width(b.Title, 1) * size + UiFont.Width(story, 1) * u + S(16) <= w) Kit.Text(words, story, w, UiFont.Cap * (size - u), Palette.Label, u, 1);
+                else y = Lines(story, y, w, u, Palette.Label, 1) + S(1);
+            }
             y = Lines(NextStep(o, b), y, w, (big ? 1f : 1.25f) * u, Palette.ChosenText, 2) + S(1);
             var rows = Check(o, b.Key);
+            if (Gone(b) is { } away) y = Lines(away, y, w, u, Palette.Amber, 2) + S(1);
             if (o.Message != null) y = Lines(o.Message, y, w, u, Palette.Bad, 2) + S(1);   // what the last press was refused with
             else if (FixLine(rows) is { } fix) y = Lines(fix, y, w, u, StateColour(Worst(rows)), big ? 3 : 2) + S(1);
             y = Lines(PayLine(o, b), y, w, (big ? 1f : 1.25f) * u, Palette.White, 2);

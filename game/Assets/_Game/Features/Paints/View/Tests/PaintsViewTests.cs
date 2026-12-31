@@ -223,7 +223,7 @@ namespace GD.Features.Paints.View.Tests
             Press();
             Assert.AreEqual(RoyalBlue, PlayersMain(root));
             Tap("red");
-            Assert.IsTrue(Says("EARNED IN THE WAKEFUL THREAD."));
+            Assert.IsTrue(Says("FINISH THE WAKEFUL SIDE STORY."), "how it is won");
             Press();
             Assert.IsFalse(PaintsFeature.Owns(GameData.Load(), sim.World, 1, "red"), "a locked paint is not for sale");
             Tap("sand");

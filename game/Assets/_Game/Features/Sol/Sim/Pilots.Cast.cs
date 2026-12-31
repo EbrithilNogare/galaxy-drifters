@@ -125,7 +125,7 @@ namespace GD.Features.Sol.Sim
                 if (sim.Tick < r.Back[i] || (sim.Tick + i) % thinkTicks != 0 || homeOf[i] < 0 || homes[homeOf[i]] == null) continue;
                 var h = Callsigns.Seed(system.Id, BackList, i, r.Lives[i] + 1);
                 var at = PickIn(homes[homeOf[i]], ref h);
-                if (Near(at)) continue;   // nobody appears where the player can see it: it waits
+                if (Near(at, cast[i].Near)) continue;   // nobody appears where the player can see it: it waits
                 r.Lives[i]++;
                 r.Ship[i] = MakeMember(sim, i, at, r.Lives[i]);
             }
@@ -190,13 +190,13 @@ namespace GD.Features.Sol.Sim
             }
         }
 
-        /// <summary>Within <see cref="PilotTuning.Near"/> of a player's ship.</summary>
-        bool Near(Vec2 at)
+        /// <summary>Within <see cref="PilotTuning.Near"/> of a player's ship, or within <paramref name="cells"/> when that is above 0.</summary>
+        bool Near(Vec2 at, float cells = 0f)
         {
             for (int i = 0; i < playerCount; i++)
             {
                 float dx = players[i].X - at.X, dy = players[i].Y - at.Y;
-                if (dx * dx + dy * dy <= near2) return true;
+                if (dx * dx + dy * dy <= (cells > 0f ? cells * cells : near2)) return true;
             }
             return false;
         }

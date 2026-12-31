@@ -130,7 +130,7 @@ namespace GD.Features.Paints.Sim
         }
     }
 
-    /// <summary>Gives a paint for its achievement (data/paints.json <c>from</c>): by the event's name, so neither feature knows the other.</summary>
+    /// <summary>Gives a paint for its achievement or its side story (data/paints.json <c>from</c>): by the event's name, so no feature knows the other.</summary>
     public sealed class PaintGifts : ISystem
     {
         readonly DataSet data;
@@ -138,11 +138,13 @@ namespace GD.Features.Paints.Sim
 
         public PaintGifts(DataSet data) { this.data = data; free = Paint.FreeId(data); }
 
+        static bool Told(string type, string story) => type.StartsWith(PaintsFeature.ThreadDone, StringComparison.Ordinal) && string.CompareOrdinal(type, PaintsFeature.ThreadDone.Length, story, 0, int.MaxValue) == 0;
+
         public void Tick(Simulation sim)
         {
             foreach (var e in sim.Events.Items)
                 foreach (var p in Paint.All(data))
-                    if (p.Achievement != null && e.Type == p.From && sim.World.Ships.Has(e.Entity)) PaintsSystem.Win(sim.World, e.Entity, free, p.Id);
+                    if ((p.Achievement != null ? e.Type == p.From : p.From.Length > 0 && Told(e.Type, p.From)) && sim.World.Ships.Has(e.Entity)) PaintsSystem.Win(sim.World, e.Entity, free, p.Id);
         }
     }
 }

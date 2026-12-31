@@ -51,11 +51,12 @@ namespace GD.Features.Missions.View.Tests
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
-        /// <summary>The main missions before <paramref name="main"/> are done; the contracts taken are <paramref name="jobs"/>.</summary>
+        /// <summary>The main missions before <paramref name="main"/> are done; the contracts taken are <paramref name="jobs"/>. The side story is done, so no card of it stands in the row.</summary>
         void Orders(int main, params Job[] jobs)
         {
             ref var o = ref root.Driver.Sim.World.Find<Orders>().Get(1);
             o.MainDone = Chain.Take(main).ToList();
+            o.SideDone = GameData.Load().Get(MainMission.Topic()).Where(m => m.Side).Select(m => m.Id).ToList();
             o.Active = jobs.ToList();
             o.Progress = 0;
             o.Version++;

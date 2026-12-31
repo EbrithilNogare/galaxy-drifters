@@ -91,6 +91,7 @@ namespace GD.DevTools.Bot
             foreach (var k in Topic(files, "trade")) { d.CellPrice = I(k, "cellPrice"); break; }
             foreach (var m in Topic(files, "missions"))
             {
+                if (m["side"] != null) continue;   // a side mission runs beside the main ones: the bot counts and follows only those
                 if (m["to"] != null && Str(m["to"], "system") != d.Home) break;   // a flight to another system: out of the bot's reach, like all after it
                 if (m["place"] != null)
                 {

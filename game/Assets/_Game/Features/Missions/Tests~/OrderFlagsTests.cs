@@ -40,30 +40,31 @@ namespace GD.Features.Missions.Tests
         public void ADeliveryIsAtHomeUntilLoadedThenAtItsPlace()
         {
             var o = On("night-shift");
-            Assert.That(Flags(o).Single().Kind, Is.EqualTo("deliver"));
-            Assert.That(Flags(o).Single().System, Is.EqualTo("sol"), "the parts are loaded at Earth Station");
+            OrderFlag Main(string home = null) => (home == null ? Flags(o) : Flags(o, home: home)).Single(f => f.Order == "m");   // the side story beside it has its own flag
+            Assert.That(Main().Kind, Is.EqualTo("deliver"));
+            Assert.That(Main().System, Is.EqualTo("sol"), "the parts are loaded at Earth Station");
             o.Progress = 1;
-            Assert.That(Flags(o).Single().System, Is.EqualTo("sol"), "the miners are in Sol too");
-            Assert.That(Flags(o, home: "elsewhere").Single().System, Is.EqualTo("sol"), "loaded: the place, not home");
+            Assert.That(Main().System, Is.EqualTo("sol"), "the miners are in Sol too");
+            Assert.That(Main("elsewhere").System, Is.EqualTo("sol"), "loaded: the place, not home");
             o.Progress = 0;
-            Assert.That(Flags(o, home: "elsewhere").Single().System, Is.EqualTo("elsewhere"), "not loaded: home");
+            Assert.That(Main("elsewhere").System, Is.EqualTo("elsewhere"), "not loaded: home");
         }
 
         [Test]
         public void ACollectOrderIsWhereTheOreIsUntilTheHoldHasIt()
         {
             var o = On("night-shift", "past-mars");
-            var lacking = Flags(o, held: 0).Single();
+            var lacking = Flags(o, held: 0).Single(f => f.Order == "m");
             Assert.That((lacking.System, lacking.Kind, lacking.Title), Is.EqualTo(("narrows", "collect", "Copper from the Narrows")));
-            Assert.That(Flags(o, held: 200).Single().System, Is.EqualTo("sol"), "the hold has it: hand it in at home");
+            Assert.That(Flags(o, held: 200).Single(f => f.Order == "m").System, Is.EqualTo("sol"), "the hold has it: hand it in at home");
         }
 
         [Test]
         public void AFindAndAHuntAreInTheirOwnSystems()
         {
-            var find = Flags(On("night-shift", "past-mars", "copper")).Single();
+            var find = Flags(On("night-shift", "past-mars", "copper")).Single(f => f.Order == "m");
             Assert.That((find.System, find.Kind), Is.EqualTo(("fence", "find")));
-            var hunt = Flags(On("night-shift", "past-mars", "copper", "impossible-star")).Single();
+            var hunt = Flags(On("night-shift", "past-mars", "copper", "impossible-star")).Single(f => f.Order == "m");
             Assert.That((hunt.System, hunt.Kind), Is.EqualTo(("sieve", "hunt")));
         }
 

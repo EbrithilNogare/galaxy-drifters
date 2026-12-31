@@ -238,7 +238,9 @@ namespace GD.Features.Missions.Tests
         [Test]
         public void AShipNorthOfTheStarStandsNorthOnTheDisc()
         {
-            var s = Plan(On("night-shift"), "m", at: new Vec2(-221, 500));   // the player north of the star
+            var o = On("night-shift");
+            o.SideDone = new List<string> { "raiders-belt" };   // no side mission's place to stand clear of
+            var s = Plan(o, "m", at: new Vec2(-221, 500));   // the player north of the star
             var you = s.Things[s.Player];
             Assert.That(you.Disc.Y, Is.GreaterThan(0.3f));
             Assert.That(Math.Abs(you.Disc.X), Is.LessThan(0.25f), "off only by what keeps it clear of the next thing");

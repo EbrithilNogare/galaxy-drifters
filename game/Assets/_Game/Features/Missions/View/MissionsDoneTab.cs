@@ -30,7 +30,7 @@ namespace GD.Features.Missions.View
                 var named = false;
                 foreach (var id in era.Missions)
                 {
-                    if (!o.MainDone.Contains(id))
+                    if (!MissionsFeature.Done(o, id))
                     {
                         if (gap) continue;
                         gap = true;

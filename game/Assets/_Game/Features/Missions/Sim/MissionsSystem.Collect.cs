@@ -54,7 +54,7 @@ namespace GD.Features.Missions.Sim
             at = null;
             if (i >= 2 + 2 * missions.Count) return false;
             var m = i < 2 ? null : missions[(i - 2) / 2];
-            if (m == null || o.MainDone.Contains(m.Id)) at = t.OresOf(i == 0 ? here : i == 1 ? home : i % 2 == 0 ? m.PlaceSystem : m.Goal?.SystemId);
+            if (m == null || MissionsFeature.Done(o, m.Id)) at = t.OresOf(i == 0 ? here : i == 1 ? home : i % 2 == 0 ? m.PlaceSystem : m.Goal?.SystemId);
             return true;
         }
 

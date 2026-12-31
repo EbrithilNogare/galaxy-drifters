@@ -81,21 +81,21 @@ namespace GD.Features.Missions.View
             }
             var main = MissionsFeature.Current(missions, o);
             var orders = o;
-            if (o.Track == MissionsFeature.Main)
+            if (MissionsFeature.Story(missions, o, o.Track) is { } story)
             {
-                if (main == null) return;
-                into.Add(main.Name);
-                if (main.Kind == MainMission.Escape) into.Add(o.Progress == 0 ? "0/1 Wake a pack" : "1/1 Get away");
-                else if (main.Lair != null) into.Add(main.Count(o.Progress, null));
-                else if (main.Counts) into.Add(Count(o.Progress, main.N, main.Kind == MainMission.Sell ? Name(view, main.Resource) + " sold" : main.Drives ? main.Prey + " driven off" : MainMission.Foe));
-                else if (main.Loads) into.Add(o.Progress < 1 ? "Load " + main.Cargo : "Carry " + main.Cargo + " to " + main.Goal.Who);
-                else if (main.Unseen > 0f)
+                var progress = story.Side ? 0 : o.Progress;
+                into.Add(story.Name);
+                if (story.Kind == MainMission.Escape) into.Add(progress == 0 ? "0/1 Wake a pack" : "1/1 Get away");
+                else if (story.Aimed) into.Add(story.Count(progress, null));
+                else if (story.Counts) into.Add(Count(progress, story.N, story.Kind == MainMission.Sell ? Name(view, story.Resource) + " sold" : story.Drives ? story.Prey + " driven off" : MainMission.Foe));
+                else if (story.Loads) into.Add(progress < 1 ? "Load " + story.Cargo : "Carry " + story.Cargo + " to " + story.Goal.Who);
+                else if (story.Unseen > 0f)
                 {
-                    into.Add(o.Progress == 0 ? "Fly to the first mark" : Count(o.Progress, main.N, "marks"));
-                    if (o.Progress > 0) into.Add("Stay unseen");
+                    into.Add(progress == 0 ? "Fly to the first mark" : Count(progress, story.N, "marks"));
+                    if (progress > 0) into.Add("Stay unseen");
                 }
-                else if (main.Delivers) into.Add(main.Marks.Length > 0 ? Count(o.Progress, main.N, "marks") : "Fly to " + main.Goal.Who);
-                else Collecting(main.Resource, main.N, main.N - o.Progress, main.Station);
+                else if (story.Delivers) into.Add(story.Marks.Length > 0 ? Count(progress, story.N, "marks") : "Fly to " + story.Goal.Who);
+                else Collecting(story.Resource, story.N, story.N - progress, story.Station);
                 return;
             }
             if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return;
@@ -188,12 +188,14 @@ namespace GD.Features.Missions.View
             return cells + "\u00A0cells\u00A0" + Compass[Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8];
         }
 
-        /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there), and of where each bounty of this system flies.</summary>
+        /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there), of each open side mission's place in this system, and of where each bounty of this system flies.</summary>
         static void GoalMark(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<MapMark> into)
         {
             if (!Of(sim, player, out var o)) return;
             foreach (var b in Bounties.Taken(sim, player))
                 if (b.System == view.Hud.Here?.Id) into.Add(new MapMark { Pos = b.At, Radius = b.Radius, Kind = MapKind.Goal, Name = b.Name });
+            for (var i = 0; i < missions.Count; i++)
+                if (MissionsFeature.IsOpen(missions, o, i) && InSystem(view, missions[i])) into.Add(new MapMark { Pos = missions[i].Goal.At, Radius = missions[i].Goal.Radius, Kind = MapKind.Goal, Name = missions[i].Goal.Who });
             var m = MissionsFeature.Current(missions, o);
             if (m == null || !(m.Delivers || m.Lair != null || m.Drives) || (m.Loads && o.Progress < 1) || !InSystem(view, m)) return;
             into.Add(new MapMark { Pos = m.To(o.Progress).At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });

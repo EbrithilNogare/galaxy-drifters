@@ -30,7 +30,7 @@ namespace GD.DevTools.Bot
         int readyAt, actionStart, lastProgress, lastLode, lastXp, lastMilestones;
         bool visitDone, tookOrder;
         string pendingSell, pendingModule, pendingShip;
-        int missionsSeen, contractsSeen, shipsLost, craftSent;
+        int missionPaid, contractsSeen, shipsLost, craftSent;
         readonly List<KeyValuePair<int, int>> kills = new List<KeyValuePair<int, int>>();   // wreck id, tick of the kill
 
         public readonly Milestones Ms = new Milestones();
@@ -203,15 +203,15 @@ namespace GD.DevTools.Bot
                 case "cargo.sold": fromMarket += e.Other; if (pendingSell != null) Ms.Add("sold:" + pendingSell, t, (int)e.Value + " for " + e.Other + " lode"); break;
                 case "module.bought": Ms.Add("module:any", t, "for " + e.Other); if (pendingModule != null) Ms.Add("module:" + pendingModule, t, "for " + e.Other); break;
                 case "ship.bought": if (pendingShip != null) Ms.Add("ship:" + pendingShip, t, "for " + e.Other); break;
-                case "mission.done":
-                    fromMissions += e.Other;
-                    var done = Math.Max(missionsSeen, v.MainDone);   // a game begun before has some behind it
-                    if (done < data.Missions.Count) Ms.Add("mission:" + data.Missions[done], t, "paid " + e.Other);
-                    missionsSeen = done + 1;
-                    break;
+                case "mission.done": fromMissions += e.Other; missionPaid = e.Other; break;   // which one, the event after it says
                 case "contract.done": contractsSeen++; fromContracts += e.Other; Ms.Add("contracts:" + contractsSeen, t, "paid " + e.Other); break;
                 case "ship.destroyed": if (e.Other > 0) kills.Add(new KeyValuePair<int, int>(e.Other, t)); break;
                 case "ship.lost": shipsLost++; Ms.Add("lost:" + shipsLost, t, "the ship was lost"); break;
+                default:
+                    if (!e.Type.StartsWith("mission.done:", StringComparison.Ordinal)) break;
+                    var mission = e.Type.Substring("mission.done:".Length);
+                    if (data.Missions.Contains(mission)) Ms.Add("mission:" + mission, t, "paid " + missionPaid);   // a side mission is none of the bot's
+                    break;
             }
         }
     }
