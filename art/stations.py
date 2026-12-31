@@ -3,6 +3,7 @@
 # of at least 20 cells with the anchor `dock`. Everything that repeats is a library part placed as copies.
 import math, random
 import catalog, kit
+from mathutils import Vector
 from kit import chamfer_rect, offset_poly
 from shipkit import hexagon
 
@@ -529,6 +530,57 @@ def control(b, x, y):
     for a in range(0, 360, 90): stripe(b, x + .6 * math.cos(math.radians(a)), y + .6 * math.sin(math.radians(a)), x + 2.9 * math.cos(math.radians(a)), y + 2.9 * math.sin(math.radians(a)), ZT + .8, .14, 'station_dark')
     lamp(b, x, y, ZT + .8, 'lamp_r', .5)
 
+# The two sports halls of Earth Station (card #504): a white skin held up by air over a rounded rectangle, half sizes a (x) and c (y).
+AIR = ZT - .55; AIRH = T - AIR - .04                                # the floor under a hall, and how high its skin may stand
+
+def airskin(b, a, c, us, vs, mat):
+    """The skin over the grid lines us, vs (-1 to 1; straight in the middle, bent to the plan at the rim); mat(u, v) names a face. Every face stays under one cell, so the skin shades round (_panels). Gives back the
+    point of the skin at (u, v), a little over it."""
+    def at(u, v, up=0.0):
+        r = max(abs(u), abs(v)); d = (abs(u) ** 5 + abs(v) ** 5) ** .2; k = 1 + (r / d - 1) * r ** 6 if d > 1e-9 else 1
+        return (a * u * k, c * v * k, AIR + AIRH * max(0.0, 1 - r ** 2.6) ** .5 + up)
+    ids = [[b.vert(at(u, v)) for v in vs] for u in us]; n = len(b.f)
+    for i in range(len(us) - 1):
+        for j in range(len(vs) - 1): b.face([ids[i][j], ids[i + 1][j], ids[i + 1][j + 1], ids[i][j + 1]], mat((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2))
+    b.outward(n, b.T @ Vector((0, 0, AIR - 3)))
+    return at
+
+def strap(b, at, line, w, m, axis):
+    """A band w wide laid over the skin along the points `line` of its grid; axis 0: it runs along x, 1: along y."""
+    h = w / 2; off = (0, h) if axis == 0 else (h, 0)
+    for p, q in zip(line, line[1:]):
+        (x0, y0, z0), (x1, y1, z1) = at(*p, .04), at(*q, .04)
+        b.decal([(x0 - off[0], y0 - off[1], z0), (x1 - off[0], y1 - off[1], z1), (x1 + off[0], y1 + off[1], z1), (x0 + off[0], y0 + off[1], z0)], m, (0, 0, 1))
+
+def lantern(b, a, c):
+    """Lit from inside: a white skin, the light along its back, six dark ribs."""
+    us = [-1, -.93, -.8, -.6, -.4, -.2, 0, .2, .4, .6, .8, .93, 1]; vs = [-1, -.96, -.9, -.82, -.62, -.41, -.2, 0, .2, .41, .62, .82, .9, .96, 1]
+    at = airskin(b, a, c, us, vs, lambda u, v: 'window' if abs(u) < .6 and abs(v) < .82 else 'air_lit')
+    for k in range(6): strap(b, at, [(u, -1 + (2 * k + 1) / 6) for u in us[1:-1]], .24, 'metal_black', 0)
+
+def tennis(b, a, c):
+    """White sides and a clear back: a blue and a green tennis court under it."""
+    def flat(x0, y0, x1, y1, z, m): b.decal([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], m, (0, 0, 1))
+    for s, m in ((-1, 'court_blue'), (1, 'court_green')):
+        y = s * c * .455; W, L, z = a * .43, c * .33, AIR + .04; t = .055
+        flat(-a * .64, y - c * .425, a * .64, y + c * .425, z, m); z += .03
+        for x in (-W, -W * .74, W * .74, W): flat(x - t, y - L, x + t, y + L, z, 'court_line')
+        for e, w in ((L, W), (L * .52, W * .74)):
+            for q in (-1, 1): flat(-w, y + q * e - t, w, y + q * e + t, z + .02, 'court_line')
+        flat(-t, y - L * .52, t, y + L * .52, z + .02, 'court_line'); flat(-W * 1.12, y - .09, W * 1.12, y + .09, z + .05, 'metal_black')
+    us = [-1, -.95, -.86, -.7, -.47, -.23, 0, .23, .47, .7, .86, .95, 1]; vs = [-1, -.97, -.9, -.75, -.6, -.45, -.3, -.15, 0, .15, .3, .45, .6, .75, .9, .97, 1]
+    at = airskin(b, a, c, us, vs, lambda u, v: 'lab_glass' if abs(u) < .7 and abs(v) < .9 else 'air_skin')
+    for x in (-.7, .7): strap(b, at, [(x, v) for v in vs if abs(v) <= .9], .13, 'hull_mid', 1)
+    for y in (-.9, -.45, 0, .45, .9): strap(b, at, [(u, y) for u in us if abs(u) <= .7], .11, 'hull_mid', 0)
+
+def airhall(b, q, x, a, c, way, skin):
+    """A sports hall in a side frame: a dark floor on the outline q, the hall (`skin`) in its middle at x, an air lock on the side (`way`) of the tunnel it is reached from."""
+    with b.allow_clip():
+        b.prism(q, ZT - 1.1, AIR, 'station_dark', top='station_hull', bevel=.12)
+        e = q[0][0] if way < 0 else q[1][0]; b.box(e + way * .4, 0, ZT - .8, 1.4, 1.6, 1.0, 'station_dark')
+        with b.at((x, 0, 0)):
+            skin(b, a, c); d = way * (a + .1); b.box(d, 0, AIR - .3, 1.0, 1.5, 1.0, 'station_dark', top='hull_dark'); lamp(b, d, 0, AIR + .7, 'lamp_y', .3)
+
 def hoop(b):
     LIT.seed(7); SOLAR = (1, 7, 12, 14, 16)                         # the sides whose bay holds solar panels
     P = math.radians(-10); GATE = 9; RI = 28.0
@@ -545,12 +597,12 @@ def hoop(b):
                 b.box(61, 0, ZW - .4, 6, .9, .4, 'station_dark')
                 for y in (-6.4, 6.4): suns(b, 59.4, 63.8, lambda x: y - 5.4, lambda x: y + 5.4, 2, 5.4, gap=.2)
     q = trap(18, 47.95, 54.7, 1.6)
-    kinds = {0: 'rooms', 1: 'solar_dark', 2: 'rooms', 3: 'rooms', 4: 'rooms', 5: 'garden', 6: 'rooms', 7: 'solar_dark', 8: 'tanks', 10: 'radiator', 11: 'rooms', 12: 'solar_dark',
+    kinds = {0: 'rooms', 1: 'solar_dark', 2: 'rooms', 3: 'rooms', 4: 'rooms', 5: 'sport', 6: 'rooms', 7: 'solar_dark', 8: 'tanks', 10: 'radiator', 11: 'rooms', 12: 'solar_dark',
              13: 'rooms', 14: 'solar_dark', 15: 'rooms', 16: 'solar_dark', 17: 'rooms'}
     for k, kind in kinds.items():
         with side(b, 18, k, P):
             if kind == 'rooms': rooms(b, q, (4, 5, 3)[k % 3], 'station_dark' if k % 4 else 'station_dark', (.9, .7, .9, .5)[k % 4])
-            elif kind == 'garden': b.prism(trap(18, 48.1, 54.4, 2.4), ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=1.0)
+            elif kind == 'sport': airhall(b, trap(18, 48.1, 54.5, 1.9), 51.35, 2.95, 6.0, -1, lantern)
             elif kind == 'tanks':
                 with b.allow_clip(): b.box(51.3, 0, ZW - .5, 1.2, 14, .4, 'station_dark')                                   # the cradle beam runs through the tanks
                 for y in (-3.6, 3.6): roundtank(b, 51.3, y, ZW - 1.0, 2.7, 1.8, 'station_hull' if y < 0 else 'station_dark')
@@ -572,7 +624,7 @@ def hoop(b):
     with fr(130): rooms(b, inner(), 3, 'station_dark', .7)
     with fr(190): control(b, 18.4, 0); b.box(12.8, 0, ZT - .5, 2.2, 1.6, 1.0, 'station_dark'); b.box(23.2, 0, ZT - .5, 1.0, 1.6, 1.0, 'station_dark'); dish(b, 20.4, 7.4, ZT - 1.0, 1.5, 1.0, 'metal_black')
     with fr(250): b.prism(inner(), ZT - 1.1, ZT + .9, 'station_dark', top='station_dark', bevel=.2); b.box(18.6, 0, ZT + .9, .8, 7, .05, 'metal_black', top='station_window'); b.box(14.3, 0, ZT - 1.0, .7, 8, .9, 'station_dark')
-    with fr(310): b.prism(inner(15, 22.4, 3.2), ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.9)
+    with fr(310): airhall(b, inner(14.9, 22.6, 2.7), 19.0, 3.35, 5.75, 1, tennis)
     with fr(10): rooms(b, inner(), 4)
     with fr(100):
         with b.allow_clip(): b.box(37.4, -3.2, ZW - .5, 13, .8, .4, 'station_dark')                                         # the cradle beam runs under and into the tanks

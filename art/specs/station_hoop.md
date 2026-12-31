@@ -16,65 +16,67 @@ About 128 cells across with the solar wings (the rim's nodes at radius 57, the t
 
 ## Layout (cells from the centre; angles from +x, counter-clockwise)
 1. **Deck** (the dock): a hexagon of radius 12.4, top 0.4 below TOP, a corner at 100 deg. Anchor `dock` in its middle.
-2. **Middle**: a hexagon of tunnel, corners at radius 28 (40, 100, ... deg), a round joint at each. Between it and the deck, one thing per side: rooms (70, 130, 10 deg), the control room (190 deg, facing the gate: round, a band of dark glass all the way round, a small dish beside it), the Exchange (250 deg, a hall with a thin skylight and an awning), a garden under glass (310 deg).
+2. **Middle**: a hexagon of tunnel, corners at radius 28 (40, 100, ... deg), a round joint at each. Between it and the deck, one thing per side: rooms (70, 130, 10 deg), the control room (190 deg, facing the gate: round, a band of dark glass all the way round, a small dish beside it), the Exchange (250 deg, a hall with a thin skylight and an awning), the tennis hall (310 deg).
 3. **Six ways out** from the deck to the ring: tunnels at 100, 220 and 340 deg, light trusses at 40, 160 and 280 deg. A row of three tanks along the tunnel at 100 deg.
 4. **Tunnel ring**: 18 sides, a round joint at every corner, a row of windows on top. **Truss rim**: only on the five solar sides (1, 7, 12, 14, 16): a truss along the side, a node at each of its ends, a tie from each node to its joint (user, 2026-12-20: the rim only at the solar panels).
-5. **Bays** between the rings, one per side (side k is centred at 20 k deg): rooms on 0, 2, 3, 4, 6, 11, 13, 15, 17; solar on 1, 7, 12, 14, 16; a garden on 5; tanks on 8; a radiator on 10. A room block's roof shows its plan: a corridor along the middle, a wall between rooms, a window per room on both long sides.
+5. **Bays** between the rings, one per side (side k is centred at 20 k deg): rooms on 0, 2, 3, 4, 6, 11, 13, 15, 17; solar on 1, 7, 12, 14, 16; the lit sports hall on 5; tanks on 8; a radiator on 10. A room block's roof shows its plan: a corridor along the middle, a wall between rooms, a window per room on both long sides.
 6. **Gate**: side 9 (180 deg) is cut out of the ring; a green lamp on the tunnel's joint at one side, red on the other. The sector in front of it stays empty.
 7. **Docking stations**, four, hanging in from the tunnel ring on sides 1, 7, 13 and 16: a stub, a crossbar, a collar with two clamp arms and blue lamps at each end. Anchor `berth` beyond each collar (8 in all).
 8. **Solar wings**, five pairs, on booms at the rim's nodes 1, 7, 12, 15 and 17. One yellow work cart on the rim.
 
+9. **Sports halls** (the user's pick, 2026-12-31): two long rounded roofs of white fabric held up by air, each on a dark floor with an air lock to its tunnel. The one by the deck has a clear back over a blue and a green tennis court; the one on the ring is lit from inside, warm along its back, with six dark ribs across.
+
 ## Colour and light (Night)
-Walls and truss iron (`station_dark`), roofs one step lighter (`station_hull`), tunnels one more (`hull_dark`), ties and frames black (`metal_black`). Solar is a near-black mirror (`solar_dark`). The lit windows (`station_window`) and the lamps are the brightest things; about a third of the windows are unlit dark glass (`window_glass`). Truss rails and node tops are glossy metal (`metal_dark`), so they mirror the game's sky. Each roof has a plate or two replaced in darker steel.
+Walls and truss iron (`station_dark`), roofs one step lighter (`station_hull`), tunnels one more (`hull_dark`), ties and frames black (`metal_black`). Solar is a near-black mirror (`solar_dark`). The lit windows (`station_window`) and the lamps are the brightest things; about a third of the windows are unlit dark glass (`window_glass`). Truss rails and node tops are glossy metal (`metal_dark`), so they mirror the game's sky. Each roof has a plate or two replaced in darker steel. The two sports halls are the only white (`air_skin`, `air_lit`).
 
 ## Who lives there
-72 people. 10 in the control room, 12 dock crew, 8 mechanics, 6 at the tanks and the solar bays, 6 traders in the Exchange, 6 cooks, 5 medics, 4 gardeners, 3 teachers, 12 children. Everybody reaches every room through the two rings without a suit.
+72 people. 10 in the control room, 12 dock crew, 8 mechanics, 6 at the tanks and the solar bays, 6 traders in the Exchange, 6 cooks, 5 medics, 4 at the sports halls, 3 teachers, 12 children. Everybody reaches every room through the two rings without a suit.
 
 ## Anchors
 `dock` in the middle of the deck (0, 0, TOP - 0.4). `berth` x8, one beyond each docking collar.
 
 ## Never
-A pale wall or roof, orange or any signal colour on a thing the player does not use, a ship or hull, a parking pad besides the deck, a room that no tunnel reaches, a second gate, anything above TOP.
+A pale wall or roof besides the two sports halls, orange or any signal colour on a thing the player does not use, a ship or hull, a parking pad besides the deck, a room that no tunnel reaches, a second gate, anything above TOP.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 118.38 x 120.45 x 2.78 cells (across x along x height); lowest z -4.3, highest z -1.52.
-- Triangles: 19046.
-- Materials by surface area: `station_dark` 43%, `hull_dark` 20%, `metal_black` 11%, `station_hull` 10%, `solar_dark` 5%, `metal_dark` 4%, `runway` 2%, `window_glass` 2%.
+- Size: 118.38 x 120.45 x 2.8 cells (across x along x height); lowest z -4.3, highest z -1.5.
+- Triangles: 20126.
+- Materials by surface area: `station_dark` 44%, `hull_dark` 19%, `metal_black` 11%, `station_hull` 11%, `solar_dark` 5%, `metal_dark` 4%, `runway` 2%, `glass_dark` 1%.
 - Anchors: berth x8, dock x1.
 ### Top view (front = top row, one character = 9.87 x 10.04 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31.
 ```
-.67789776...
-6789998987..
-699.99..987.
-998888897966
-98987878.996
+.67788776...
+6788888887..
+688.88..887.
+888888887866
+88887878.886
 8.8877787586
-97888788989.
-898987888986
-698.89859976
-66988888966.
-6669998966..
+87888788888.
+888887988886
+688.88858876
+66888888866.
+6668888866..
 ..6677766...
 ```
 Paint map of what is seen from above:
 ```
-.ddbhabbb...
-ddbacaccba..
-dda.ab..cbf.
-baacccbafadd
-afacbcfc.add
-..cakakbgnbd
-c.ccckcccca.
-ccccafhcacbd
-bbc.gccgaddd
-dfdcaafcadd.
-.dddbddabf..
+.ddlabaaa...
+ddabcbccab..
+ddb.ba..caf.
+abbcccabfbdd
+bfbcacfc.bdd
+..cbmbmaguad
+c.cccmqcccb.
+ccccbfacbcad
+aac.gccgbddd
+dfdcbbfcbdd.
+.dddaddbaf..
 ...f.fddd...
 ```
-Key: `a` = `station_dark`, `b` = `station_hull`, `c` = `hull_dark`, `d` = `solar_dark`, `f` = `metal_dark`, `g` = `metal_black`, `h` = `lab_leaf`, `k` = `hazard`, `n` = `lamp_b`.
+Key: `a` = `station_hull`, `b` = `station_dark`, `c` = `hull_dark`, `d` = `solar_dark`, `f` = `metal_dark`, `g` = `metal_black`, `l` = `air_lit`, `m` = `hazard`, `q` = `court_green`, `u` = `lamp_b`.
 
 ### Anchors (x, y, z in cells)
 - `berth_0` at (-24.96, 32.17, -2.80)
@@ -88,10 +90,16 @@ Key: `a` = `station_dark`, `b` = `station_hull`, `c` = `hull_dark`, `d` = `solar
 - `dock_0` at (-0.00, -0.00, -1.90)
 
 ### Lit faces (the only glow)
-- `lamp_y`: 258 faces, e.g. (0.0,47.2) (-0.2,47.0) (0.0,47.0) (0.0,47.0) (0.2,47.0) (0.0,46.8) (-8.0,45.8) (-8.2,45.6) (-8.0,45.6) (-8.0,45.6) ...
+- `lamp_y`: 270 faces, e.g. (-8.4,47.7) (-8.4,47.6) (-8.4,47.6) (-8.2,47.6) (-8.5,47.5) (-8.4,47.4) (0.0,47.2) (-0.2,47.0) (0.0,47.0) (0.0,47.0) ...
 - `station_window`: 249 faces, e.g. (3.1,54.0) (6.2,53.5) (9.3,52.9) (15.5,51.8) (-21.8,49.5) (21.8,49.5) (3.0,49.1) (5.7,48.6) (8.5,48.2) (11.3,47.7) ...
 - `lamp_b`: 120 faces, e.g. (-27.4,32.5) (-27.2,32.5) (-27.3,32.4) (-27.3,32.4) (-27.3,32.3) (-27.1,32.3) (-24.5,30.1) (-24.2,30.1) (-24.3,30.0) (-24.3,30.0) ...
+- `air_lit`: 120 faces, e.g. (-5.3,54.0) (-4.7,54.0) (-4.4,54.0) (-4.2,54.0) (-6.4,53.9) (-4.5,53.8) (-4.2,53.8) (-4.0,53.8) (-7.6,53.7) (-5.2,53.7) ...
+- `air_skin`: 120 faces, e.g. (14.2,-9.1) (14.4,-9.1) (14.0,-9.2) (14.2,-9.2) (14.7,-9.2) (13.6,-9.4) (14.5,-9.4) (13.8,-9.5) (15.2,-9.5) (13.1,-9.7) ...
 - `lamp_r`: 72 faces, e.g. (-36.6,43.9) (-36.8,43.7) (-36.6,43.7) (-36.6,43.7) (-36.4,43.7) (-36.6,43.5) (-49.4,28.7) (49.4,28.7) (-49.6,28.5) (-49.4,28.5) ...
+- `window`: 48 faces, e.g. (-4.9,52.8) (-6.1,52.6) (-7.4,52.3) (-4.8,52.2) (-8.6,52.1) (-6.0,52.0) (-9.8,51.9) (-7.3,51.8) (-11.0,51.7) (-4.7,51.6) ...
+- `court_line`: 18 faces, e.g. (15.7,-11.7) (13.3,-11.8) (13.5,-12.1) (15.0,-12.2) (14.2,-12.9) (13.5,-13.5) (14.9,-13.7) (15.1,-14.0) (12.8,-14.1) (11.7,-15.0) ...
 - `glass_dark`: 13 faces, e.g. (-17.7,1.7) (-20.2,1.3) (-15.3,0.8) (-22.1,-0.4) (-13.7,-1.1) (-23.0,-2.8) (-18.1,-3.2) (-13.2,-3.6) (-22.6,-5.3) (-14.1,-6.0) ...
 - `lamp_g`: 6 faces, e.g. (-46.3,8.4) (-46.5,8.2) (-46.3,8.2) (-46.3,8.2) (-46.1,8.2) (-46.3,8.0)
+- `court_blue`: 1 faces, e.g. (10.2,-16.2)
+- `court_green`: 1 faces, e.g. (14.2,-12.9)
 <!-- measured:end -->

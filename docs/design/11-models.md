@@ -62,7 +62,7 @@ One family (`art/crew.py`, `data/crews.json` maps class to model): the ship lang
 
 ### Human stations
 Harbour first: from above it must read "land here". 150 cells (Earth Station 105), more than a screen; ships fly over, so it lies under the play plane (top at z = −1.5). Every look has a **dock**: a flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights, anchor `dock`; around it a tower, hab blocks, cranes, containers, tanks, radiators, solar wings, masts. Concrete grey (`station_*`), rust trim.
-- **Hoop** (`station_hoop`, in game as Earth Station, 105 cells): a tunnel ring with rooms, gardens, tanks and solar bays on it, an inner hexagon of tunnel round the landing deck, one gate.
+- **Hoop** (`station_hoop`, in game as Earth Station, 105 cells): a tunnel ring with rooms, tanks and solar bays on it, an inner hexagon of tunnel round the landing deck, two white air-filled sports halls, one gate.
 - **Sunflower** (`station_sunflower`, in game as Rime Station, 139 cells): a field of solar cells inside a ring of rooms, a small hexagonal deck in the middle, a channel to the gate in the west, twenty rooms on the ring.
 - **Miners' Town** (`station_town`, in game as Adit Station, 147 cells): a round street with homes on both sides of it, a roof of solar panels outside, in the middle the deck and an ore yard with a belt into the crusher hall.
 - **Mast** (`station_mast`, in game as Riddle Station, 153 cells): a long truss with twelve solar wings through a ring of rooms, a great relay dish on the far side, a hospital with a lit cross.
