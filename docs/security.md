@@ -25,7 +25,7 @@ Security comes first, even before speed of development.
     DevTools compile only with the `GD_DEV` define, which `Editor/Build.cs` gives dev builds alone; the bridge's `.jslib` functions are linked only when C# calls them.
 - A false alarm is fixed in the guard (with a line in `docs/decisions.md`), never by hiding the value.
 - GitHub's own secret scanning and push protection are on too (free for public repositories).
-- **`main` is protected by a GitHub ruleset** ("Protect main", Settings → Rules): no force push, no deleting the branch. Normal pushes are unchanged.
+- **`main` is protected by a GitHub ruleset** ("Protect main", Settings → Rules): no force push, no deleting the branch. Normal pushes are unchanged. `check.yml` turns red when one of the two rules is gone.
 - **GitHub Actions are pinned to a full commit hash**, with the version as a comment (`actions/checkout@11d5960… # v4.4.0`): a moved or hijacked tag cannot change what runs. `node tools/check.js` fails on any `uses:` without a hash. To update: take the new tag's commit (`git ls-remote --tags https://github.com/actions/<name>`) and change hash and comment together.
 - **Workflows:** the Unity workflows (the only ones with Unity secrets) are triggered only by `push` and `workflow_dispatch`; nobody uses `pull_request_target`;
   GitHub gives no secrets to pull requests from forks anyway. Jobs get `permissions: contents: read`;

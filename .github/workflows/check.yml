@@ -1,4 +1,4 @@
-# Purpose: on every push, run all automatic checks (node tools/check.js, which also builds and tests the Sim with dotnet) and the security guard over all history; fails the push if either finds a problem.
+# Purpose: on every push, run all automatic checks (node tools/check.js, which also builds and tests the Sim with dotnet) and the security guard over all history, and looks whether the ruleset still protects main; fails the push if any finds a problem.
 name: Check
 on: [push, pull_request]
 permissions:
@@ -16,3 +16,11 @@ jobs:
       - run: npm ci
       - run: node tools/check.js
       - run: node tools/guard.js --history
+      # The ruleset "Protect main" lives only in GitHub's settings (docs/security.md): fail when it no longer forbids force pushes or deleting main.
+      - name: Main is still protected
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" --jq '[.[].type] | join(" ")') || { echo "::warning::GitHub did not answer, the rules of main were not read"; exit 0; }
+          for rule in non_fast_forward deletion; do
+            case " $rules " in *" $rule "*) ;; *) echo "::error::main has no rule $rule: turn the ruleset 'Protect main' on again (Settings, Rules)"; exit 1 ;; esac
+          done
