@@ -120,7 +120,7 @@ namespace GD.Features.CloudSave.View
         }
 
         /// <summary>The account copy first gets what this device has (once, <see cref="CloudSaveView.UploadThen"/>), then the server's session ends (POST /auth/logout, queued after any
-        /// request; its answer does not matter), the token is forgotten here and this device's own game comes back.</summary>
+        /// request; its answer does not matter), the token is forgotten here and this device's own game comes back. A quit while it waits for the upload signs out here all the same, without the POST.</summary>
         public void SignOut()
         {
             if (Busy) return;
@@ -129,7 +129,7 @@ namespace GD.Features.CloudSave.View
             UploadFirst(() =>
             {
                 var token = SessionStore.Token;
-                if (token != null) Client.Send("POST", "/auth/logout", null, token, _ => { });
+                if (token != null && !AccountClient.Quitting) Client.Send("POST", "/auth/logout", null, token, _ => { });
                 Debug.Log("signed out");
                 Forget(null);
                 Show(AccountPage.Home);
@@ -247,7 +247,7 @@ namespace GD.Features.CloudSave.View
 
         void Send(string method, string path, string json, string token, System.Action<AccountAnswer> answered)
         {
-            if (Busy) return;
+            if (Busy || AccountClient.Quitting) return;
             Say(null);
             Client.Send(method, path, json, token, answered);
         }

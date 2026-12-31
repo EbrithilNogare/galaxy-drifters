@@ -26,6 +26,7 @@ namespace GD.Features.CloudSave.View.Tests
         public void Clean()
         {
             TabLock.Read = TabLock.Browser;
+            AccountClient.Quitting = false;
             SessionStore.SignOut();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
@@ -52,6 +53,19 @@ namespace GD.Features.CloudSave.View.Tests
         }
 
         static void SignInHere() => SessionStore.SignIn(FakeToken, 7, "Twenty_chars_pilot77", System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 86_400_000L);
+
+        /// <summary>A quit while a sign-out waits for its last upload runs the rest of it from the closing scene (CloudSaveView.OnDestroy): the device forgets the sign-in, and no object is made for a request.</summary>
+        [Test]
+        public void ASignOutWhileTheGameQuitsForgetsTheSignInAndSendsNothing()
+        {
+            AccountClient.Quitting = true;
+            SignInHere();
+            new Account().SignOutEverywhere();
+            Assert.IsNotNull(SessionStore.Token, "the server was not asked, so the sign-in stays");
+            new Account().SignOut();
+            Assert.IsNull(SessionStore.Token, "signed out on this device");
+            Assert.IsEmpty(Resources.FindObjectsOfTypeAll<AccountClient>(), "no object was made for a request");
+        }
 
         [Test]
         public void SignedOutTheScreenSaysTheGameIsSavedOnThisDevice()

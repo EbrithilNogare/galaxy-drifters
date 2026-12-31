@@ -6,6 +6,8 @@ using GD.Features.CloudSave.Sim;
 using UnityEngine;
 using UnityEngine.Networking;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("GD.Features.CloudSave.View.Tests")]
+
 namespace GD.Features.CloudSave.View
 {
     /// <summary>An answer of the account's server: the status (0: none came, or past the deadline), the body text and Retry-After.</summary>
@@ -31,6 +33,19 @@ namespace GD.Features.CloudSave.View
         readonly Queue<(string method, string path, string json, string token, Action<AccountAnswer> answered)> waiting = new();
 
         public bool Busy => request != null || waiting.Count > 0;
+
+        /// <summary>The game is closing: nothing is sent any more, as no answer can come and an object made now would outlive the scene (Unity logs it as not cleaned up).</summary>
+        internal static bool Quitting { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void WatchTheEnd()
+        {
+            Quitting = false;   // the Editor keeps statics from one play to the next
+            Application.quitting -= Quit;
+            Application.quitting += Quit;
+        }
+
+        static void Quit() => Quitting = true;
 
         public static AccountClient Get(CloudTuning tuning)
         {
