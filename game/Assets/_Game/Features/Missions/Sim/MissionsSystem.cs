@@ -29,7 +29,7 @@ namespace GD.Features.Missions.Sim
             tuning = ContractTuning.Of(data);
             foreach (var s in data.Get(Ships.Topic())) holds[s.Id] = s.Cargo;
             missions = data.Get(MainMission.Topic());
-            refreshTicks = Math.Max(1, (int)Math.Round(tuning.RefreshMinutes * 60f * Simulation.TickRate));
+            refreshTicks = Math.Max(1, Simulation.Ticks(tuning.RefreshMinutes * 60f));
         }
 
         /// <summary>How many lines of the history page are filled (every main mission done adds one) and how many chapters of the story are finished: a chapter without a mission yet is not.</summary>

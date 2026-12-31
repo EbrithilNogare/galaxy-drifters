@@ -19,12 +19,10 @@ namespace GD.Features.Rim.Sim
         public RimSystem(DataSet data)
         {
             t = RimTuning.Of(data);
-            hitTicks = Math.Max(1, Ticks(t.HitEvery)); flightTicks = Math.Max(1, Ticks(t.FlightSeconds)); graceTicks = Ticks(t.GraceSeconds);
+            hitTicks = Math.Max(1, Simulation.Ticks(t.HitEvery)); flightTicks = Math.Max(1, Simulation.Ticks(t.FlightSeconds)); graceTicks = Simulation.Ticks(t.GraceSeconds);
             spread = t.SpreadDegrees * (MathF.PI / 180f);
             foreach (var c in data.Get(Ships.Topic())) hulls[c.Id] = c.Hull;
         }
-
-        static int Ticks(float seconds) => (int)(seconds * Simulation.TickRate + 0.5f);
 
         public void AddStores(World world)
         {

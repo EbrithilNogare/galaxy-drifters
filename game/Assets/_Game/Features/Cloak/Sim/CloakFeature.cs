@@ -24,7 +24,7 @@ namespace GD.Features.Cloak.Sim
             !Has(world, ship) ? "No cloak is fitted." : Xenon.FreeOf(world, ship) < tuning.Xenon ? "The cloak needs " + tuning.Xenon + " xenon from the lab." : null;
 
         /// <summary>Its whole time in ticks.</summary>
-        public static int Ticks(World world, int ship) => world.Stats.Has(ship) ? (int)System.Math.Round(world.Stats.Get(ship).Cloak * Simulation.TickRate) : 0;
+        public static int Ticks(World world, int ship) => world.Stats.Has(ship) ? Simulation.Ticks(world.Stats.Get(ship).Cloak) : 0;
     }
 
     /// <summary>data/cloak.json: the units of xenon one use burns.</summary>

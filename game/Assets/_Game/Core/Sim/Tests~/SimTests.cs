@@ -48,6 +48,9 @@ namespace GD.Core.Sim.Tests
             }
         }
 
+        [TestCase(0f, 0), TestCase(0.7f, 21), TestCase(0.04f, 1), TestCase(0.05f, 2), TestCase(2.5f, 75), TestCase(28800f, 864000)]
+        public void SecondsBecomeTheNearestTick(float seconds, int ticks) => Assert.That(Simulation.Ticks(seconds), Is.EqualTo(ticks));
+
         [Test]
         public void SameSeedAndCommandsGiveTheSameRun()
         {

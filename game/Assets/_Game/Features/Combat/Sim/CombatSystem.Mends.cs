@@ -27,7 +27,7 @@ namespace GD.Features.Combat.Sim
             ref var f = ref fighters.Get(id);
             Calm(world, id, ref f);
             f.Hp = f.Shield = 0f; f.Shown = 0;
-            world.Npcs.Get(id).Apart = Math.Max(1, Ticks(foe.Mends));
+            world.Npcs.Get(id).Apart = Math.Max(1, Simulation.Ticks(foe.Mends));
             world.Cloaks.Set(id, new Cloaked { Left = int.MaxValue });   // pieces are on no map and nobody's target; the View draws them itself
             Unaim(world, id);
             var a = sim.Rng.NextFloat() * 2f * MathF.PI;

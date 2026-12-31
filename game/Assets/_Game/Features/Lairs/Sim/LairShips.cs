@@ -162,7 +162,7 @@ namespace GD.Features.Lairs.Sim
                 if (l.Escort[i] != 0)
                 {
                     if (world.Alive(l.Escort[i])) continue;
-                    l.Escort[i] = 0; l.EscortBack[i] = (int)(t.EscortBackSeconds * Simulation.TickRate);
+                    l.Escort[i] = 0; l.EscortBack[i] = Simulation.Ticks(t.EscortBackSeconds);
                 }
                 if (l.Boss == 0 || l.Alarmed) continue;
                 if (l.EscortBack[i] > 0) l.EscortBack[i]--;
@@ -185,14 +185,14 @@ namespace GD.Features.Lairs.Sim
                 }
                 if (l.Drones[i] == 0) free = i;
             }
-            if (l.Boss == 0 || world.Npcs.Get(l.Boss).Follow == 0) { l.NextDrone = (int)(plan.Drones.EverySeconds * Simulation.TickRate); return; }
+            if (l.Boss == 0 || world.Npcs.Get(l.Boss).Follow == 0) { l.NextDrone = Simulation.Ticks(plan.Drones.EverySeconds); return; }
             if (l.NextDrone > 0) l.NextDrone--;
             if (l.NextDrone > 0 || free < 0 || l.Stock == 0) return;
             var seed = SeedOf(plan, sim.Seed, DroneList, l.Stock, sim.Tick);
             var a = Next(ref seed) * 2f * MathF.PI;
             l.Drones[free] = Make(lair, plan, plan.Drones.Ship, LairRole.Drone, free, world.Bodies.Get(l.Boss).Pos + new Vec2(MathF.Cos(a), MathF.Sin(a)) * (t.EscortGap / 2f), seed);
             l.Stock--;
-            l.NextDrone = (int)(plan.Drones.EverySeconds * Simulation.TickRate);
+            l.NextDrone = Simulation.Ticks(plan.Drones.EverySeconds);
         }
 
         int Make(int lair, LairPlan plan, LairMember m, LairRole role, int slot, Vec2 at, ulong seed)

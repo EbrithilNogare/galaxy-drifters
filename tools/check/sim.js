@@ -18,6 +18,7 @@ const BANS = [
   [/\bstatic\s+readonly\s+(?!(int|uint|long|ulong|short|ushort|byte|sbyte|float|double|bool|char|string|decimal)\s+\w+\s*[=;])/, 'a static readonly object (its insides can still change between runs; only numbers, bools and strings)'],
   [/\bstatic\s+(readonly\s+)?event\b/, 'a static event (its listeners outlive the run)'],
   [/\bstatic\s+\([^)]*\)\s+\w+\s*(=(?![>=])|;|\{\s*(get|set))/, 'a mutable static tuple'],
+  [/\((int|long)\)\s*(((global::)?System\.)?Math(F)?\.(Round|Floor|Ceiling))?\s*\([^;]*\bSimulation\.TickRate\b/, 'its own way from seconds to ticks (Simulation.Ticks rounds them, the same everywhere)'],
 ];
 const REFLECTION = [/\bSystem\.Reflection\b|\bActivator\b|\btypeof\s*\(|\.GetType\s*\(|\bType\.GetType\b|\bAssembly\.|\bdynamic\b|\bJsonConvert\b|\bJsonSerializer\b|\.ToObject\s*<|\.FromObject\s*\(/, 'reflection'];
 
@@ -45,6 +46,7 @@ const CASES = { // line → must it be banned? (reflection is banned in every en
   'public static event Action<int> Died;': 1, 'static event System.Action Ticked;': 1, 'static (int, float) last;': 1, 'static (int a, int b) pair = (1, 2);': 1, 'static readonly (int, int) Origin = (0, 0);': 1,
   'public const int TickRate = 30;': 0, 'static readonly int Max = 3;': 0, 'public static readonly string Name = "x";': 0, 'static (int, int) Split(int v) => (v, v);': 0, 'public static Vec2 Zero => default;': 0, 'public static string Write(Simulation sim)': 0,
   'public static Vec2 operator +(Vec2 a, Vec2 b) => a;': 0, 'public static bool operator ==(Vec2 a, Vec2 b) => true;': 0, 'public static class Save': 0, 'var e = new Event("task.done", 1);': 0, '// a Thread here is a comment': 0,
+  'wait = (int)(t.WaitSeconds * Simulation.TickRate);': 1, 'x = Math.Max(1, (int)System.Math.Round(s * GD.Core.Sim.Simulation.TickRate));': 1, 'x = (int)global::System.Math.Floor(s * Simulation.TickRate);': 1, 'x = (long)(s * Simulation.TickRate);': 1, 'wait = Simulation.Ticks(t.WaitSeconds);': 0, 'left = (int)Math.Clamp(died * Simulation.TickRate + back - now, 0L, back);': 0,
   'foreach (var c in sim.Commands)': 0, 'ref var b = ref bodies.Get(id);': 0, 'static T Need<T>(JObject o, string name)': 0,
 };
 

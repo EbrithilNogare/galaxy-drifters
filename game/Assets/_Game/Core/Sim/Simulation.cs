@@ -23,6 +23,8 @@ namespace GD.Core.Sim
     {
         public const int TickRate = 30;
         public const float Dt = 1f / TickRate;
+        /// <summary>Seconds as ticks, to the nearest one: the only way from seconds to ticks (tools/check/sim.js).</summary>
+        public static int Ticks(float seconds) => (int)Math.Round(seconds * (double)TickRate, MidpointRounding.AwayFromZero);
 
         readonly ISystem[] systems;
         readonly Buffer<Command> queued = new Buffer<Command>(), commands = new Buffer<Command>();

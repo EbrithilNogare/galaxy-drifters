@@ -105,7 +105,7 @@ namespace GD.App.Sim.Tests
             sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(den).Pos + new Vec2(t.SensorRange / Ships.PixelsPerCell - 3f, 0f));
             sim.Step(1);
             Assert.That(fighters.Get(den).Alert, Is.EqualTo(1), "Alert: it sees the player");
-            sim.Step((int)(t.AlertSeconds * Simulation.TickRate + 0.5f));
+            sim.Step(Simulation.Ticks(t.AlertSeconds));
             Assert.That((fighters.Get(den).Angry, fighters.Get(den).Target), Is.EqualTo((true, player)), "Attack");
         }
 

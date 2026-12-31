@@ -89,12 +89,12 @@ namespace GD.Features.Missions.Tests
         {
             var sim = Game("sol", out var p, drive: false);
             Assert.That((Orders(sim, p).Offers.Count(j => !j.Delivers), Deliveries(sim, p)), Is.EqualTo((4, 0)), "no drive, no Deliver offer");
-            sim.Step((int)(Tuning.RefreshMinutes * 60 * Simulation.TickRate) + 1);
+            sim.Step(Simulation.Ticks(Tuning.RefreshMinutes * 60f) + 1);
             Assert.That(Deliveries(sim, p), Is.EqualTo(0), "not after a refresh either");
 
             var main = Data.Get(MainMission.Topic()).Single(m => m.Gives == Deliver.Technology);
             Orders(sim, p).MainDone.Add(main.Id);
-            sim.Step((int)(Tuning.RefreshMinutes * 60 * Simulation.TickRate) + 1);
+            sim.Step(Simulation.Ticks(Tuning.RefreshMinutes * 60f) + 1);
             Assert.That(Deliveries(sim, p), Is.EqualTo(Deliver.Offers), "with the drive they are offered");
         }
 
@@ -107,7 +107,7 @@ namespace GD.Features.Missions.Tests
                 for (int refresh = 0; refresh < 12; refresh++)
                 {
                     foreach (var j in Orders(sim, p).Offers.Where(j => j.Delivers)) Assert.That(j.To, Is.Not.EqualTo(system).And.Not.EqualTo("sol"), system);
-                    sim.Step((int)(Tuning.RefreshMinutes * 60 * Simulation.TickRate) + 1);
+                    sim.Step(Simulation.Ticks(Tuning.RefreshMinutes * 60f) + 1);
                 }
                 Assert.That(Deliveries(sim, p), Is.EqualTo(2), system);
             }

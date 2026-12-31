@@ -37,7 +37,7 @@ namespace GD.Features.Lairs.Sim
         /// <summary>Minutes of real time from the boss's death to its return.</summary>
         public float BackMinutes { get; }
 
-        public int BackTicks => (int)(BackMinutes * 60f * Simulation.TickRate);
+        public int BackTicks => Simulation.Ticks(BackMinutes * 60f);
         /// <summary>How far from the middle anything of the lair lies (cells).</summary>
         public float Reach => global::System.Math.Max(Radius, global::System.Math.Max(Storm, global::System.Math.Max(Mines == null ? 0f : Mines.To + Mines.Trigger, Spires?.From ?? 0f)));
 
@@ -126,7 +126,7 @@ namespace GD.Features.Lairs.Sim
         public float Blast { get; }
         public float ArmSeconds { get; }
         public float Damage { get; }
-        public int ArmTicks => global::System.Math.Max(1, (int)(ArmSeconds * Simulation.TickRate + 0.5f));
+        public int ArmTicks => global::System.Math.Max(1, Simulation.Ticks(ArmSeconds));
 
         internal MineField(Fields f)
         {
@@ -174,7 +174,7 @@ namespace GD.Features.Lairs.Sim
         public float Turn { get; }
         /// <summary>Above 0 they are spinners (Lissa's): while one lives, their silk takes every hit for the boss; with the last dead it is open for this long, then it spins new ones.</summary>
         public float OpenSeconds { get; }
-        public int OpenTicks => (int)(OpenSeconds * Simulation.TickRate);
+        public int OpenTicks => Simulation.Ticks(OpenSeconds);
         public float Charge { get; }
         public float ChargeKeep { get; }
 
@@ -233,7 +233,7 @@ namespace GD.Features.Lairs.Sim
             PushGap = LairPlan.Range(f, "pushGap", 0f, 5f); Push = LairPlan.Range(f, "push", 0f, 29f);
             Away = LairPlan.Range(f, "away", 10f, 1000f); EscortBackSeconds = LairPlan.Range(f, "escortBackSeconds", 1f, 36000f);
             KillEvents = f.Strings("killEvents");
-            CalmTicks = (int)(LairPlan.Range(f, "calmSeconds", 0.1f, 60f) * Simulation.TickRate);
+            CalmTicks = Simulation.Ticks(LairPlan.Range(f, "calmSeconds", 0.1f, 60f));
             Look = f.Object("look", l => new LairLook(l));
         }
 

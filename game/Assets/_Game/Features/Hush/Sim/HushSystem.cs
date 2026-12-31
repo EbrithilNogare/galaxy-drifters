@@ -27,10 +27,8 @@ namespace GD.Features.Hush.Sim
             if (plan == null) return;
             foreach (var m in plan.Members)
                 if (Ships.Find(data, m.Class) == null) throw new DataException(new[] { $"hush.json: {plan.Id}: the class \"{m.Class}\" of {m.Foe} is not in ships.json" });
-            firstTicks = Ticks(plan.FirstSeconds); warnTicks = Ticks(plan.WarnSeconds); huntTicks = Ticks(plan.HuntSeconds); calmTicks = Ticks(plan.CalmSeconds); everyTicks = Ticks(t.EverySeconds); homeTicks = Ticks(t.HomeSeconds);
+            firstTicks = Simulation.Ticks(plan.FirstSeconds); warnTicks = Simulation.Ticks(plan.WarnSeconds); huntTicks = Simulation.Ticks(plan.HuntSeconds); calmTicks = Simulation.Ticks(plan.CalmSeconds); everyTicks = Simulation.Ticks(t.EverySeconds); homeTicks = Simulation.Ticks(t.HomeSeconds);
         }
-
-        static int Ticks(float seconds) => (int)(seconds * Simulation.TickRate + 0.5f);
 
         /// <summary>The stars of the system this Sim was made for, or null.</summary>
         public HushPlan Plan => plan;

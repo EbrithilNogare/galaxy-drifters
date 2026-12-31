@@ -269,7 +269,7 @@ namespace GD.App.Sim.Tests
             Assert.That(JumpTuning.Of(data).ShotEvents, Does.Contain(GD.Features.Combat.Sim.Combat.Shot), "jump.json names Combat's beam event");
             var fighters = sim.World.Find<GD.Features.Combat.Sim.Fighter>();
             var tuning = GD.Features.Combat.Sim.CombatTuning.Of(data);
-            var cycle = (int)(tuning.BeamOn * Simulation.TickRate + 0.5f) + (int)(tuning.BeamOff * Simulation.TickRate + 0.5f);
+            var cycle = Simulation.Ticks(tuning.BeamOn) + Simulation.Ticks(tuning.BeamOff);
             int angryAt = -1, cancelAt = -1;
             bool shotAtPlayer = false, ownShot = false;
             for (int i = 0; i < 120 + cycle && cancelAt < 0; i++)

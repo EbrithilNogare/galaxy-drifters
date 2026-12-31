@@ -58,11 +58,9 @@ namespace GD.Features.Combat.Sim
             foreach (var l in t.Lasers) playerDps += ModuleKind.Find(data, l).Of("dps");
             foreach (var m in data.Get(Mark.Topic())) topMark = Math.Max(topMark, m.Number);
             range = t.Reach(1f, topMark) / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell; sight = t.SensorRange / Ships.PixelsPerCell; safeMargin = t.SafeMargin / Ships.PixelsPerCell; packReach = t.PackReach / Ships.PixelsPerCell; warReach = t.WarReach / Ships.PixelsPerCell;
-            pauseTicks = Ticks(t.ShieldPause); quietTicks = Ticks(t.CombatSeconds); forgetTicks = Ticks(t.ForgetSeconds); alertTicks = Ticks(t.AlertSeconds); warnTicks = Ticks(t.AlertSeconds * t.WarnTimes); patienceTicks = Ticks(t.PackPatience);
-            onTicks = Math.Max(1, Ticks(t.BeamOn)); cycleTicks = onTicks + Ticks(t.BeamOff); beamBoost = (float)cycleTicks / onTicks;
+            pauseTicks = Simulation.Ticks(t.ShieldPause); quietTicks = Simulation.Ticks(t.CombatSeconds); forgetTicks = Simulation.Ticks(t.ForgetSeconds); alertTicks = Simulation.Ticks(t.AlertSeconds); warnTicks = Simulation.Ticks(t.AlertSeconds * t.WarnTimes); patienceTicks = Simulation.Ticks(t.PackPatience);
+            onTicks = Math.Max(1, Simulation.Ticks(t.BeamOn)); cycleTicks = onTicks + Simulation.Ticks(t.BeamOff); beamBoost = (float)cycleTicks / onTicks;
         }
-
-        static int Ticks(float seconds) => (int)(seconds * Simulation.TickRate + 0.5f);
 
         public void AddStores(World world)
         {

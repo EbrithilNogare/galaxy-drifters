@@ -64,10 +64,10 @@ namespace GD.Features.Jump.Sim
         public string Uncharted { get; }
 
         /// <summary>The crossing of a black hole in ticks (at least one).</summary>
-        public int CrossTicks => System.Math.Max(1, (int)System.Math.Round(CrossSeconds * GD.Core.Sim.Simulation.TickRate));
+        public int CrossTicks => System.Math.Max(1, GD.Core.Sim.Simulation.Ticks(CrossSeconds));
 
         /// <summary>The charge-up in ticks (at least one).</summary>
-        public int ChargeTicks => System.Math.Max(1, (int)System.Math.Round(ChargeSeconds * GD.Core.Sim.Simulation.TickRate));
+        public int ChargeTicks => System.Math.Max(1, GD.Core.Sim.Simulation.Ticks(ChargeSeconds));
 
         public JumpTuning(Fields f)
         {

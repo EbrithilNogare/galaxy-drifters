@@ -51,7 +51,7 @@ namespace GD.Core.Sim
             if (Queue < 1 || Queue > 32) throw f.Bad("queue", $"is {Queue}, must be 1 to 32");
         }
 
-        public int BreakTicks => (int)(BreakSeconds * Simulation.TickRate);
+        public int BreakTicks => Simulation.Ticks(BreakSeconds);
 
         /// <summary>The <see cref="Pickup.Break"/> of a thing this ship takes: shorter with a Pickup Booster and skills, 0 when it is the usual time.</summary>
         public int BreakFor(World world, int ship, bool wreck)

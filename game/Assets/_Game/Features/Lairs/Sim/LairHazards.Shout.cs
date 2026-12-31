@@ -10,7 +10,7 @@ namespace GD.Features.Lairs.Sim
             var world = sim.World;
             if (l.Boss == 0 || !world.Npcs.Has(l.Boss) || world.Npcs.Get(l.Boss).Follow == 0)   // nobody to listen for: calm again
             {
-                l.NextShout = Ticks(plan.EverySeconds); l.Listening = l.Lost = 0;
+                l.NextShout = Simulation.Ticks(plan.EverySeconds); l.Listening = l.Lost = 0;
                 if (l.Boss != 0 && world.Npcs.Has(l.Boss)) world.Npcs.Get(l.Boss).Holds = false;
                 return;
             }
@@ -18,7 +18,7 @@ namespace GD.Features.Lairs.Sim
             else if (l.Listening > 0) { if (--l.Listening == 0) Cry(sim, ref l, plan); }
             else if (--l.NextShout <= 0)
             {
-                l.Listening = Ticks(plan.ListenSeconds);
+                l.Listening = Simulation.Ticks(plan.ListenSeconds);
                 sim.Emit(new Event(LairsFeature.Listens, l.Boss, point: world.Bodies.Get(l.Boss).Pos));
             }
             world.Npcs.Get(l.Boss).Holds = l.Listening > 0 || l.Lost > 0;
@@ -39,10 +39,8 @@ namespace GD.Features.Lairs.Sim
                 sim.Emit(new Event(ShipEvents.Struck, players[i], 0, d > 1e-4f ? to * (1f / d) : new Vec2(0f, 1f), hurt));
             }
             sim.Emit(new Event(LairsFeature.Shouted, l.Boss, first, from, heard));
-            l.NextShout = Ticks(plan.EverySeconds);
-            l.Lost = heard == 0 ? Ticks(plan.LostSeconds) : 0;
+            l.NextShout = Simulation.Ticks(plan.EverySeconds);
+            l.Lost = heard == 0 ? Simulation.Ticks(plan.LostSeconds) : 0;
         }
-
-        static int Ticks(float seconds) => (int)(seconds * Simulation.TickRate + .5f);
     }
 }

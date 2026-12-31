@@ -33,7 +33,7 @@ namespace GD.Features.Mining.Sim
         {
             this.field = field; this.tuning = tuning; this.rocks = rocks;
             foreach (var w in field.Weights) totalWeight += w;
-            respawnTicks = (int)(field.RespawnSeconds * Simulation.TickRate + 0.5f);
+            respawnTicks = Simulation.Ticks(field.RespawnSeconds);
         }
 
         /// <summary>The rocks in the field now (taken ones do not count).</summary>

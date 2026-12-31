@@ -12,7 +12,7 @@ namespace GD.Features.Lairs.Sim
             var world = sim.World;
             if (l.Boss == 0 || !world.Npcs.Has(l.Boss)) { l.Mouth = MawPhase.Shut; l.MouthLeft = 0; return; }
             ref var n = ref world.Npcs.Get(l.Boss);
-            if (n.Follow == 0) { l.Mouth = MawPhase.Shut; l.MouthLeft = Ticks(plan.ShutSeconds); }
+            if (n.Follow == 0) { l.Mouth = MawPhase.Shut; l.MouthLeft = Simulation.Ticks(plan.ShutSeconds); }
             else
             {
                 if (l.Mouth == MawPhase.Breathes) Draw(world, world.Bodies.Get(l.Boss).Pos, plan);
@@ -25,9 +25,9 @@ namespace GD.Features.Lairs.Sim
         void Turn(Simulation sim, ref Lair l, Maw plan)
         {
             var at = sim.World.Bodies.Get(l.Boss).Pos;
-            if (l.Mouth == MawPhase.Shut) { l.Mouth = MawPhase.Opens; l.MouthLeft = Ticks(plan.OpenSeconds); sim.Emit(new Event(LairsFeature.Opens, l.Boss, point: at)); }
-            else if (l.Mouth == MawPhase.Opens) { l.Mouth = MawPhase.Breathes; l.MouthLeft = Ticks(plan.BreathSeconds); sim.Emit(new Event(LairsFeature.Inhales, l.Boss, point: at)); }
-            else { l.Mouth = MawPhase.Shut; l.MouthLeft = Ticks(plan.ShutSeconds); Bite(sim, l.Boss, at, plan); }
+            if (l.Mouth == MawPhase.Shut) { l.Mouth = MawPhase.Opens; l.MouthLeft = Simulation.Ticks(plan.OpenSeconds); sim.Emit(new Event(LairsFeature.Opens, l.Boss, point: at)); }
+            else if (l.Mouth == MawPhase.Opens) { l.Mouth = MawPhase.Breathes; l.MouthLeft = Simulation.Ticks(plan.BreathSeconds); sim.Emit(new Event(LairsFeature.Inhales, l.Boss, point: at)); }
+            else { l.Mouth = MawPhase.Shut; l.MouthLeft = Simulation.Ticks(plan.ShutSeconds); Bite(sim, l.Boss, at, plan); }
         }
 
         /// <summary>One tick of the breath: it moves the ships, their engines work against it (they set the velocity, this only the place).</summary>

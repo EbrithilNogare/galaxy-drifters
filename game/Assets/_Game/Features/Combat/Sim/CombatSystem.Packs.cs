@@ -41,7 +41,7 @@ namespace GD.Features.Combat.Sim
             var world = sim.World;
             if (!world.Ships.Has(f.Target)) return;   // against the other side nobody is called
             if (f.Call == HasCalled || f.Away != 0 || PackOf(world, id) is not { } foe || foe.CallSeconds <= 0f) return;
-            if (++f.Call < Ticks(foe.CallSeconds)) return;
+            if (++f.Call < Simulation.Ticks(foe.CallSeconds)) return;
             var here = world.Bodies.Get(id).Pos;
             int next = 0;
             var nearest = float.MaxValue;

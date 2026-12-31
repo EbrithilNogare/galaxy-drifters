@@ -59,7 +59,7 @@ namespace GD.Features.Sol.Sim
                 var p = new Pilot { Class = cls, Kind = cast[i].Kind, Home = homeOf[i], Member = i, Slot = slotOf[i], Heading = Heading.North, PrevHeading = Heading.North,
                     Seed = Callsigns.Seed(system.Id, MoveList, slotOf[i], 0) };
                 p.Target = Pick(sim, home);
-                p.Wait = (int)(sim.Rng.Range(waitMin, waitMax) * Simulation.TickRate);
+                p.Wait = Simulation.Ticks(sim.Rng.Range(waitMin, waitMax));
                 p.Far = !Near(sim.World.Bodies.Get(id).Pos);
                 var npc = Named(sim, id, new Npc { Class = cls, Foe = cast[i].Foe }, cast[i].Friendly, 0, slotOf[i], 0);
                 if (cast[i].Asleep) { Lull(ref p, ref npc); sim.World.Bodies.Get(id).Pos = BerthSpot(i); }
@@ -225,6 +225,6 @@ namespace GD.Features.Sol.Sim
             return home.At;
         }
 
-        int Rest(ref ulong h) => (int)((waitMin + (waitMax - waitMin) * Callsigns.Next(ref h)) * Simulation.TickRate);
+        int Rest(ref ulong h) => Simulation.Ticks(waitMin + (waitMax - waitMin) * Callsigns.Next(ref h));
     }
 }

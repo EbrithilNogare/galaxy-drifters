@@ -133,8 +133,8 @@ namespace GD.Features.Sol.Sim
             near2 = t.Near * t.Near;
             wake2 = t.WakeRange * t.WakeRange;
             foreach (var m in cast) if (m.Asleep) sleepy = true;
-            thinkTicks = Math.Max(1, (int)Math.Round(t.Think * Simulation.TickRate));
-            respawnTicks = (int)Math.Round(t.RespawnMinutes * 60f * Simulation.TickRate);
+            thinkTicks = Math.Max(1, Simulation.Ticks(t.Think));
+            respawnTicks = Simulation.Ticks(t.RespawnMinutes * 60f);
             names = Callsigns.Of(data);
             dock = system.Stations.Length > 0 ? system.Stations[0].At : system.Start;
             dockRadius = system.Stations.Length > 0 ? system.Stations[0].Cells * t.DockShare : 4f;

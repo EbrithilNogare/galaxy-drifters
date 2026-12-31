@@ -272,7 +272,7 @@ namespace GD.App.Sim.Tests
             sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(kiter).Pos + new Vec2(sight - 3f, 0f));
             sim.Step(1);
             Assert.That(F(sim, kiter).Alert, Is.EqualTo(1), "Alert");
-            var ticks = (int)(t.AlertSeconds * Simulation.TickRate + 0.5f);
+            var ticks = Simulation.Ticks(t.AlertSeconds);
             sim.Step(ticks);
             Assert.That((F(sim, kiter).Angry, sim.World.Npcs.Get(kiter).Follow), Is.EqualTo((true, player)), "Attack on sight, nobody shot");
             var health = F(sim, player).Hp + F(sim, player).Shield;

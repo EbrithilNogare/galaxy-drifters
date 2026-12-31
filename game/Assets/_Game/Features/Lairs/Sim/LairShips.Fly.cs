@@ -61,7 +61,7 @@ namespace GD.Features.Lairs.Sim
             if (s.Wait > 0) s.Wait--;
             else if ((s.Target - pos).Length < t.Arrive)
             {
-                s.Wait = (int)(t.WaitSeconds * Simulation.TickRate);
+                s.Wait = Simulation.Ticks(t.WaitSeconds);
                 float a = Next(ref s.Seed) * 2f * MathF.PI, r = MathF.Sqrt(Next(ref s.Seed)) * plan.Radius;
                 s.Target = l.At + new Vec2(MathF.Cos(a), MathF.Sin(a)) * r;
             }

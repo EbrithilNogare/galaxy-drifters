@@ -90,7 +90,7 @@ namespace GD.Features.Lairs.Sim
         }
 
         /// <summary>The wait before a call with that many spires standing.</summary>
-        public static int CallTicks(LairPlan plan, int up) => Math.Max(1, (int)(plan.Drones.EverySeconds * Simulation.TickRate * plan.Spires.Count / Math.Max(1, up)));
+        public static int CallTicks(LairPlan plan, int up) => Math.Max(1, Simulation.Ticks(plan.Drones.EverySeconds * plan.Spires.Count / Math.Max(1, up)));
 
         /// <summary>The boss of a nest that hunts: at home on the side of its prey while a spire stands; with none left it charges.</summary>
         void Nest(in Lair l, LairPlan plan, ref Body b, ref Npc n, in Body prey, float top)

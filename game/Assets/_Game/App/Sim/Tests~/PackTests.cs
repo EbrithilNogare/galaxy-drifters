@@ -89,7 +89,7 @@ namespace GD.App.Sim.Tests
         public void OneThatAttacksBringsItsPackAndNobodyElse()
         {
             var sim = Game(out var player, out var packs, out var t, out _);
-            Run(sim, player, new Vec2(180, 0), (int)(t.AlertSeconds * Simulation.TickRate) + 5);
+            Run(sim, player, new Vec2(180, 0), Simulation.Ticks(t.AlertSeconds) + 5);
             Assert.That(packs.Select(p => Angry(sim, p)), Is.EqualTo(new[] { 3, 0, 0 }));
         }
 
@@ -98,9 +98,9 @@ namespace GD.App.Sim.Tests
         {
             var sim = Game(out var player, out var packs, out var t, out var scout);
             var at = new Vec2(180, 0);
-            var call = (int)(scout.CallSeconds * Simulation.TickRate);
+            var call = Simulation.Ticks(scout.CallSeconds);
             Assert.That(Run(sim, player, at, call - 30), Is.EqualTo(0), "not yet");
-            Assert.That(Run(sim, player, at, 90 + (int)(t.AlertSeconds * Simulation.TickRate)), Is.EqualTo(1), "three ships, one call");
+            Assert.That(Run(sim, player, at, 90 + Simulation.Ticks(t.AlertSeconds)), Is.EqualTo(1), "three ships, one call");
             Assert.That(packs.Select(p => Angry(sim, p)), Is.EqualTo(new[] { 3, 3, 0 }), "the nearest pack comes, whole");
             Assert.That(Enumerable.Range(1, sim.World.NextId - 1).Any(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId == "mili" && F(sim, id).Angry), Is.False, "a Wakeful beside them minds its own business");
             Run(sim, player, at, call * 3);
@@ -112,7 +112,7 @@ namespace GD.App.Sim.Tests
         public void APackBeatenInTimeCallsNobody()
         {
             var sim = Game(out var player, out var packs, out var t, out var scout);
-            var call = (int)(scout.CallSeconds * Simulation.TickRate);
+            var call = Simulation.Ticks(scout.CallSeconds);
             Run(sim, player, new Vec2(180, 0), call / 2);
             foreach (var id in packs[0]) sim.World.Destroy(id);
             Assert.That(Run(sim, player, new Vec2(180, 0), call * 2), Is.EqualTo(0));
@@ -123,9 +123,9 @@ namespace GD.App.Sim.Tests
         public void ThePlayerWhoLeavesIsForgottenAlsoByThePackThatWasCalled()
         {
             var sim = Game(out var player, out var packs, out var t, out var scout);
-            Run(sim, player, new Vec2(180, 0), (int)((scout.CallSeconds + t.AlertSeconds + 2f) * Simulation.TickRate));
+            Run(sim, player, new Vec2(180, 0), Simulation.Ticks(scout.CallSeconds + t.AlertSeconds + 2f));
             Assert.That(Angry(sim, packs[1]), Is.EqualTo(3));
-            Run(sim, player, new Vec2(-500, 300), (int)((t.PackPatience + t.ForgetSeconds + 60f) * Simulation.TickRate));
+            Run(sim, player, new Vec2(-500, 300), Simulation.Ticks(t.PackPatience + t.ForgetSeconds + 60f));
             Assert.That(packs.Select(p => Angry(sim, p)), Is.EqualTo(new[] { 0, 0, 0 }));
         }
 

@@ -168,7 +168,7 @@ namespace GD.App.Sim.Tests
             var t = Data.Get(CombatTuning.Topic())[0];
             ref var b = ref sim.World.Bodies.Get(foe);
             b = Body.At(new Vec2(t.EnemyForgets * 0.75f / Ships.PixelsPerCell, 0f));
-            sim.Step((int)((t.ForgetSeconds + 2f) * Simulation.TickRate));
+            sim.Step(Simulation.Ticks(t.ForgetSeconds + 2f));
             Assert.That(sim.World.Npcs.Get(foe).Follow != 0, Is.EqualTo(stillHunts));
         }
 

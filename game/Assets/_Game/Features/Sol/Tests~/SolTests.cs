@@ -197,7 +197,7 @@ namespace GD.Features.Sol.Tests
             var home = sol.Homes[store.Get(ids[0]).Home];   // the first tick's members share the home round the start
             var centre = home.At;
             var tuning = data.Get(PilotTuning.Topic())[0];
-            int longest = (int)((tuning.WaitMax + tuning.LegMax) * Simulation.TickRate) + 60;   // rest, then one flight at the most, before a new point
+            int longest = Simulation.Ticks(tuning.WaitMax + tuning.LegMax) + 60;   // rest, then one flight at the most, before a new point
             var still = new int[ids.Count];
             var visited = new List<HashSet<Vec2>>();
             foreach (var _ in ids) visited.Add(new HashSet<Vec2>());

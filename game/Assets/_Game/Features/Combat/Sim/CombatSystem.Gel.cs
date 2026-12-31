@@ -49,7 +49,7 @@ namespace GD.Features.Combat.Sim
         static void Reveal(World world, int id, ref Fighter f)
         {
             Cloaked.End(world, id);
-            f.Shown = (int)(ShownSeconds * Simulation.TickRate);
+            f.Shown = Simulation.Ticks(ShownSeconds);
         }
     }
 }

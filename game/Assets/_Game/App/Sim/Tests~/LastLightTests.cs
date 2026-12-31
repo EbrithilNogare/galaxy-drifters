@@ -181,7 +181,7 @@ namespace GD.App.Sim.Tests
             sim.Step(2);
             Assert.That(berth.All(id => !sim.World.Npcs.Get(id).Asleep), Is.True, "inside it: the whole berth is awake");
             Assert.That(Wakeful(sim).Count(id => sim.World.Npcs.Get(id).Asleep), Is.EqualTo(9), "the other four berths sleep on");
-            sim.Step((int)(t.AlertSeconds * Simulation.TickRate + 0.5f) + 20);
+            sim.Step(Simulation.Ticks(t.AlertSeconds) + 20);
             var sees = berth.Where(id => (sim.World.Bodies.Get(id).Pos - spotIn).Length < t.SensorRange / Ships.PixelsPerCell - 2f).ToList();
             Assert.That(sees, Is.Not.Empty);
             foreach (var id in sees) Assert.That((fighters.Get(id).Angry, fighters.Get(id).Target), Is.EqualTo((true, player)), "Badlands: the ones whose sensors see you attack");

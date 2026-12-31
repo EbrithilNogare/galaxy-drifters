@@ -69,7 +69,7 @@ namespace GD.Features.Sol.Tests
             var near = ShipOf(sim, MemberAt("inner", CastKind.Pilot));
             var pilots = sim.World.Find<Pilot>();
             var home = Sol.HomeNamed("outer-north");
-            var think = (int)Math.Round(Tuning.Think * Simulation.TickRate);
+            var think = Simulation.Ticks(Tuning.Think);
             var vel = sim.World.Bodies.Get(far).Vel;
             var target = pilots.Get(near).Target;
             int changes = 0, decisions = 0;
@@ -99,7 +99,7 @@ namespace GD.Features.Sol.Tests
             sim.World.Destroy(first);   // what Combat does to a ship it destroyed
             sim.Step();
             Assert.That(RosterOf(sim).Ship[member], Is.Zero, "it is gone");
-            var cooldown = (int)Math.Round(Tuning.RespawnMinutes * 60 * Simulation.TickRate);
+            var cooldown = Simulation.Ticks(Tuning.RespawnMinutes * 60f);
             sim.Step(cooldown - 2);
             Assert.That(ShipOf(sim, member), Is.Zero, "still waiting");
             sim.Step(Simulation.TickRate + 2);
@@ -117,7 +117,7 @@ namespace GD.Features.Sol.Tests
             var sim = Game(out var player);
             var member = MemberAt("inner", CastKind.Crew);
             sim.World.Destroy(ShipOf(sim, member));
-            var cooldown = (int)Math.Round(Tuning.RespawnMinutes * 60 * Simulation.TickRate);
+            var cooldown = Simulation.Ticks(Tuning.RespawnMinutes * 60f);
             sim.Step(cooldown + 30 * 10);
             Assert.That(ShipOf(sim, member), Is.Zero, "the player stands at the start, inside its home: it waits");
             sim.World.Bodies.Set(player, Body.At(Sol.HomeNamed("outer-west").At));   // the player is far away now

@@ -71,7 +71,7 @@ namespace GD.App.Sim.Tests
             sim.Step(1);
             Assert.That(F(sim, crew).Alert, Is.EqualTo(1), "Alert: it sees the player");
             Assert.That(F(sim, crew).Angry, Is.False);
-            var alertTicks = (int)(t.AlertSeconds * Simulation.TickRate + 0.5f);
+            var alertTicks = Simulation.Ticks(t.AlertSeconds);
             sim.Step(alertTicks - 1);
             Assert.That((F(sim, crew).Alert > 0, F(sim, crew).Angry), Is.EqualTo((true, false)), "still Alert for alertSeconds");
             sim.Step(1);
@@ -83,7 +83,7 @@ namespace GD.App.Sim.Tests
 
             var far = new Vec2(-200f, 600f);   // well beyond enemyForgets, inside the circle, away from the station
             Assert.That((far - sim.World.Bodies.Get(crew).Pos).Length, Is.GreaterThan(Px(t.EnemyForgets) + 60f));
-            var forgetTicks = (int)(t.ForgetSeconds * Simulation.TickRate + 0.5f);
+            var forgetTicks = Simulation.Ticks(t.ForgetSeconds);
             for (int i = 0; i < forgetTicks - 2; i++) { Put(sim, player, far); sim.Step(1); }
             Assert.That(F(sim, crew).Angry, Is.True, "not yet: forgetSeconds in a row");
             for (int i = 0; i < 4; i++) { Put(sim, player, far); sim.Step(1); }

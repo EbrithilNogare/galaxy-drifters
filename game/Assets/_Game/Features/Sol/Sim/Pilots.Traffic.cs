@@ -142,6 +142,6 @@ namespace GD.Features.Sol.Sim
             return false;
         }
 
-        static int Seconds(float share, float min, float max) => System.Math.Max(1, (int)((min + (max - min) * share) * Simulation.TickRate));
+        static int Seconds(float share, float min, float max) => System.Math.Max(1, Simulation.Ticks(min + (max - min) * share));
     }
 }
