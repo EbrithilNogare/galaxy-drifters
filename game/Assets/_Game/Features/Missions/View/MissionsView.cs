@@ -83,7 +83,7 @@ namespace GD.Features.Missions.View
             var orders = o;
             if (MissionsFeature.Story(missions, o, o.Track) is { } story)
             {
-                var progress = story.Side ? 0 : o.Progress;
+                var progress = MissionsFeature.ProgressOf(o, story);
                 into.Add(story.Name);
                 if (story.Kind == MainMission.Escape) into.Add(progress == 0 ? "0/1 Wake a pack" : "1/1 Get away");
                 else if (story.Aimed) into.Add(story.Count(progress, null));
@@ -120,7 +120,7 @@ namespace GD.Features.Missions.View
 
             void Collecting(string resource, int n, int left, string station)
             {
-                var picked = Mathf.Min(Picked(sim, player, main, orders, orders.Track), n);
+                var picked = Mathf.Min(Picked(sim, player, missions, main, orders, orders.Track), n);
                 into.Add(Count(picked, n, Name(view, resource)));
                 if (picked >= n) into.Add(Count(n - left, n, "to " + station));   // all of it is aboard or handed in: where it goes
             }
@@ -149,17 +149,23 @@ namespace GD.Features.Missions.View
         {
             if (!Of(sim, player, out var o)) return;
             var main = MissionsFeature.Current(missions, o);
-            if (main != null && main.Kind == MainMission.Collect) into.Add(new CargoWant(main.Resource, MissionsFeature.Main, Picked(sim, player, main, o, MissionsFeature.Main), main.N));
+            if (main != null && main.Kind == MainMission.Collect) into.Add(new CargoWant(main.Resource, MissionsFeature.Main, Picked(sim, player, missions, main, o, MissionsFeature.Main), main.N));
+            for (int i = 0; i < missions.Count; i++)
+            {
+                if (missions[i].Kind != MainMission.Collect || !MissionsFeature.IsOpen(missions, o, i)) continue;
+                var key = MissionsFeature.SideKey(missions[i].Id);
+                into.Insert(key == o.Track ? 0 : into.Count, new CargoWant(missions[i].Resource, key, Picked(sim, player, missions, main, o, key), missions[i].N));
+            }
             for (int i = 0; i < o.Active.Count; i++)
             {
                 var j = o.Active[i];
                 if (j.Delivers || j.Hunts) continue;
                 var key = MissionsFeature.Contract(i);
-                into.Insert(key == o.Track ? 0 : into.Count, new CargoWant(j.Resource, key, Picked(sim, player, main, o, key), j.N));
+                into.Insert(key == o.Track ? 0 : into.Count, new CargoWant(j.Resource, key, Picked(sim, player, missions, main, o, key), j.N));
             }
         }
 
-        internal static int Picked(Simulation sim, int player, MainMission main, in Orders o, string order) => PickedUp.Of(main, o, order, res => Held.Count(sim.World, player, res));
+        internal static int Picked(Simulation sim, int player, IReadOnlyList<MainMission> missions, MainMission main, in Orders o, string order) => PickedUp.Of(main, o, order, res => Held.Count(sim.World, player, res), missions);
 
         /// <summary>The system Earth Station is in: where a contract is handed in and a delivery is loaded (the system a new game starts in).</summary>
         internal static string Home(ViewContext view) => StartKit.Of(view.Data).SystemId;
@@ -188,14 +194,14 @@ namespace GD.Features.Missions.View
             return cells + "\u00A0cells\u00A0" + Compass[Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8];
         }
 
-        /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there), of each open side mission's place in this system, and of where each bounty of this system flies.</summary>
+        /// <summary>The Map's marks of the places in the player's system (a <see cref="MapKind.Goal"/>, named after who waits there): the main mission's (a delivery's while the parts are aboard) and every open side one's, tracked or not; and where each bounty of this system flies.</summary>
         static void GoalMark(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<MapMark> into)
         {
             if (!Of(sim, player, out var o)) return;
             foreach (var b in Bounties.Taken(sim, player))
                 if (b.System == view.Hud.Here?.Id) into.Add(new MapMark { Pos = b.At, Radius = b.Radius, Kind = MapKind.Goal, Name = b.Name });
             for (var i = 0; i < missions.Count; i++)
-                if (MissionsFeature.IsOpen(missions, o, i) && InSystem(view, missions[i])) into.Add(new MapMark { Pos = missions[i].Goal.At, Radius = missions[i].Goal.Radius, Kind = MapKind.Goal, Name = missions[i].Goal.Who });
+                if (missions[i].Goal != null && MissionsFeature.IsOpen(missions, o, i) && InSystem(view, missions[i])) into.Add(new MapMark { Pos = missions[i].Goal.At, Radius = missions[i].Goal.Radius, Kind = MapKind.Goal, Name = missions[i].Goal.Who });
             var m = MissionsFeature.Current(missions, o);
             if (m == null || !(m.Delivers || m.Lair != null || m.Drives) || (m.Loads && o.Progress < 1) || !InSystem(view, m)) return;
             into.Add(new MapMark { Pos = m.To(o.Progress).At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });
@@ -206,6 +212,9 @@ namespace GD.Features.Missions.View
         {
             if (!Of(sim, player, out var o)) return false;
             if (CanGive(view, sim, player, o, MissionsFeature.Main)) return true;
+            var missions = view.Data.Get(MainMission.Topic());
+            for (int i = 0; i < missions.Count; i++)
+                if (missions[i].Kind == MainMission.Collect && MissionsFeature.IsOpen(missions, o, i) && CanGive(view, sim, player, o, MissionsFeature.SideKey(missions[i].Id))) return true;
             for (int i = 0; i < o.Active.Count; i++) if (CanGive(view, sim, player, o, MissionsFeature.Contract(i))) return true;
             return false;
         }

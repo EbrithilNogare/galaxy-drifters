@@ -44,16 +44,18 @@ namespace GD.Features.Missions.View.Tests
         [Test]
         public void TheVoiceSendsOutWaves()
         {
-            Game("voice-dark", 60f);
+            var root = Game("voice-dark", 60f);
+            Assert.AreEqual(MissionsFeature.Main, root.Driver.Sim.World.Find<Orders>().Get(1).Track, "drawn without being tracked");
             var place = Object.FindAnyObjectByType<SoundPlace>();
             place.Draw();
-            Assert.AreEqual((true, (string)null), (place.Waves.Shown, place.Text));
+            Assert.AreEqual((true, (string)null), (place.Of("voice-dark").Shown, place.Text));
         }
 
         [Test]
         public void TheHarbourSaysHowToComeIn()
         {
             var root = Game("their-harbour", 150f);
+            Assert.AreEqual(MissionsFeature.Main, root.Driver.Sim.World.Find<Orders>().Get(1).Track, "heard without being tracked");
             var goal = GameData.Load().Get(MainMission.Topic()).Single(m => m.Id == "their-harbour").Goal.At;
             var place = Object.FindAnyObjectByType<SoundPlace>();
             string Say(float away, float speed, int ticks = 1)

@@ -24,8 +24,8 @@ namespace GD.Features.Missions.Sim
         }
     }
 
-    /// <summary>The side stories (docs/design/08-progress.md → Side missions): each of their missions that is open (<see cref="MissionsFeature.IsOpen"/>) finishes by itself at its event, beside whatever the main mission is, whose
-    /// progress, teaching chain and place in the list it never touches.</summary>
+    /// <summary>The side stories (docs/design/08-progress.md → Side missions): each of their missions that is open (<see cref="MissionsFeature.IsOpen"/>) finishes by itself at its event (a collect by its last hand-in, <see cref="GiveSide"/>),
+    /// beside whatever the main mission is, whose progress, teaching chain and place in the list it never touches.</summary>
     public sealed partial class MissionsSystem
     {
         Store<Fallen> fallen;
@@ -41,11 +41,17 @@ namespace GD.Features.Missions.Sim
             }
         }
 
-        /// <summary>A find: the ship is inside its place. A hunt: the player beat its lair's boss, or destroyed its one enemy, in its system in this tick. A boss beaten before the mission opened does not count: nothing is remembered of it.</summary>
+        /// <summary>A find: the ship is inside its place, and is let in when it asks a quiet one. A hunt: the player beat its lair's boss or destroyed its one enemy, or (of those nobody can kill) one fell apart, in its system in this tick.
+        /// A boss beaten before the mission opened does not count: nothing is remembered of it. A collect is never met by itself.</summary>
         bool Met(Simulation sim, int ship, MainMission m)
         {
-            if (m.Delivers) return m.Goal.SystemId == system && sim.World.Bodies.Has(ship) && m.Goal.Holds(sim.World.Bodies.Get(ship).Pos);
-            if (m.PlaceSystem != system) return false;
+            if (m.Delivers) return m.Goal.SystemId == system && sim.World.Bodies.Has(ship) && LetsIn(sim, ship, m) && m.Goal.Holds(sim.World.Bodies.Get(ship).Pos);
+            if (m.Kind == MainMission.Collect || m.PlaceSystem != system) return false;
+            if (m.Drives)
+            {
+                for (int i = 0; i < sim.Events.Count; i++) if (sim.Events.Items[i].Type == ShipEvents.FellApart) return true;
+                return false;
+            }
             var said = m.Lair != null ? MissionsFeature.BossBeaten : MissionsFeature.Killed;
             var what = m.Lair ?? m.Kill;
             for (int i = 0; i < sim.Events.Count; i++)
@@ -56,23 +62,41 @@ namespace GD.Features.Missions.Sim
             return false;
         }
 
+        /// <summary>The pieces handed in for a side collect are its own (<see cref="Orders.Parts"/>), never the main mission's; the last ones finish it.</summary>
+        string GiveSide(Simulation sim, int ship, MainMission m, int take, ref Orders o)
+        {
+            var have = MissionsFeature.ProgressOf(o, m) + take;
+            o.Parts.RemoveAll(p => p.Id == m.Id);
+            if (have < m.N) o.Parts.Add(new SavedFind(m.Id, have));
+            else FinishSide(sim, ship, m, ref o);
+            return null;
+        }
+
         /// <summary>Written down, paid and said, like a main one. The HUD that showed it goes on to the story's next mission, else back to the main one or the first contract; the last of a story says the story is done.</summary>
         void FinishSide(Simulation sim, int ship, MainMission done, ref Orders o)
         {
             o.SideDone.Add(done.Id);
-            Reward(sim, ship, done);
+            Reward(sim, ship, done, ref o);
             MainMission next = null;
-            var whole = true;
             for (int i = 0; i < missions.Count; i++)
-            {
-                if (!missions[i].Side || missions[i].Arc != done.Arc) continue;
-                whole &= MissionsFeature.Done(o, missions[i].Id);
-                if (next == null && MissionsFeature.IsOpen(missions, o, i)) next = missions[i];
-            }
+                if (missions[i].Side && missions[i].Arc == done.Arc && MissionsFeature.IsOpen(missions, o, i)) { next = missions[i]; break; }
             if (MissionsFeature.SideId(o.Track) == done.Id)
                 o.Track = next != null ? MissionsFeature.SideKey(next.Id) : MissionsFeature.Current(missions, o) != null ? MissionsFeature.Main : o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
-            if (whole) sim.Emit(new Event(MissionsFeature.ThreadDoneOf(done.Arc), ship));
+            if (Whole(o, done.Arc)) sim.Emit(new Event(MissionsFeature.ThreadDoneOf(done.Arc), ship));
             o.Message = null; o.Version++;
+        }
+
+        /// <summary>Whether that side story is finished: every mission of it done, and the last of them ends it (<see cref="MainMission.More"/>: it goes on).</summary>
+        bool Whole(in Orders o, string story)
+        {
+            MainMission last = null;
+            for (int i = 0; i < missions.Count; i++)
+            {
+                if (!missions[i].Side || missions[i].Arc != story) continue;
+                if (!MissionsFeature.Done(o, missions[i].Id)) return false;
+                last = missions[i];
+            }
+            return last != null && !last.More;
         }
 
         /// <summary>Says every side story that is done (after a load: a paint won with it arrives in a save that has the story done already).</summary>
@@ -83,10 +107,7 @@ namespace GD.Features.Missions.Sim
                 if (!missions[i].Side) continue;
                 var said = false;
                 for (int k = 0; k < i; k++) said |= missions[k].Side && missions[k].Arc == missions[i].Arc;
-                if (said) continue;
-                var whole = true;
-                for (int k = i; k < missions.Count; k++) if (missions[k].Side && missions[k].Arc == missions[i].Arc) whole &= MissionsFeature.Done(o, missions[k].Id);
-                if (whole) sim.Emit(new Event(MissionsFeature.ThreadDoneOf(missions[i].Arc), ship));
+                if (!said && Whole(o, missions[i].Arc)) sim.Emit(new Event(MissionsFeature.ThreadDoneOf(missions[i].Arc), ship));
             }
         }
 

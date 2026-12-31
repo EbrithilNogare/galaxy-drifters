@@ -65,7 +65,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - Paint prices are a gap filler (`08-progress.md`): the year plan counts the steps that buy them, not their price.
 
 ## Planned
-- **The Hush's paint:** Ultraviolet is in the data and shown locked; the last mission of the Hush thread (`09-world.md`) will give it, once that thread is built as side missions.
+- **The Hush's paint:** Ultraviolet is in the data and shown locked; the fourth mission of the Hush thread (`09-world.md`) will give it, in the Halo.
 - **More alien modules** (`09-world.md`): a third each for the Oolm, Tesk and Umbra, bought at their home systems for Lode plus their drop.
 - Shops for M4, only at far stations.
 - The ship sizes of Nano to Mid Transporter and Max came from the user; the others and all prices from Mid up are first AI values, to be tuned with `node tools/balance.js`.

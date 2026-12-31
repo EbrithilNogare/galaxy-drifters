@@ -22,6 +22,7 @@ namespace GD.App.Sim.Tests
         static readonly string[] Order = All.Select(m => m.Id).ToArray();
         static SystemStation Folio => StarSystem.Find(Data, "setik").Stations.Single(s => s.Name == "Folio Station");
         static MainMission Mission(string id) => All.Single(m => m.Id == id);
+        static string[] OldOrder => ShroudThreadsTests.OldOrder;
         Simulation sim;
         int player;
 
@@ -48,6 +49,7 @@ namespace GD.App.Sim.Tests
         static IEnumerable<string> Before(string mission) => Order.TakeWhile(id => id != mission);
         Orders Now => sim.World.Find<Orders>().Get(player);
         string Next => MissionsFeature.Current(Data, Now)?.Id;
+        bool IsOpen(string mission) => MissionsFeature.Side(Data.Get(MainMission.Topic()), Now, mission) != null;
         int Lode => sim.World.Find<Purse>().Get(player).Lode;
         int Antimatter => sim.World.Find<Antimatter>() is { } a && a.Has(player) ? a.Get(player).Amount : 0;
         Stock Cargo => sim.World.Find<Hold>().Get(player).Items;
@@ -83,8 +85,9 @@ namespace GD.App.Sim.Tests
         {
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             var tail = new[] { "tesk-ledger", "voice-dark", Relay, Price, "their-harbour", "missing-sun", "what-is-left", "the-listener", "glass-hums", GoOn };
-            Assert.That(Order.Skip(Order.Length - tail.Length), Is.EqualTo(tail));
-            var from = tail.Skip(1).Select(Mission).ToArray();
+            Assert.That(OldOrder.Skip(OldOrder.Length - tail.Length), Is.EqualTo(tail), "the places in the file stay");
+            Assert.That(Order.Skip(Order.Length - 6), Is.EqualTo(new[] { "out-dark", "lights-off", "tesk-ledger", Relay, Price, GoOn }), "the main story of Shroud");
+            var from = tail.Skip(1).Select(id => Data.Get(MainMission.Topic()).Single(m => m.Id == id)).ToArray();
             for (var i = 1; i < from.Length; i++)
             {
                 Assert.That(from[i].Lode, Is.GreaterThan(from[i - 1].Lode), from[i].Id);
@@ -150,11 +153,12 @@ namespace GD.App.Sim.Tests
             Assert.That((Next, Now.Progress, Salvage.Of("gel")), Is.EqualTo((Price, 25, 0)));
             Salvage.Add("gel", 60);
             Give();
-            Assert.That((Next, Salvage.Of("gel"), Lode - lode, Antimatter - antimatter), Is.EqualTo(("their-harbour", 45, 64000, 30)));
+            Assert.That((Next, Salvage.Of("gel"), Lode - lode, Antimatter - antimatter), Is.EqualTo((GoOn, 45, 64000, 30)));
+            Assert.That(IsOpen("missing-sun"), Is.True);
             Assert.That(Techs.Has(sim.World, player, "seal-key"), Is.True);
             lode = Lode;
             Reload();
-            Assert.That((Next, Lode, Salvage.Of("gel"), Techs.Has(sim.World, player, "seal-key")), Is.EqualTo(("their-harbour", lode, 45, true)));
+            Assert.That((Next, Lode, Salvage.Of("gel"), Techs.Has(sim.World, player, "seal-key")), Is.EqualTo((GoOn, lode, 45, true)));
         }
 
         [Test]
@@ -185,21 +189,23 @@ namespace GD.App.Sim.Tests
         [TestCase(null)]
         public void AnOldSaveKeepsWhatItDidAndGoesOnWhereItWas(string was)
         {
-            var done = Order.Where(id => id != Relay && id != Price && id != GoOn).TakeWhile(id => id != was).ToArray();
+            var done = OldOrder.Where(id => id != Relay && id != Price && id != GoOn).TakeWhile(id => id != was).ToArray();
             Game("setik", Folio.At, done, s => { s.Lode = 777; s.Missions.Track = was == null ? "" : MissionsFeature.Main; });
-            Assert.That(Now.MainDone, Is.EqualTo(done));
+            Assert.That(Now.MainDone.Concat(Now.SideDone), Is.EquivalentTo(done));
             Assert.That((Lode, Antimatter), Is.EqualTo((777, 0)), "nothing is paid again");
             Assert.That(Techs.Has(sim.World, player, "umbra-harbour"), Is.EqualTo(done.Contains("their-harbour")), "an opened harbour stays open");
             Assert.That((Techs.Has(sim.World, player, "seal-key"), Techs.Has(sim.World, player, "shroud-map")), Is.EqualTo((false, false)));
             var first = Order.First(id => !done.Contains(id));
             Assert.That(Next, Is.EqualTo(first));
-            if (was == "tesk-ledger" || was == "voice-dark") { Assert.That(first, Is.EqualTo(was), "before the new ones nothing changes"); return; }
+            if (was == "voice-dark" || was == "the-listener") Assert.That(IsOpen(was), Is.True, "what was current then is open beside the story");
+            if (was == "tesk-ledger") { Assert.That(first, Is.EqualTo(was), "before the new ones nothing changes"); return; }
 
             Assert.That(first, Is.EqualTo(Relay));
             Bring();
             Bring();
-            Assert.That((Next, Lode, Antimatter), Is.EqualTo((was ?? GoOn, 777 + 62000 + 64000, 60)));
-            Assert.That(Now.MainDone.Count, Is.EqualTo(done.Length + 2));
+            Assert.That((Next, Lode, Antimatter), Is.EqualTo((GoOn, 777 + 62000 + 64000, 60)));
+            Assert.That(Now.MainDone.Count + Now.SideDone.Count, Is.EqualTo(done.Length + 2));
+            if (was != null) Assert.That(IsOpen(was), Is.True, "the harbour waited for The Tesk price");
         }
     }
 }

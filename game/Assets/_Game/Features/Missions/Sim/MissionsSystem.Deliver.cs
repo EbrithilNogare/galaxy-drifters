@@ -71,7 +71,7 @@ namespace GD.Features.Missions.Sim
             var goods = job.Delivers ? MissionsFeature.Num(job.N) + " " + Resource.Find(data, job.Resource).Name : null;
             switch (hand.Refusal)
             {
-                case HandInRefusal.NoOrder: return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
+                case HandInRefusal.NoOrder: return order == MissionsFeature.Main || MissionsFeature.SideId(order) != null ? "No mission to hand in." : "No such contract.";
                 case HandInRefusal.Hunt: return main == null ? "Destroy " + MissionsFeature.Num(job.Left) + " more " + MissionsFeature.FoeName(tuning, job) + " in " + MissionsFeature.FoePlace(tuning, job) + " first." : "Nothing to hand in: " + (main.Drives ? main.Objective() + " in " + main.PlaceWhere : main.Hunts ? "destroy " + (main.Lair != null ? "the " : "") + main.Prey + " in " + main.PlaceWhere : main.Objective(main.Resource == null ? null : Resource.Find(data, main.Resource).Name)) + ".";
                 case HandInRefusal.Fly: return "Nothing to hand in: fly to " + main.Goal.Who + ".";
                 case HandInRefusal.Station:

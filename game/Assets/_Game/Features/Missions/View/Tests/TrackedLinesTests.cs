@@ -46,7 +46,7 @@ namespace GD.Features.Missions.View.Tests
             o.SideDone.Clear();
             var missions = GameData.Load().Get(MainMission.Topic());
             var side = missions.Any(m => m.Id == mission && m.Side);
-            foreach (var m in missions.TakeWhile(m => m.Id != mission)) (m.Side ? o.SideDone : o.MainDone).Add(m.Id);   // the side ones stand after the main ones
+            foreach (var m in missions.TakeWhile(m => m.Id != mission)) (m.Side ? o.SideDone : o.MainDone).Add(m.Id);   // everything earlier in the file
             o.Track = side ? MissionsFeature.SideKey(mission) : MissionsFeature.Main; o.Progress = progress; o.Step = 0;
         }
 

@@ -19,7 +19,7 @@ namespace GD.Features.Missions.Sim
         public string Id { get; }
         public string Arc { get; }
         /// <summary>The galaxy a main mission's story is told in, as the list says it; null for a side one, which is in no chapter.</summary>
-        public string Chapter => Side ? null : Arc == "ember" ? "Ember Reach" : Arc == "shroud" || Arc == "umbra" || Arc == "hush" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
+        public string Chapter => Side ? null : Arc == "ember" ? "Ember Reach" : Arc == "shroud" ? "Shroud" : Arc == "halo" ? "The Halo" : "Milky Way";
         public string Name { get; }
         public string Kind { get; }
         public string Resource { get; }
@@ -65,9 +65,13 @@ namespace GD.Features.Missions.Sim
         public int Rec { get; }
         public string BestShip { get; }
 
-        /// <summary>A mission of a side story (data "side": true), of the story <see cref="Arc"/> names (data "thread"): it runs beside the main mission, opens when the one before it in that story and every mission of <see cref="After"/> are done, and finishes by itself
-        /// (a find with one place, or a hunt for one ship: <see cref="Aimed"/>).</summary>
+        /// <summary>A mission of a side story (data "side": true), of the story <see cref="Arc"/> names (data "thread"): it runs beside the main mission and opens when the one before it in that story and every mission of <see cref="After"/> are done.
+        /// It is a find with one place (flown quietly or not) or a hunt for one ship (<see cref="Aimed"/>, <see cref="Drives"/>), which finish by themselves, or a collect, handed in a part at a time like a main one. It may give a technology.</summary>
         public bool Side { get; }
+        /// <summary>A side mission after which its story goes on with one the game does not have yet (data "more": true): with the last of the list done the story is not finished, and nothing is given for it.</summary>
+        public bool More { get; }
+        /// <summary>The ship that stands for a side find on its card (data "model": a model of its story's people, as a hunt's card shows its prey); null: none, and the card has the sign of a find, as a main one's.</summary>
+        public string Model { get; }
         /// <summary>The missions, main or side (ids), that must be done before a side one opens (data "after"); empty for a main one, which comes after the one before it in the list.</summary>
         public string[] After { get; } = System.Array.Empty<string>();
         /// <summary>A side hunt for one enemy of its system (data "kill", an id of data/foes.json, with "foe": its name and "to": where it lives): only the player's own kill of it counts. Null otherwise.</summary>
@@ -128,6 +132,8 @@ namespace GD.Features.Missions.Sim
             Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name");
             Kind = f.Has("kind") ? f.String("kind") : Collect;
             Side = f.Has("side") && f.Bool("side");
+            More = f.Has("more") && f.Bool("more");
+            Model = f.Has("model") ? f.String("model") : null;
             if (f.Has("after")) After = f.Strings("after");
             named = f.Has("named") && f.Bool("named");
             Station = (Kind == Find || Counts) && !f.Has("station") ? "" : f.String("station");
@@ -228,8 +234,10 @@ namespace GD.Features.Missions.Sim
             if (!Side && After.Length > 0) throw f.Bad("after", $"is on a main mission: those come in the order of the list");
             if (Side && (After.Length < 1 || After.Length > 4)) throw f.Bad("after", $"has {After.Length} missions, a side mission names 1 to 4");
             if (Side && (Arc.Length == 0 || Arc.Length > 24)) throw f.Bad("thread", $"has {Arc.Length} characters, must be 1 to 24");
-            if (Side && !(Kind == Find && Marks.Length == 0 && Quiet == 0f || Kind == Hunt && Aimed)) throw f.Bad("kind", $"is \"{Kind}\": a side mission is a find with one place or a hunt with \"lair\" or \"kill\"");
-            if (Side && (Gives != null || Steps.Length > 0)) throw f.Bad("side", $"mission gives a technology or has steps: only a main one does");
+            if (Side && !(Kind == Collect || Kind == Find && Marks.Length == 0 || Kind == Hunt && (Aimed || Drives && N == 1))) throw f.Bad("kind", $"is \"{Kind}\": a side mission is a collect, a find with one place (no trail), or a hunt with \"lair\", \"kill\" or \"drives\" (one ship)");
+            if (Side && Steps.Length > 0) throw f.Bad("steps", $"are on a side mission: only a main one teaches");
+            if (Model != null && (!Side || Kind != Find || Model.Length < 1 || Model.Length > 32)) throw f.Bad("model", $"is \"{Model}\": the ship on the card of a side find, 1 to 32 characters");
+            if (!Side && More) throw f.Bad("more", $"is on a main mission: it says of a side story that it goes on");
             var seen = new HashSet<string>();
             foreach (var s in Steps) if (!seen.Add(s.Id)) throw f.Bad("steps", $"has the id \"{s.Id}\" twice");
         }

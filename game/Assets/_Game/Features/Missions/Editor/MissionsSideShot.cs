@@ -13,8 +13,9 @@ using UnityEngine;
 
 namespace GD.Features.Missions.Editor
 {
-    /// <summary>The side story in pictures (out/unity/side-*.png), on a desktop and a phone (844 x 390): a side mission's card beside the main one (alone, and among three contracts and two bounties), its brief, the brief of Oru
-    /// while he is away, the Done tab, Where they sleep in space, and the Garage's paint wall with Raspberry tried on.</summary>
+    /// <summary>The side stories in pictures (out/unity/side-*.png), on a desktop and a phone (844 x 390): a side mission's card beside the main one (alone, and among three contracts and two bounties), its brief, the brief of Oru
+    /// while he is away, the Done tab, Where they sleep in space, the Garage's paint wall with Raspberry tried on; the Umbra's and the Hush's cards with the briefs of Their harbour and Glass that hums, the most orders a pilot can have,
+    /// and the voice in Uloh in flight while the main mission is tracked.</summary>
     public static class MissionsSideShot
     {
         static GameRoot root;
@@ -31,6 +32,9 @@ namespace GD.Features.Missions.Editor
                 Away();
                 Done();
                 Space();
+                Shroud();
+                Full();
+                Voice();
             });
         }
 
@@ -149,6 +153,44 @@ namespace GD.Features.Missions.Editor
             eye.LookAt(new Vector3((goal.At.X + ship.X) / 2f, root.Bodies.Of(1).position.y, (goal.At.Y + ship.Y) / 2f));
             HudShot.Take(root, cam, hud, 1920, 1080, false, "side-sleep-space");
             HudShot.Take(root, cam, hud, 844, 390, true, "side-sleep-space-phone");
+        }
+
+        static string[] Story(params string[] left) => GameData.Load().Get(MainMission.Topic()).Where(m => !m.Side && !left.Contains(m.Id)).Select(m => m.Id).ToArray();
+
+        /// <summary>The harbour's mission and the glass open together beside Go on, 120 of the 200 handed in.</summary>
+        static void Shroud()
+        {
+            var save = Pilot("sol", 89f, 6f, Story("go-on").Concat(new[] { "voice-dark", "missing-sun", "what-is-left" }).ToArray());
+            save.Missions.Parts.Add(new SavedFind("glass-hums", 120));
+            if (!Load(save)) return;
+            Both("side-umbra", s => s.Show(MissionsScreen.TabActive, MissionsFeature.SideKey("their-harbour")));
+            Both("side-hush", s => s.Show(MissionsScreen.TabActive, MissionsFeature.SideKey("glass-hums")));
+        }
+
+        /// <summary>The most cards there can be: the main mission, one of each of the three stories, three contracts and the five bounties.</summary>
+        static void Full()
+        {
+            var save = Pilot("sol", 89f, 6f, Story("go-on"));
+            save.Missions.Contracts.Add(new SavedJob("iron", 150, 40, 180, 0));
+            save.Missions.Contracts.Add(new SavedJob("copper", 1250, 0, 3000, 1));
+            save.Missions.Contracts.Add(new SavedJob("iron", 300, 0, 400, 2));
+            save.Bounties.Taken.AddRange(new[] { "shardback", "long-thread", "debtor", "pale-drift", "deaf-one" });
+            if (!Load(save)) return;
+            Both("side-full", s => s.Show(MissionsScreen.TabActive, MissionsFeature.Main));
+            Both("side-full-story", s => s.Show(MissionsScreen.TabActive, MissionsFeature.SideKey("missing-sun")));
+        }
+
+        static void Voice()
+        {
+            var goal = GameData.Load().Get(MainMission.Topic()).First(m => m.Id == "voice-dark").Goal.At;
+            var save = Pilot("uloh", goal.X + 34f, goal.Y - 30f, Story("to-keep-the-relay", "tesk-price", "go-on"));
+            if (!Load(save)) return;
+            Snapshot.DrawAll(root);
+            var eye = Object.FindAnyObjectByType<GameCamera>();
+            eye.LookAt(root.Bodies.Of(1).position);
+            Object.FindAnyObjectByType<SoundPlace>().Draw();
+            HudShot.Take(root, cam, hud, 1920, 1080, false, "side-voice-flight");
+            HudShot.Take(root, cam, hud, 844, 390, true, "side-voice-flight-phone");
         }
 
         /// <summary>One picture on a desktop and one on a phone; <paramref name="pose"/> sets the Missions screen up (null: no screen, the flight's HUD).</summary>

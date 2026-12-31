@@ -130,7 +130,7 @@ namespace GD.Core.Sim
 
         static MissionsSave Copy(MissionsSave m) => new MissionsSave
         {
-            Done = new List<string>(m.Done), Progress = m.Progress, ContractsDone = m.ContractsDone, Contracts = new List<SavedJob>(m.Contracts), Track = m.Track, Step = m.Step,
+            Done = new List<string>(m.Done), Progress = m.Progress, ContractsDone = m.ContractsDone, Contracts = new List<SavedJob>(m.Contracts), Track = m.Track, Step = m.Step, Parts = new List<SavedFind>(m.Parts),
         };
 
         static LabSave Copy(LabSave l) => new LabSave

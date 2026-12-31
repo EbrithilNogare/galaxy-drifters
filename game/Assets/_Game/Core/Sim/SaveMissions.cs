@@ -23,7 +23,7 @@ namespace GD.Core.Sim
     }
 
     /// <summary>The missions as the save keeps them (docs/design/12-save.md → Missions, version 4): main missions done (ids, story order), the pieces handed in for the current one, the contracts taken,
-    /// how many contracts were finished, what the HUD tracks ("m", "c0".., a bounty as "b:id", a side mission as "s:id" since version 18, "" none) and the step of the teaching chain (version 7). Which ids exist is the missions feature's to check when it loads (an unknown one it leaves out of the game and writes back).</summary>
+    /// how many contracts were finished, what the HUD tracks ("m", "c0".., a bounty as "b:id", a side mission as "s:id" since version 18, "" none), the step of the teaching chain (version 7) and the pieces handed in for side collects (version 19). Which ids exist is the missions feature's to check when it loads (an unknown one it leaves out of the game and writes back).</summary>
     public sealed class MissionsSave
     {
         public const int MaxContracts = 8, MaxMissions = 128;
@@ -35,6 +35,8 @@ namespace GD.Core.Sim
         public int Step;
         public List<SavedJob> Contracts = new List<SavedJob>();
         public string Track = "";
+        /// <summary>The pieces handed in for side collects, by mission id (version 19, key <c>parts</c> "id n,id n", no key when there is none). <see cref="Progress"/> is the current main mission's.</summary>
+        public List<SavedFind> Parts = new List<SavedFind>();
     }
 
     /// <summary>The missions part of a save: short strings, a strict reader that throws <see cref="FormatException"/> and nothing else. Contracts are "resource n done pay line" (a Deliver one "… system aboard", a Hunt one "foe n done pay line system") joined by commas.</summary>
@@ -53,14 +55,24 @@ namespace GD.Core.Sim
                 if (j.Foe != null) jobs.Append(' ').Append(SaveText.Id(j.To, "system id"));   // a Hunt contract: one more word
                 else if (j.To != null) jobs.Append(' ').Append(SaveText.Id(j.To, "system id")).Append(' ').Append(j.Aboard ? '1' : '0');   // a Deliver contract: two more words
             }
-            return Json.Obj().Add("done", Json.Of(done.ToString())).Add("p", Json.Of(Count(m.Progress, "mission progress")))
+            var miss = Json.Obj().Add("done", Json.Of(done.ToString())).Add("p", Json.Of(Count(m.Progress, "mission progress")))
                 .Add("c", Json.Of(jobs.ToString())).Add("cd", Json.Of(Count(m.ContractsDone, "contracts done"))).Add("tr", Json.Of(Track(m.Track))).Add("st", Json.Of(SaveText.Number(m.Step, 0, MissionsSave.MaxStep, "mission step")));
+            if (m.Parts.Count > 0) miss.Add("parts", Json.Of(SaveBooks.Write(m.Parts, MissionsSave.MaxMissions, Parts)));   // optional: nothing handed in for a side one
+            return miss;
         }
+
+        const string Parts = "mission parts";
 
         public static MissionsSave Read(Json miss)
         {
             miss.Expect(JsonKind.Object);
             var m = new MissionsSave { Progress = Count(miss.Need("p").AsInt(), "mission progress"), ContractsDone = Count(miss.Need("cd").AsInt(), "contracts done"), Track = Track(miss.Need("tr").AsString()), Step = SaveText.Number(miss.Need("st").AsInt(), 0, MissionsSave.MaxStep, "mission step") };
+            if (miss.Has("parts"))
+            {
+                m.Parts = SaveBooks.Read(miss.Need("parts").AsString(), MissionsSave.MaxMissions, Parts);
+                foreach (var p in m.Parts)
+                    if (p.N > SaveText.MaxSingle) throw new FormatException($"save: {Parts}: \"{p.Id}\" has {p.N} pieces, at most {SaveText.MaxSingle}");
+            }
             var done = miss.Need("done").AsString();
             if (done.Length > 0)
                 foreach (var id in done.Split(' '))

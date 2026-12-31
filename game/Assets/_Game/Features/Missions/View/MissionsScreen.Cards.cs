@@ -10,7 +10,7 @@ namespace GD.Features.Missions.View
 {
     /// <summary>The orders of the Active tab as cards in one row: the main order first, then the open side missions, then the contracts, each with a small 3D picture of what it is about (the ore, the miners, the enemy, the station; an icon for a place
     /// nobody has seen), its name, how far it is and a bar; a mark on the picture says the ship lacks something. The bounties taken follow the contracts. The free place after them takes a contract.
-    /// With more than four in the row a card is its picture and bar alone (the words under the table name the chosen one).</summary>
+    /// With more than four places a card is its picture and bar alone (the words under the table name the chosen one).</summary>
     public sealed partial class MissionsScreen
     {
         readonly PictureQueue pictures = new PictureQueue();
@@ -27,21 +27,41 @@ namespace GD.Features.Missions.View
             return list;
         }
 
+        UiScroll cardRow;   // the row when the cards do not fit, else null
+        float slid;         // how far it is slid: kept when the screen is made again
+        string inView;      // the order last brought into sight
+
+        /// <summary>The cards from <paramref name="y"/> down. When one row would make them narrower than a finger on a phone, or than a picture can be told on a desktop, the row slides sideways (a drag, the wheel), the last card in sight cut in half.</summary>
         void Cards(in Orders o, List<string> orders, int y, int w, int h, int gap)
         {
             var slots = ContractTuning.Of(view.Data).Slots;
             var free = o.Active.Count < slots;
-            var places = Mathf.Max(slots + 1, orders.Count + (free ? 1 : 0));   // the main order and the contracts, more with bounties
+            var places = Mathf.Max(slots + 1, orders.Count + (free ? 1 : 0));   // the main order and the contracts, more with side stories and bounties
             var narrow = places > slots + 1;
             var cw = (w - (places - 1) * gap) / places;
-            for (var i = 0; i < orders.Count; i++) OrderCard(o, orders[i], i * (cw + gap), y, cw, h, narrow);
-            if (free) Kit.Button(root, orders.Count * (cw + gap), y, cw, h, narrow ? "+" : "+ Contract", () => Show(TabContracts), u);
+            var least = big ? rh : S(44);
+            var into = root;
+            cardRow = null;
+            if (cw < least)
+            {
+                var whole = Mathf.Max(1, Mathf.FloorToInt((w - least * .5f) / (least + gap)));
+                cw = Mathf.FloorToInt((w - whole * gap) / (whole + .5f));
+                cardRow = UiScroll.Row(root, 0, y, w, h);
+                into = cardRow.Content; y = 0;
+            }
+            for (var i = 0; i < orders.Count; i++) OrderCard(o, into, orders[i], i * (cw + gap), y, cw, h, narrow);
+            if (free) Kit.Button(into, orders.Count * (cw + gap), y, cw, h, narrow ? "+" : "+ Contract", () => Show(TabContracts), u);
+            if (!cardRow) return;
+            var at = orders.IndexOf(chosen) * (cw + gap);
+            if (chosen != inView && at >= 0) slid = Mathf.Clamp(slid, at + cw - w, at);   // another order: its card is brought into sight
+            inView = chosen;
+            cardRow.SetContentWidth((orders.Count + (free ? 1 : 0)) * (cw + gap) - gap, slid);
         }
 
-        void OrderCard(in Orders o, string key, int x, int y, int w, int h, bool narrow)
+        void OrderCard(in Orders o, RectTransform into, string key, int x, int y, int w, int h, bool narrow)
         {
             var b = Read(o, key);
-            var card = Kit.Card(root, x, y, w, h, 5, key == chosen ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
+            var card = Kit.Card(into, x, y, w, h, 5, key == chosen ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
             card.name = "Order " + key;
             card.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(TabActive, key));

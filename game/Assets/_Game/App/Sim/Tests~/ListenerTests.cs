@@ -79,13 +79,15 @@ namespace GD.App.Sim.Tests
             Game();
             ref var o = ref sim.World.Find<Orders>().Get(player);
             o.MainDone.Clear();
-            o.MainDone.AddRange(Data.Get(MainMission.Topic()).Select(m => m.Id).TakeWhile(id => id != "the-listener"));
+            var before = Data.Get(MainMission.Topic()).TakeWhile(m => m.Id != "the-listener").ToArray();
+            o.MainDone.AddRange(before.Where(m => !m.Side).Select(m => m.Id));
+            o.SideDone.AddRange(before.Where(m => m.Side).Select(m => m.Id));
             o.Track = MissionsFeature.Main;
             var other = Enumerable.Range(1, sim.World.NextId - 1).First(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId == "umbra_scout");
             Kill(other);
-            Assert.That(sim.World.Find<Orders>().Get(player).MainDone, Does.Not.Contain("the-listener"));
+            Assert.That(MissionsFeature.Done(sim.World.Find<Orders>().Get(player), "the-listener"), Is.False);
             Kill(Nest().Boss);
-            Assert.That(sim.World.Find<Orders>().Get(player).MainDone, Does.Contain("the-listener"));
+            Assert.That(sim.World.Find<Orders>().Get(player).SideDone, Does.Contain("the-listener"));
         }
 
         void Kill(int id)

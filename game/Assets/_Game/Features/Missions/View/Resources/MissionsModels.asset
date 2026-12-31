@@ -18,6 +18,14 @@ MonoBehaviour:
     model: {fileID: 4771565679528230025, guid: 5154de75d2f02d84586321aa61a92c30, type: 3}
   - id: crew_miner
     model: {fileID: 5959514051980774796, guid: 1c5e99846d3ab4121986f2e901a60993, type: 3}
+  - id: umbra_scout
+    model: {fileID: 6067011400639173971, guid: a789535911f820548869a3534a6ae9f9, type: 3}
+  - id: hush_scout
+    model: {fileID: -3050792949848154371, guid: 705fc16ecf761dd41878c7f7bea65db4, type: 3}
+  - id: umbra_boss
+    model: {fileID: 8765193283922887326, guid: d7acaea3a6e8c79cb8cbe685e4fa66ff, type: 3}
+  - id: mili
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
   - id: maxf
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
   - id: hush_boss
@@ -28,8 +36,6 @@ MonoBehaviour:
     model: {fileID: 8771091787928289351, guid: 97dd17f65fbf916400b8746af5a02a1c, type: 3}
   - id: station_sunflower
     model: {fileID: 4488346576817837584, guid: b66568ebff840e345a120efd21091798, type: 3}
-  - id: mili
-    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
   - id: station_mast
     model: {fileID: -6876905978904251973, guid: 381bc0cb8f9f19b47814fcf4def2773e, type: 3}
   - id: station_gate
@@ -54,8 +60,6 @@ MonoBehaviour:
     model: {fileID: -3180907090196152827, guid: a563cee30aa46954d95e68e8c3a08521, type: 3}
   - id: astation_umbra
     model: {fileID: 6033802543480821323, guid: 1b64d1b2660e2804e8b4ebeb7ec8f0b8, type: 3}
-  - id: umbra_scout
-    model: {fileID: 6067011400639173971, guid: a789535911f820548869a3534a6ae9f9, type: 3}
   - id: tesk_warship
     model: {fileID: 2156526279314250647, guid: 3334c6e1d618d4943aeedf46c4236162, type: 3}
   - id: tesk_scout

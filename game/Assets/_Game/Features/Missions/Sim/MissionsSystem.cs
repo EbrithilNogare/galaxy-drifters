@@ -66,7 +66,7 @@ namespace GD.Features.Missions.Sim
         }
 
         /// <summary>A new game's orders: nothing tracked (taking the main mission, <see cref="MissionsFeature.Track"/>, is the chain's first step).</summary>
-        static Orders Fresh() => new Orders { MainDone = new List<string>(), SideDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>() };
+        static Orders Fresh() => new Orders { MainDone = new List<string>(), SideDone = new List<string>(), Parts = new List<SavedFind>(), Active = new List<Job>(), Offers = new List<Job>() };
 
         public void Tick(Simulation sim)
         {
@@ -119,7 +119,7 @@ namespace GD.Features.Missions.Sim
             {
                 if (!orders.Has(id)) continue;
                 var o = orders.Get(id);
-                foreach (var m in missions) if (m.Gives != null && o.MainDone.Contains(m.Id)) sim.Emit(new Event(MissionsFeature.GaveOf(m.Gives), id));
+                foreach (var m in missions) if (m.Gives != null && MissionsFeature.Done(o, m.Id)) sim.Emit(new Event(MissionsFeature.GaveOf(m.Gives), id));
                 SayThreads(sim, id, o);
             }
             loaded.Clear();
@@ -210,6 +210,7 @@ namespace GD.Features.Missions.Sim
             }
             var take = hand.Take;
             Held.Take(world, ship, hand.Resource, take);
+            if (main != null && main.Side) return GiveSide(sim, ship, main, take, ref o);
             if (main != null)
             {
                 gave.Add(ship);
@@ -236,26 +237,25 @@ namespace GD.Features.Missions.Sim
             return null;
         }
 
-        /// <summary>What a finished mission pays, main or side, and the events that say it is done.</summary>
-        static void Reward(Simulation sim, int ship, MainMission done)
+        /// <summary>What a finished mission pays and gives, main or side, and the events that say so (<see cref="MissionsFeature.MissionDone"/>, and <see cref="MissionsFeature.GaveOf"/> of what it gives, in this tick: a system that runs later in it sees both).</summary>
+        void Reward(Simulation sim, int ship, MainMission done, ref Orders o)
         {
             var wallets = sim.World.Find<Wallet>();
             if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(done.Lode);
             Antimatter.Give(sim.World, ship, done.Antimatter);
             sim.Emit(new Event(MissionsFeature.MissionDone, ship, done.Lode));
             sim.Emit(new Event(MissionsFeature.DoneOf(done.Id), ship));
+            if (done.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(done.Gives), ship));
+            if (done.Gives != null && done.Gives == tuning.Deliver?.Technology) o.OffersAt = 0;   // the Deliver contracts are offered at once
         }
 
-        /// <summary>The main mission is done: it is written down, pays its lode and Antimatter and says so (<see cref="MissionsFeature.MissionDone"/>, and <see cref="MissionsFeature.GaveOf"/> of what it gives, in this tick: a system that runs later in it
-        /// sees both). The next mission starts at its first step; the HUD keeps showing the main order when it was shown, which is now the next one.</summary>
+        /// <summary>The main mission is done: it is written down and rewarded. The next mission starts at its first step; the HUD keeps showing the main order when it was shown, which is now the next one.</summary>
         void Finish(Simulation sim, int ship, MainMission main, ref Orders o)
         {
             o.MainDone.Add(main.Id);
             o.Progress = 0;
             o.Step = 0;   // the next mission's chain, if it has one
-            Reward(sim, ship, main);
-            if (main.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(main.Gives), ship));
-            if (main.Gives != null && main.Gives == tuning.Deliver?.Technology) o.OffersAt = 0;   // the Deliver contracts are offered at once
+            Reward(sim, ship, main, ref o);
             if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
         }
     }

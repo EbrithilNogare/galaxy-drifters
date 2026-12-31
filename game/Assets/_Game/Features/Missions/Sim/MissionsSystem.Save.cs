@@ -7,15 +7,22 @@ namespace GD.Features.Missions.Sim
     /// <summary>The missions in the save (docs/design/12-save.md).</summary>
     public sealed partial class MissionsSystem
     {
-        /// <summary>The save's missions: the main missions done, the pieces handed in for the current one, the contracts taken, how many were finished and what the HUD tracks. Offers are not saved: a loaded game gets new ones.</summary>
+        /// <summary>The save's missions: the missions done, the pieces handed in for the current main one and for side collects, the contracts taken, how many were finished and what the HUD tracks. Offers are not saved: a loaded game gets new ones.</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow)
         {
             if (!orders.Has(player)) return;
             var o = orders.Get(player);
             var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "", Step = o.Step };
             m.Done.AddRange(o.SideDone);   // one list in the save: which of them are side missions is the data's to say
+            m.Parts.AddRange(o.Parts);
             foreach (var j in o.Active) m.Contracts.Add(j.Hunts ? SavedJob.Hunt(j.Foe, j.N, j.Done, j.Pay, j.Line, j.FoeSystem) : new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line, j.To, j.Aboard));
-            if (into.Missions is { } before) GameSave.KeepUnknown(m.Done, before.Done, Ids().Contains, MissionsSave.MaxMissions);
+            if (into.Missions is { } before)
+            {
+                var known = Ids();
+                GameSave.KeepUnknown(m.Done, before.Done, known.Contains, MissionsSave.MaxMissions);
+                foreach (var p in before.Parts)
+                    if (m.Parts.Count < MissionsSave.MaxMissions && !known.Contains(p.Id)) m.Parts.Add(p);
+            }
             into.Missions = m;
             if (logs.Has(player)) into.Bounties = new BountiesSave { Taken = new List<string>(logs.Get(player).Taken), Won = new List<string>(logs.Get(player).Won) };
         }
@@ -28,6 +35,7 @@ namespace GD.Features.Missions.Sim
             var known = Ids();
             foreach (var id in m.Done)
                 if (known.Contains(id) && !MissionsFeature.Done(o, id)) (IsSide(id) ? o.SideDone : o.MainDone).Add(id);
+            foreach (var p in m.Parts) LoadPart(p, ref o);
             var current = MissionsFeature.Current(missions, o);
             o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Loads ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
             o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
@@ -70,6 +78,17 @@ namespace GD.Features.Missions.Sim
             }
             job.Done = Math.Max(0, Math.Min(j.Done, j.N - 1));
             return Known(j.Resource);
+        }
+
+        /// <summary>The pieces of a side collect that is not done, inside what it still wants; of any other mission there are none (an unknown one stays in the save only).</summary>
+        void LoadPart(SavedFind part, ref Orders o)
+        {
+            foreach (var m in missions)
+            {
+                if (m.Id != part.Id || !m.Side || m.Kind != MainMission.Collect || MissionsFeature.Done(o, m.Id)) continue;
+                var have = (int)Math.Min(part.N, m.N - 1);
+                if (have > 0) o.Parts.Add(new SavedFind(m.Id, have));
+            }
         }
 
         bool IsSide(string mission)

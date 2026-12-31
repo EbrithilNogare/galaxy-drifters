@@ -32,6 +32,7 @@ namespace GD.App.Sim.Tests
         }
 
         ref Orders Now => ref sim.World.Find<Orders>().Get(player);
+        bool Done(string id) => MissionsFeature.Done(Now, id);
         float Top => Ships.Cells(sim.World.Stats.Get(player).Speed) * Conditions.SpeedOf(sim.World, player);
 
         /// <summary>One Umbra beside the player for <paramref name="seconds"/>, both held where they are, the ship at that share of its top speed: does it attack?</summary>
@@ -96,7 +97,7 @@ namespace GD.App.Sim.Tests
             sim.World.Bodies.Get(player) = Body.At(Uloh.Start);
             Assert.That(Dock.At(sim.World, Uloh.Stations[0].At, out var dock), Is.True);
             sim.Step(2);
-            if (!Now.MainDone.Contains("their-harbour")) Assert.That((Speech.Locked(sim.World, player, dock), Speech.WhyNot(sim.World, player, dock), Speech.Hint(sim.World, player, dock)), Is.EqualTo((true, "The harbour is shut.", "The Umbra open it to a ship they trust.")));
+            if (!Done("their-harbour")) Assert.That((Speech.Locked(sim.World, player, dock), Speech.WhyNot(sim.World, player, dock), Speech.Hint(sim.World, player, dock)), Is.EqualTo((true, "The harbour is shut.", "The Umbra open it to a ship they trust.")));
             Game(Uloh.Start, "nothing");
             Assert.That(Speech.Locked(sim.World, player, dock), Is.False);
         }
@@ -111,7 +112,7 @@ namespace GD.App.Sim.Tests
                 sim.World.Bodies.Get(player) = new Body { Pos = goal + new Vec2(away, 0f), Vel = new Vec2(-Top * throttle, 0f) };
                 sim.Step();
                 foreach (var e in sim.Events.Items) if (e.Type == MissionsFeature.TooLoud) told++;
-                if (Now.MainDone.Contains("their-harbour")) return true;
+                if (Done("their-harbour")) return true;
             }
             return false;
         }
@@ -136,7 +137,7 @@ namespace GD.App.Sim.Tests
             Game(Uloh.Start, "their-harbour");
             var goal = Of("their-harbour").Goal.At;
             sim.World.Bodies.Get(player) = new Body { Pos = goal + new Vec2(140f, 0f), Vel = new Vec2(-Top, 0f) };
-            for (var i = 0; i < 60 * Simulation.TickRate && !Now.MainDone.Contains("their-harbour"); i++)
+            for (var i = 0; i < 60 * Simulation.TickRate && !Done("their-harbour"); i++)
             {
                 var me = sim.World.Bodies.Get(player).Pos;
                 var near = (me - goal).Length < 130f;
@@ -144,7 +145,7 @@ namespace GD.App.Sim.Tests
                 sim.Send(new Command(Commands.MoveTo, player, near ? me + way * (System.Math.Min(way.Length, Top * .4f / .55f) / way.Length) : goal));   // the pointer held close to the ship
                 sim.Step();
             }
-            Assert.That(Now.MainDone.Contains("their-harbour"), Is.True);
+            Assert.That(Done("their-harbour"), Is.True);
         }
 
         [Test]
@@ -153,7 +154,7 @@ namespace GD.App.Sim.Tests
             Game(Uloh.Start, "voice-dark");
             sim.World.Bodies.Get(player) = Body.At(Of("voice-dark").Goal.At);
             sim.Step(3);
-            Assert.That(Now.MainDone.Contains("voice-dark"), Is.True);
+            Assert.That(Done("voice-dark"), Is.True);
         }
     }
 }

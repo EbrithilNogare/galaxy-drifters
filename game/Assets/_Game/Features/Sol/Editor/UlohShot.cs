@@ -48,7 +48,8 @@ namespace GD.Features.Sol.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "uloh-horns");
                 HudShot.Take(root, cam, hud, 1334, 750, true, "uloh-horns-phone");
                 root.Driver.Sim.World.Bodies.Set(one, Body.At(new Vec2(-600f, 600f)));
-                sim.World.Find<GD.Features.Missions.Sim.Orders>().Get(1).MainDone.AddRange(new[] { "voice-dark", "to-keep-the-relay", "tesk-price" });
+                sim.World.Find<GD.Features.Missions.Sim.Orders>().Get(1).SideDone.Add("voice-dark");   // with the price paid, the harbour's mission opens beside the story
+                sim.World.Find<GD.Features.Missions.Sim.Orders>().Get(1).MainDone.AddRange(new[] { "to-keep-the-relay", "tesk-price" });
                 Stay(root, new Vec2(-70f, -50f), 3);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "uloh-listen");
             });

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Reflection;
 using GD.App.View;
 using GD.Core.Sim;
+using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.View;
 using GD.Features.Missions.Sim;
@@ -9,6 +10,7 @@ using GD.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GD.Features.Missions.View.Tests
@@ -121,6 +123,119 @@ namespace GD.Features.Missions.View.Tests
             hud.Close();
             comms.Refresh();
             Assert.IsFalse(comms.Showing, "said once");
+        }
+
+        /// <summary>Everything before Go on is done but the side missions, so each of the three stories has one open beside it.</summary>
+        static SaveData Busiest()
+        {
+            var save = Pilot(GameData.Load().Get(MainMission.Topic()).Where(m => !m.Side && m.Id != "go-on").Select(m => m.Id).ToArray());
+            for (var i = 0; i < 3; i++) save.Missions.Contracts.Add(new SavedJob("iron", 150 + i * 50, 0, 180, 0));
+            save.Bounties.Taken.AddRange(new[] { "shardback", "long-thread", "debtor", "pale-drift", "deaf-one" });
+            return save;
+        }
+
+        [Test]
+        public void TheWheelTurnedDownGoesOnToTheLaterCardsAndTheRowIsNotMadeAgainWhileItIsDragged()
+        {
+            var screen = Open(Busiest(), 844, 390, true);
+            UiScroll Now() => hud.FrameRoot.GetComponentsInChildren<UiScroll>().Single(s => s.Content.Find("Order m"));
+            var row = Now();
+            var pointer = new PointerEventData(null) { scrollDelta = new Vector2(0f, -1f) };
+            ExecuteEvents.Execute(row.gameObject, pointer, ExecuteEvents.scrollHandler);
+            Assert.Greater(row.Slid, 0f);
+            pointer.scrollDelta = new Vector2(0f, 1f);
+            ExecuteEvents.Execute(row.gameObject, pointer, ExecuteEvents.scrollHandler);
+            Assert.AreEqual(0f, row.Slid, .01f, "and up goes back");
+            ExecuteEvents.Execute(row.gameObject, pointer, ExecuteEvents.beginDragHandler);
+            root.Driver.Sim.World.Find<Orders>().Get(1).Version++;
+            screen.Refresh();
+            Assert.IsTrue(row, "still the one under the finger");
+            ExecuteEvents.Execute(row.gameObject, pointer, ExecuteEvents.endDragHandler);
+            screen.Refresh();
+            Assert.AreNotSame(row, Now(), "let go: the screen is made again");
+        }
+
+        [TestCase(844, 390, true)]
+        [TestCase(2340, 1080, true)]
+        [TestCase(1280, 720, false)]
+        [TestCase(1920, 1080, false)]
+        public void TheMostOrdersAPilotCanHaveEachStandWideEnoughToPress(int w, int h, bool phone)
+        {
+            var screen = Open(Busiest(), w, h, phone);
+            var cards = hud.FrameRoot.GetComponentsInChildren<Button>().Where(b => b.name.StartsWith("Order ", System.StringComparison.Ordinal)).Select(b => (RectTransform)b.transform).ToArray();
+            CollectionAssert.AreEqual(new[] { "m", "s:voice-dark", "s:missing-sun", "s:raiders-belt", "c0", "c1", "c2", "b:shardback", "b:long-thread", "b:debtor", "b:pale-drift", "b:deaf-one" }, cards.Select(c => c.name.Substring(6)).ToArray(), "main, three stories, three contracts, every bounty");
+            var least = phone ? hud.Slots.TapMin : 44;
+            var rects = cards.Select(c => new Rect(c.anchoredPosition.x, -c.anchoredPosition.y, c.rect.width, c.rect.height)).ToArray();
+            for (var i = 0; i < rects.Length; i++)
+            {
+                Assert.GreaterOrEqual(rects[i].width, least, cards[i].name);
+                Assert.GreaterOrEqual(rects[i].height, phone ? hud.Slots.TapMin : 24, cards[i].name);
+                for (var k = 0; k < i; k++) Assert.IsFalse(rects[i].Overlaps(rects[k]), cards[i].name + " lies on " + cards[k].name);
+            }
+            Assert.AreEqual(1, rects.Select(r => r.y).Distinct().Count(), "one row");
+            var row = hud.FrameRoot.GetComponentsInChildren<UiScroll>().SingleOrDefault(s => s.Content.Find(cards[0].name));
+            Assert.IsTrue(row ? row.Scrolls : rects[11].xMax <= ((RectTransform)screen.transform).rect.width + .5f, "what does not fit slides");
+            if (phone && w == 844) Assert.IsTrue(row, "a small phone's row holds no twelve");
+            if (row)
+            {
+                var room = row.Viewport.rect.width;
+                UiScroll Now() => hud.FrameRoot.GetComponentsInChildren<UiScroll>().Single(s => s.Content.Find("Order m"));   // made again with the screen
+                screen.Show(MissionsScreen.TabActive, "b:deaf-one");
+                var last = (RectTransform)Now().Content.Find("Order b:deaf-one");
+                Assert.That(last.anchoredPosition.x - Now().Slid, Is.InRange(-.5f, room - last.rect.width + .5f), "the chosen order's card is brought into sight");
+                Now().SetContentWidth((int)Now().Content.sizeDelta.x, 0f);
+                screen.Show(MissionsScreen.TabActive, "b:deaf-one");
+                Assert.AreEqual(0f, Now().Slid, "and the player's own sliding stays when the screen is made again");
+                screen.Show(MissionsScreen.TabActive, "m");
+            }
+            cards = hud.FrameRoot.GetComponentsInChildren<Button>().Where(b => b.name.StartsWith("Order ", System.StringComparison.Ordinal)).Select(b => (RectTransform)b.transform).ToArray();
+            Assert.IsTrue(screen.TableShown);
+            CollectionAssert.AreEqual(new[] { false, true, true }, new[] { "m", "s:voice-dark", "s:missing-sun" }.Select(k => (bool)Named("Order " + k).Single().GetComponentInChildren<RawImage>()), "a side find's card shows a ship of its people, the main find the sign of a find");
+            var words = screen.WordsRoom.rect;
+            foreach (var key in cards.Select(c => c.name.Substring(6)).ToArray())   // showing an order makes the cards again
+            {
+                screen.Show(MissionsScreen.TabActive, key);
+                foreach (var text in screen.WordsRoom.GetComponentsInChildren<UiText>())
+                    Assert.LessOrEqual(-((RectTransform)text.transform).anchoredPosition.y + UiFont.Cap * text.Size, words.height + 1f, key + ": \"" + text.Text + "\" runs into the keys");
+            }
+        }
+
+        [Test]
+        public void TheGlassIsHandedInWithTheBigKeyAndTheMissionsKeyHasItsDot()
+        {
+            var save = Pilot(GameData.Load().Get(MainMission.Topic()).Where(m => m.Id != "glass-hums" && m.Id != "go-on").Select(m => m.Id).ToArray());
+            save.System = "setik";
+            var screen = Open(save, 844, 390, true);
+            var sim = root.Driver.Sim;
+            for (var id = 1; id < sim.World.NextId; id++)
+                if (sim.World.Docks.Has(id) && sim.World.Docks.Get(id).Name == "Folio Station") sim.World.Bodies.Set(1, Body.At(sim.World.Bodies.Get(id).Pos));
+            var key = MissionsFeature.SideKey("glass-hums");
+            bool Dot() => hud.Slots.HasBadge(MissionsView.Screen, sim, 1);
+            Assert.IsFalse(Dot(), "nothing in the hold");
+            sim.World.Find<Hold>().Get(1).Items.Add("voidglass", 120);
+            Assert.IsTrue(Dot(), "it can be handed in here");
+            var wants = new System.Collections.Generic.List<CargoWant>();
+            hud.Slots.Wants(sim, 1, wants);
+            CollectionAssert.Contains(wants.Select(c => (c.Order, c.Have, c.Need)).ToArray(), (key, 120, 200), "the cargo window");
+            screen.Show(MissionsScreen.TabActive, key);
+            CollectionAssert.Contains(Words(), "SIDE STORY: THE HUSH");
+            Assert.AreEqual("Hand in", screen.BigKey.Value.Label);
+            screen.BigKey.Value.Click();
+            root.Driver.Step(2);
+            var o = sim.World.Find<Orders>().Get(1);
+            Assert.AreEqual((120, 0, false), (MissionsFeature.ProgressOf(o, GameData.Load().Get(MainMission.Topic()).Single(m => m.Id == "glass-hums")), o.Progress, Dot()));
+        }
+
+        [Test]
+        public void TheMapMarksThePlacesOfTheMainMissionAndOfASideOneTogether()
+        {
+            var save = Pilot("night-shift");
+            save.Missions.Progress = 1;   // the parts of Past Mars are aboard
+            save.Missions.Track = MissionsFeature.Main;
+            Open(save, 1920, 1080, false);
+            var marks = new System.Collections.Generic.List<MapMark>();
+            hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
+            CollectionAssert.IsSubsetOf(new[] { "the miners", "the Wakeful ship" }, marks.Where(m => m.Kind == MapKind.Goal).Select(m => m.Name).ToArray());
         }
 
         [Test]

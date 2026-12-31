@@ -26,9 +26,9 @@ namespace GD.Features.Missions.Sim
     public readonly struct HandIn
     {
         public readonly HandInRefusal Refusal;
-        /// <summary>The main mission asked about, or null for a contract.</summary>
+        /// <summary>The mission asked about, a main or a side one, or null for a contract.</summary>
         public readonly MainMission Main;
-        /// <summary>The contract's place in <see cref="Orders.Active"/>; -1 for the main mission.</summary>
+        /// <summary>The contract's place in <see cref="Orders.Active"/>; -1 for a mission.</summary>
         public readonly int Index;
         /// <summary>The station the next press belongs to.</summary>
         public readonly string Station;
@@ -47,10 +47,10 @@ namespace GD.Features.Missions.Sim
 
         /// <param name="world">Null asks only what the order wants (station, resource, left): the answer is then never <see cref="Ok"/>.</param>
         /// <param name="system">The star system the ship is in; null when the caller does not know it, and it is then taken as the right one.</param>
-        /// <param name="order">"m" or "c&lt;index&gt;".</param>
+        /// <param name="order">"m", "s:&lt;id&gt;" or "c&lt;index&gt;".</param>
         public static HandIn Of(World world, ContractTuning tuning, IReadOnlyList<MainMission> missions, string system, int ship, string order, in Orders o)
         {
-            var main = order == MissionsFeature.Main ? MissionsFeature.Current(missions, o) : null;
+            var main = MissionsFeature.Story(missions, o, order);
             var index = -1;
             if (main == null && !(order.Length > 1 && order[0] == 'c' && int.TryParse(order.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out index) && index >= 0 && index < o.Active.Count))
                 return new HandIn(HandInRefusal.NoOrder, null, -1, null, null, 0, 0);
@@ -61,7 +61,7 @@ namespace GD.Features.Missions.Sim
             DeliverRoute route = null;
             if (main != null)
             {
-                station = main.Station; resource = main.Resource; left = main.N - o.Progress;   // a delivery has no resource: left is 1 until the parts are aboard
+                station = main.Station; resource = main.Resource; left = main.N - MissionsFeature.ProgressOf(o, main);   // a delivery has no resource: left is 1 until the parts are aboard
             }
             else
             {

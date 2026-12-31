@@ -24,6 +24,7 @@ namespace GD.App.Sim.Tests
         static StarSystem Setik => StarSystem.Find(Data, Id);
         static SystemStation Folio => Setik.Stations.Single();
         static string[] Order => Data.Get(MainMission.Topic()).Where(m => !m.Side).Select(m => m.Id).ToArray();   // the main story's list
+        static string[] OldOrder => ShroudThreadsTests.OldOrder;
         static MainMission Book => Data.Get(MainMission.Topic()).Single(m => m.Id == Ledger);
         Simulation sim;
         int player;
@@ -39,6 +40,7 @@ namespace GD.App.Sim.Tests
 
         Orders Now => sim.World.Find<Orders>().Get(player);
         string Next => MissionsFeature.Current(Data, Now)?.Id;
+        bool IsOpen(string mission) => MissionsFeature.Side(Data.Get(MainMission.Topic()), Now, mission) != null;
         int Pieces => BookPieces.Of(sim.World, player, "tesk").Have;
         /// <summary>The Tesk of the packs: nobody of the Auditor's lair.</summary>
         int[] Tesk() => Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && !sim.World.Find<LairShip>().Has(id)).ToArray();
@@ -163,17 +165,17 @@ namespace GD.App.Sim.Tests
         public void TheLostShipHoldsTwentyPiecesOnce()
         {
             var at = Array.IndexOf(Order, Ledger);
-            Assert.That((Order[at - 1], Order[at + 1]), Is.EqualTo(("lights-off", "voice-dark")), "the year plan's order");
+            Assert.That((Order[at - 1], Order[at + 1]), Is.EqualTo(("lights-off", "to-keep-the-relay")), "the year plan's order");
             Assert.That(Setik.Backdrop.Any(b => b.Model == "tesk_warship" && (b.At - Book.Goal.At).Length < 10f), Is.True, "a ship lies there");
             Game(Setik.Start, Order.Take(at));
             Assert.That((Next, Pieces), Is.EqualTo((Ledger, 0)));
             sim.World.Bodies.Get(player) = Body.At(Book.Goal.At);
             sim.Step(2);
-            Assert.That((Next, Pieces), Is.EqualTo(("voice-dark", 20)));
+            Assert.That((Next, Pieces, IsOpen("voice-dark")), Is.EqualTo(("to-keep-the-relay", 20, true)), "and the voice opens beside the story");
             var save = GameSave.Capture(sim, player, new SaveData(), 0);
             sim = NewGame.Create(1, Data, out player, save, 0);
             sim.Step(5);
-            Assert.That((Next, Pieces), Is.EqualTo(("voice-dark", 20)), "a loaded game gives no second gift");
+            Assert.That((Next, Pieces), Is.EqualTo(("to-keep-the-relay", 20)), "a loaded game gives no second gift");
         }
 
         [TestCase(90, false, 100)]
@@ -185,7 +187,7 @@ namespace GD.App.Sim.Tests
             Assert.That((Next, Pieces), Is.EqualTo((Ledger, had)));
             sim.World.Bodies.Get(player) = Body.At(Book.Goal.At);
             sim.Step(2);
-            Assert.That((Next, Pieces), Is.EqualTo(("voice-dark", has)));
+            Assert.That((Next, Pieces), Is.EqualTo(("to-keep-the-relay", has)));
         }
 
         [Test]
@@ -207,17 +209,19 @@ namespace GD.App.Sim.Tests
         [TestCase(null)]
         public void AnOldSaveThatIsPastThisMissionKeepsItsProgressAndGoesOnWhereItWas(string was)
         {
-            var done = Order.TakeWhile(id => id != was).Where(id => id != Ledger).ToArray();
+            var done = OldOrder.TakeWhile(id => id != was).Where(id => id != Ledger).ToArray();
             var old = new SaveData { System = Id, X = Setik.Start.X, Y = Setik.Start.Y, Level = 40, Xp = 220000, Lode = 777, Missions = new MissionsSave { Done = done.ToList(), Track = was == null ? "" : MissionsFeature.Main } };
             var rules = GameSave.Rules(Data);
             sim = NewGame.Create(1, Data, out player, Save.Read(Save.Write(old, rules), rules), 0);
             sim.Step(3);
-            Assert.That(Now.MainDone, Is.EqualTo(done));
+            Assert.That(Now.MainDone.Concat(Now.SideDone), Is.EquivalentTo(done));
             Assert.That(Techs.Has(sim.World, player, "umbra-harbour"), Is.EqualTo(done.Contains("their-harbour")), "an opened harbour stays open");
             Assert.That((Next, sim.World.Find<Purse>().Get(player).Lode), Is.EqualTo((Ledger, 777)), "nothing is paid again");
             sim.World.Bodies.Get(player) = Body.At(Book.Goal.At);
             sim.Step(2);
-            Assert.That((Next, Pieces, Now.MainDone.Count), Is.EqualTo((was, 20, done.Length + 1)));
+            var next = Order.FirstOrDefault(id => id != Ledger && !done.Contains(id));
+            Assert.That((Next, Pieces, Now.MainDone.Count + Now.SideDone.Count), Is.EqualTo((next, 20, done.Length + 1)));
+            if (was != null) Assert.That(IsOpen(was), Is.True, "what was current then is open beside the story");
         }
     }
 }

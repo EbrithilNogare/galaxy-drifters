@@ -187,6 +187,29 @@ namespace GD.Core.Sim
             if (save["miss"]?["tr"] is { } tracked && tracked.AsString().StartsWith("s:", StringComparison.Ordinal)) throw new FormatException("save: a tracked side mission came in version 18, but this version 17 save has one");
         }
 
+        /// <summary>Version 19 keeps the pieces handed in for side collects (<c>miss.parts</c>), because six missions of Shroud run beside the story from now on. In a version 18 save <c>miss.p</c> belonged to the first mission of the list not done, whatever it was:
+        /// when that one runs beside the story now, its pieces move to <c>parts</c>, the main mission starts at 0 and a HUD that tracked "m" goes on tracking the same mission. Frozen: the list of version 18 and the six are written here.
+        /// A <c>miss</c> that is missing or not an object is left for the reader to refuse.</summary>
+        public static void V18ToV19(Json save)
+        {
+            var miss = save["miss"];
+            if (miss == null || miss.Kind != JsonKind.Object) return;
+            if (miss["parts"] != null) throw new FormatException("save: miss.parts came in version 19, but this version 18 save has it");
+            if (miss["done"] == null || miss["done"].Kind != JsonKind.String || miss["p"] == null || miss["tr"] == null) return;
+            var done = new HashSet<string>(miss["done"].AsString().Split(' '));
+            var list = "night-shift past-mars copper impossible-star sieve pulse other-side home-aurelite three-four slowly-wehla burn map-wrecks out-dark lights-off tesk-ledger voice-dark to-keep-the-relay tesk-price their-harbour missing-sun what-is-left the-listener glass-hums go-on";
+            var beside = new HashSet<string> { "voice-dark", "their-harbour", "the-listener", "missing-sun", "what-is-left", "glass-hums" };
+            foreach (var id in list.Split(' '))
+            {
+                if (done.Contains(id)) continue;
+                if (!beside.Contains(id)) return;
+                var pieces = miss["p"].AsInt();
+                if (pieces > 0) { miss.Add("parts", Json.Of(id + " " + pieces.ToString(System.Globalization.CultureInfo.InvariantCulture))); miss.Set("p", Json.Of(0)); }
+                if (miss["tr"].AsString() == "m") miss.Set("tr", Json.Of("s:" + id));
+                return;
+            }
+        }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {

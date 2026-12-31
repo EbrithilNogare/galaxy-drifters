@@ -124,9 +124,10 @@ namespace GD.Features.Missions.Sim
             return new TableThing { Kind = stop.Kind, Name = stop.Name, Model = model, At = stop.At, Resource = stop.Resource, Colour = ore };
         }
 
-        /// <summary>What stands for an order in its small picture: the ore's rock of a collect order, else where the order ends (the miners, the enemy, the station). Null when nothing has a model (a hidden place): its icon shows then.</summary>
+        /// <summary>What stands for an order in its small picture: the ore's rock of a collect order, else where the order ends (the miners, the enemy, the station); of a side find a ship of its story's people (<see cref="MainMission.Model"/>). Null when nothing has a model (a hidden place): its icon shows then.</summary>
         public static TableThing Sign(DataSet data, List<TableSystem> chart, in Orders o, string key, string home, IReadOnlyList<Bounty> taken = null)
         {
+            if (MissionsFeature.SideId(key) is { } id && MissionsFeature.Side(data.Get(MainMission.Topic()), o, id) is { Model: not null } find) return new TableThing { Kind = TableKind.Foe, Name = find.Goal.Who, Model = find.Model };   // on the table its place stays a place
             if (!TableStops.Of(data, chart, o, key, new Bearings(home, null, _ => 0, false, taken), out var next, out var final)) return null;
             var stop = next.Kind == TableKind.Rock || next.Kind == TableKind.Foe ? next : final;
             var system = TableChart.Find(chart, stop.System);

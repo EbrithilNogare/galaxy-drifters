@@ -51,12 +51,17 @@ namespace GD.Features.Missions.View.Tests
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
-        /// <summary>The main missions before <paramref name="main"/> are done; the contracts taken are <paramref name="jobs"/>. The side story is done, so no card of it stands in the row.</summary>
+        static bool Beside(string id) => GameData.Load().Get(MainMission.Topic()).Single(m => m.Id == id).Side;
+
+        /// <summary>The key of the order of <c>Chain[main]</c>: the main one's, or the side mission's own.</summary>
+        static string Story(int main) => Beside(Chain[main]) ? MissionsFeature.SideKey(Chain[main]) : MissionsFeature.Main;
+
+        /// <summary>The missions of the chain before <paramref name="main"/> are done; the contracts taken are <paramref name="jobs"/>. The Wakeful story is done, so no card of it stands in the row.</summary>
         void Orders(int main, params Job[] jobs)
         {
             ref var o = ref root.Driver.Sim.World.Find<Orders>().Get(1);
-            o.MainDone = Chain.Take(main).ToList();
-            o.SideDone = GameData.Load().Get(MainMission.Topic()).Where(m => m.Side).Select(m => m.Id).ToList();
+            o.MainDone = Chain.Take(main).Where(id => !Beside(id)).ToList();
+            o.SideDone = GameData.Load().Get(MainMission.Topic()).Where(m => m.Arc == "wakeful").Select(m => m.Id).Concat(Chain.Take(main).Where(Beside)).ToList();
             o.Active = jobs.ToList();
             o.Progress = 0;
             o.Version++;
@@ -145,7 +150,7 @@ namespace GD.Features.Missions.View.Tests
             for (var main = 0; main < Chain.Length; main++)
             {
                 Orders(main, Iron(), Iron(250), new Job { Resource = "cobalt", N = 300, To = "shallows", Aboard = true });
-                foreach (var order in new[] { "m", "c0", "c2" })
+                foreach (var order in new[] { Story(main), "c0", "c2" })
                 {
                     screen.Show(MissionsScreen.TabActive, order);
                     var plates = screen.Plates;
@@ -176,7 +181,7 @@ namespace GD.Features.Missions.View.Tests
             for (var main = 0; main < Chain.Length; main++)
             {
                 Orders(main, jobs);
-                foreach (var order in new[] { "m", "c0", "c1", "c2" })
+                foreach (var order in new[] { Story(main), "c0", "c1", "c2" })
                 {
                     screen.Show(MissionsScreen.TabActive, order);
                     Assert.IsTrue(screen.TableShown);

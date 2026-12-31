@@ -74,7 +74,7 @@ namespace GD.Features.Missions.View.Tests
             {
                 for (var main = 0; main < Chain.Length; main++)
                     foreach (var docked in new[] { false, true })
-                        foreach (var order in new[] { "m", "c0", "c1", "c2" })
+                        foreach (var order in new[] { Story(main), "c0", "c1", "c2" })
                         {
                             Orders(main, Iron(), new Job { Resource = "cobalt", N = 300, To = "shallows" }, new Job { Resource = "cobalt", N = 300, To = "shallows", Aboard = true });
                             World.Find<Orders>().Get(1).Step = 99;

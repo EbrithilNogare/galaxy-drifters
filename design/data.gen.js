@@ -6938,12 +6938,17 @@ window.GDD_DATA = {
   },
   {
    "id": "voice-dark",
+   "side": true,
+   "model": "umbra_scout",
    "xp": 60,
    "rec": 28,
    "bestShip": "Max",
    "thread": "umbra",
    "name": "A voice in the dark",
    "kind": "find",
+   "after": [
+    "tesk-ledger"
+   ],
    "lode": 60000,
    "antimatter": 30,
    "voice": true,
@@ -7008,12 +7013,18 @@ window.GDD_DATA = {
   },
   {
    "id": "their-harbour",
+   "side": true,
+   "model": "umbra_scout",
    "xp": 60,
    "rec": 28,
    "bestShip": "Max",
    "thread": "umbra",
    "name": "Their harbour",
    "kind": "find",
+   "after": [
+    "voice-dark",
+    "tesk-price"
+   ],
    "lode": 65000,
    "antimatter": 30,
    "to": {
@@ -7038,12 +7049,17 @@ window.GDD_DATA = {
   },
   {
    "id": "missing-sun",
+   "side": true,
+   "model": "hush_scout",
    "xp": 60,
    "rec": 29,
    "bestShip": "Max",
    "thread": "hush",
    "name": "A missing sun",
    "kind": "find",
+   "after": [
+    "tesk-price"
+   ],
    "lode": 68000,
    "antimatter": 30,
    "to": {
@@ -7062,6 +7078,7 @@ window.GDD_DATA = {
   },
   {
    "id": "what-is-left",
+   "side": true,
    "xp": 60,
    "rec": 30,
    "bestShip": "Max",
@@ -7071,6 +7088,9 @@ window.GDD_DATA = {
    "n": 1,
    "drives": true,
    "foe": "Hush",
+   "after": [
+    "missing-sun"
+   ],
    "lode": 70000,
    "antimatter": 30,
    "to": {
@@ -7089,6 +7109,7 @@ window.GDD_DATA = {
   },
   {
    "id": "the-listener",
+   "side": true,
    "xp": 60,
    "rec": 33,
    "bestShip": "Max",
@@ -7096,6 +7117,9 @@ window.GDD_DATA = {
    "name": "The Listener",
    "kind": "hunt",
    "n": 1,
+   "after": [
+    "their-harbour"
+   ],
    "lode": 80000,
    "antimatter": 40,
    "lair": "listener",
@@ -7116,6 +7140,8 @@ window.GDD_DATA = {
   },
   {
    "id": "glass-hums",
+   "side": true,
+   "more": true,
    "xp": 60,
    "rec": 34,
    "bestShip": "Max",
@@ -7125,6 +7151,9 @@ window.GDD_DATA = {
    "n": 200,
    "station": "Folio Station",
    "stationSystem": "setik",
+   "after": [
+    "what-is-left"
+   ],
    "lode": 84000,
    "antimatter": 40,
    "place": {
@@ -7194,6 +7223,7 @@ window.GDD_DATA = {
   {
    "id": "where-sleep",
    "side": true,
+   "model": "mili",
    "xp": 60,
    "rec": 10,
    "bestShip": "Mid Speed",

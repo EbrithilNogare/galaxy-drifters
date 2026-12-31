@@ -9,7 +9,7 @@ using GD.Features.Missions.Sim;
 namespace GD.Features.Missions.Editor
 {
     /// <summary>Writes the model list of the Missions View (Features/Missions/View/Resources/MissionsModels.asset, a ModelSet): the holo table table_holo.glb (art/specs/table_holo.md) and what its hologram can
-    /// show: every station of data/systems.json, the miners' ship and the rocks of data/holotable.json, the enemy classes of the systems' crews, the enemies of the Hunt contracts, the bosses the side missions hunt and the named bounties' ships, with parts.glb. A model reaches a player only when something refers
+    /// show: every station of data/systems.json, the miners' ship and the rocks of data/holotable.json, the enemy classes of the systems' crews, the enemies of the Hunt contracts, the bosses the side missions hunt, the ships on the cards of the side finds and the named bounties' ships, with parts.glb. A model reaches a player only when something refers
     /// to it, so this asset is that reference. Safe to run again: <c>node tools/unity.js run GD.Features.Missions.Editor.MissionsSetup.Run</c> (ProjectSetup does not call it; an editmode test fails when the asset is
     /// out of date).</summary>
     public static class MissionsSetup
@@ -26,7 +26,10 @@ namespace GD.Features.Missions.Editor
             var hunt = ContractTuning.Of(data).Hunt;
             var chart = TableChart.Read(files);
             foreach (var m in data.Get(MainMission.Topic()))
+            {
+                if (m.Model != null) ids.Add(m.Model);
                 if (m.Side && m.Lair != null && TableChart.Find(chart, m.PlaceSystem)?.LairOf(m.Lair) is { } lair) ids.Add(lair.Model);
+            }
             foreach (var system in chart)
             {
                 ids.AddRange(system.Stations.Select(s => s.Model));

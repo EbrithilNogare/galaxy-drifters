@@ -15,7 +15,7 @@ namespace GD.Features.Missions.Sim
         public const string Accept = "missions.accept";
         /// <summary>Give up an accepted contract, nothing lost but what was handed in: <c>missions.drop:&lt;index&gt;</c>.</summary>
         public const string Drop = "missions.drop";
-        /// <summary>Hand in the cargo for the main mission (<c>missions.give:m</c>) or a contract (<c>missions.give:c&lt;index&gt;</c>, use <see cref="GiveOf"/>). Only over its station's dock.</summary>
+        /// <summary>Hand in the cargo for the main mission (<c>missions.give:m</c>), a side one (<c>missions.give:s:&lt;id&gt;</c>) or a contract (<c>missions.give:c&lt;index&gt;</c>, use <see cref="GiveOf"/>). Only over its station's dock.</summary>
         public const string Give = "missions.give";
         /// <summary>Show one order on the HUD: <c>missions.track:m</c>, <c>missions.track:c&lt;index&gt;</c>, a bounty's or a side mission's key, or <c>missions.track:-</c> (none).</summary>
         public const string Track = "missions.track";
@@ -50,13 +50,22 @@ namespace GD.Features.Missions.Sim
         /// <summary>The order key of the main mission (for <see cref="Give"/> and <see cref="Track"/>).</summary>
         public const string Main = "m";
 
-        /// <summary>The order key of a side mission (for <see cref="Track"/>): "s:&lt;id&gt;".</summary>
+        /// <summary>The order key of a side mission (for <see cref="Give"/> and <see cref="Track"/>): "s:&lt;id&gt;".</summary>
         public static string SideKey(string mission) => "s:" + mission;
         /// <summary>The mission's id of such a key, or null when the key is of another kind of order.</summary>
         public static string SideId(string order) => order != null && order.StartsWith("s:", System.StringComparison.Ordinal) ? order.Substring(2) : null;
 
         /// <summary>Whether the pilot has done the mission of that id, a main one or a side one.</summary>
         public static bool Done(in Orders o, string mission) => o.MainDone != null && o.MainDone.Contains(mission) || o.SideDone != null && o.SideDone.Contains(mission);
+
+        /// <summary>How far an order of the story is: what <see cref="Orders.Progress"/> says of the main mission, the pieces handed in for a side collect (<see cref="Orders.Parts"/>), 0 for every other side one. Allocates nothing.
+        /// Every reader asks here; <paramref name="m"/> is the current main mission or a side one.</summary>
+        public static int ProgressOf(in Orders o, MainMission m)
+        {
+            if (!m.Side) return o.Progress;
+            for (int i = 0; o.Parts != null && i < o.Parts.Count; i++) if (o.Parts[i].Id == m.Id) return (int)o.Parts[i].N;
+            return 0;
+        }
 
         /// <summary>Whether the side mission at <paramref name="i"/> of the list is open: not done, every one before it in its story done (so one of a story at a time), and every mission it comes "after". Allocates nothing.</summary>
         public static bool IsOpen(IReadOnlyList<MainMission> missions, in Orders o, int i)
@@ -103,11 +112,10 @@ namespace GD.Features.Missions.Sim
 
         public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic(), Technology.Topic(), HoloTuning.Topic(), Era.Topic() };
 
-        /// <summary>Whether the pilot owns the technology: a mission that gives it is done. Locked until then, in every ship.</summary>
+        /// <summary>Whether the pilot owns the technology: a mission that gives it, main or side, is done. Locked until then, in every ship.</summary>
         public static bool Owns(IReadOnlyList<MainMission> missions, in Orders o, string technology)
         {
-            if (o.MainDone == null) return false;
-            for (int i = 0; i < missions.Count; i++) if (missions[i].Gives == technology && o.MainDone.Contains(missions[i].Id)) return true;
+            for (int i = 0; i < missions.Count; i++) if (missions[i].Gives == technology && Done(o, missions[i].Id)) return true;
             return false;
         }
 
@@ -203,12 +211,14 @@ namespace GD.Features.Missions.Sim
         }
     }
 
-    /// <summary>The player's orders, on every ship: the main missions done and the pieces handed in for the current one, the side missions done (in the order done), the contracts taken and the ones on offer (new ones at <see cref="OffersAt"/>),
+    /// <summary>The player's orders, on every ship: the main missions done and the pieces handed in for the current one, the side missions done (in the order done) and the pieces handed in for the open side collects, the contracts taken and the ones on offer (new ones at <see cref="OffersAt"/>),
     /// how many contracts were finished, the order shown on the HUD (<see cref="Track"/>: "m", "c0".., a bounty as "b:id", a side mission as "s:id", or null). <see cref="Message"/> says why the last command was refused, <see cref="Version"/> grows with every change.</summary>
     public struct Orders
     {
         public List<string> MainDone, SideDone;
         public int Progress;
+        /// <summary>The pieces handed in for side collects, by mission id: only those with some and not done. Read it through <see cref="MissionsFeature.ProgressOf"/>.</summary>
+        public List<SavedFind> Parts;
         /// <summary>The step of the current main mission's chain that is open (<see cref="MainMission.Steps"/>); at the chain's length (or past it) the chain is finished.</summary>
         public int Step;
         public List<Job> Active, Offers;
@@ -220,6 +230,7 @@ namespace GD.Features.Missions.Sim
         {
             foreach (var id in o.MainDone) h = SimHash.Text(h, id);
             if (o.SideDone is { Count: > 0 }) foreach (var id in o.SideDone) h = SimHash.Text(h, id);   // without one done, as before
+            if (o.Parts is { Count: > 0 }) foreach (var p in o.Parts) h = SimHash.Mix(SimHash.Text(h, p.Id), (ulong)p.N);   // without one, as before
             h = SimHash.Mix(h, ((ulong)(uint)o.Progress << 32) | (uint)o.ContractsDone);
             h = SimHash.Mix(h, (uint)o.Step);
             foreach (var j in o.Active) h = Job.Hash(h, j);
@@ -242,6 +253,12 @@ namespace GD.Features.Missions.Sim
             var missions = Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("step", Json.Of(o.Step)).Add("contracts", active)
                 .Add("offers", Json.Of(o.Offers.Count - deliver - hunt)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused));
             if (o.SideDone is { Count: > 0 }) missions.Add("sideDone", Json.Of(o.SideDone.Count));
+            if (o.Parts is { Count: > 0 })
+            {
+                var parts = Json.Obj();
+                foreach (var p in o.Parts) parts.Add(p.Id, Json.Of((int)p.N));
+                missions.Add("parts", parts);
+            }
             if (deliver > 0) missions.Add("deliverOffers", Json.Of(deliver));
             if (hunt > 0) missions.Add("huntOffers", Json.Of(hunt));
             e.Add("missions", missions);

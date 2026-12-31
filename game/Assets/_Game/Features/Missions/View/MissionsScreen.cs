@@ -77,7 +77,7 @@ namespace GD.Features.Missions.View
 
         public void Refresh()
         {
-            if (Key() != shown) Build();
+            if (Key() != shown && !(cardRow && cardRow.Held)) Build();   // not while the row of cards is being dragged
             else if (big && tab == TabActive && Place() != stood) Stand();
             pictures.Next();
             if (Application.isPlaying) Tick(Time.unscaledDeltaTime);   // the hologram building and its running dashes
@@ -107,7 +107,7 @@ namespace GD.Features.Missions.View
         {
             var m = ChosenMission(o);
             if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !Sim.World.Bodies.Has(view.Player)) return 0;
-            return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.To(m.Side ? 0 : o.Progress)).GetHashCode();
+            return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.To(MissionsFeature.ProgressOf(o, m))).GetHashCode();
         }
 
         /// <summary>The system the ship is in and, coarsely, where in it (the table's "You" follows).</summary>
@@ -121,6 +121,7 @@ namespace GD.Features.Missions.View
 
         void Build()
         {
+            if (cardRow) slid = cardRow.Slid;
             for (var i = root.childCount - 1; i >= 0; i--) Scrap.Kill(root.GetChild(i).gameObject);
             shown = Key();
             if (!Orders(out var o)) return;

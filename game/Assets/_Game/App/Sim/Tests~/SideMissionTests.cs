@@ -72,7 +72,8 @@ namespace GD.App.Sim.Tests
         [Test]
         public void TheFourAreSideMissionsOfTheWakefulWithTheWordsNumbersAndOrderTheUserChose()
         {
-            Assert.That(All.Where(m => m.Side).Select(m => m.Id), Is.EqualTo(Story));
+            Assert.That(All.Where(m => m.Arc == "wakeful").Select(m => m.Id), Is.EqualTo(Story));
+            Assert.That(Story.Select(id => Of(id).Side), Is.All.True);
             Assert.That(Story.Select(id => (Of(id).Arc, Of(id).Rec, Of(id).Lode, Of(id).Antimatter)), Is.EqualTo(new[] { ("wakeful", 2, 400, 5), ("wakeful", 10, 5000, 15), ("wakeful", 15, 22000, 25), ("wakeful", 24, 38000, 30) }));
             Assert.That(Story.Select(id => string.Join(" ", Of(id).After)), Is.EqualTo(new[] { "night-shift", "sieve", "where-sleep other-side", "oru-again" }));
             Assert.That(Story.Select(id => Of(id).Objective()), Is.EqualTo(new[] { "destroy the Wakeful ship", "fly to where they sleep", "destroy Oru", "destroy the Quiet One" }));
@@ -94,7 +95,7 @@ namespace GD.App.Sim.Tests
             Game("sol", new[] { "night-shift" });
             Assert.That(Open, Is.EqualTo(new[] { "raiders-belt" }));
             Game("sol", MainBefore("go-on"));
-            Assert.That(Open, Is.EqualTo(new[] { "raiders-belt" }), "far ahead: the first of the story is open, the rest wait their turn");
+            Assert.That(Open, Is.EqualTo(new[] { "voice-dark", "missing-sun", "raiders-belt" }), "far ahead: the first of each story is open, the rest wait their turn");
             Game("sol", MainBefore("pulse").Append("raiders-belt"));
             Assert.That(Open, Is.EqualTo(new[] { "where-sleep" }), "after the Sieve");
             Game("sol", MainBefore("sieve").Append("raiders-belt"));

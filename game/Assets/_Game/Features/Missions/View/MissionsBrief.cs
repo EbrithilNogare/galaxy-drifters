@@ -17,7 +17,7 @@ namespace GD.Features.Missions.View
             public string Key, Station, Resource, Title;
             public bool IsMain, Story, Deliver, Counts, Carry, Aboard, Hunt;   // Story: a main or a side mission (Main); Deliver: one that flies somewhere; Carry: a Deliver contract; Hunt: a Hunt contract
             public MainMission Main;
-            public int Progress;   // of the mission; a side one keeps none
+            public int Progress;   // of the mission (MissionsFeature.ProgressOf)
             public ContractTuning Tuning;
             public DeliverRoute Route;   // where a Deliver contract goes
             public Bounty Bounty;        // a named bounty
@@ -43,8 +43,8 @@ namespace GD.Features.Missions.View
             }
             if (MissionsFeature.Story(view.Data.Get(MainMission.Topic()), o, key) is { } story)
             {
-                b.Story = true; b.Main = story; b.Progress = b.IsMain ? o.Progress : 0;
-                if (b.IsMain) MissionsView.Want(view, o, key, out b.Station, out b.Resource, out b.Left);
+                b.Story = true; b.Main = story; b.Progress = MissionsFeature.ProgressOf(o, story);
+                if (b.IsMain || story.Kind == MainMission.Collect) MissionsView.Want(view, o, key, out b.Station, out b.Resource, out b.Left);
                 b.Deliver = b.Main.Delivers; b.Counts = b.Main.Counts;
                 b.N = b.Main.N; b.Lode = b.Main.Lode; b.Antimatter = b.Main.Antimatter; b.Xp = b.Main.Xp;
                 b.Title = b.Main.Name;
@@ -64,7 +64,7 @@ namespace GD.Features.Missions.View
         int InHold(string resource) => Held.Count(Sim.World, view.Player, resource);
 
         /// <summary>How much of a collect order is picked up: handed in or in the hold for it (<see cref="PickedUp"/>).</summary>
-        int Picked(in Orders o, string key) => MissionsView.Picked(Sim, view.Player, MissionsFeature.Current(view.Data, o), o, key);
+        int Picked(in Orders o, string key) => MissionsView.Picked(Sim, view.Player, view.Data.Get(MainMission.Topic()), MissionsFeature.Current(view.Data, o), o, key);
 
         /// <summary>What to do next, in one sentence.</summary>
         string NextStep(in Orders o, Brief b)
@@ -94,7 +94,7 @@ namespace GD.Features.Missions.View
             if (!Way(o, b.Key, out var next)) return "";
             if (!next.Gather) return (Picked(o, b.Key) >= b.N ? "Hand in at " : "The hold is full: hand in at ") + b.Station;
             var lack = b.N - Picked(o, b.Key);
-            var from = b.IsMain && main.Salvaged ? " from: " + Resource.Find(view.Data, main.Resource).Where : In(b.IsMain && main.Where != null ? main.Where : TableChart.Find(Chart(), next.System)?.Name);
+            var from = b.Story && main.Salvaged ? " from: " + Resource.Find(view.Data, main.Resource).Where : In(b.Story && main.Where != null ? main.Where : TableChart.Find(Chart(), next.System)?.Name);
             return "Pick up " + UiWords.Spaced(lack) + (lack < b.N ? " more " : " ") + ResName(b.Resource) + from;
         }
 

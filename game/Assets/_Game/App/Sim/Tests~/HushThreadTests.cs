@@ -27,7 +27,7 @@ namespace GD.App.Sim.Tests
             sim.Step(3);
         }
 
-        bool Done(string id) => sim.World.Find<Orders>().Get(player).MainDone.Contains(id);
+        bool Done(string id) => MissionsFeature.Done(sim.World.Find<Orders>().Get(player), id);
 
         [Test]
         public void TheMissingSunIsTheBurnedOutStarAndLookingIsEnough()
@@ -45,7 +45,7 @@ namespace GD.App.Sim.Tests
         public void OneThatFallsApartCountsAndNoKillDoes()
         {
             var m = Mission("what-is-left");
-            Assert.That((m.Objective(), m.Count(0, null), m.Chapter), Is.EqualTo(("drive off one of the Hush", "Drive off 0 / 1 Hush", "Shroud")));
+            Assert.That((m.Objective(), m.Count(0, null), m.Chapter), Is.EqualTo(("drive off one of the Hush", "Drive off 0 / 1 Hush", (string)null)), "a side mission is in no chapter");
             var star = HushFeature.Of(Data, "hollow").Stars[0].At;
             Game("what-is-left", "hollow", star + new Vec2(0f, -38f));
             int One() => Enumerable.Range(1, sim.World.NextId - 1).FirstOrDefault(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId == "hush_scout" && sim.World.Find<Fighter>().Has(id));

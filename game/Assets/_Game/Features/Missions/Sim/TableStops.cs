@@ -72,7 +72,7 @@ namespace GD.Features.Missions.Sim
 
         static void Main(DataSet data, System.Collections.Generic.List<TableSystem> chart, MainMission m, string key, in Orders o, in Bearings ship, out TableStop next, out TableStop final)
         {
-            var progress = m.Side ? 0 : o.Progress;   // a side mission keeps none
+            var progress = MissionsFeature.ProgressOf(o, m);
             var left = Math.Max(0, m.N - progress);
             if (m.Counts)
             {
@@ -94,8 +94,8 @@ namespace GD.Features.Missions.Sim
                 return;
             }
             var station = new TableStop { System = m.StationSystem ?? ship.Home, Kind = TableKind.Station, Name = m.Station, Words = "Hand in" };
-            var picked = PickedUp.Of(m, o, key, ship.Held);
-            Collect(data, chart, m.Resource, m.N - picked, picked - progress, m.PlaceSystem ?? ship.Home, station, ship, MissionsFeature.OpenStep(data, o), out next, out final);
+            var picked = PickedUp.Of(MissionsFeature.Current(data, o), o, key, ship.Held, data.Get(MainMission.Topic()));
+            Collect(data, chart, m.Resource, m.N - picked, picked - progress, m.PlaceSystem ?? ship.Home, station, ship, m.Side ? null : MissionsFeature.OpenStep(data, o), out next, out final);   // the lessons are the main mission's
         }
 
         static void Contract(DataSet data, System.Collections.Generic.List<TableSystem> chart, in Orders o, string key, in Job j, in Bearings ship, out TableStop next, out TableStop final)
@@ -131,7 +131,7 @@ namespace GD.Features.Missions.Sim
                 return;
             }
             var from = new TableStop { System = ship.Home, Kind = TableKind.Station, Name = t.From, Words = "Hand in" };
-            var picked = PickedUp.Of(MissionsFeature.Current(data, o), o, key, ship.Held);
+            var picked = PickedUp.Of(MissionsFeature.Current(data, o), o, key, ship.Held, data.Get(MainMission.Topic()));
             var ground = MissionsSystem.Source(t, data.Get(MainMission.Topic()), o, ship.Home, ship.Here, j.Resource)?.System ?? ship.Home;
             Collect(data, chart, j.Resource, j.N - picked, picked - j.Done, ground, from, ship, null, out next, out final);
         }
