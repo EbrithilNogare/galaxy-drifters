@@ -141,29 +141,27 @@ namespace GD.Features.Mining.View
             for (int i = 0; i < e.Count; i++) asked.Add(e.Queue[i]);
         }
 
-        /// <summary>The four corners on the rocks that are asked for: bright on the one flown to, dim on those waiting (<see cref="asked"/> is in queue order). Only rocks count: a wreck in the queue has its own look.</summary>
+        /// <summary>The four corners on the rock that is asked for. Only rocks count: a wreck in the queue has its own look.</summary>
         void Mark(Simulation sim, Store<Rock> store, float clock)
         {
-            bool first = true;
             for (int i = 0; i < asked.Count; i++)
             {
                 var id = asked[i];
                 if (store == null || !store.Has(id) || !rocks.TryGetValue(id, out var rock) || !rock.Alive || sim.World.Pickups.Get(id).Taken != 0) continue;
-                Corners(id, rock, store, !first, clock);
-                first = false;
+                Corners(id, rock, store, clock);
             }
             over.Clear();
             foreach (var r in refused)   // a refused rock: red corners, blinking, for a while
             {
                 if (clock - r.Value >= tuning.FullSeconds || clock < r.Value || store == null || !store.Has(r.Key) || !rocks.TryGetValue(r.Key, out var rock) || !rock.Alive || asked.Contains(r.Key)) { over.Add(r.Key); continue; }
                 if (Mathf.Repeat((clock - r.Value) * 6f, 1f) >= 0.6f) continue;
-                Corners(r.Key, rock, store, false, clock, fullColour);
+                Corners(r.Key, rock, store, clock, fullColour);
             }
             foreach (var id in over) refused.Remove(id);
         }
 
-        void Corners(int id, RockView rock, Store<Rock> store, bool queued, float clock, Color32? tint = null) =>
-            brackets.Show(id, rock.Root.position, store.Get(id).Cells * 0.5f * 1.15f, queued, clock, tint);
+        void Corners(int id, RockView rock, Store<Rock> store, float clock, Color32? tint = null) =>
+            brackets.Show(id, rock.Root.position, store.Get(id).Cells * 0.5f * 1.15f, clock, tint);
 
         RockView Make(int id, in Rock data)
         {

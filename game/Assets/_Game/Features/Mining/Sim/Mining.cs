@@ -40,7 +40,7 @@ namespace GD.Features.Mining.Sim
     }
 
     /// <summary>How mining pays, data/mining.json (one entry, "default"; design/gdd-data.js → shipRules.loot.asteroid). The `bracket` fields are for the View only: the four orange corners round the rock the ship
-    /// is flying to (<see cref="Bracket"/>, the share of its brightness a queued rock gets, how much bigger they start and how long they take to close in, their arm as a share of the side, the gap to the rock
+    /// is flying to (<see cref="Bracket"/>, how much bigger they start and how long they take to close in, their arm as a share of the side, the gap to the rock
     /// and their thickness in art pixels); <see cref="Near"/> (cells) is how far from the ship a rock is drawn at all.</summary>
     public sealed class MiningTuning : IEntry
     {
@@ -52,7 +52,6 @@ namespace GD.Features.Mining.Sim
         /// <summary>Cells across a rock at richness x1; it grows with the richness (2, 3 and 4 cells at x1, x1.5 and x2), times the system's <see cref="OreField.Size"/>.</summary>
         public float CellsAtX1 { get; }
         public string Bracket { get; }
-        public float BracketQueued { get; }
         public float BracketSnapFrom { get; }
         public float BracketSnapSeconds { get; }
         public float BracketArm { get; }
@@ -66,13 +65,12 @@ namespace GD.Features.Mining.Sim
         public MiningTuning(Fields f)
         {
             Id = f.String("id"); PerRock = f.Int("perRock"); CellsAtX1 = f.Float("cellsAtX1");
-            Bracket = f.String("bracket"); BracketQueued = f.Float("bracketQueued"); BracketSnapFrom = f.Float("bracketSnapFrom"); BracketSnapSeconds = f.Float("bracketSnapSeconds");
+            Bracket = f.String("bracket"); BracketSnapFrom = f.Float("bracketSnapFrom"); BracketSnapSeconds = f.Float("bracketSnapSeconds");
             BracketArm = f.Float("bracketArm"); BracketPad = f.Int("bracketPad"); BracketThick = f.Int("bracketThick"); Near = f.Float("near");
             Full = f.String("full"); FullSeconds = f.Float("fullSeconds");
             if (Full.Length != 7 || Full[0] != '#') throw f.Bad("full", $"is \"{Full}\", must be #rrggbb");
             if (!(FullSeconds > 0 && FullSeconds <= 5)) throw f.Bad("fullSeconds", $"is {FullSeconds}, must be above 0 and at most 5");
             if (Bracket.Length != 7 || Bracket[0] != '#') throw f.Bad("bracket", $"is \"{Bracket}\", must be #rrggbb");
-            if (!(BracketQueued >= 0 && BracketQueued <= 1)) throw f.Bad("bracketQueued", $"is {BracketQueued}, must be 0 to 1");
             if (!(BracketSnapFrom >= 1 && BracketSnapFrom <= 5)) throw f.Bad("bracketSnapFrom", $"is {BracketSnapFrom}, must be 1 to 5");
             if (!(BracketSnapSeconds >= 0 && BracketSnapSeconds <= 2)) throw f.Bad("bracketSnapSeconds", $"is {BracketSnapSeconds}, must be 0 to 2");
             if (!(BracketArm >= 0.1f && BracketArm <= 0.5f)) throw f.Bad("bracketArm", $"is {BracketArm}, must be 0.1 to 0.5");

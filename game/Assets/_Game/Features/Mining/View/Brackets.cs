@@ -8,7 +8,7 @@ namespace GD.Features.Mining.View
     /// <summary>The marks of Mining in the 3D scene (docs/design/07-ui-controls.md → Mining): four orange L-shaped corners round a rock the ship is flying to, and "HOLD FULL" under the ship. Each is a world-space canvas
     /// (<see cref="WorldBrackets"/>, a <see cref="ShipLabel"/>) put on its thing every frame after the camera and the bodies have moved, in front of it on the line from the camera and scaled to one size on the screen,
     /// so the engine moves it with the camera and it never snaps to pixels or flickers against the rock. The corners close in with a short snap when the rock becomes the target, stay while it is, and are gone when it is
-    /// picked up (<see cref="MiningView"/> asks for exactly the rocks that are in the ship's queue); a rock waiting in the queue gets dimmer corners. Colours, sizes and timings: data/mining.json.
+    /// picked up (<see cref="MiningView"/> asks for exactly that rock). Colours, sizes and timings: data/mining.json.
     /// A frame is <see cref="Begin"/>, <see cref="Show"/> for each rock, <see cref="Tag"/>, <see cref="End"/>.</summary>
     public sealed class Brackets
     {
@@ -59,10 +59,9 @@ namespace GD.Features.Mining.View
 
         /// <param name="id">The rock's id.</param>
         /// <param name="at">The rock's middle in the world; <paramref name="radius"/> half its size in cells.</param>
-        /// <param name="queued">True for a rock that waits in the queue (dim corners); false for the one the ship flies to now.</param>
         /// <param name="now">Seconds on the clock of the animation.</param>
         /// <param name="tint">A colour instead of the orange (a refused rock's red).</param>
-        public void Show(int id, Vector3 at, float radius, bool queued, float now, Color32? tint = null)
+        public void Show(int id, Vector3 at, float radius, float now, Color32? tint = null)
         {
             var cam = labels.Camera;
             if (Vector3.Dot(at - cam.transform.position, cam.transform.forward) <= 0f) return;
@@ -73,8 +72,7 @@ namespace GD.Features.Mining.View
             var ease = 1f - (1f - snap) * (1f - snap) * (1f - snap);
             var grown = Mathf.Lerp(tuning.BracketSnapFrom, 1f, ease);
             var units = Mathf.Max(8f, 2f * (radius / labels.Unit(at) + tuning.BracketPad) * grown);   // GUI units across, the rock's size on the screen and a gap
-            var k = queued ? tuning.BracketQueued : 1f;   // a dimmer corner is a darker orange, not a see-through one
-            var colour = tint ?? new Color32((byte)(bright.r * 255 * k), (byte)(bright.g * 255 * k), (byte)(bright.b * 255 * k), 255);
+            var colour = tint ?? new Color32((byte)(bright.r * 255), (byte)(bright.g * 255), (byte)(bright.b * 255), 255);
             var p = labels.Front(at, radius + ShipLabels.Push);
             mark.Corners.Show(p, cam.transform.rotation, labels.Unit(p), units, colour, Mathf.Clamp(units * tuning.BracketArm, tuning.BracketThick + 1, units / 2f), tuning.BracketThick);
         }

@@ -5791,7 +5791,6 @@ window.GDD_DATA = {
    "perRock": 15,
    "cellsAtX1": 2,
    "bracket": "#ff8a1e",
-   "bracketQueued": 0.42,
    "bracketSnapFrom": 1.8,
    "bracketSnapSeconds": 0.18,
    "bracketArm": 0.32,

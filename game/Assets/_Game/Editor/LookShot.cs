@@ -21,7 +21,7 @@ namespace GD.EditorTools
         public static void Station()
         {
             var root = Open(out var cam);
-            var at = new Vec2(89f, 6f);
+            var at = GD.Features.Sol.Sim.SolFeature.Home(GameData.Load()).Stations[0].At;
             root.Driver.Sim.World.Bodies.Get(1) = Body.At(at);
             root.Driver.Step(1);
             var view = Object.FindAnyObjectByType<GameCamera>();
