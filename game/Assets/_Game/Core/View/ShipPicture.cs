@@ -35,7 +35,19 @@ namespace GD.Core.View
         public int Layer { get; }
         public float Aspect => (float)Texture.width / Texture.height;
         /// <summary>False in a batch run without a graphics device (the editmode tests): a render there only fails to make its texture, so the pictures skip it.</summary>
-        public static bool CanDraw => SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+        public static bool CanDraw => !undrawn && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+
+        static bool undrawn;
+
+        /// <summary>For tests that press through a screen many times and read only places and states: no picture is drawn until it is disposed. GitHub draws without a graphics card, up to half a second each. Draw every
+        /// picture at least once outside it, so that a material that fails still fails the test.</summary>
+        public static System.IDisposable Undrawn() => new Pause();
+
+        sealed class Pause : System.IDisposable
+        {
+            public Pause() => undrawn = true;
+            public void Dispose() => undrawn = false;
+        }
 
         /// <summary>Lets go of every picture that still holds a layer: for the editor's pictures (<c>tools/unity.js shot</c>), where a screen made in edit mode is never destroyed (no OnDestroy runs), so its pictures keep their layers
         /// and after a few screens the next ones are drawn empty. Call it before a picture of a screen.</summary>

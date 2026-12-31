@@ -1,6 +1,7 @@
 using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
+using GD.Core.View;
 using GD.Features.Hud.Sim;
 using GD.UI;
 using NUnit.Framework;
@@ -22,6 +23,7 @@ namespace GD.Features.Garage.View.Tests
             Dock(hud, root);
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, phone);
             var screen = Open(hud, "nano");
+            using var pause = width == 1024 ? null : ShipPicture.Undrawn();   // drawn once as it opened; every paint is drawn in the smallest size
             var size = ((RectTransform)screen.transform).sizeDelta;
             Assert.AreEqual(18, screen.OnRack.Count, "Silver Green, the seven for sale, the ten earned");
             var room = GameObject.Find("Garage picture ship").transform;

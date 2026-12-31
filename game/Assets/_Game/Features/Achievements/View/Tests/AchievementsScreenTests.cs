@@ -159,7 +159,7 @@ namespace GD.Features.Achievements.View.Tests
             for (var i = 0; i < 40; i++) screen.Tick(.05f);
             Assert.IsFalse(screen.Falling("rock1k"));
             Assert.IsTrue(screen.Moving, "it swings");
-            for (var i = 0; i < 70; i++) screen.Tick(.1f);
+            using (ShipPicture.Undrawn()) for (var i = 0; i < 70; i++) screen.Tick(.1f);
             Assert.IsFalse(screen.Moving, "and comes to rest");
             Assert.IsFalse(screen.Hangs("rock20k"));
         }

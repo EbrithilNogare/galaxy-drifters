@@ -89,6 +89,7 @@ namespace GD.Features.Lab.View.Tests
             foreach (var size in Sizes)
             {
                 var screen = Open(hud, size);
+                using var pause = size.h == 1080 && !size.big ? null : ShipPicture.Undrawn();   // drawn once as it opened; every machine is drawn in the first size
                 var area = ((RectTransform)screen.transform).sizeDelta;
                 foreach (var id in All)
                 {
