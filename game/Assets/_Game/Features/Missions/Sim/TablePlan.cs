@@ -116,7 +116,7 @@ namespace GD.Features.Missions.Sim
         static TableThing Thing(DataSet data, HoloTuning t, in TableStop stop, TableSystem s)
         {
             if (stop.Kind == TableKind.Foe && s?.FoeClass == null) return null;
-            var model = stop.Kind == TableKind.Miners ? t.Miner : stop.Kind == TableKind.Foe ? s.FoeClass : stop.Kind == TableKind.Rock ? "ore_" + Look(data, stop.Resource) + "_" + t.OreCells : null;
+            var model = stop.Kind == TableKind.Miners ? t.Miner : stop.Kind == TableKind.Foe ? s.FoeOf(stop.Foe)?.Model ?? s.FoeClass : stop.Kind == TableKind.Rock ? "ore_" + Look(data, stop.Resource) + "_" + t.OreCells : null;
             var ore = stop.Kind == TableKind.Rock ? Resource.Find(data, stop.Resource).Color : null;
             return new TableThing { Kind = stop.Kind, Name = stop.Name, Model = model, At = stop.At, Resource = stop.Resource, Colour = ore };
         }
@@ -125,7 +125,7 @@ namespace GD.Features.Missions.Sim
         public static TableThing Sign(DataSet data, List<TableSystem> chart, in Orders o, string key, string home)
         {
             if (!TableStops.Of(data, chart, o, key, new Bearings(home, null, _ => 0), out var next, out var final)) return null;
-            var stop = next.Kind == TableKind.Rock ? next : final;
+            var stop = next.Kind == TableKind.Rock || next.Kind == TableKind.Foe ? next : final;
             var system = TableChart.Find(chart, stop.System);
             if (stop.Kind != TableKind.Station) return Thing(data, HoloTuning.Of(data), stop, system) is { Model: not null } thing ? thing : null;
             foreach (var s in system?.Stations ?? new List<TableStation>()) if (s.Name == stop.Name) return new TableThing { Kind = TableKind.Station, Name = s.Name, Model = s.Model, At = s.At };

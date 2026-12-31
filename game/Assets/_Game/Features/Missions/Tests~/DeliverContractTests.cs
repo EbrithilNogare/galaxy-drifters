@@ -260,7 +260,8 @@ namespace GD.Features.Missions.Tests
             Assert.That(back.Missions.Contracts.Select(j => (j.Resource, j.N, j.Done, j.To, j.Aboard)), Is.EqualTo(new[] { ("iron", 300, 120, (string)null, false), ("cobalt", 500, 0, "greyfield", true) }));
             Assert.That(Save.Write(back, GameSave.Rules(Data)), Is.EqualTo(text), "round trip");
             Assert.Throws<System.FormatException>(() => Save.Read(text.Replace("greyfield 1", "greyfield 2"), GameSave.Rules(Data)));
-            Assert.Throws<System.FormatException>(() => Save.Read(text.Replace("greyfield 1", "greyfield"), GameSave.Rules(Data)));
+            Assert.Throws<System.FormatException>(() => Save.Read(text.Replace("greyfield 1", "greyfield 1 1"), GameSave.Rules(Data)));
+            Assert.Throws<System.FormatException>(() => Save.Read(text.Replace(" 750 2 greyfield 1", " 750"), GameSave.Rules(Data)));
         }
 
         [Test]

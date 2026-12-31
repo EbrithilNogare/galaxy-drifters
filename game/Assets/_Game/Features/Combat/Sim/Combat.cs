@@ -34,6 +34,8 @@ namespace GD.Features.Combat.Sim
         public const string BossKilled = "boss.killed";
         /// <summary>The same by the boss, for whoever cares which one: type <c>boss.killed:&lt;foe&gt;</c> (data/foes.json).</summary>
         public static string KilledOf(string boss) => BossKilled + ":" + boss;
+        /// <summary>The same as <see cref="EnemyKilled"/> by the enemy, for whoever cares which one: type <c>enemy.killed:&lt;foe&gt;</c> (data/foes.json).</summary>
+        public static string EnemyKilledOf(string foe) => EnemyKilled + ":" + foe;
         /// <summary>The player destroyed a ship at least two sizes bigger than the one flown (data/ships.json size): entity = the player's ship, other = the victim, value = how many sizes.</summary>
         public const string Bigger = "enemy.bigger";
         static int Rank(string size) => size switch { "Small" => 0, "Mid" => 1, "Big" => 2, _ => 3 };

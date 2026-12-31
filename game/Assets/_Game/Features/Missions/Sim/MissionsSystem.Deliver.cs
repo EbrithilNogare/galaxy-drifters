@@ -60,12 +60,7 @@ namespace GD.Features.Missions.Sim
                 o.Active[index] = job;
                 return null;
             }
-            Remove(ref o, index);
-            o.ContractsDone = Math.Min(o.ContractsDone + 1, GD.Core.Sim.Save.MaxSingle);
-            var wallets = world.Find<Wallet>();
-            if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(job.Pay);
-            sim.Emit(new Event(MissionsFeature.ContractDone, ship, job.Pay));
-            return null;
+            return Settle(sim, ship, index, ref o);
         }
 
         /// <summary>The words for a refused hand-in (<see cref="HandIn.Refusal"/>).</summary>
@@ -77,7 +72,7 @@ namespace GD.Features.Missions.Sim
             switch (hand.Refusal)
             {
                 case HandInRefusal.NoOrder: return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
-                case HandInRefusal.Hunt: return "Nothing to hand in: " + (main.Drives ? main.Objective() + " in " + main.PlaceWhere : main.Hunts ? "destroy " + (main.Lair != null ? "the " : "") + main.Prey + " in " + main.PlaceWhere : main.Objective(main.Resource == null ? null : Resource.Find(data, main.Resource).Name)) + ".";
+                case HandInRefusal.Hunt: return main == null ? "Destroy " + MissionsFeature.Num(job.Left) + " more " + MissionsFeature.FoeName(tuning, job) + " in " + MissionsFeature.FoePlace(tuning, job) + " first." : "Nothing to hand in: " + (main.Drives ? main.Objective() + " in " + main.PlaceWhere : main.Hunts ? "destroy " + (main.Lair != null ? "the " : "") + main.Prey + " in " + main.PlaceWhere : main.Objective(main.Resource == null ? null : Resource.Find(data, main.Resource).Name)) + ".";
                 case HandInRefusal.Fly: return "Nothing to hand in: fly to " + main.Goal.Who + ".";
                 case HandInRefusal.Station:
                     if (main != null) return main.Delivers ? "Load " + main.Cargo + " at " + hand.Station + "." : "Hand it in at " + hand.Station + ".";

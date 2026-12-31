@@ -20,7 +20,7 @@ How to work here, one short line each. Delete what no longer helps.
 
 ## Sim
 - A class or helper named like a feature folder or namespace (Fit, Lab, Data, Sim, System) is hidden: name it `NameFeature`, `Repo()`, `Game()`.
-- Features talk through events named in `data/` or a Core component. Tests of two features go in `App/Sim/Tests~`.
+- Features talk through events named in `data/` or a Core component (a new `FooOf(id)` event needs its line in `tools/check/names.js` IDS). Tests of two features go in `App/Sim/Tests~`; `new SaveData()` fits no laser, so a kill test needs a fitted save.
 - Events live one tick: a system earlier in the order never sees them. A real loss of the ship in a test: beyond the rim with Hp 1 (`TeskModulesTests.Lose`); `LossFlowTests.Loser` runs before Fit, so the stats are already the Nano's.
 - New entities shift scenario ids and the random numbers: add them at the end or in tick 2 with their own seed. Prove "no change" by equal scenario hashes before and after. The game's seed hardly changes a fight: vary the moment the player comes, and measure with the whole cast (ids shift it).
 - No `Topic()` or foreach over `IReadOnlyList` in a tick: it allocates. No static readonly objects. C# files at most 300 lines.

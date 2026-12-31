@@ -36,7 +36,7 @@ window.GDD = {
       { id: "garage",     deps: [],                    milestone: "M4", desc: "Own several ships (one per class), board another at a station, buy a new class for its price (data/ships.json) and repair a lost one for 10% (data/garage.json)" },
       { id: "paints",     deps: [],                    milestone: "M4", desc: "Paints (data/paints.json): bought at a station for Lode, owned for all ships, put on the ship flown (a row on the Garage screen); recolours the outside paint channels 1 and 2 and darkens the first colour onto the roof. The two side-thread paints wait for the thread's last mission" },
       { id: "levels",     deps: [],                    milestone: "M4", desc: "XP from what the player does (data/xp.json), levels, ranks as star classes (data/ranks.json), the level-up popup; later they unlock ships and modules" },
-      { id: "missions",   deps: [],                    milestone: "M1", desc: "Main missions one after another and Earth's contracts: collect, later deliver and hunt; handed in at a station from the cargo (first slice: Night shift and Iron contracts at Earth Station); the Active tab shows a 3D holo table with a hologram of where the order leads" },
+      { id: "missions",   deps: [],                    milestone: "M1", desc: "Main missions one after another and Earth's contracts: collect, deliver and hunt; handed in at a station from the cargo (first slice: Night shift and Iron contracts at Earth Station); the Active tab shows a 3D holo table with a hologram of where the order leads" },
       { id: "zones",      deps: [],                    milestone: "M5", desc: "Haven / Frontier / Badlands / Void rules" },
       { id: "npc",        deps: ["flight", "zones"],   milestone: "M5", desc: "Enemies, AI states" },
       { id: "pilots",     deps: ["npc", "stations"],   milestone: "M5", desc: "NPC pilots who live like players, shared kills, chat" },
@@ -77,7 +77,7 @@ window.GDD = {
     lostShare: 0.1,                          // a destroyed ship comes back for 10% of its price
     // Contracts. Each kind suits one ship role: collect = speed ships, deliver = transporters, hunt = fighters.
     contracts: { collect: 1.2,               // × the normal selling price (deliver: data/contracts.json "deliver" → rate, Lode per piece and jump; tools/balance.js --deliver)
-      hunt: 0.5 },                           // Lode per HP and shield point of the enemy
+      hunt: 0.5 },                           // Lode per HP and shield point of the plan's (stronger) enemies; the game's own rates: data/contracts.json "hunt"
   },
 
   // Module kinds and their colours: data/categories.json (GDD.categories).

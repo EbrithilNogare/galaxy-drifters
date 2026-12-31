@@ -1,6 +1,7 @@
 /* Plays the whole game with numbers only and checks the pace. Explained in docs/design/08-progress.md.
  *   node tools/balance.js            the year step by step, then pass or fail
  *   node tools/balance.js --enemies  also who wins against whom
+ *   node tools/balance.js --hunt     also what every Hunt contract pays an hour
  *   node tools/balance.js --suggest  also ship prices that would hit the goals
  * Goals and guesses: design/gdd-data.js → balance. */
 globalThis.window = globalThis;
@@ -113,6 +114,16 @@ normal.forEach((r, i) => {
   if (Math.abs(reached(r) - r.by) > Math.max(0.3, r.by * B.tolerance)) bad.push(`${r.ship} M${r.mark} comes after ${reached(r).toFixed(1)} h, the goal is ${r.by} h`);
   const common = r.foes.filter(e => !e.boss); if (!common.some(e => e.win)) bad.push(`${r.ship} M${r.mark} cannot beat any normal enemy in ${r.place}`);
 });
+/** Hunt contracts (data/contracts.json "hunt"): Lode an hour of jobs of the middle size, flown from home and back, one alone and all the slots on one trip: the jumps (a system across at the slowest class's speed plus the charge), then finding and shooting each one. */
+const HOLES = [['drain', 'swallow'], ['swallow', 'leaving']], beside = (a, b) => { const q = a.hex[0] - b.hex[0], r = a.hex[1] - b.hex[1]; return a.galaxy === b.galaxy ? Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) === 1 : HOLES.some(h => h.includes(a.id) && h.includes(b.id)); };
+const JUMPS = { sol: 0 }; for (const at of (function* () { const line = ['sol']; for (const id of line) { yield id; for (const t of D.starmap) if (!(t.id in JUMPS) && beside(t, D.starmap.find(s => s.id === id))) { JUMPS[t.id] = JUMPS[id] + 1; line.push(t.id); } } })()) void at;
+const HUNTER = { milky: 'mids', ember: 'bigs', shroud: 'maxf' };   // who hunts there: the plan's ship of the time, in Shroud the Fighter
+const hunts = D.contracts[0].hunt.prey.flatMap(p => { const place = D.starmap.find(s => s.id === p.system).galaxy, ship = HUNTER[place], step = B.path.find(x => x.ship === ship), me = S.stats(ship, fill(ship, step.mark)), counts = D.contracts[0].hunt.counts, n = sum(counts, x => x) / counts.length;
+  return p.foes.map(f => { const foe = D.foes.find(x => x.id === f.foe), hp = (foe.hull || S.SHIP[foe.class || foe.id].hull) + (foe.shield || 0) + (foe.silk || 0) + (foe.gel || 0);
+    const way = 2 * (JUMPS[p.system] * (SLOWEST * CROSS / (me.speed * A.straight) + D.jump[0].chargeSeconds) + A.dock), job = p.way + n * f.pay, at = k => 3600 * A.busy * k * job / (way + k * n * (A.findEnemy + hp / me.dps)), j = jobs(ship, step.mark, step.place, step.level || 1);
+    return { system: p.system, place, foe: f.foe, ship, jumps: JUMPS[p.system], job, alone: at(1), hour: at(D.contracts[0].slots), mine: j.mine, collect: j.collect }; }); });
+for (const h of hunts) if (h.hour < h.mine * 0.8) bad.push(`hunts for ${h.foe} in ${h.system} pay ${c(h.hour).trim()} Lode/h, under 80% of mining (${c(h.mine).trim()})`);
+{ const best = hunts.filter(h => h.ship === 'maxf').reduce((a, b) => b.hour > a.hour ? b : a); if (best.hour <= Math.max(best.mine, best.collect)) bad.push(`the best hunt contract pays the Max Fighter ${c(best.hour).trim()} Lode/h, less than mining or collecting`); }
 const JOB = { Transporter: 'deliver', Speed: 'mine', Fighter: 'hunt' };
 for (const s of D.ships.filter(s => JOB[s.role])) { // every ship must be the best of its size at its job
   const step = B.path.find(p => p.ship === s.id), pay = id => jobs(id, step.mark, step.place, s.level)[JOB[s.role]];
@@ -192,6 +203,7 @@ Y.phases.forEach((p, i) => {
 if (process.argv.includes('--suggest')) normal.forEach((r, i) => { if (r.isNew) { const p = normal[i - 1]; console.log(r.ship.padEnd(6), c((r.by - p.by) * r.rate - p.modules)); } });
 console.log(bad.length ? 'Problems:\n- ' + bad.join('\n- ') : 'The pace is fine.');
 process.exitCode = bad.length ? 1 : 0;
+if (process.argv.includes('--hunt')) { console.log('\nHunt contracts: the Lode of a job of the middle size, and the Lode per hour of one alone and of three on one trip:\nsystem     jumps enemy          ship        job     alone     three      mine   collect'); for (const h of hunts) console.log(h.system.padEnd(10), String(h.jumps).padStart(5), h.foe.padEnd(14), h.ship.padEnd(5), c(h.job), c(h.alone), c(h.hour), c(h.mine), c(h.collect)); }
 if (process.argv.includes('--deliver')) { // what a Deliver run pays per hour at 1, 4 and 5 jumps, next to the old per-pixel model and the best collect
   console.log(`\nDeliver at rate ${D.contracts[0].deliver.rate} (Lode per piece and jump), Lode per hour:\nship   hold  old-model  collect   1 jump   4 jumps  5 jumps`);
   for (const s of D.ships.filter(s => process.argv.includes('--all') || s.role === 'Transporter')) {

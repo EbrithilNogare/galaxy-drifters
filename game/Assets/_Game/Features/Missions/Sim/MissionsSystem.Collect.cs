@@ -27,6 +27,7 @@ namespace GD.Features.Missions.Sim
             }
             o.Offers.Sort((a, b) => a.Pay.CompareTo(b.Pay));
             OfferDeliver(sim, id, ref o);
+            OfferHunt(sim, id, ref o);
             o.OffersAt = sim.Tick + refreshTicks;
             o.Version++;
         }

@@ -49,7 +49,8 @@ namespace GD.Features.Missions.View
 
             int tx = side + S(4), tw = w - tx - S(4), step = S(10);
             var count = Short(o, b, out var have, out var need, out var picked);
-            var name = UiWords.WrapChars(b.Title, Mathf.Max(4, Mathf.FloorToInt(tw / (UiFont.Advance * u))));
+            var title = b.Hunt ? MissionsFeature.FoeName(b.Tuning, o.Active[b.Index]) : b.Title;   // a card has no room for "Destroy 5" before the enemy's name: the count stands under it
+            var name = UiWords.WrapChars(title, Mathf.Max(4, Mathf.FloorToInt(tw / (UiFont.Advance * u))));
             var lines = Mathf.Min(name.Count, 2);
             var both = (lines + 1) * step + S(6) <= h;   // a phone's card is low: a name of two lines takes the count's place, the bar still tells
             var ty = big ? S(4) : S(9);
@@ -66,7 +67,7 @@ namespace GD.Features.Missions.View
             var model = thing != null && set ? set.Find(thing.Model) : null;
             if (!model)
             {
-                var kind = key == MissionsFeature.Main ? OrderFlags.KindOf(MissionsFeature.Current(view.Data, o)) : o.Active[int.Parse(key.Substring(1))].Delivers ? FlagKinds.Deliver : FlagKinds.Collect;
+                var kind = key == MissionsFeature.Main ? OrderFlags.KindOf(MissionsFeature.Current(view.Data, o)) : OrderFlags.KindOf(o.Active[int.Parse(key.Substring(1))]);
                 Kit.Icon(parent, char.ToUpperInvariant(kind[0]) + kind.Substring(1), x + w / 2f, y + h / 2f, .9f * u);
                 return;
             }

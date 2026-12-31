@@ -71,6 +71,7 @@ namespace GD.Features.Missions.Sim
             gave.Clear();
             Regift(sim);
             LoseGoods(sim);
+            CountHunts(sim);   // before the commands: a kill never counts for a job taken in the same tick
             for (int id = 1; id < world.NextId; id++)
             {
                 if (world.Ships.Has(id) && !orders.Has(id)) orders.Set(id, Fresh());
@@ -189,6 +190,7 @@ namespace GD.Features.Missions.Sim
             var main = hand.Main;
             var index = hand.Index;
             if (main == null && o.Active[index].Delivers) return GiveDeliver(sim, ship, index, ref o);
+            if (main == null && o.Active[index].Hunts) return Settle(sim, ship, index, ref o);
             if (main != null && main.Delivers)
             {
                 o.Progress = 1;   // aboard: Core's Hold is not touched
@@ -204,15 +206,21 @@ namespace GD.Features.Missions.Sim
                 Finish(sim, ship, main, ref o);
                 return null;
             }
-            var wallets = world.Find<Wallet>();
             var job = o.Active[index];
             job.Done += take;
             o.Active[index] = job;
-            if (job.Left > 0) return null;
+            return job.Left > 0 ? null : Settle(sim, ship, index, ref o);
+        }
+
+        /// <summary>A contract is finished: it leaves the list, pays its lode and says so.</summary>
+        string Settle(Simulation sim, int ship, int index, ref Orders o)
+        {
+            var pay = o.Active[index].Pay;
             Remove(ref o, index);
             o.ContractsDone = Math.Min(o.ContractsDone + 1, GD.Core.Sim.Save.MaxSingle);
-            if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(job.Pay);
-            sim.Emit(new Event(MissionsFeature.ContractDone, ship, job.Pay));
+            var wallets = sim.World.Find<Wallet>();
+            if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(pay);
+            sim.Emit(new Event(MissionsFeature.ContractDone, ship, pay));
             return null;
         }
 
@@ -231,59 +239,6 @@ namespace GD.Features.Missions.Sim
             if (main.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(main.Gives), ship));
             if (main.Gives != null && main.Gives == tuning.Deliver?.Technology) o.OffersAt = 0;   // the Deliver contracts are offered at once
             if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
-        }
-
-        /// <summary>The save's missions: the main missions done, the pieces handed in for the current one, the contracts taken, how many were finished and what the HUD tracks. Offers are not saved: a loaded game gets new ones.</summary>
-        public void Save(Simulation sim, int player, SaveData into, long unixNow)
-        {
-            if (!orders.Has(player)) return;
-            var o = orders.Get(player);
-            var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "", Step = o.Step };
-            foreach (var j in o.Active) m.Contracts.Add(new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line, j.To, j.Aboard));
-            if (into.Missions is { } before) GameSave.KeepUnknown(m.Done, before.Done, Ids().Contains, MissionsSave.MaxMissions);
-            into.Missions = m;
-        }
-
-        /// <summary>Loads them made to fit today's data: an unknown resource is dropped, an unknown finished mission only stays in the save, progress and amounts stay inside what the order wants, at most <see cref="ContractTuning.Slots"/> contracts.</summary>
-        public void Load(Simulation sim, int player, SaveData from, long unixNow)
-        {
-            var o = Fresh();
-            var m = from.Missions ?? new MissionsSave();
-            var known = Ids();
-            foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
-            var current = MissionsFeature.Current(missions, o);
-            o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Loads ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
-            o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
-            foreach (var j in m.Contracts)
-            {
-                if (o.Active.Count >= tuning.Slots || !Known(j.Resource) || j.N < 1) continue;
-                if (j.To != null)   // a Deliver contract: its destination must still be one the exchange sends to; nothing is handed in a part at a time
-                {
-                    if (tuning.Deliver?.Route(j.To) == null) continue;
-                    o.Active.Add(new Job { Resource = j.Resource, N = j.N, Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line), To = j.To, Aboard = j.Aboard });
-                    continue;
-                }
-                o.Active.Add(new Job { Resource = j.Resource, N = j.N, Done = Math.Max(0, Math.Min(j.Done, j.N - 1)), Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line) });
-            }
-            o.ContractsDone = Math.Max(0, m.ContractsDone);
-            o.Track = m.Track == "" ? null : m.Track;
-            if (o.Track == MissionsFeature.Main ? current == null : o.Track != null && !(o.Track.Length > 1 && o.Track[0] == 'c' && Index(o.Track.Substring(1), o.Active.Count, out _)))
-                o.Track = current != null ? MissionsFeature.Main : null;
-            orders.Set(player, o);
-            loaded.Add(player);
-        }
-
-        HashSet<string> Ids()
-        {
-            var ids = new HashSet<string>();
-            foreach (var mission in data.Get(MainMission.Topic())) ids.Add(mission.Id);
-            return ids;
-        }
-
-        bool Known(string resource)
-        {
-            foreach (var r in data.Get(Resource.Topic())) if (r.Id == resource) return true;
-            return false;
         }
     }
 }

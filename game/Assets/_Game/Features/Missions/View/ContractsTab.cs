@@ -112,7 +112,8 @@ namespace GD.Features.Missions.View
             float ty = (row - 7 * z) / 2f - (taken ? 2 * z : 0), jy = ty;
             var job = MissionsFeature.JobName(view.Data, j);
             var dest = j.Delivers ? t.Deliver?.Route(j.To) : null;   // a Deliver contract: where it goes
-            var from = dest == null ? MissionsView.Source(view, view.Data.Get(MainMission.Topic()), o, j.Resource) : null;   // a Collect contract: where its ore is
+            var from = dest == null && !j.Hunts ? MissionsView.Source(view, view.Data.Get(MainMission.Topic()), o, j.Resource) : null;   // a Collect contract: where its ore is
+            var prey = j.Hunts ? t.OresOf(j.FoeSystem) : null;   // a Hunt contract: where its enemies are (the ores' entry names the system and its zone)
             var ready = Check(o, j);
             if (big)   // a phone: the chip under the job, the other columns on the row's middle
             {
@@ -126,14 +127,14 @@ namespace GD.Features.Missions.View
                 if (taken) Progress(plate.transform, cJob, (int)ty + 9 * z, Mathf.Min(120 * z, (route ? cRoute : cZone) - cJob - 12 * z), 3 * z, Have(j), Need(j), Aboard(o, id));
             }
             Kit.Text(plate.transform, job, cJob, jy, Palette.White, z);
-            if (route) Kit.Text(plate.transform, dest != null ? t.From + " > " + dest.Name : (from?.Name ?? SystemName()) + " > " + t.From, cRoute, ty, Palette.Normal, z);
-            var (zoneName, zoneColour) = Zone(from?.Zone);
+            if (route) Kit.Text(plate.transform, dest != null ? t.From + " > " + dest.Name : (prey?.Name ?? from?.Name ?? SystemName()) + " > " + t.From, cRoute, ty, Palette.Normal, z);
+            var (zoneName, zoneColour) = Zone(prey?.Zone ?? from?.Zone);
             if (dest != null)   // a delivery names where it goes; a phone has no route column, so the name sits on the chip's line, after the chip
             {
                 if (!route) Kit.Text(plate.transform, "> " + dest.Name, cJob + UiFont.WidthUnits(Readiness.Chip(ready, out _), z) + 16 * z, 12 * z + z, Palette.Normal, z);
             }
-            else if (!route && from != null && from.System != view.Hud.Here?.Id)   // a phone: where the ore is, when it is not here
-                Kit.Text(plate.transform, "in " + from.Name, cJob + UiFont.WidthUnits(Readiness.Chip(ready, out _), z) + 16 * z, 12 * z + z, Palette.Normal, z);
+            else if (!route && (prey ?? from) is { } there && there.System != view.Hud.Here?.Id)   // a phone: where the ore or the enemy is, when it is not here
+                Kit.Text(plate.transform, "in " + there.Name, cJob + UiFont.WidthUnits(Readiness.Chip(ready, out _), z) + 16 * z, 12 * z + z, Palette.Normal, z);
             else if (zones && zoneName.Length > 0)
             {
                 Box(plate.transform, cZone, (int)ty + z, 6 * z, 6 * z, zoneColour);
@@ -153,7 +154,7 @@ namespace GD.Features.Missions.View
             foreach (var r in ready) if (r.FixText != null) { fix = fix == null ? r.FixText : fix + " / " + r.FixText; }
             var worst = ReadyState.Ok;
             if (fix != null) Readiness.Chip(ready, out worst);
-            var tail = fix == null ? (dest != null ? t.From + " Control / paid on hand-over at " + dest.Station : "Earth Station Control / paid when all is handed in") : (worst == ReadyState.Cannot ? "Cannot: " : "Fix: ") + fix;   // the way out takes the place of the sender's line: the row keeps its height, so Accept stays in the frame
+            var tail = fix == null ? (dest != null ? t.From + " Control / paid on hand-over at " + dest.Station : j.Hunts ? "Earth Station Control / paid when you report at " + t.From : "Earth Station Control / paid when all is handed in") : (worst == ReadyState.Cannot ? "Cannot: " : "Fix: ") + fix;   // the way out takes the place of the sender's line: the row keeps its height, so Accept stays in the frame
             var tailLines = big ? UiWords.WrapChars(tail, (w - 2 * cJob) / (UiFont.Advance * z)) : new System.Collections.Generic.List<string> { tail };
             int lines = Mathf.Min(words.Count, big ? 6 : 3), under = Mathf.Min(tailLines.Count, 3), eh = Mathf.Max(8 * z + (lines + under) * 11 * z + 5 * z, rh + 12 * z);
             if (big) eh += rh + 6 * z;
@@ -189,7 +190,7 @@ namespace GD.Features.Missions.View
 
         int Worth(in Job j)
         {
-            if (j.Delivers) return 0;   // goods of the exchange: no market price to compare with
+            if (j.Delivers || j.Hunts) return 0;   // goods of the exchange, or enemies: no market price to compare with
             var markets = Sim.World.Find<Market>();
             return markets != null && markets.Has(view.Player) ? MissionsFeature.Worth(view.Data, markets.Get(view.Player), j.Resource, j.N) : 0;
         }

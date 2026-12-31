@@ -92,6 +92,15 @@ namespace GD.Features.Missions.View
             var j = o.Active[i];
             var tuning = ContractTuning.Of(view.Data);
             into.Add("Contract");
+            if (j.Hunts)
+            {
+                if (j.Left <= 0) { into.Add("Report to " + tuning.From); return; }
+                var prey = Count(j.Done, j.N, MissionsFeature.FoeName(tuning, j));
+                var where = "in " + MissionsFeature.FoePlace(tuning, j);
+                if (prey.Length + 1 + where.Length <= Glance) into.Add(prey + " " + where);
+                else { into.Add(prey); into.Add(where); }
+                return;
+            }
             if (!j.Delivers) { Collecting(j.Resource, j.N, j.Left, tuning.From); return; }
             into.Add(Count(j.Aboard ? j.N : 0, j.N, Name(view, j.Resource) + " loaded"));
             if (j.Aboard) into.Add(Count(0, j.N, "to " + tuning.Deliver?.Route(j.To)?.Name));
@@ -104,8 +113,8 @@ namespace GD.Features.Missions.View
             }
         }
 
-        /// <summary>The most lines for goals under the tracked order's name.</summary>
-        const int Goals = 2;
+        /// <summary>The most lines for goals under the tracked order's name, and the letters a line may have to be read at a glance.</summary>
+        const int Goals = 2, Glance = 34;
 
         static string Count(int have, int of, string what) => have + "/" + of + " " + what;
 
@@ -124,7 +133,7 @@ namespace GD.Features.Missions.View
             for (int i = 0; i < o.Active.Count; i++)
             {
                 var j = o.Active[i];
-                if (j.Delivers) continue;
+                if (j.Delivers || j.Hunts) continue;
                 var key = MissionsFeature.Contract(i);
                 into.Insert(key == o.Track ? 0 : into.Count, new CargoWant(j.Resource, key, Picked(sim, player, main, o, key), j.N));
             }

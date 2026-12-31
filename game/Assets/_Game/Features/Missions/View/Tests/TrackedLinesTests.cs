@@ -58,6 +58,20 @@ namespace GD.Features.Missions.View.Tests
         }
 
         [Test]
+        public void AHuntContractCountsItsKillsThenSaysToReport()
+        {
+            ref var o = ref Mine();
+            o.Active.Clear();
+            o.Active.Add(new Job { Foe = "krett_scout", FoeSystem = "trikk", N = 5, Done = 3 });
+            o.Track = MissionsFeature.Contract(0); o.Step = 1000;
+            CollectionAssert.AreEqual(new[] { "Contract", "3/5 Krett scouts in Trikk" }, Lines());
+            Mine().Active[0] = new Job { Foe = "mili", FoeSystem = "breakers", N = 8, Done = 0 };
+            CollectionAssert.AreEqual(new[] { "Contract", "0/8 Wakeful raiders", "in The Breakers" }, Lines(), "too long for one glance");
+            Mine().Active[0] = new Job { Foe = "krett_scout", FoeSystem = "trikk", N = 5, Done = 5 };
+            CollectionAssert.AreEqual(new[] { "Contract", "Report to Earth Station" }, Lines());
+        }
+
+        [Test]
         public void EveryMissionFitsUnderTheStatusBlock()
         {
             var missions = GameData.Load().Get(MainMission.Topic());

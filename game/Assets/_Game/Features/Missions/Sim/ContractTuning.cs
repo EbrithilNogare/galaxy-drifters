@@ -138,6 +138,8 @@ namespace GD.Features.Missions.Sim
         public string BestShip { get; }
         /// <summary>The Deliver contracts; null when the data has none.</summary>
         public DeliverTuning Deliver { get; }
+        /// <summary>The Hunt contracts; null when the data has none.</summary>
+        public HuntTuning Hunt { get; }
 
         public ContractTuning(Fields f)
         {
@@ -149,6 +151,7 @@ namespace GD.Features.Missions.Sim
             if (BestShip.Length > 24) throw f.Bad("bestShip", $"has {BestShip.Length} characters, must be at most 24");
             Needs = Needs.Read(f);
             Deliver = f.Has("deliver") ? f.Object("deliver", g => new DeliverTuning(g)) : null;
+            Hunt = f.Has("hunt") ? f.Object("hunt", g => new HuntTuning(g)) : null;
             if (Slots < 1 || Slots > 8) throw f.Bad("slots", $"is {Slots}, must be 1 to 8 (the save holds at most 8)");
             if (Offers < 1 || Offers > 12) throw f.Bad("offers", $"is {Offers}, must be 1 to 12");
             if (!(RefreshMinutes >= 0.5f && RefreshMinutes <= 600)) throw f.Bad("refreshMinutes", $"is {RefreshMinutes}, must be 0.5 to 600");
@@ -160,10 +163,10 @@ namespace GD.Features.Missions.Sim
             var once = new HashSet<string>();
             foreach (var o in Ores) if (!once.Add(o.System)) throw f.Bad("ores", $"has the system \"{o.System}\" twice");
             if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
-            if (Deliver != null)
-            {
-                if (Offers + Deliver.Offers + Deliver.Hauls.Length > 12) throw f.Bad("offers", $"{Offers} collect, {Deliver.Offers} deliver and {Deliver.Hauls.Length} big offers are more than the 12 a table shows");
-            }
+            int deliver = Deliver?.Offers ?? 0, big = Deliver?.Hauls.Length ?? 0, hunt = Hunt?.Offers ?? 0;
+            if (Offers + deliver + big + hunt > 12) throw f.Bad("offers", $"{Offers} collect, {deliver} deliver, {big} big and {hunt} hunt offers are more than the 12 a table shows");
+            if (Hunt != null)
+                foreach (var p in Hunt.Prey) if (!once.Contains(p.System)) throw f.Bad("hunt", $"has prey in \"{p.System}\", which is not one of the ores' systems");
         }
 
         public IEnumerable<(string Topic, string Id)> Links()

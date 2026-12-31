@@ -15,7 +15,7 @@ namespace GD.Features.Missions.View
         sealed class Brief
         {
             public string Key, Station, Resource, Title;
-            public bool IsMain, Deliver, Counts, Carry, Aboard;   // Deliver: a main mission that flies somewhere; Carry: a Deliver contract
+            public bool IsMain, Deliver, Counts, Carry, Aboard, Hunt;   // Deliver: a main mission that flies somewhere; Carry: a Deliver contract; Hunt: a Hunt contract
             public MainMission Main;
             public ContractTuning Tuning;
             public DeliverRoute Route;   // where a Deliver contract goes
@@ -44,7 +44,7 @@ namespace GD.Features.Missions.View
             b.Index = int.Parse(key.Substring(1));
             var j = o.Active[b.Index];
             b.N = j.N; b.Lode = j.Pay; b.Xp = b.Tuning.Xp;   // contracts pay no Antimatter
-            b.Carry = j.Delivers; b.Aboard = j.Aboard;
+            b.Carry = j.Delivers; b.Aboard = j.Aboard; b.Hunt = j.Hunts;
             b.Route = j.Delivers ? b.Tuning.Deliver?.Route(j.To) : null;
             b.Resource = j.Resource;   // Want says none for a delivery's goods (they are not in the hold); the words need it
             b.Title = MissionsFeature.JobName(view.Data, j);
@@ -66,6 +66,12 @@ namespace GD.Features.Missions.View
                 if (main.Loads && o.Progress < 1) return "Load " + main.Cargo + " at " + b.Station;
                 var way = MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? ", " + MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.To(o.Progress)) : In(main.Goal.Where);
                 return (main.Loads ? "Carry " + main.Cargo + " to " : "Fly to ") + main.Goal.Who + way;
+            }
+            if (b.Hunt)
+            {
+                var job = o.Active[b.Index];
+                if (job.Left <= 0) return "Report to " + b.Tuning.From;
+                return "Destroy " + UiWords.Spaced(job.Left) + (job.Done > 0 ? " more " : " ") + MissionsFeature.FoeName(b.Tuning, job) + In(MissionsFeature.FoePlace(b.Tuning, job));
             }
             if (b.Carry) return b.Aboard ? "Carry them to " + b.Route?.Station + In(b.Route?.Name) : "Load " + UiWords.Spaced(b.N) + " " + ResName(b.Resource) + " at " + b.Tuning.From;
             if (b.Counts)
@@ -92,6 +98,7 @@ namespace GD.Features.Missions.View
             picked = 0;
             if (b.Deliver && b.Main.Loads) { have = o.Progress; need = 2; return o.Progress < 1 ? "Load" : "Hand over"; }   // half: aboard, full: handed over
             if (b.Carry) { have = b.Aboard ? 1 : 0; need = 2; return b.Aboard ? "Hand over" : "Load"; }
+            if (b.Hunt) { var job = o.Active[b.Index]; have = job.Done; need = job.N; return job.Left > 0 ? Of(have, need) : "Report"; }
             have = o.Progress; need = b.N;
             if (b.Deliver) return b.Main.Marks.Length > 0 ? Of(have, need) : "Find it";
             if (b.Counts) return b.Main.Kind == MainMission.Escape ? "Get away" : Of(have, need);
@@ -126,7 +133,7 @@ namespace GD.Features.Missions.View
             var key = b.Key;
             if (Taking(o, b)) return new Act { Label = "Take the order", Click = () => Send(MissionsFeature.TrackOf(key)), On = true };
             if (!Way(o, key, out var next)) return null;
-            var collects = !b.Counts && !b.Deliver && !b.Carry;
+            var collects = !b.Counts && !b.Deliver && !b.Carry && !b.Hunt;
             var lesson = b.IsMain ? MissionsFeature.OpenStep(view.Data, o) : null;
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var dock) ? dock.Name : null;
             var trades = lesson is { Check: MissionStep.Event } && !next.Gather;   // sell, buy and fit: the hold is not Earth's now

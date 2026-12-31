@@ -43,7 +43,7 @@ namespace GD.Features.Missions.Sim
             {
                 if (MissionsFeature.Contract(i) != order) continue;
                 var j = o.Active[i];
-                if (j.Delivers) return false;
+                if (j.Delivers || j.Hunts) return false;
                 resource = j.Resource; done = j.Done; left = j.Left;
                 return true;
             }

@@ -11,6 +11,13 @@ namespace GD.Features.Missions.Sim
         public Vec2 At;
     }
 
+    /// <summary>One kind of enemy of a system, as the holo table shows it: its id (data/foes.json), its model and the middle of its first home (the first crew's when it has none).</summary>
+    public sealed class TableFoe
+    {
+        public string Id, Model;
+        public Vec2 At;
+    }
+
     /// <summary>A star system as the holo table needs it: its star (the middle, its two colours, or a black hole), its stations, the radius of its ore belt round the first station (0: no field) and the home
     /// of its first enemy crew (their ship's model: the class's own, or an alien's of data/crews.json; null: nobody).</summary>
     public sealed class TableSystem
@@ -20,6 +27,13 @@ namespace GD.Features.Missions.Sim
         public Vec2 Star, FoeAt;
         public float BeltRadius;
         public readonly List<TableStation> Stations = new List<TableStation>();
+        public readonly List<TableFoe> Foes = new List<TableFoe>();   // every enemy that lives there, each once
+
+        public TableFoe FoeOf(string id)
+        {
+            foreach (var f in Foes) if (f.Id == id) return f;
+            return null;
+        }
     }
 
     /// <summary>The star systems of data/systems.json (with the star's look of data/sun.json and the belt of data/orefield.json), read from the files' own text: the feature that lays a system out (Sol) owns the records,
@@ -35,6 +49,8 @@ namespace GD.Features.Missions.Sim
             foreach (var field in Entries(files, "orefield"))
                 if (field.Has("beltRadius") && field.Has("system")) belts[Text(field, "system")] = field["beltRadius"].AsFloat();
 
+            var own = new Dictionary<string, string>();   // the model data/crews.json gives a foe (an alien); any other flies its class's
+            foreach (var crew in Entries(files, "crews")) if (crew.Has("foe")) own[Text(crew, "foe")] = Text(crew, "model");
             var found = new List<TableSystem>();
             foreach (var s in Entries(files, "systems"))
             {
@@ -45,28 +61,38 @@ namespace GD.Features.Missions.Sim
                     if (b.Has("sun") && suns.TryGetValue(Text(b, "sun"), out var look)) { system.StarCore = look.core; system.StarEdge = look.edge; break; }
                 foreach (var t in Items(s, "stations"))
                     system.Stations.Add(new TableStation { Name = Text(t, "name"), Model = Text(t, "model"), At = new Vec2(Number(t, "x"), Number(t, "y")) });
-                Foe(files, s, system);
+                Crews(own, s, system);
                 found.Add(system);
             }
             return found;
         }
 
-        static void Foe(IReadOnlyDictionary<string, string> files, Json s, TableSystem system)
+        /// <summary>The enemy crews of a system: the first one's model and home stand for "an enemy of this system", and every kind of them (the lone ones of "encounters" too) is in <see cref="TableSystem.Foes"/>.</summary>
+        static void Crews(Dictionary<string, string> own, Json s, TableSystem system)
         {
             foreach (var c in Items(s, "cast"))
             {
                 if (Text(c, "kind") != "crew" || !c.Has("home") || !c.Has("class")) continue;
                 var home = Text(c, "home");
                 foreach (var h in Items(s, "homes"))
-                    if (Text(h, "id") == home) { system.FoeClass = c.Has("foe") && OwnModel(files, Text(c, "foe")) is { } own ? own : Text(c, "class"); system.FoeAt = new Vec2(Number(h, "x"), Number(h, "y")); return; }
+                    if (Text(h, "id") == home)
+                    {
+                        var at = new Vec2(Number(h, "x"), Number(h, "y"));
+                        var model = Add(own, c, system, at);
+                        if (system.FoeClass == null) { system.FoeClass = model; system.FoeAt = at; }
+                        break;
+                    }
             }
+            foreach (var lone in Items(s, "encounters")) Add(own, lone, system, system.FoeAt);
         }
 
-        /// <summary>The model data/crews.json gives that foe (an alien), or null: it flies its class's.</summary>
-        static string OwnModel(IReadOnlyDictionary<string, string> files, string foe)
+        /// <summary>Notes the kind of enemy of one entry of "cast" or "encounters" and gives its model.</summary>
+        static string Add(Dictionary<string, string> own, Json entry, TableSystem system, Vec2 at)
         {
-            foreach (var crew in Entries(files, "crews")) if (crew.Has("foe") && Text(crew, "foe") == foe) return Text(crew, "model");
-            return null;
+            var id = entry.Has("foe") ? Text(entry, "foe") : Text(entry, "class");
+            var model = own.TryGetValue(id, out var alien) ? alien : Text(entry, "class");
+            if (system.FoeOf(id) == null) system.Foes.Add(new TableFoe { Id = id, Model = model, At = at });
+            return model;
         }
 
         /// <summary>The paint the crews that fly a model wear (data/crews.json, "#rrggbb"): the miners' ship on the table is theirs. Nulls when no crew of it has one.</summary>

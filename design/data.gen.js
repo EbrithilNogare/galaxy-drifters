@@ -1415,6 +1415,303 @@ window.GDD_DATA = {
      "Carry {n} {ore} to {station}. The pay is by the jump, not by the thank you.",
      "{n} {ore} for {to}. Earth does not ask what it is for. Neither should you."
     ]
+   },
+   "hunt": {
+    "offers": 1,
+    "counts": [
+     3,
+     5,
+     8
+    ],
+    "lines": [
+     "{ship} are shooting at miners near {place}. Make {n} of them stop.",
+     "{n} {ship} near {place}. Remove them. Payment after.",
+     "Miners near {place} report {ship}. Earth would like {n} fewer. Please do not say how.",
+     "{n} {ship} near {place} have not replied to our letters. Close their file."
+    ],
+    "prey": [
+     {
+      "system": "narrows",
+      "way": 1700,
+      "foes": [
+       {
+        "foe": "kiter",
+        "name": "Wakeful kiters",
+        "pay": 500
+       }
+      ]
+     },
+     {
+      "system": "sieve",
+      "way": 6800,
+      "foes": [
+       {
+        "foe": "mili",
+        "name": "Wakeful raiders",
+        "pay": 500
+       }
+      ]
+     },
+     {
+      "system": "fence",
+      "way": 3400,
+      "foes": [
+       {
+        "foe": "mili",
+        "name": "Wakeful raiders",
+        "pay": 500
+       }
+      ]
+     },
+     {
+      "system": "drain",
+      "way": 5100,
+      "foes": [
+       {
+        "foe": "mili",
+        "name": "Wakeful raiders",
+        "pay": 500
+       }
+      ]
+     },
+     {
+      "system": "breakers",
+      "way": 10200,
+      "foes": [
+       {
+        "foe": "mili",
+        "name": "Wakeful raiders",
+        "pay": 500
+       },
+       {
+        "foe": "kiter",
+        "name": "Wakeful kiters",
+        "pay": 500
+       }
+      ]
+     },
+     {
+      "system": "lastlight",
+      "way": 11900,
+      "foes": [
+       {
+        "foe": "mili",
+        "name": "Wakeful raiders",
+        "pay": 500
+       },
+       {
+        "foe": "kiter",
+        "name": "Wakeful kiters",
+        "pay": 500
+       }
+      ]
+     },
+     {
+      "system": "swallow",
+      "way": 10800,
+      "foes": [
+       {
+        "foe": "krett_scout",
+        "name": "Krett scouts",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "kilns",
+      "way": 13500,
+      "foes": [
+       {
+        "foe": "wenna_scout",
+        "name": "Wenna snipers",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "trikk",
+      "way": 16200,
+      "foes": [
+       {
+        "foe": "krett_scout",
+        "name": "Krett scouts",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "burn",
+      "way": 13500,
+      "foes": [
+       {
+        "foe": "krett_scout",
+        "name": "Krett scouts",
+        "pay": 900
+       },
+       {
+        "foe": "wenna_scout",
+        "name": "Wenna snipers",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "wehla",
+      "way": 16200,
+      "foes": [
+       {
+        "foe": "wenna_scout",
+        "name": "Wenna snipers",
+        "pay": 900
+       },
+       {
+        "foe": "wenna_warship",
+        "name": "Wenna warships",
+        "pay": 2200
+       }
+      ]
+     },
+     {
+      "system": "kett",
+      "way": 18900,
+      "foes": [
+       {
+        "foe": "krett_scout",
+        "name": "Krett scouts",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "skarr",
+      "way": 21600,
+      "foes": [
+       {
+        "foe": "krett_scout",
+        "name": "Krett scouts",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "ulwen",
+      "way": 18900,
+      "foes": [
+       {
+        "foe": "wenna_scout",
+        "name": "Wenna snipers",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "senn",
+      "way": 21600,
+      "foes": [
+       {
+        "foe": "wenna_scout",
+        "name": "Wenna snipers",
+        "pay": 900
+       }
+      ]
+     },
+     {
+      "system": "leaving",
+      "way": 45000,
+      "foes": [
+       {
+        "foe": "oolm_scout",
+        "name": "Oolm drifters",
+        "pay": 2100
+       }
+      ]
+     },
+     {
+      "system": "lohun",
+      "way": 54000,
+      "foes": [
+       {
+        "foe": "oolm_scout",
+        "name": "Oolm drifters",
+        "pay": 2100
+       },
+       {
+        "foe": "oolm_warship",
+        "name": "Oolm warships",
+        "pay": 5000
+       }
+      ]
+     },
+     {
+      "system": "uloh",
+      "way": 54000,
+      "foes": [
+       {
+        "foe": "umbra_scout",
+        "name": "Umbra listeners",
+        "pay": 2100
+       },
+       {
+        "foe": "oolm_scout",
+        "name": "Oolm drifters",
+        "pay": 2100
+       }
+      ]
+     },
+     {
+      "system": "tessar",
+      "way": 54000,
+      "foes": [
+       {
+        "foe": "tesk_scout",
+        "name": "Tesk scouts",
+        "pay": 2100
+       },
+       {
+        "foe": "tesk_warship",
+        "name": "Tesk warships",
+        "pay": 5000
+       }
+      ]
+     },
+     {
+      "system": "scar",
+      "way": 54000,
+      "foes": [
+       {
+        "foe": "oolm_scout",
+        "name": "Oolm drifters",
+        "pay": 2100
+       },
+       {
+        "foe": "tesk_scout",
+        "name": "Tesk scouts",
+        "pay": 2100
+       },
+       {
+        "foe": "tesk_warship",
+        "name": "Tesk warships",
+        "pay": 5000
+       }
+      ]
+     },
+     {
+      "system": "setik",
+      "way": 54000,
+      "foes": [
+       {
+        "foe": "tesk_scout",
+        "name": "Tesk scouts",
+        "pay": 2100
+       },
+       {
+        "foe": "tesk_warship",
+        "name": "Tesk warships",
+        "pay": 5000
+       }
+      ]
+     }
+    ]
    }
   }
  ],

@@ -19,9 +19,12 @@ namespace GD.Features.Missions.Sim
             {
                 var key = MissionsFeature.Contract(i);
                 var j = o.Active[i];
-                into.Add(new OrderFlag(Where(data, none, o, key, ship), j.Delivers ? FlagKinds.Deliver : FlagKinds.Collect, key, MissionsFeature.Num(j.N) + " " + Resource.Find(data, j.Resource).Name, o.Track == key));
+                into.Add(new OrderFlag(Where(data, none, o, key, ship), KindOf(j), key, j.Hunts ? MissionsFeature.JobName(data, j) : MissionsFeature.Num(j.N) + " " + Resource.Find(data, j.Resource).Name, o.Track == key));
             }
         }
+
+        /// <summary>The kind of a contract: collect, deliver or hunt.</summary>
+        public static string KindOf(in Job j) => j.Hunts ? FlagKinds.Hunt : j.Delivers ? FlagKinds.Deliver : FlagKinds.Collect;
 
         static string Where(DataSet data, List<TableSystem> none, in Orders o, string key, in Bearings ship) => TableStops.Of(data, none, o, key, ship, out var next, out _) ? next.System : ship.Home;
 

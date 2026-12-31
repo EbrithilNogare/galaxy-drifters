@@ -38,6 +38,9 @@ namespace GD.Features.Missions.Sim
         public const string Gave = "mission.gave";
         /// <summary>The event Combat emits for a ship lost (the event's type, named here so Missions names no Combat type): its Other is the wreck, 0 for the player's own end, so Other above 0 is a kill.</summary>
         public const string ShipDestroyed = "ship.destroyed";
+        /// <summary>Combat's event of an enemy the player's ship destroyed, with the foe's id after it ("enemy.killed:krett_scout"; entity = the player's ship), named here so Missions names no Combat type: what a Hunt contract counts.
+        /// Only the player's kills say it, never a ship that fell to another side.</summary>
+        public const string Killed = "enemy.killed:";
         /// <summary>Trade's event of cargo sold, "ore.sold:&lt;resource&gt;" (value = pieces), and Combat's of a pack that calls the next, by their names.</summary>
         public const string OreSold = "ore.sold", PackCalled = "pack.called";
         /// <summary>The order key of the main mission (for <see cref="Give"/> and <see cref="Track"/>).</summary>
@@ -97,6 +100,7 @@ namespace GD.Features.Missions.Sim
         /// <summary>The words Earth sends with a contract: its line with {n} and {ore} filled in.</summary>
         public static string Line(DataSet data, ContractTuning t, in Job j)
         {
+            if (j.Hunts) return t.Hunt.Lines[j.Line % t.Hunt.Lines.Length].Replace("{n}", Num(j.N)).Replace("{ship}", FoeName(t, j)).Replace("{place}", FoePlace(t, j));
             var route = j.To != null ? t.Deliver?.Route(j.To) : null;
             var lines = route != null ? t.Deliver.IsHaul(j.N) ? t.Deliver.HaulLines : t.Deliver.Lines : t.Lines;
             var text = lines[j.Line % lines.Length].Replace("{n}", Num(j.N)).Replace("{ore}", Resource.Find(data, j.Resource).Name);
@@ -121,25 +125,36 @@ namespace GD.Features.Missions.Sim
         /// <summary>A count as the player reads it, with a space between thousands: "60 000".</summary>
         public static string Num(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', ' ');
 
-        /// <summary>A contract in the words of a row: "300 Iron", a Deliver one "Deliver 300 Iron".</summary>
-        public static string JobName(DataSet data, in Job j) => (j.To != null ? "Deliver " : "") + Num(j.N) + " " + Resource.Find(data, j.Resource).Name;
+        /// <summary>A contract in the words of a row: "300 Iron", a Deliver one "Deliver 300 Iron", a Hunt one "Destroy 5 Krett scouts".</summary>
+        public static string JobName(DataSet data, in Job j) => j.Hunts ? "Destroy " + Num(j.N) + " " + FoeName(ContractTuning.Of(data), j) : (j.To != null ? "Deliver " : "") + Num(j.N) + " " + Resource.Find(data, j.Resource).Name;
+
+        /// <summary>The enemies of a Hunt contract, in the plural ("Krett scouts"), and the star system they are in ("Trikk").</summary>
+        public static string FoeName(ContractTuning t, in Job j) => t.Hunt?.In(j.FoeSystem)?.Of(j.Foe)?.Name ?? j.Foe;
+        public static string FoePlace(ContractTuning t, in Job j) => t.OresOf(j.FoeSystem)?.Name ?? j.FoeSystem;
+
+        /// <summary>The lode a Hunt contract of <paramref name="n"/> kills pays: the way there and back (<see cref="Prey.Way"/>) and so much for each enemy.</summary>
+        public static int HuntPay(Prey prey, PreyFoe foe, int n) => prey.Way + n * foe.Pay;
     }
 
     /// <summary>One job: bring <see cref="N"/> pieces of a resource; <see cref="Done"/> are handed in. <see cref="Pay"/> is paid when all are; <see cref="Line"/> picks what Earth says.
-    /// A Deliver job has <see cref="To"/>, the star system (an id) whose station takes the goods; <see cref="Aboard"/> says they were loaded at the exchange (no cargo space, never sold, lost with the ship); <see cref="Done"/> stays 0.</summary>
+    /// A Deliver job has <see cref="To"/>, the star system (an id) whose station takes the goods; <see cref="Aboard"/> says they were loaded at the exchange (no cargo space, never sold, lost with the ship); <see cref="Done"/> stays 0.
+    /// A Hunt job has no resource: <see cref="N"/> enemies of <see cref="Foe"/> (an id of data/foes.json) to destroy in <see cref="FoeSystem"/>; <see cref="Done"/> are down, and with all of them it waits for the hand-in at the exchange.</summary>
     public struct Job
     {
         public string Resource;
         public int N, Done, Pay, Line;
         public string To;
         public bool Aboard;
+        public string Foe, FoeSystem;
 
         public readonly int Left => N - Done;
         public readonly bool Delivers => To != null;
+        public readonly bool Hunts => Foe != null;
 
         internal static ulong Hash(ulong h, in Job j)
         {
             h = SimHash.Mix(SimHash.Mix(SimHash.Text(h, j.Resource), ((ulong)(uint)j.N << 32) | (uint)j.Done), ((ulong)(uint)j.Pay << 32) | (uint)j.Line);
+            if (j.Foe != null) return SimHash.Text(SimHash.Text(h, j.Foe), j.FoeSystem);
             return j.To == null ? h : SimHash.Mix(SimHash.Text(h, j.To), j.Aboard ? 1UL : 0UL);   // a collect job hashes as before
         }
     }
@@ -173,15 +188,17 @@ namespace GD.Features.Missions.Sim
             var active = Json.Arr();
             foreach (var j in o.Active)
             {
-                var job = Json.Obj().Add("res", Json.Of(j.Resource)).Add("n", Json.Of(j.N)).Add("done", Json.Of(j.Done)).Add("pay", Json.Of(j.Pay));
-                active.Add(j.To == null ? job : job.Add("to", Json.Of(j.To)).Add("aboard", Json.Of(j.Aboard)));
+                var job = Json.Obj().Add("res", Json.Of(j.Resource ?? "")).Add("n", Json.Of(j.N)).Add("done", Json.Of(j.Done)).Add("pay", Json.Of(j.Pay));
+                active.Add(j.Hunts ? job.Add("foe", Json.Of(j.Foe)).Add("in", Json.Of(j.FoeSystem)) : j.To == null ? job : job.Add("to", Json.Of(j.To)).Add("aboard", Json.Of(j.Aboard)));
             }
-            int deliver = 0;
-            foreach (var j in o.Offers) if (j.To != null) deliver++;
-            // "offers" counts the collect ones, which come first in the list (a player of the Sim takes the last of them); the Deliver ones follow
+            int deliver = 0, hunt = 0;
+            foreach (var j in o.Offers) { if (j.To != null) deliver++; else if (j.Foe != null) hunt++; }
+            // "offers" counts the collect ones, which come first in the list (a player of the Sim takes the last of them); the Deliver ones follow, then the Hunt ones
             var missions = Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("step", Json.Of(o.Step)).Add("contracts", active)
-                .Add("offers", Json.Of(o.Offers.Count - deliver)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused));
-            e.Add("missions", deliver == 0 ? missions : missions.Add("deliverOffers", Json.Of(deliver)));
+                .Add("offers", Json.Of(o.Offers.Count - deliver - hunt)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused));
+            if (deliver > 0) missions.Add("deliverOffers", Json.Of(deliver));
+            if (hunt > 0) missions.Add("huntOffers", Json.Of(hunt));
+            e.Add("missions", missions);
         }
     }
 }

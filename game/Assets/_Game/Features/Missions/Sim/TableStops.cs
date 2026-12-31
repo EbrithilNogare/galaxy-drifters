@@ -14,6 +14,7 @@ namespace GD.Features.Missions.Sim
         public TableKind Kind;
         public Vec2 At;
         public string Resource;   // a rock: what it is
+        public string Foe;        // a Hunt contract's enemy (an id of data/foes.json); null for a main mission's
         public bool Gather;       // what the order lacks is still to be mined or taken from ships, all over the system
     }
 
@@ -78,6 +79,21 @@ namespace GD.Features.Missions.Sim
         static void Contract(DataSet data, System.Collections.Generic.List<TableSystem> chart, in Orders o, string key, in Job j, in Bearings ship, out TableStop next, out TableStop final)
         {
             var t = ContractTuning.Of(data);
+            if (j.Hunts)
+            {
+                var home = new TableStop { System = ship.Home, Kind = TableKind.Station, Name = t.From, Words = "Report" };
+                if (j.Left <= 0)
+                {
+                    next = final = home;
+                    return;
+                }
+                next = Foe(chart, j.FoeSystem, "Destroy " + Num(j.Left), MissionsFeature.FoeName(t, j));
+                next.Foe = j.Foe;
+                if (TableChart.Find(chart, j.FoeSystem)?.FoeOf(j.Foe) is { } prey) next.At = prey.At;
+                home.Words = "Then report";
+                final = home;
+                return;
+            }
             if (j.Delivers)
             {
                 var route = t.Deliver?.Route(j.To);

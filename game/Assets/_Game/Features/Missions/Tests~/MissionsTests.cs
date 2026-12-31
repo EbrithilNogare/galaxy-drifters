@@ -59,7 +59,7 @@ namespace GD.Features.Missions.Tests
                 var jobs = new System.Collections.Generic.List<Job>();
                 var sim = NewGame.Create(1, data, out var player, save, 0);
                 sim.Step(2);
-                for (int k = 0; k < 12; k++) { jobs.AddRange(Orders(sim, player).Offers.Where(j => !j.Delivers)); Orders(sim, player).OffersAt = sim.Tick; sim.Step(1); }
+                for (int k = 0; k < 12; k++) { jobs.AddRange(Orders(sim, player).Offers.Where(j => !j.Delivers && !j.Hunts)); Orders(sim, player).OffersAt = sim.Tick; sim.Step(1); }
                 return jobs.ToArray();
             }
             Assert.That(Table("nano", order[0]).Select(j => j.Resource).Distinct(), Is.EqualTo(new[] { "iron" }), "before the Narrows Earth asks for Iron only");

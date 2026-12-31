@@ -19,7 +19,7 @@ namespace GD.Features.Missions.Sim
         static Stock Salvaged(World world, int ship) => world.Find<Salvage>() is { } store && store.Has(ship) ? store.Get(ship).Items : null;
     }
 
-    /// <summary>Why a hand-in is refused. <see cref="NoOrder"/>: no such mission or contract. <see cref="Station"/>: not over the dock of <see cref="HandIn.Station"/> (or, for goods aboard, not in their system).</summary>
+    /// <summary>Why a hand-in is refused. <see cref="NoOrder"/>: no such mission or contract. <see cref="Hunt"/>: the enemies are not all destroyed (or the main mission counts by itself). <see cref="Station"/>: not over the dock of <see cref="HandIn.Station"/> (or, for goods aboard, not in their system).</summary>
     public enum HandInRefusal { None, NoOrder, Hunt, Fly, Station, Aboard, NoCargo, NoRoom }
 
     /// <summary>The one rule of <see cref="MissionsFeature.Give"/> (hand in, load, hand over), asked by the Sim before it acts and by the screens before they offer the key. It changes nothing and writes no words.</summary>
@@ -77,7 +77,7 @@ namespace GD.Features.Missions.Sim
 
             var take = 0;
             var refusal = HandInRefusal.None;
-            if (main != null && main.Counts) refusal = HandInRefusal.Hunt;
+            if (main != null && main.Counts || main == null && job.Hunts && left > 0) refusal = HandInRefusal.Hunt;
             else if (main != null && main.Delivers && !main.Loads) refusal = HandInRefusal.Fly;
             else if (!Over(world, ship, station) || (job.Delivers && job.Aboard && system != null && system != route.System)) refusal = HandInRefusal.Station;
             else if (main != null && main.Delivers)
@@ -88,7 +88,7 @@ namespace GD.Features.Missions.Sim
             {
                 if (!job.Aboard && Room(world, ship, o) < job.N) refusal = HandInRefusal.NoRoom;
             }
-            else
+            else if (main != null || !job.Hunts)
             {
                 take = Math.Min(Held.Count(world, ship, resource), left);
                 if (take <= 0) refusal = HandInRefusal.NoCargo;
