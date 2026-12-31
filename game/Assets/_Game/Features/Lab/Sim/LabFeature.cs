@@ -40,7 +40,8 @@ namespace GD.Features.Lab.Sim
 
         public static Topic[] Topics() => new Topic[] { Gas.Topic(), Machine.Topic(), Recipe.Topic(), Research.Topic(), LabTuning.Topic(), LabLook.Topic() };
 
-        public static ISystem[] Systems(DataSet data) => new ISystem[] { new LabSystem(data) };
+        /// <param name="rule">The rule of the system the game is in (data/systemrules.json, "" for none): some research works only under one.</param>
+        public static ISystem[] Systems(DataSet data, string rule = "") => new ISystem[] { new LabSystem(data, rule) };
 
         /// <summary>The lab of a ship, or null (no lab in the game, or the ship has none yet: it is given on the first tick).</summary>
         public static LabRoom RoomOf(World world, int ship)

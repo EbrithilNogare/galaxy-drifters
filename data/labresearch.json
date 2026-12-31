@@ -6,5 +6,6 @@
   { "id": "teeth",   "name": "Krett Teeth",           "from": "drop", "minutes": 45,   "level": 1 },
   { "id": "silk",    "name": "Wenna Silk",            "from": "drop", "minutes": 45,   "level": 1 },
   { "id": "gel",     "name": "Oolm Gel",              "from": "drop", "minutes": 60,   "level": 1 },
-  { "id": "glyphs",  "name": "Tesk Glyphs",           "from": "drop", "minutes": 60,   "level": 1 }
+  { "id": "glyphs",  "name": "Tesk Glyphs",           "from": "drop", "minutes": 60,   "level": 1 },
+  { "id": "darkxenon", "name": "Dark xenon",        "from": "lab",  "minutes": 180,  "level": 29, "needs": "xenon", "needsLevel": 9, "gas": "xenon", "times": 2, "in": "dark", "note": "Twice the xenon in dark systems" }
 ]

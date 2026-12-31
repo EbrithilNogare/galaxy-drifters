@@ -26,6 +26,8 @@ namespace GD.Features.Lab.Sim
         public readonly bool[] Finished, Owned;
         /// <summary>The percent every collector gathers more, from the research that is done; the place the lab is in (a number of <see cref="LabPlan.PlaceId"/>).</summary>
         public int Place;
+        /// <summary>The rule of the system the lab is in (data/systemrules.json, "" for none): a research may bring more gas there. Told by whoever made the lab, not part of its state.</summary>
+        public string Rule = "";
         /// <summary>What the pilot's skills change, in percent (Core's <see cref="Perks"/>, read before every tick): not part of the lab's state.</summary>
         public int SkillGas, SkillTank, SkillCraft, SkillStudy, SkillUpgrade;
         /// <summary>The lab works this long while the game is closed: the data's hours, twice that with the skill.</summary>
@@ -71,7 +73,14 @@ namespace GD.Features.Lab.Sim
         public long TankAt(int gas, int level) => (long)Plan.Tank[gas][level - 1] * (100 + SkillTank) / 100;
         public int Units(int gas) => (int)(Gas[gas] / LabPlan.Unit);
         /// <summary>Sub-units one tick gathers into this tank: rate × place percent × (100 + the skills' percent).</summary>
-        public long Gain(int gas) => Level[gas] == 0 ? 0 : (long)Plan.Rate[gas][Level[gas] - 1] * Plan.PlacePercent[Place] * (100 + SkillGas);
+        public long Gain(int gas) => Level[gas] == 0 ? 0 : (long)Plan.Rate[gas][Level[gas] - 1] * Plan.PlacePercent[Place] * (100 + SkillGas) * Times(gas);
+        /// <summary>How many times as much of this gas the research that is done brings in this system; 1 with none.</summary>
+        public int Times(int gas)
+        {
+            var times = 1;
+            for (int t = 0; t < Finished.Length; t++) if (Finished[t] && Plan.TopicGas[t] == gas && Plan.TopicIn[t] == Rule) times *= Plan.TopicTimes[t];
+            return times;
+        }
         /// <summary>Ticks until this tank is full at the rate it gathers now (rounded up): 0 when it is full or shut, -1 when it gathers nothing (the Lab screen says "Full in ..." from it).</summary>
         public long TicksToFull(int gas)
         {

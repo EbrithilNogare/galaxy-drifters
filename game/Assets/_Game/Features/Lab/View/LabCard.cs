@@ -221,6 +221,7 @@ namespace GD.Features.Lab.View
                 var no = Blocked(room, t);
                 if (no == null) Row(plan.TopicName[t], Palette.Text, "Study", () => Send(LabFeature.StudyOf(plan.TopicId[topic])), room.ResTopic < 0, LabText.Time(room.StudyTicks(t)));
                 else Words(plan.TopicName[t] + ": " + no, no == "Done" ? Palette.Good : Palette.Dim);
+                if (plan.TopicNote[t] != null) Words(plan.TopicNote[t], Palette.Dim);
             }
             Gap();
         }
@@ -231,6 +232,7 @@ namespace GD.Features.Lab.View
             var plan = room.Plan;
             if (room.Finished[t]) return "Done";
             if (PlayerLevel() < plan.TopicLevel[t]) return "Needs level " + plan.TopicLevel[t];
+            if (room.Short(t)) return plan.PartName(plan.TopicNeeds[t]) + " level " + plan.TopicNeedsLevel[t];
             if (plan.TopicFrom[t] == LabPlan.FromBook && !room.Owned[t]) return BookPieces.Of(Sim.World, view.Player, plan.TopicId[t]) is var (have, need) && need > 0 ? $"Pieces {have}/{need}" : "Needs books";
             if (plan.TopicFrom[t] == LabPlan.FromDrop && !room.Owned[t]) return "Needs a drop";
             return null;

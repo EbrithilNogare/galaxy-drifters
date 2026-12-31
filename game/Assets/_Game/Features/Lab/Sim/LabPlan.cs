@@ -26,6 +26,9 @@ namespace GD.Features.Lab.Sim
         public readonly string[] GasId, GasName, RecipeId, RecipeName, TopicId, TopicName, PlaceId;
         public readonly int[] Opens, StartGas, RecipeMinutes, RecipeLevel, Makes, TopicMinutes, TopicLevel, TopicFrom, StoreHolds, PlacePercent;
         public readonly int[][] Rate, Tank, Cost;
+        /// <summary>Per topic: the part it needs (-1 for none) at which level, and the gas it brings more of (-1 for none), how many times as much and under which rule of a system.</summary>
+        public readonly int[] TopicNeeds, TopicNeedsLevel, TopicGas, TopicTimes;
+        public readonly string[] TopicIn, TopicNote;
         public readonly int[] UpLode, UpGas, UpMinutes, UpLevel, UpAntimatter;
 
         public const int FromLab = 0, FromBook = 1, FromDrop = 2;
@@ -73,12 +76,17 @@ namespace GD.Features.Lab.Sim
 
             Topics = research.Count;
             TopicId = new string[Topics]; TopicName = new string[Topics]; TopicMinutes = new int[Topics]; TopicLevel = new int[Topics]; TopicFrom = new int[Topics];
+            TopicNeeds = new int[Topics]; TopicNeedsLevel = new int[Topics]; TopicGas = new int[Topics]; TopicTimes = new int[Topics]; TopicIn = new string[Topics]; TopicNote = new string[Topics];
             for (int t = 0; t < Topics; t++) TopicId[t] = research[t].Id;
             for (int t = 0; t < Topics; t++)
             {
                 var r = research[t];
                 TopicName[t] = r.Name; TopicMinutes[t] = r.Minutes; TopicLevel[t] = r.Level;
                 TopicFrom[t] = r.From == Research.FromLab ? FromLab : r.From == Research.FromBook ? FromBook : FromDrop;
+                TopicNeeds[t] = r.Needs == null ? -1 : PartOf(r.Needs); TopicNeedsLevel[t] = r.NeedsLevel;
+                TopicGas[t] = r.Gas == null ? -1 : Array.IndexOf(GasId, r.Gas); TopicTimes[t] = r.Times; TopicIn[t] = r.In; TopicNote[t] = r.Note;
+                if (r.Needs != null && (TopicNeeds[t] < 0 || TopicNeedsLevel[t] > Top(TopicNeeds[t]))) problems.Add($"labresearch.json: {r.Id} needs {r.Needs} at level {r.NeedsLevel}, the lab has no such thing");
+                if (r.Gas != null && TopicGas[t] < 0) problems.Add($"labresearch.json: {r.Id} brings more {r.Gas}, no gas of the lab");
             }
 
             var places = new List<string>(tuning.Places.Keys);

@@ -17,7 +17,7 @@ namespace GD.Features.Lab.Sim
 
         /// <summary>Puts a saved lab into the ship's lab, made to fit today's data, then runs <paramref name="secondsAway"/> seconds of the time the game was closed through it (at most the data's offline hours; none when it is 0 or less).
         /// A ship that has no lab yet (the lab is given on the first tick) gets one here, made from <paramref name="data"/>, so loading does not depend on whether the Sim has stepped. A game without the lab does nothing.</summary>
-        public static void Import(DataSet data, Simulation sim, int ship, LabSave save, long secondsAway)
+        public static void Import(DataSet data, Simulation sim, int ship, LabSave save, long secondsAway, string rule = "")
         {
             var labs = sim.World.Find<Laboratory>();
             if (labs == null) return;
@@ -25,6 +25,7 @@ namespace GD.Features.Lab.Sim
             if (!labs.Has(ship)) labs.Set(ship, new Laboratory { Room = new LabRoom(new LabPlan(data)) });   // the system gives every ship its lab on its first tick: it finds this one there
             var room = labs.Get(ship).Room;
             Skills(sim.World, ship, room);
+            room.Rule = rule;
             room.Load(save);
             var most = room.OfflineHours * 3600L;
             room.Catch(Math.Min(Math.Max(secondsAway, 0), most));

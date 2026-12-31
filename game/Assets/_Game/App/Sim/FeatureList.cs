@@ -71,7 +71,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Hush.Sim.HushFeature.Systems(data, system, scenery));   // after Combat (a lost ship sends the swarm home in the same tick) and Sol (whose ships keep their numbers), before Mining, which lays the good ore round the stars it names in the first tick
             systems.AddRange(GD.Features.Jump.Sim.JumpFeature.Systems(data, Travel.Gates(data, system), Travel.Uncharted(data, system), Travel.Hole(data, system), Travel.Far(data, system)));   // after Rim, Combat (a hit this tick cancels a charge) and Sol (the circle), before the lab: it takes back the cell a jump spent in the same tick
             systems.AddRange(GD.Features.Books.Sim.BooksFeature.Systems(data, system, scenery));   // after Combat (it sees the kill), before Lab, which takes its whole books
-            systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before
+            systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data, Travel.Rule(data, system)));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
             systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, system, scenery));
             systems.AddRange(GD.Features.Garage.Sim.GarageFeature.Systems(data));   // before Trade: it pays through the Wallet that Trade settles; after Combat: it sees a ship lost this tick

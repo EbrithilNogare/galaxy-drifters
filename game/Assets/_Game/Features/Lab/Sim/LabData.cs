@@ -106,6 +106,14 @@ namespace GD.Features.Lab.Sim
         public string From { get; }
         public int Minutes { get; }
         public int Level { get; }
+        /// <summary>The part of the lab (a gas or a machine) that must have reached <see cref="NeedsLevel"/> first; null for none.</summary>
+        public string Needs { get; }
+        public int NeedsLevel { get; }
+        /// <summary>What it brings when done: the collector of this gas gathers <see cref="Times"/> as much in systems with the rule <see cref="In"/> (data/systemrules.json); null for a topic that only opens something. <see cref="Note"/> says it to the player.</summary>
+        public string Gas { get; }
+        public int Times { get; }
+        public string In { get; }
+        public string Note { get; }
 
         public Research(Fields f)
         {
@@ -113,6 +121,15 @@ namespace GD.Features.Lab.Sim
             if (From != FromLab && From != FromBook && From != FromDrop) throw f.Bad("from", $"is \"{From}\", must be lab, book or drop");
             if (Minutes < 1 || Minutes > 100000) throw f.Bad("minutes", $"is {Minutes}, must be 1 to 100000");
             if (Level < 1 || Level > 1000) throw f.Bad("level", $"is {Level}, must be 1 to 1000");
+            if (f.Has("needs"))
+            {
+                Needs = f.String("needs"); NeedsLevel = f.Int("needsLevel");
+                if (NeedsLevel < 1 || NeedsLevel > LabSave.MaxLevel) throw f.Bad("needsLevel", $"is {NeedsLevel}, must be 1 to {LabSave.MaxLevel}");
+            }
+            Times = 1;
+            if (!f.Has("gas")) return;
+            Gas = f.String("gas"); Times = f.Int("times"); In = f.String("in"); Note = f.String("note");
+            if (Times < 2 || Times > 10) throw f.Bad("times", $"is {Times}, must be 2 to 10");
         }
 
         public static Topic<Research> Topic() => new Topic<Research>("labresearch", f => new Research(f));

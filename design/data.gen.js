@@ -4102,6 +4102,19 @@ window.GDD_DATA = {
    "from": "drop",
    "minutes": 60,
    "level": 1
+  },
+  {
+   "id": "darkxenon",
+   "name": "Dark xenon",
+   "from": "lab",
+   "minutes": 180,
+   "level": 29,
+   "needs": "xenon",
+   "needsLevel": 9,
+   "gas": "xenon",
+   "times": 2,
+   "in": "dark",
+   "note": "Twice the xenon in dark systems"
   }
  ],
  "labtuning": [

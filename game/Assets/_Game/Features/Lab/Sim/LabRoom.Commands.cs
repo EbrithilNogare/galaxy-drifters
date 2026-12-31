@@ -128,12 +128,18 @@ namespace GD.Features.Lab.Sim
             if (ResTopic >= 0) return "Another topic is being studied.";
             if (Finished[t]) return "You know that already.";
             if (rank < Plan.TopicLevel[t]) return Needs(Plan.TopicLevel[t]);
+            if (Short(t)) return "Needs the " + LowerFirst(Plan.PartName(Plan.TopicNeeds[t])) + " at level " + Plan.TopicNeedsLevel[t].ToString(CultureInfo.InvariantCulture) + ".";
             if (Plan.TopicFrom[t] == LabPlan.FromBook && !Owned[t]) return "Find all the pieces of its book first.";
             if (Plan.TopicFrom[t] == LabPlan.FromDrop && !Owned[t]) return "You need one of its drops first.";
             Owned[t] = false;   // the book or the drop is used up (a topic of the lab itself owns nothing)
             ResTopic = t; ResLeft = StudyTicks(t);
             return null;
         }
+
+        /// <summary>The part this topic needs has not reached its level yet.</summary>
+        public bool Short(int topic) => Plan.TopicNeeds[topic] >= 0 && Level[Plan.TopicNeeds[topic]] < Plan.TopicNeedsLevel[topic];
+
+        static string LowerFirst(string s) => char.ToLowerInvariant(s[0]) + s.Substring(1);
 
         /// <summary>A book or a drop arrives (the alien stations will send it, M8; nothing in the game does yet).</summary>
         string Give(string id, int from, string notThat)

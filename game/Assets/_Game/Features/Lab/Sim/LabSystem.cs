@@ -14,7 +14,9 @@ namespace GD.Features.Lab.Sim
         Store<Laboratory> labs;
         Store<Tongues> tongues;
 
-        public LabSystem(DataSet data) { this.data = data; plan = new LabPlan(data); races = Array.FindAll(plan.TopicId, id => plan.TopicFrom[plan.TopicOf(id)] == LabPlan.FromBook); }
+        readonly string rule;   // of the system the game is in
+
+        public LabSystem(DataSet data, string rule = "") { this.data = data; this.rule = rule ?? ""; plan = new LabPlan(data); races = Array.FindAll(plan.TopicId, id => plan.TopicFrom[plan.TopicOf(id)] == LabPlan.FromBook); }
 
         /// <summary>The save's lab is this ship's, saved at <paramref name="unixNow"/>.</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow)
@@ -26,7 +28,7 @@ namespace GD.Features.Lab.Sim
         public void Load(Simulation sim, int player, SaveData from, long unixNow)
         {
             var away = from.Lab.Saved > 0 && unixNow > from.Lab.Saved ? unixNow - from.Lab.Saved : 0;
-            LabFeature.Import(data, sim, player, from.Lab, away);
+            LabFeature.Import(data, sim, player, from.Lab, away, rule);
         }
 
         public void AddStores(World world)
@@ -49,7 +51,7 @@ namespace GD.Features.Lab.Sim
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Ships.Has(id)) continue;
-                if (!labs.Has(id)) labs.Set(id, new Laboratory { Room = new LabRoom(plan) });
+                if (!labs.Has(id)) labs.Set(id, new Laboratory { Room = new LabRoom(plan) { Rule = rule } });
                 var room = labs.Get(id).Room;
                 LabFeature.Pull(world, id, room);
                 LabFeature.Skills(world, id, room);

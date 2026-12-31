@@ -26,7 +26,7 @@ namespace GD.Features.Lab.Tests
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             Assert.That(LabFeature.Topics().Select(t => t.Name), Is.EqualTo(new[] { "labgases", "labmachines", "labrecipes", "labresearch", "labtuning", "labview" }));
             var plan = new LabPlan(AppSimTests.RepoData());
-            Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.CollectorLevels, plan.MachineLevels, plan.MaxSlots), Is.EqualTo((4, 2, 8, 10, 5, 7)));
+            Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.CollectorLevels, plan.MachineLevels, plan.MaxSlots), Is.EqualTo((4, 2, 9, 10, 5, 7)));
             Assert.That((plan.CrafterPercent, plan.DeskPercent, plan.QueuePerLevel), Is.EqualTo((85, 80, 1)));
         }
 

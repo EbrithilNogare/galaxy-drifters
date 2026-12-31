@@ -30,7 +30,7 @@ namespace GD.Features.Lab.View
         {
             if (level < 1) return 0;
             var p = room.Plan;
-            return (int)((p.Rate[gas][level - 1] * (long)p.PlacePercent[room.Place] * (100 + room.SkillGas) + 5000) / 10000);
+            return (int)((p.Rate[gas][level - 1] * (long)p.PlacePercent[room.Place] * (100 + room.SkillGas) * room.Times(gas) + 5000) / 10000);
         }
 
         /// <summary>The number as text (counts).</summary>
