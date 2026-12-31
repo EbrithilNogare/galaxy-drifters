@@ -25,5 +25,20 @@
   { "id": "hive", "system": "hollow", "x": 330, "y": 320, "radius": 14, "lode": 24000, "antimatter": 14, "backMinutes": 60,
     "boss": { "foe": "hive", "class": "max", "model": "hush_boss" },
     "maw": { "shutSeconds": 8, "openSeconds": 2.5, "breathSeconds": 6, "reach": 60, "pull": 16, "bite": 20, "damage": 2500 },
-    "drones": { "ship": { "foe": "hive_brood", "class": "nano", "model": "hush_scout" }, "alive": 3, "stock": 3, "everySeconds": 2, "circle": 35 } }
+    "drones": { "ship": { "foe": "hive_brood", "class": "nano", "model": "hush_scout" }, "alive": 3, "stock": 3, "everySeconds": 2, "circle": 35 } },
+  { "id": "shardback", "system": "burn", "x": -150, "y": -390, "radius": 20, "lode": 45000, "antimatter": 10,
+    "bounty": { "name": "Shardback", "race": "krett", "level": 18, "words": "It took a nest ship and three of ours into the Burn. We stopped calling it. Break it." },
+    "boss": { "foe": "shardback", "class": "max", "model": "krett_carrier" }, "escort": { "foe": "krett_guard", "class": "micro", "model": "krett_scout", "count": 3 } },
+  { "id": "long-thread", "system": "senn", "x": 60, "y": 340, "radius": 20, "lode": 60000, "antimatter": 12,
+    "bounty": { "name": "Long Thread", "race": "wenna", "level": 23, "words": "It spins one thread too long and feeds on it in Senn. The web asks you to cut it." },
+    "boss": { "foe": "long-thread", "class": "max", "model": "wenna_carrier" }, "escort": { "foe": "wenna_scout", "class": "micro", "model": "wenna_scout", "count": 2 } },
+  { "id": "debtor", "system": "tessar", "x": 90, "y": -400, "radius": 20, "lode": 90000, "antimatter": 12,
+    "bounty": { "name": "The Debtor", "race": "tesk", "level": 32, "words": "One carrier, forty-one years in arrears, last counted in Tessar. Strike the line." },
+    "boss": { "foe": "debtor", "class": "max", "model": "tesk_carrier" }, "escort": { "foe": "tesk_scout", "class": "micro", "model": "tesk_scout", "count": 3 } },
+  { "id": "pale-drift", "system": "uloh", "x": 300, "y": 290, "radius": 20, "lode": 100000, "antimatter": 12,
+    "bounty": { "name": "Pale Drift", "race": "oolm", "level": 34, "words": "It goes dark where our lamps were. We will not follow it into Uloh. You are bright." },
+    "boss": { "foe": "pale-drift", "class": "max", "model": "oolm_carrier" }, "escort": { "foe": "oolm_scout", "class": "micro", "model": "oolm_scout", "count": 3 } },
+  { "id": "deaf-one", "system": "uloh", "x": 0, "y": -400, "radius": 20, "lode": 110000, "antimatter": 15,
+    "bounty": { "name": "The Deaf One", "race": "umbra", "level": 38, "words": "One of ours does not hear. It goes by its eyes now. It does not come when called." },
+    "boss": { "foe": "deaf-one", "class": "bigs", "model": "umbra_warship" }, "escort": { "foe": "umbra_scout", "class": "micro", "model": "umbra_scout", "count": 2 } }
 ]

@@ -38,6 +38,9 @@ namespace GD.Features.Missions.Sim
             return j.Aboard ? t.Needs : t.Needs.With(j.N, false, route == null ? 0 : route.Jumps);
         }
 
+        /// <summary>What a named bounty asks: its level, a laser and one cell for each of the <paramref name="jumps"/> still to fly there.</summary>
+        public static Needs Of(Bounty b, int jumps = 0) => new Needs(b.Level, null, 0, System.Math.Max(0, jumps), true);
+
         /// <summary>The rows of one order, in a fixed order: Level, Done first, Hold room, Fuel cells, Laser; only what is asked. <paramref name="held"/> is how many pieces of the order's resource the hold has (they already fill room the order may use).</summary>
         public static List<ReadyRow> Rows(DataSet data, Needs n, in Loadout ship, int held, IEnumerable<string> mainDone)
         {

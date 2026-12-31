@@ -6,7 +6,8 @@ namespace GD.Features.Lairs.Sim
 {
     /// <summary>A named boss's lair, one entry of data/lairs.json (docs/design/03-universe-zones.md → Lairs): the system it lies in, its middle and <see cref="Radius"/> (cells: where its ships fly their rounds), the <see cref="Boss"/>, the
     /// <see cref="Escort"/> beside it, the hazard (<see cref="Mines"/>, <see cref="Storm"/> cells across the middle; both optional), the <see cref="Drones"/> it sends out in a fight, the <see cref="Lode"/> and <see cref="Antimatter"/> its kill pays and how long it stays away.
-    /// What its wreck gives is its foe's table in data/loot.json, its strength its foe's entry in data/foes.json. A new lair is one entry here and one of each of those.</summary>
+    /// What its wreck gives is its foe's table in data/loot.json, its strength its foe's entry in data/foes.json. A new lair is one entry here and one of each of those.
+    /// With <see cref="Poster"/> the entry is a named bounty instead (docs/design/08-progress.md → Named bounties): a boss and its escort alone, there only while the player has taken it, beaten once.</summary>
     public sealed class LairPlan : IEntry
     {
         public string Id { get; }
@@ -34,8 +35,10 @@ namespace GD.Features.Lairs.Sim
         /// <summary>What the kill pays at once, every time: Lode and Antimatter.</summary>
         public int Lode { get; }
         public int Antimatter { get; }
-        /// <summary>Minutes of real time from the boss's death to its return.</summary>
+        /// <summary>Minutes of real time from the boss's death to its return (0: a bounty, which never comes back).</summary>
         public float BackMinutes { get; }
+        /// <summary>A named bounty's words on the Wanted board, or null: an ordinary lair.</summary>
+        public BountyPoster Poster { get; }
 
         public int BackTicks => Simulation.Ticks(BackMinutes * 60f);
         /// <summary>How far from the middle anything of the lair lies (cells).</summary>
@@ -67,7 +70,10 @@ namespace GD.Features.Lairs.Sim
             Lode = f.Int("lode");
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
             if (f.Has("antimatter")) Antimatter = Whole(f, "antimatter", 0, 100);
-            BackMinutes = Range(f, "backMinutes", 1f, 10080f);
+            Poster = f.Has("bounty") ? f.Object("bounty", p => new BountyPoster(p)) : null;
+            if (Poster == null) BackMinutes = Range(f, "backMinutes", 1f, 10080f);
+            else if (Silent || Mines != null || Drones != null || Spires != null || Pieces != null || Shout != null || Maw != null || Storm > 0f)
+                throw f.Bad("bounty", $"is a ship and its escort alone: no silence, mines, storm, drones or other tricks of a boss");
         }
 
         const float Far = 100000f;
@@ -85,6 +91,24 @@ namespace GD.Features.Lairs.Sim
         }
 
         public static Topic<LairPlan> Topic() => new Topic<LairPlan>("lairs", f => new LairPlan(f));
+    }
+
+    /// <summary>What a Wanted board says of a named bounty (the key "bounty" of a lair): its <see cref="Name"/>, the <see cref="Race"/> whose stations offer it, the <see cref="Level"/> from which, and that race's own words.</summary>
+    public sealed class BountyPoster
+    {
+        public string Name { get; }
+        public string Race { get; }
+        public string Words { get; }
+        public int Level { get; }
+
+        internal BountyPoster(Fields f)
+        {
+            Name = f.String("name"); Race = f.String("race"); Words = f.String("words");
+            if (Name.Length == 0 || Name.Length > 20) throw f.Bad("name", $"has {Name.Length} characters, must be 1 to 20");
+            if (Race.Length == 0) throw f.Bad("race", $"is empty");
+            if (Words.Length == 0 || Words.Length > 120) throw f.Bad("words", $"has {Words.Length} characters, must be 1 to 120");
+            Level = LairPlan.Whole(f, "level", 1, 500);
+        }
     }
 
     /// <summary>A ship of a lair: its foe (an id of data/foes.json) and the ship class that foe flies, as a cast entry of data/systems.json says them (a test holds the two together).</summary>

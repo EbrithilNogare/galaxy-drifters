@@ -175,6 +175,12 @@ namespace GD.Core.Sim
             save.Set("snd", Json.Of(text));
         }
 
+        /// <summary>Version 17 may hold named bounties (<c>bounties</c>) and track one (<c>miss.tr</c> "b:id"): a version 16 save took none, and none means no key, so nothing changes.</summary>
+        public static void V16ToV17(Json save)
+        {
+            if (save["bounties"] != null) throw new FormatException("save: bounties came in version 17, but this version 16 save has them");
+        }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {

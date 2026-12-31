@@ -44,6 +44,10 @@ namespace GD.Features.Missions.View
                 for (int i = 0; i < t.Slots; i++) Box(root, rx - (t.Slots - i) * 16 * z + 2 * z, top + 12 * z, 13 * z, 7 * z, i < o.Active.Count ? Fill : Line);
             }
 
+            var station = Board();
+            var inside = big && station != null;   // a phone scrolls the board and the table's heads with the rows
+            if (station != null && !big) y = Wanted(root, station, y, w);
+
             var route = w >= 560 * z;
             int cJob = 8 * z, cRoute = w * 30 / 100, cZone = route ? w * 54 / 100 : w * 40 / 100, cPays = w * 80 / 100, cVs = w - 8 * z;
             var zones = true;   // the zone column: a phone's table drops it when its words would run into the pay
@@ -53,18 +57,12 @@ namespace GD.Features.Missions.View
                 var zoneName = Zone("frontier").name;   // the longest
                 zones = zoneName.Length > 0 && cZone + 10 * z + UiFont.WidthUnits(zoneName, z) + 8 * z <= cPays - UiFont.WidthUnits("9 999" + UiWords.LD, z);
             }
-            Kit.Text(root, "Job", cJob, y, Palette.Dim, z);
-            if (route) Kit.Text(root, "Route", cRoute, y, Palette.Dim, z);
-            if (zones) Kit.Text(root, "Zone", cZone, y, Palette.Dim, z);
-            Kit.Text(root, "Pays", cPays, y, Palette.Dim, z, 1);
-            Kit.Text(root, "Vs market", cVs, y, Palette.Dim, z, 1);
-            y += 10 * z;
-            Box(root, 0, y, w, 2 * z, Palette.A(Palette.Holo, .25f));
-            y += 4 * z;
+            if (!inside) y = Heads(root, y);
 
             var scroll = UiScroll.Make(root, 0, y, w, top + h - y);
             var list = scroll.Content;
             int ly = 0, row = big ? rh : 26;
+            if (inside) ly = Heads(list, Wanted(list, station, 0, w));
             for (int i = 0; i < o.Active.Count; i++)
                 ly = TableRow(list, o, o.Active[i], -2 - i, ly, row, w, route, zones, cJob, cRoute, cZone, cPays, cVs);
             for (int i = 0; i < o.Offers.Count; i++)
@@ -74,6 +72,17 @@ namespace GD.Features.Missions.View
             if (!big) scroll.Viewport.sizeDelta = new Vector2(w, Mathf.Min(ly, top + h - y));
             if (big && openTo > 0) scroll.Content.anchoredPosition = new Vector2(0, Mathf.Clamp(openTo - (int)scroll.Viewport.rect.height, 0, Mathf.Min(openFrom + row, Mathf.Max(0, ly - (int)scroll.Viewport.rect.height))));   // the open row's keys are in sight (its job line may scroll off)
             return y + Mathf.Min(ly, top + h - y);
+
+            int Heads(Transform parent, int at)
+            {
+                Kit.Text(parent, "Job", cJob, at, Palette.Dim, z);
+                if (route) Kit.Text(parent, "Route", cRoute, at, Palette.Dim, z);
+                if (zones) Kit.Text(parent, "Zone", cZone, at, Palette.Dim, z);
+                Kit.Text(parent, "Pays", cPays, at, Palette.Dim, z, 1);
+                Kit.Text(parent, "Vs market", cVs, at, Palette.Dim, z, 1);
+                Box(parent, 0, at + 10 * z, w, 2 * z, Palette.A(Palette.Holo, .25f));
+                return at + 14 * z;
+            }
         }
 
         /// <summary>A phone's heading: the title and the slots on one line, the next offers and what the contracts taken pay on the next; returns where the table's heads go.</summary>
@@ -108,7 +117,7 @@ namespace GD.Features.Missions.View
             var plate = Kit.Rect("Row", parent, 0, y, w, row).gameObject.AddComponent<Image>();
             plate.color = open ? RowOn : taken ? Taken : new Color32(0, 0, 0, 0);
             var rowId = id;
-            plate.gameObject.AddComponent<Button>().onClick.AddListener(() => { offer = offer == rowId ? -1 : rowId; Build(); });
+            plate.gameObject.AddComponent<Button>().onClick.AddListener(() => { offer = offer == rowId ? -1 : rowId; wanted = null; Build(); });
             float ty = (row - 7 * z) / 2f - (taken ? 2 * z : 0), jy = ty;
             var job = MissionsFeature.JobName(view.Data, j);
             var dest = j.Delivers ? t.Deliver?.Route(j.To) : null;   // a Deliver contract: where it goes

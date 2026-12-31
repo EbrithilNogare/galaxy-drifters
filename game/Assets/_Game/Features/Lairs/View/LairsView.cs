@@ -134,7 +134,8 @@ namespace GD.Features.Lairs.View
             if (!looks.TryGetValue(e.Other, out var boss)) return;
             foreach (var pair in looks)   // the drones die with her
                 if (pair.Value.Lair == boss.Lair && pair.Value.Role is LairRole.Drone or LairRole.Spire && !sim.World.Alive(pair.Key) && view.Bodies.Of(pair.Key) is { } drone) view.Blasts.Add(drone.position, pair.Value.Role == LairRole.Spire ? SpireBurst : DroneBurst, sim.Tick, hurts: false);
-            line.Say(LairLine.Fallen(view.Hud.FoeName?.Invoke(boss.Foe) ?? boss.Foe, (long)e.Value, sim.World.Find<Lair>() is { } all && all.Has(boss.Lair) && plans.TryGetValue(all.Get(boss.Lair).Id, out var plan) && e.Value > 0 ? plan.Antimatter : 0), Palette.GoldText, sim.Tick + look.LineSeconds * Simulation.TickRate);
+            var plan = sim.World.Find<Lair>() is { } all && all.Has(boss.Lair) && plans.TryGetValue(all.Get(boss.Lair).Id, out var found) ? found : null;
+            line.Say(LairLine.Fallen(view.Hud.FoeName?.Invoke(boss.Foe) ?? boss.Foe, (long)e.Value, plan != null && e.Value > 0 ? plan.Antimatter : 0, plan?.Poster != null), Palette.GoldText, sim.Tick + look.LineSeconds * Simulation.TickRate);
         }
 
         void Clear()

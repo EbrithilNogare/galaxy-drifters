@@ -9,7 +9,7 @@ using GD.Features.Missions.Sim;
 namespace GD.Features.Missions.Editor
 {
     /// <summary>Writes the model list of the Missions View (Features/Missions/View/Resources/MissionsModels.asset, a ModelSet): the holo table table_holo.glb (art/specs/table_holo.md) and what its hologram can
-    /// show: every station of data/systems.json, the miners' ship and the rocks of data/holotable.json, the enemy classes of the systems' crews and the enemies of the Hunt contracts, with parts.glb. A model reaches a player only when something refers
+    /// show: every station of data/systems.json, the miners' ship and the rocks of data/holotable.json, the enemy classes of the systems' crews, the enemies of the Hunt contracts and the named bounties' ships, with parts.glb. A model reaches a player only when something refers
     /// to it, so this asset is that reference. Safe to run again: <c>node tools/unity.js run GD.Features.Missions.Editor.MissionsSetup.Run</c> (ProjectSetup does not call it; an editmode test fails when the asset is
     /// out of date).</summary>
     public static class MissionsSetup
@@ -31,6 +31,7 @@ namespace GD.Features.Missions.Editor
                 if (hunt?.In(system.Id) is { } prey)
                     foreach (var p in prey.Foes) if (system.FoeOf(p.Foe) is { } foe) ids.Add(foe.Model);
             }
+            foreach (var b in Bounties.Of(new Simulation(1, FeatureList.Systems(data, false)))) ids.Add(b.Model);
             foreach (var r in data.Get(Resource.Topic()))
                 if (r.Look != null) ids.Add($"ore_{r.Look}_{t.OreCells}");
             return ids.Distinct().ToList();

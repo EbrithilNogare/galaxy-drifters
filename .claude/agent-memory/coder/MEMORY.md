@@ -25,7 +25,7 @@ How to work here, one short line each. Delete what no longer helps.
 - New entities shift scenario ids and the random numbers: add them at the end or in tick 2 with their own seed. Prove "no change" by equal scenario hashes before and after. The game's seed hardly changes a fight: vary the moment the player comes, and measure with the whole cast (ids shift it).
 - No `Topic()` or foreach over `IReadOnlyList` in a tick: it allocates. No static readonly objects. C# files at most 300 lines.
 - A scenario cannot assert "absent": expect a counter of 0.
-- A speed or income change moves `balance.js`; its gaps sit at their limits.
+- `balance.js`: gaps sit at limits, every lair counts as repeatable. Tune fights by a temp test editing `foes` in memory, printing to a file.
 
 - A new x/y or negative-allowed number in `data/` needs its key in `DataLimitsTests.MinusOneIsValid`; a new `gives`-like link breaks tests that mutate data to an unknown id.
 

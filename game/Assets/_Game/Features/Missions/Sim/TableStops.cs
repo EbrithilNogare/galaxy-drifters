@@ -16,6 +16,7 @@ namespace GD.Features.Missions.Sim
         public string Resource;   // a rock: what it is
         public string Foe;        // a Hunt contract's enemy (an id of data/foes.json); null for a main mission's
         public bool Gather;       // what the order lacks is still to be mined or taken from ships, all over the system
+        public string Model;      // a named bounty's ship: its own picture, not the system's enemy
     }
 
     /// <summary>What the way of an order depends on beside the order: the system Earth Station is in, the one the ship is in (null: not known, taken as home), what the hold has of a resource and whether it is full.</summary>
@@ -24,13 +25,15 @@ namespace GD.Features.Missions.Sim
         public readonly string Home, Here;
         public readonly Func<string, int> Held;
         public readonly bool Full;
+        /// <summary>The named bounties the pilot has (null: none).</summary>
+        public readonly System.Collections.Generic.IReadOnlyList<Bounty> Taken;
 
-        public Bearings(string home, string here, Func<string, int> held, bool full = false) { Home = home; Here = here ?? home; Held = held; Full = full; }
+        public Bearings(string home, string here, Func<string, int> held, bool full = false, System.Collections.Generic.IReadOnlyList<Bounty> taken = null) { Home = home; Here = here ?? home; Held = held; Full = full; Taken = taken; }
     }
 
     /// <summary>The way of one order, the one place that says it (the holo table, the next step in words, the big key and the Map's flags all read it): <see cref="Next"/> is where to go now, <see cref="Final"/> where the
     /// order ends (the same place when nothing follows). A collect order goes to the ore's rock while the hold lacks it and has room, then to the station; a delivery loads at the station, then goes to its place; a hunt goes
-    /// to the enemy's home; a find to the hidden place. While a teaching step is open, the step says where: its rocks, or the station.</summary>
+    /// to the enemy's home, a named bounty to where its ship flies; a find to the hidden place. While a teaching step is open, the step says where: its rocks, or the station.</summary>
     public static class TableStops
     {
         /// <summary>False when there is no such order.</summary>
@@ -43,6 +46,17 @@ namespace GD.Features.Missions.Sim
                 if (m == null) return false;
                 Main(data, chart, m, o, ship, out next, out final);
                 return true;
+            }
+            if (MissionsFeature.BountyId(key) is { } id)
+            {
+                for (var b = 0; ship.Taken != null && b < ship.Taken.Count; b++)
+                {
+                    var wanted = ship.Taken[b];
+                    if (wanted.Id != id) continue;
+                    next = final = new TableStop { System = wanted.System, Kind = TableKind.Foe, Name = wanted.Name, Words = "Destroy", At = wanted.At, Model = wanted.Model };
+                    return true;
+                }
+                return false;
             }
             if (key == null || key.Length < 2 || !int.TryParse(key.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return false;
             Contract(data, chart, o, key, o.Active[i], ship, out next, out final);

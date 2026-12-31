@@ -21,6 +21,12 @@ namespace GD.Features.Missions.Sim
                 var j = o.Active[i];
                 into.Add(new OrderFlag(Where(data, none, o, key, ship), KindOf(j), key, j.Hunts ? MissionsFeature.JobName(data, j) : MissionsFeature.Num(j.N) + " " + Resource.Find(data, j.Resource).Name, o.Track == key));
             }
+            for (int i = 0; ship.Taken != null && i < ship.Taken.Count; i++)
+            {
+                var b = ship.Taken[i];
+                var key = MissionsFeature.BountyKey(b.Id);
+                into.Add(new OrderFlag(b.System, FlagKinds.Hunt, key, b.Name, o.Track == key));
+            }
         }
 
         /// <summary>The kind of a contract: collect, deliver or hunt.</summary>

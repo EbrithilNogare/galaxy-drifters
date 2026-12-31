@@ -16,6 +16,7 @@ namespace GD.Features.Missions.Sim
             foreach (var j in o.Active) m.Contracts.Add(j.Hunts ? SavedJob.Hunt(j.Foe, j.N, j.Done, j.Pay, j.Line, j.FoeSystem) : new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line, j.To, j.Aboard));
             if (into.Missions is { } before) GameSave.KeepUnknown(m.Done, before.Done, Ids().Contains, MissionsSave.MaxMissions);
             into.Missions = m;
+            if (logs.Has(player)) into.Bounties = new BountiesSave { Taken = new List<string>(logs.Get(player).Taken), Won = new List<string>(logs.Get(player).Won) };
         }
 
         /// <summary>Loads them made to fit today's data: an unknown resource is dropped (and a Hunt contract whose enemy the exchange does not pay for in that system), an unknown finished mission only stays in the save, progress and amounts stay inside what the order wants, at most <see cref="ContractTuning.Slots"/> contracts.</summary>
@@ -39,7 +40,9 @@ namespace GD.Features.Missions.Sim
             }
             o.ContractsDone = Math.Max(0, m.ContractsDone);
             o.Track = track == null ? "" : track == "" ? null : track;   // "" is no order at all: the main mission takes its place below
-            if (o.Track == MissionsFeature.Main ? current == null : o.Track != null && !(o.Track.Length > 1 && o.Track[0] == 'c' && Index(o.Track.Substring(1), o.Active.Count, out _)))
+            LoadBounties(player, from);
+            if (MissionsFeature.BountyId(o.Track) is { } bounty ? !Has(player, bounty) || Posted(sim, bounty) == null
+                : o.Track == MissionsFeature.Main ? current == null : o.Track != null && !(o.Track.Length > 1 && o.Track[0] == 'c' && Index(o.Track.Substring(1), o.Active.Count, out _)))
                 o.Track = current != null ? MissionsFeature.Main : null;
             orders.Set(player, o);
             loaded.Add(player);

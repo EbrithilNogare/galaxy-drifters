@@ -6,7 +6,8 @@ namespace GD.Features.Lairs.Sim
 {
     /// <summary>The lairs of the named bosses (docs/design/03-universe-zones.md → Lairs; data/lairs.json, one entry each, keyed by the system it lies in): a boss with its escort or drones in a place with a hazard, mines or a storm. It makes and flies
     /// its ships itself; whoever fights (Combat) fights them like any <see cref="Npc"/> of data/foes.json, and the two meet only in Core: <see cref="Npc.Guard"/> and <see cref="Npc.Silent"/>, <see cref="ShipEvents.Alarm"/> (one of the lair hunts:
-    /// so do the others), <see cref="ShipEvents.Struck"/> (a mine), <see cref="ShipStats.Regen"/> (the storm). Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>, <see cref="Hazards"/> and <see cref="Systems"/>.</summary>
+    /// so do the others), <see cref="ShipEvents.Struck"/> (a mine), <see cref="ShipStats.Regen"/> (the storm). A named bounty is a lair too, brought only while the player has it (Core's <see cref="BountyLog"/>); the features that offer and show it read it through Core's <see cref="IBounties"/>.
+    /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>, <see cref="Hazards"/> and <see cref="Systems"/>.</summary>
     public static class LairsFeature
     {
         /// <summary>A boss was destroyed: entity = the player's ship that did it (0: nobody's), other = the boss (gone now), point = where, value = the lode paid.</summary>

@@ -9,7 +9,8 @@ using UnityEngine.UI;
 namespace GD.Features.Missions.View
 {
     /// <summary>The orders of the Active tab as cards in one row: the main order first, then the contracts, each with a small 3D picture of what it is about (the ore, the miners, the enemy, the station; an icon for a place
-    /// nobody has seen), its name, how far it is and a bar; a mark on the picture says the ship lacks something. The free place after them takes a contract.</summary>
+    /// nobody has seen), its name, how far it is and a bar; a mark on the picture says the ship lacks something. The bounties taken follow the contracts. The free place after them takes a contract.
+    /// With more than four in the row a card is its picture and bar alone (the words under the table name the chosen one).</summary>
     public sealed partial class MissionsScreen
     {
         readonly PictureQueue pictures = new PictureQueue();
@@ -20,18 +21,22 @@ namespace GD.Features.Missions.View
             var list = new List<string>();
             if (MissionsFeature.Current(view.Data, o) != null) list.Add(MissionsFeature.Main);
             for (var i = 0; i < o.Active.Count; i++) list.Add(MissionsFeature.Contract(i));
+            for (var i = 0; i < taken.Count; i++) list.Add(MissionsFeature.BountyKey(taken[i].Id));
             return list;
         }
 
         void Cards(in Orders o, List<string> orders, int y, int w, int h, int gap)
         {
-            var slots = ContractTuning.Of(view.Data).Slots + 1;   // the main order and the contracts
-            var cw = (w - (slots - 1) * gap) / slots;
-            for (var i = 0; i < orders.Count; i++) OrderCard(o, orders[i], i * (cw + gap), y, cw, h);
-            if (o.Active.Count < slots - 1) Kit.Button(root, orders.Count * (cw + gap), y, cw, h, "+ Contract", () => Show(TabContracts), u);
+            var slots = ContractTuning.Of(view.Data).Slots;
+            var free = o.Active.Count < slots;
+            var places = Mathf.Max(slots + 1, orders.Count + (free ? 1 : 0));   // the main order and the contracts, more with bounties
+            var narrow = places > slots + 1;
+            var cw = (w - (places - 1) * gap) / places;
+            for (var i = 0; i < orders.Count; i++) OrderCard(o, orders[i], i * (cw + gap), y, cw, h, narrow);
+            if (free) Kit.Button(root, orders.Count * (cw + gap), y, cw, h, narrow ? "+" : "+ Contract", () => Show(TabContracts), u);
         }
 
-        void OrderCard(in Orders o, string key, int x, int y, int w, int h)
+        void OrderCard(in Orders o, string key, int x, int y, int w, int h, bool narrow)
         {
             var b = Read(o, key);
             var card = Kit.Card(root, x, y, w, h, 5, key == chosen ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
@@ -39,16 +44,21 @@ namespace GD.Features.Missions.View
             card.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(TabActive, key));
 
-            var side = Mathf.Min(h - 2, w * 38 / 100);
-            Picture(o, key, card.transform, 1, 1, side, h - 2);
+            var side = narrow ? w - 2 : Mathf.Min(h - 2, w * 38 / 100);
+            Picture(o, key, card.transform, 1, 1, side, narrow ? h - S(big ? 8 : 12) : h - 2);
             if (Worst(Check(o, key)) is var worst && worst != ReadyState.Ok)
             {
                 Box(card.transform, S(3), S(3), S(9), S(9), StateColour(worst));
                 Kit.Text(card.transform, "!", S(7.5f), S(4), Palette.Space, u, .5f);
             }
 
-            int tx = side + S(4), tw = w - tx - S(4), step = S(10);
             var count = Short(o, b, out var have, out var need, out var picked);
+            if (narrow)
+            {
+                Progress(card.transform, S(4), h - S(big ? 5 : 8), w - 2 * S(4), S(big ? 2 : 3), have, need, picked);
+                return;
+            }
+            int tx = side + S(4), tw = w - tx - S(4), step = S(10);
             var title = b.Hunt ? MissionsFeature.FoeName(b.Tuning, o.Active[b.Index]) : b.Title;   // a card has no room for "Destroy 5" before the enemy's name: the count stands under it
             var name = UiWords.WrapChars(title, Mathf.Max(4, Mathf.FloorToInt(tw / (UiFont.Advance * u))));
             var lines = Mathf.Min(name.Count, 2);
@@ -63,11 +73,11 @@ namespace GD.Features.Missions.View
         void Picture(in Orders o, string key, Transform parent, int x, int y, int w, int h)
         {
             var set = Resources.Load<ModelSet>(HoloTable.Models);
-            var thing = TablePlan.Sign(view.Data, Chart(), o, key, MissionsView.Home(view));
+            var thing = TablePlan.Sign(view.Data, Chart(), o, key, MissionsView.Home(view), taken);
             var model = thing != null && set ? set.Find(thing.Model) : null;
             if (!model)
             {
-                var kind = key == MissionsFeature.Main ? OrderFlags.KindOf(MissionsFeature.Current(view.Data, o)) : OrderFlags.KindOf(o.Active[int.Parse(key.Substring(1))]);
+                var kind = MissionsFeature.BountyId(key) != null ? FlagKinds.Hunt : key == MissionsFeature.Main ? OrderFlags.KindOf(MissionsFeature.Current(view.Data, o)) : OrderFlags.KindOf(o.Active[int.Parse(key.Substring(1))]);
                 Kit.Icon(parent, char.ToUpperInvariant(kind[0]) + kind.Substring(1), x + w / 2f, y + h / 2f, .9f * u);
                 return;
             }

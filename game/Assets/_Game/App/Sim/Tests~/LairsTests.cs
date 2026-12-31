@@ -38,7 +38,7 @@ namespace GD.App.Sim.Tests
                 Assert.That(s, Is.Not.Null, l.Id);
                 foreach (var m in new[] { l.Boss, l.Escort, l.Drones?.Ship }.Where(m => m != null))
                     Assert.That(foes[m.Foe].ClassId, Is.EqualTo(m.Class), $"{l.Id}: {m.Foe}");
-                Assert.That(foes[l.Boss.Foe].Boss, Is.True, "it pays as a boss");
+                Assert.That(foes[l.Boss.Foe].Boss, Is.EqualTo(l.Poster == null), "a lair's boss pays as a boss, a named bounty is none");
                 var ring = 0.8f * Chart.Radius(Data, s);
                 Assert.That((l.At - s.Middle).Length + l.Reach + sight, Is.LessThan(ring), $"{l.Id}: inside the jump ring");
                 void Clear(string what, Vec2 at, float radius) => Assert.That((l.At - at).Length - radius - l.Reach, Is.GreaterThan(sight), $"{l.Id} and {what}");

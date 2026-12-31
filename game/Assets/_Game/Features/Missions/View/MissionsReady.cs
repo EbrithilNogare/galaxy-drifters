@@ -14,13 +14,18 @@ namespace GD.Features.Missions.View
 
         static Color32 StateColour(ReadyState s) => s == ReadyState.Ok ? Palette.Good : s == ReadyState.Fix ? Palette.Amber : Palette.Bad;
 
-        /// <summary>The rows of the main mission (<paramref name="key"/> "m") or of the contract taken in that slot ("c0").</summary>
+        /// <summary>The rows of the main mission (<paramref name="key"/> "m"), of the contract taken in that slot ("c0") or of a bounty ("b:id").</summary>
         List<ReadyRow> Check(in Orders o, string key)
         {
             if (key == MissionsFeature.Main)
             {
                 var m = MissionsFeature.Current(view.Data, o);
                 return m == null ? new List<ReadyRow>() : Readiness.Rows(view.Data, Readiness.Of(m, o), ship, m.Resource == null ? 0 : Hold.Count(Sim.World, view.Player, m.Resource), o.MainDone);
+            }
+            if (MissionsFeature.BountyId(key) is { } id)
+            {
+                foreach (var b in taken) if (b.Id == id) return Readiness.Rows(view.Data, Readiness.Of(b, view.Hud.JumpsTo?.Invoke(b.System) ?? 0), ship, 0, o.MainDone);
+                return new List<ReadyRow>();
             }
             return Check(o, o.Active[int.Parse(key.Substring(1))]);
         }

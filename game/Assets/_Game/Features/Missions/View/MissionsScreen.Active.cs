@@ -119,7 +119,7 @@ namespace GD.Features.Missions.View
             card.name = "Told";
             card.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => Tell(false));
-            Kit.Text(card.transform, "Earth Station Control", S(10), S(8), Palette.Label, u);
+            Kit.Text(card.transform, b.Bounty != null ? Speech.NameOf(b.Bounty.Race) + " Wanted board" : "Earth Station Control", S(10), S(8), Palette.Label, u);
             for (var i = 0; i < lines.Count; i++) Kit.Text(card.transform, lines[i], S(10), S(20) + i * step, Palette.White, size);
         }
     }

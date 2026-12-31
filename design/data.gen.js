@@ -206,7 +206,13 @@ window.GDD_DATA = {
   },
   {
    "id": "bounties",
-   "events": [],
+   "events": [
+    "lair.beaten:shardback",
+    "lair.beaten:long-thread",
+    "lair.beaten:debtor",
+    "lair.beaten:pale-drift",
+    "lair.beaten:deaf-one"
+   ],
    "amount": "one",
    "who": "self"
   },
@@ -2600,6 +2606,105 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.45,
    "pack": "brood"
+  },
+  {
+   "id": "shardback",
+   "class": "max",
+   "name": "Shardback",
+   "race": "krett",
+   "warns": "Shardback: this is my nest now. Go.",
+   "color": "#8ce0c8",
+   "hull": 10000,
+   "shield": 0,
+   "dps": 30,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.6
+  },
+  {
+   "id": "long-thread",
+   "class": "max",
+   "name": "Long Thread",
+   "race": "wenna",
+   "warns": "Long Thread: I felt you long ago.",
+   "color": "#d8b0f0",
+   "hull": 18000,
+   "shield": 0,
+   "silk": 7000,
+   "dps": 200,
+   "reach": 900,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.95
+  },
+  {
+   "id": "debtor",
+   "class": "max",
+   "name": "The Debtor",
+   "race": "tesk",
+   "warns": "The Debtor: you were not sent by me.",
+   "color": "#a0c0ff",
+   "hull": 22000,
+   "shield": 8000,
+   "dps": 160,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.95
+  },
+  {
+   "id": "pale-drift",
+   "class": "max",
+   "name": "Pale Drift",
+   "race": "oolm",
+   "warns": "Pale Drift: you are the only light here.",
+   "color": "#c8d47a",
+   "hull": 3000,
+   "shield": 0,
+   "gel": 11000,
+   "hides": true,
+   "dps": 140,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.6
+  },
+  {
+   "id": "deaf-one",
+   "class": "bigs",
+   "name": "The Deaf One",
+   "color": "#e0e8ff",
+   "hull": 49000,
+   "shield": 0,
+   "sensors": 1200,
+   "dps": 190,
+   "reach": 600,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.6
   }
  ],
  "galaxies": [
@@ -4473,6 +4578,136 @@ window.GDD_DATA = {
     "everySeconds": 2,
     "circle": 35
    }
+  },
+  {
+   "id": "shardback",
+   "system": "burn",
+   "x": -150,
+   "y": -390,
+   "radius": 20,
+   "lode": 45000,
+   "antimatter": 10,
+   "bounty": {
+    "name": "Shardback",
+    "race": "krett",
+    "level": 18,
+    "words": "It took a nest ship and three of ours into the Burn. We stopped calling it. Break it."
+   },
+   "boss": {
+    "foe": "shardback",
+    "class": "max",
+    "model": "krett_carrier"
+   },
+   "escort": {
+    "foe": "krett_guard",
+    "class": "micro",
+    "model": "krett_scout",
+    "count": 3
+   }
+  },
+  {
+   "id": "long-thread",
+   "system": "senn",
+   "x": 60,
+   "y": 340,
+   "radius": 20,
+   "lode": 60000,
+   "antimatter": 12,
+   "bounty": {
+    "name": "Long Thread",
+    "race": "wenna",
+    "level": 23,
+    "words": "It spins one thread too long and feeds on it in Senn. The web asks you to cut it."
+   },
+   "boss": {
+    "foe": "long-thread",
+    "class": "max",
+    "model": "wenna_carrier"
+   },
+   "escort": {
+    "foe": "wenna_scout",
+    "class": "micro",
+    "model": "wenna_scout",
+    "count": 2
+   }
+  },
+  {
+   "id": "debtor",
+   "system": "tessar",
+   "x": 90,
+   "y": -400,
+   "radius": 20,
+   "lode": 90000,
+   "antimatter": 12,
+   "bounty": {
+    "name": "The Debtor",
+    "race": "tesk",
+    "level": 32,
+    "words": "One carrier, forty-one years in arrears, last counted in Tessar. Strike the line."
+   },
+   "boss": {
+    "foe": "debtor",
+    "class": "max",
+    "model": "tesk_carrier"
+   },
+   "escort": {
+    "foe": "tesk_scout",
+    "class": "micro",
+    "model": "tesk_scout",
+    "count": 3
+   }
+  },
+  {
+   "id": "pale-drift",
+   "system": "uloh",
+   "x": 300,
+   "y": 290,
+   "radius": 20,
+   "lode": 100000,
+   "antimatter": 12,
+   "bounty": {
+    "name": "Pale Drift",
+    "race": "oolm",
+    "level": 34,
+    "words": "It goes dark where our lamps were. We will not follow it into Uloh. You are bright."
+   },
+   "boss": {
+    "foe": "pale-drift",
+    "class": "max",
+    "model": "oolm_carrier"
+   },
+   "escort": {
+    "foe": "oolm_scout",
+    "class": "micro",
+    "model": "oolm_scout",
+    "count": 3
+   }
+  },
+  {
+   "id": "deaf-one",
+   "system": "uloh",
+   "x": 0,
+   "y": -400,
+   "radius": 20,
+   "lode": 110000,
+   "antimatter": 15,
+   "bounty": {
+    "name": "The Deaf One",
+    "race": "umbra",
+    "level": 38,
+    "words": "One of ours does not hear. It goes by its eyes now. It does not come when called."
+   },
+   "boss": {
+    "foe": "deaf-one",
+    "class": "bigs",
+    "model": "umbra_warship"
+   },
+   "escort": {
+    "foe": "umbra_scout",
+    "class": "micro",
+    "model": "umbra_scout",
+    "count": 2
+   }
   }
  ],
  "lairtuning": [
@@ -4496,7 +4731,8 @@ window.GDD_DATA = {
    "escortBackSeconds": 180,
    "calmSeconds": 3,
    "killEvents": [
-    "boss.killed"
+    "boss.killed",
+    "enemy.killed"
    ],
    "look": {
     "reach": 130,
@@ -5769,6 +6005,101 @@ window.GDD_DATA = {
      "max": 1
     }
    ]
+  },
+  {
+   "id": "shardback",
+   "drops": [
+    {
+     "resource": "teeth",
+     "min": 4,
+     "max": 6
+    },
+    {
+     "resource": "boards",
+     "min": 3,
+     "max": 5
+    },
+    {
+     "resource": "lens",
+     "min": 3,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "id": "long-thread",
+   "drops": [
+    {
+     "resource": "silk",
+     "min": 4,
+     "max": 6
+    },
+    {
+     "resource": "boards",
+     "min": 3,
+     "max": 5
+    },
+    {
+     "resource": "lens",
+     "min": 3,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "id": "debtor",
+   "drops": [
+    {
+     "resource": "glyphs",
+     "min": 4,
+     "max": 6
+    },
+    {
+     "resource": "lens",
+     "min": 4,
+     "max": 5
+    },
+    {
+     "resource": "core",
+     "min": 2,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "id": "pale-drift",
+   "drops": [
+    {
+     "resource": "gel",
+     "min": 4,
+     "max": 6
+    },
+    {
+     "resource": "lens",
+     "min": 4,
+     "max": 5
+    },
+    {
+     "resource": "core",
+     "min": 2,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "id": "deaf-one",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 7,
+     "max": 10
+    },
+    {
+     "resource": "core",
+     "min": 3,
+     "max": 5
+    }
+   ]
   }
  ],
  "maptuning": [
@@ -5930,6 +6261,26 @@ window.GDD_DATA = {
     {
      "id": "hush_worker",
      "text": "Hush hulk"
+    },
+    {
+     "id": "shardback",
+     "text": "Shardback"
+    },
+    {
+     "id": "long-thread",
+     "text": "Long Thread"
+    },
+    {
+     "id": "debtor",
+     "text": "The Debtor"
+    },
+    {
+     "id": "pale-drift",
+     "text": "Pale Drift"
+    },
+    {
+     "id": "deaf-one",
+     "text": "The Deaf One"
     },
     {
      "id": "wenna_spinner",
@@ -11939,6 +12290,26 @@ window.GDD_DATA = {
     {
      "id": "night-shift",
      "event": "mission.done:night-shift"
+    },
+    {
+     "id": "shardback",
+     "event": "lair.beaten:shardback"
+    },
+    {
+     "id": "long-thread",
+     "event": "lair.beaten:long-thread"
+    },
+    {
+     "id": "debtor",
+     "event": "lair.beaten:debtor"
+    },
+    {
+     "id": "pale-drift",
+     "event": "lair.beaten:pale-drift"
+    },
+    {
+     "id": "deaf-one",
+     "event": "lair.beaten:deaf-one"
     }
    ]
   }

@@ -41,7 +41,7 @@ namespace GD.Features.Lairs.View
         /// <summary>The Hive: shut, its mouth opens, what came of the bite.</summary>
         public const string ShutText = "Mouth shut, nothing hurts it: keep away", OpensText = "Mouth open: shoot, fly away", BitText = "It bit you: leave the circle", MissedText = "Missed you. Mouth shut: keep away";
 
-        public static string Fallen(string name, long lode, int antimatter) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" + (antimatter > 0 ? $", +{antimatter} Antimatter" : "") : $"{name} down";
+        public static string Fallen(string name, long lode, int antimatter, bool point = false) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" + (antimatter > 0 ? $", +{antimatter} Antimatter" : "") + (point ? ", +1 skill point" : "") : $"{name} down";
 
         /// <summary>Says it until <paramref name="end"/> (ticks), instead of what it said before.</summary>
         public void Say(string words, Color32 ink, float end) { text = words; colour = ink; until = end; }

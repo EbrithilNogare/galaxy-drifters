@@ -164,7 +164,7 @@ for (const boss of D.bosses.filter(b => b.fight)) {
 // Kills an hour as jobs() counts them, each a small raider (the common prey); bosses in a lair from the first ship that wins them.
 const AM = D.labtuning[0].upgrade.antimatter.filter(n => n > 0), RAIDER = D.foes.find(f => f.id === 'mili').antimatter;
 // All bosses of one galaxy once: nobody crosses to another one and back within the hour.
-const galaxyOf = id => D.universe.systems.find(q => q.id === id).galaxy, MOST = Math.max(...D.universe.galaxies.map(g => sum(D.lairs.filter(l => galaxyOf(l.system) === g.id), l => l.antimatter) + sum(D.bosses.filter(b => b.fight && galaxyOf(b.at) === g.id), b => b.fight.antimatter)));
+const galaxyOf = id => D.universe.systems.find(q => q.id === id).galaxy, MOST = Math.max(...D.universe.galaxies.map(g => sum(D.lairs.filter(l => !l.bounty && galaxyOf(l.system) === g.id), l => l.antimatter) + sum(D.bosses.filter(b => b.fight && galaxyOf(b.at) === g.id), b => b.fight.antimatter)));
 console.log(`\nAntimatter an hour (lab levels ${AM.join(' and ')}; the daily reward, up to ${Math.max(...D.daily[0].amounts)} a day, not counted)\nlevel  ship       a normal hour  only raiders  bosses once   normal hours to ${AM[0]}`);
 for (const [level, ship] of [[5, 'mili'], [12, 'mids'], [25, 'max']]) {
   const step = B.path.find(p => p.ship === ship), kills = jobs(ship, step.mark, step.place).kills, me = S.stats(ship, fill(ship, step.mark, ['shield', 'generator']));

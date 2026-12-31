@@ -57,6 +57,17 @@ namespace GD.Features.Missions.Sim
         /// <summary>Skip the teaching chain of the main mission: <c>missions.skip</c>. The mission goes on as the plain collect.</summary>
         public const string Skip = "missions.skip";
 
+        /// <summary>Take a named bounty (Core's <see cref="Bounty"/>): <c>missions.bounty:&lt;id&gt;</c> (use <see cref="TakeOf"/>). Only over a dock of its race that trades with the pilot, from its level; it takes no contract slot.</summary>
+        public const string TakeBounty = "missions.bounty";
+        /// <summary>Give a bounty back, to be taken again: <c>missions.dropbounty:&lt;id&gt;</c> (use <see cref="DropBountyOf"/>).</summary>
+        public const string DropBounty = "missions.dropbounty";
+        public static string TakeOf(string bounty) => TakeBounty + ":" + bounty;
+        public static string DropBountyOf(string bounty) => DropBounty + ":" + bounty;
+        /// <summary>The order key of a taken bounty (for <see cref="Track"/>): "b:&lt;id&gt;".</summary>
+        public static string BountyKey(string bounty) => "b:" + bounty;
+        /// <summary>The bounty's id of such a key, or null when the key is of another kind of order.</summary>
+        public static string BountyId(string order) => order != null && order.StartsWith("b:", System.StringComparison.Ordinal) ? order.Substring(2) : null;
+
         public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic(), Technology.Topic(), HoloTuning.Topic(), Era.Topic() };
 
         /// <summary>Whether the pilot owns the technology: a mission that gives it is done. Locked until then, in every ship.</summary>
@@ -160,7 +171,7 @@ namespace GD.Features.Missions.Sim
     }
 
     /// <summary>The player's orders, on every ship: the main missions done and the pieces handed in for the current one, the contracts taken and the ones on offer (new ones at <see cref="OffersAt"/>),
-    /// how many contracts were finished, the order shown on the HUD (<see cref="Track"/>: "m", "c0".. or null). <see cref="Message"/> says why the last command was refused, <see cref="Version"/> grows with every change.</summary>
+    /// how many contracts were finished, the order shown on the HUD (<see cref="Track"/>: "m", "c0".., a bounty as "b:id", or null). <see cref="Message"/> says why the last command was refused, <see cref="Version"/> grows with every change.</summary>
     public struct Orders
     {
         public List<string> MainDone;

@@ -25,6 +25,6 @@
   {"id": "shroudstars", "events": [], "amount": "one", "who": "self", "set": true},
   {"id": "halostars", "events": [], "amount": "one", "who": "self", "set": true},
   {"id": "stars", "events": [], "amount": "one", "who": "self", "sum": ["milkystars", "emberstars", "shroudstars", "halostars"]},
-  {"id": "bounties", "events": [], "amount": "one", "who": "self"},
+  {"id": "bounties", "events": ["lair.beaten:shardback", "lair.beaten:long-thread", "lair.beaten:debtor", "lair.beaten:pale-drift", "lair.beaten:deaf-one"], "amount": "one", "who": "self"},
   {"id": "languages", "events": [], "amount": "one", "who": "self"}
 ]

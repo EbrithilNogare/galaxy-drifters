@@ -59,6 +59,7 @@ namespace GD.Features.Missions.Sim
             orders = world.AddStore<Orders>(Orders.Hash, Orders.State);
             techs = world.AddStore<Techs>(Techs.Hash);
             dark = world.AddStore<LightsOut>(LightsOut.Hash, LightsOut.State);
+            logs = world.AddStore<BountyLog>(BountyLog.Hash, BountyLog.State);
         }
 
         /// <summary>A new game's orders: nothing tracked (taking the main mission, <see cref="MissionsFeature.Track"/>, is the chain's first step).</summary>
@@ -72,6 +73,7 @@ namespace GD.Features.Missions.Sim
             Regift(sim);
             LoseGoods(sim);
             CountHunts(sim);   // before the commands: a kill never counts for a job taken in the same tick
+            WonBounties(sim);
             for (int id = 1; id < world.NextId; id++)
             {
                 if (world.Ships.Has(id) && !orders.Has(id)) orders.Set(id, Fresh());
@@ -154,9 +156,13 @@ namespace GD.Features.Missions.Sim
                     return null;
                 case MissionsFeature.Track:
                     if (arg == "-") { o.Track = null; return null; }
-                    if (arg == MissionsFeature.Main ? MissionsFeature.Current(missions, o) == null : !(arg.Length > 1 && arg[0] == 'c' && Index(arg.Substring(1), o.Active.Count, out _))) return "Nothing to track.";
+                    if (MissionsFeature.BountyId(arg) is { } bounty ? !Has(c.Entity, bounty) : arg == MissionsFeature.Main ? MissionsFeature.Current(missions, o) == null : !(arg.Length > 1 && arg[0] == 'c' && Index(arg.Substring(1), o.Active.Count, out _))) return "Nothing to track.";
                     o.Track = arg;
                     return null;
+                case MissionsFeature.TakeBounty:
+                    return Take(sim, c.Entity, arg, ref o);
+                case MissionsFeature.DropBounty:
+                    return GiveBack(c.Entity, arg, ref o);
                 case MissionsFeature.Give:
                     return Give(sim, c.Entity, arg, ref o);
                 case MissionsFeature.Skip:

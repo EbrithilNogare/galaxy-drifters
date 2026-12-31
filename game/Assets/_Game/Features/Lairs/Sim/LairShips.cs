@@ -27,6 +27,7 @@ namespace GD.Features.Lairs.Sim
         {
             this.data = data;
             t = LairTuning.Of(data);
+            posted = Posted(data);
             plans = LairsFeature.LairsOf(data, system).ToArray();
             if (plans.Length == 0) return;
             speeds = new ShipSpeeds(data);
@@ -56,17 +57,20 @@ namespace GD.Features.Lairs.Sim
             if (sim.Tick == Laid) Settle();
             if (sim.Tick == Laid + t.CalmTicks) Wake();
             places = world.Find<Place>();
+            if (sim.Tick >= Laid) Post();
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!lairs.Has(id)) continue;
                 ref var l = ref lairs.Get(id);
                 var plan = plans[l.Plan];
+                var wanted = plan.Poster == null || Wanted(plan.Id);
                 if (l.Boss != 0 && !world.Alive(l.Boss)) Fall(sim, ref l, plan);
                 else if (l.Boss == 0)
                 {
                     if (l.Died >= 0) l.Back = Left(sim, ref l, plan);
-                    if (l.Back == 0 && (sim.Tick == Laid || !Watched(plan))) Raise(sim, id, ref l, plan);
+                    if (wanted && l.Back == 0 && (sim.Tick == Laid || !Watched(plan))) Raise(sim, id, ref l, plan);
                 }
+                else if (!wanted && !l.Alarmed && !Watched(plan)) Leave(ref l);   // while it hunts somebody a drop is no way out
                 Escorts(sim, id, ref l, plan);
                 if (plan.Spires is { OpenTicks: > 0 }) Silk(sim, id, ref l, plan);
                 else if (plan.Spires != null) Calls(sim, id, ref l, plan);
@@ -76,19 +80,21 @@ namespace GD.Features.Lairs.Sim
             }
         }
 
-        /// <summary>The second tick: a lair for each entry of the system, empty; its boss is away since what the loaded game says (<see cref="LairClock"/>), else it comes at once.</summary>
+        /// <summary>The second tick: a lair for each entry of the system, empty; its boss is away since what the loaded game says (<see cref="LairClock"/>), else it comes at once. A bounty's is laid out once it is taken (<see cref="Post"/>).</summary>
         void Settle()
         {
-            for (int p = 0; p < plans.Length; p++)
+            for (int p = 0; p < plans.Length; p++) if (plans[p].Poster == null) Lay(p);
+        }
+
+        void Lay(int p)
+        {
+            var plan = plans[p];
+            var id = world.Create();
+            lairs.Set(id, new Lair
             {
-                var plan = plans[p];
-                var id = world.Create();
-                lairs.Set(id, new Lair
-                {
-                    Plan = p, Id = plan.Id, At = plan.At, Escort = new int[plan.EscortCount], EscortBack = new int[plan.EscortCount], Drones = new int[plan.Drones?.Alive ?? 0], Spires = new int[plan.Spires?.Count ?? 0],
-                    Mines = Array.Empty<Vec2>(), Fuse = Array.Empty<int>(), Died = DiedAt(plan.Id),
-                });
-            }
+                Plan = p, Id = plan.Id, At = plan.At, Escort = new int[plan.EscortCount], EscortBack = new int[plan.EscortCount], Drones = new int[plan.Drones?.Alive ?? 0], Spires = new int[plan.Spires?.Count ?? 0],
+                Mines = Array.Empty<Vec2>(), Fuse = Array.Empty<int>(), Died = DiedAt(plan.Id),
+            });
         }
 
         /// <summary>The ticks its boss is still away, by the wall clock. A clock that was set back to before the death: it died just now, so it is away for one full wait at most.</summary>
@@ -111,6 +117,7 @@ namespace GD.Features.Lairs.Sim
             var where = l.At;
             foreach (var e in sim.Events.Items)
                 if (e.Other == l.Boss && Array.IndexOf(t.KillEvents, e.Type) >= 0) { killer = e.Entity; where = e.Point; }
+            if (killer != 0 && plan.Poster != null && !Win(killer, plan.Id)) killer = 0;   // a bounty dropped before it died pays nobody
             if (killer != 0 && world.Find<Wallet>() is { } wallets && wallets.Has(killer)) wallets.Get(killer).Earn(plan.Lode);
             if (killer != 0) Antimatter.Give(world, killer, plan.Antimatter);
             var boss = l.Boss;
@@ -119,7 +126,7 @@ namespace GD.Features.Lairs.Sim
             foreach (var s in l.Spires) if (s != 0) world.Destroy(s);
             Array.Clear(l.Spires, 0, l.Spires.Length);
             for (int m = 0; m < l.Fuse.Length; m++) l.Fuse[m] = Lair.Gone;
-            l.Boss = 0; l.Storm = 0f; l.Stock = 0; l.Back = plan.BackTicks; l.Died = WallClock.Second(sim);
+            l.Boss = 0; l.Storm = 0f; l.Stock = 0; l.Back = plan.BackTicks; l.Died = plan.Poster == null ? WallClock.Second(sim) : -1L;   // a bounty is not away: it is won, or there again when unseen
             if (killer != 0) sim.Emit(new Event(LairsFeature.BeatenOf(plan.Id), killer));
             sim.Emit(new Event(LairsFeature.Fell, killer, boss, where, killer != 0 ? plan.Lode : 0));
         }

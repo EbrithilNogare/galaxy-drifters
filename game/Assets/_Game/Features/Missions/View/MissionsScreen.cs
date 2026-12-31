@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace GD.Features.Missions.View
 {
     /// <summary>The Missions screen: tabs Active, Contracts and Done. Active shows the orders as picture cards, the holo table, the chosen order in a few lines and one big key for the next thing to do
-    /// (MissionsScreen.Active.cs, MissionsScreen.Cards.cs, MissionsScreen.Table.cs, MissionsBrief.cs). Contracts is the exchange (design 08, ContractsTab.cs), Done the missions finished with their history lines.
+    /// (MissionsScreen.Active.cs, MissionsScreen.Cards.cs, MissionsScreen.Table.cs, MissionsBrief.cs). Contracts is the exchange (design 08, ContractsTab.cs; at an alien station with its Wanted board on top, MissionsScreen.Wanted.cs), Done the missions finished with their history lines.
     /// On a desktop the window is half as wide as the screen, like Trade, with the tabs on top, and on the two lists only as high as they need; on a phone the tabs are a rail of keys on the left.
     /// Rebuilt when the orders, the hold, the dock or the ship's place change.</summary>
     [ExecuteAlways]   // OnDestroy in edit mode too: the table's picture is let go with the screen
@@ -21,7 +21,8 @@ namespace GD.Features.Missions.View
         ViewContext view;
         bool big;
         int tab, z, rh;
-        string chosen;   // the order shown on Active: "m" or "c<i>"
+        string chosen;   // the order shown on Active: "m", "c<i>" or a bounty's "b:<id>"
+        IReadOnlyList<Bounty> taken;   // the named bounties the pilot has, read when the screen is built
         int offer = -1;  // the row open on Contracts: an offer index, or -2 - i for contract i
         long shown = -1;
         RectTransform root;
@@ -35,7 +36,7 @@ namespace GD.Features.Missions.View
             Backdrop.Show(root, MenuPattern.StarChart);
             z = big ? 2 : 1; rh = big ? view.Hud.TapMin : 24;
             if (Orders(out var o) && o.Track != null) chosen = o.Track;
-            if (MissionsFeature.Current(view.Data, o) == null && o.Active.Count == 0) tab = TabContracts;   // nothing to do: show what can be taken
+            if (MissionsFeature.Current(view.Data, o) == null && o.Active.Count == 0 && Bounties.Taken(Sim, view.Player).Count == 0) tab = TabContracts;   // nothing to do: show what can be taken
             Build();
         }
 
@@ -90,7 +91,9 @@ namespace GD.Features.Missions.View
             if (salvage != null && salvage.Has(view.Player)) hold = (long)Salvage.Hash((ulong)hold, salvage.Get(view.Player));   // a wreck picked up can fill an order
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
             var place = !big && tab == TabActive ? Place() : 0;   // only the table shows where the ship is: elsewhere a flying ship must not remake a list being read
-            return place * 15485863L ^ Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
+            var logs = Sim.World.Find<BountyLog>();
+            if (logs != null && logs.Has(view.Player)) hold = (long)BountyLog.Hash((ulong)hold, logs.Get(view.Player));
+            return place * 15485863L ^ (long)(wanted ?? "").GetHashCode() * 193L ^ Rank.LevelOf(Sim.World, view.Player) * 389L ^ Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
         }
 
         /// <summary>The words that say how far the place of a delivery is while the parts are aboard, hashed: the screen draws itself again when they change.</summary>
@@ -116,6 +119,7 @@ namespace GD.Features.Missions.View
             shown = Key();
             if (!Orders(out var o)) return;
             ship = Loadout.Read(view.Data, Sim.World, view.Player);
+            taken = Bounties.Taken(Sim, view.Player);
             var panel = root.GetComponent<ScreenPanel>();
             int w = (int)root.sizeDelta.x, h = panel ? panel.Room : (int)root.sizeDelta.y;
             if (tab != TabActive) DropTable();

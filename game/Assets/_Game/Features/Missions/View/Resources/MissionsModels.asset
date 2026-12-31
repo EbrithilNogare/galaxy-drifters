@@ -62,6 +62,16 @@ MonoBehaviour:
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
+  - id: krett_carrier
+    model: {fileID: 7746425496593814727, guid: fb870aac2fd8b9542bb2fa67a70c741e, type: 3}
+  - id: wenna_carrier
+    model: {fileID: 2336577979658688281, guid: b55413a99ddef904e974461036716c8a, type: 3}
+  - id: tesk_carrier
+    model: {fileID: -1777977494897574845, guid: 233c6b6179b9b89429f2e0e2f4953b83, type: 3}
+  - id: oolm_carrier
+    model: {fileID: -7107412656418073883, guid: be70d7783f63c7e428a63cb412c5d79e, type: 3}
+  - id: umbra_warship
+    model: {fileID: -2259625707162065664, guid: f6044aa4732e59047963b912130a0446, type: 3}
   - id: ore_boulder_3
     model: {fileID: -2206958473226140392, guid: 53c0be774e3de4f47940dabec91b8b58, type: 3}
   - id: ore_nodule_3

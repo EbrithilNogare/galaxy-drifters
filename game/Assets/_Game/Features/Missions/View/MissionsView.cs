@@ -69,6 +69,16 @@ namespace GD.Features.Missions.View
                 return;
             }
             if (o.Track == null) return;
+            if (MissionsFeature.BountyId(o.Track) is { } wanted)
+            {
+                foreach (var b in Bounties.Taken(sim, player))
+                {
+                    if (b.Id != wanted) continue;
+                    into.Add("Bounty");
+                    Joined("Destroy " + b.Name, "in " + SystemCalled(view, b.System));
+                }
+                return;
+            }
             var main = MissionsFeature.Current(missions, o);
             var orders = o;
             if (o.Track == MissionsFeature.Main)
@@ -95,15 +105,18 @@ namespace GD.Features.Missions.View
             if (j.Hunts)
             {
                 if (j.Left <= 0) { into.Add("Report to " + tuning.From); return; }
-                var prey = Count(j.Done, j.N, MissionsFeature.FoeName(tuning, j));
-                var where = "in " + MissionsFeature.FoePlace(tuning, j);
-                if (prey.Length + 1 + where.Length <= Glance) into.Add(prey + " " + where);
-                else { into.Add(prey); into.Add(where); }
+                Joined(Count(j.Done, j.N, MissionsFeature.FoeName(tuning, j)), "in " + MissionsFeature.FoePlace(tuning, j));
                 return;
             }
             if (!j.Delivers) { Collecting(j.Resource, j.N, j.Left, tuning.From); return; }
             into.Add(Count(j.Aboard ? j.N : 0, j.N, Name(view, j.Resource) + " loaded"));
             if (j.Aboard) into.Add(Count(0, j.N, "to " + tuning.Deliver?.Route(j.To)?.Name));
+
+            void Joined(string what, string where)   // one line when it can be read at a glance, else two
+            {
+                if (what.Length + 1 + where.Length <= Glance) into.Add(what + " " + where);
+                else { into.Add(what); into.Add(where); }
+            }
 
             void Collecting(string resource, int n, int left, string station)
             {
@@ -111,6 +124,13 @@ namespace GD.Features.Missions.View
                 into.Add(Count(picked, n, Name(view, resource)));
                 if (picked >= n) into.Add(Count(n - left, n, "to " + station));   // all of it is aboard or handed in: where it goes
             }
+        }
+
+        /// <summary>A star system as a sentence calls it: "the Burn", "Tessar".</summary>
+        internal static string SystemCalled(ViewContext view, string system)
+        {
+            var name = ContractTuning.Of(view.Data).OresOf(system)?.Name ?? system;
+            return name.StartsWith("The ", System.StringComparison.Ordinal) ? "the " + name.Substring(4) : name;
         }
 
         /// <summary>The most lines for goals under the tracked order's name, and the letters a line may have to be read at a glance.</summary>
@@ -145,7 +165,7 @@ namespace GD.Features.Missions.View
         internal static string Home(ViewContext view) => StartKit.Of(view.Data).SystemId;
 
         /// <summary>Where the ship is and what it has, for the way of an order (<see cref="TableStops"/>).</summary>
-        internal static Bearings Ship(ViewContext view, Simulation sim, int player) => new Bearings(Home(view), view.Hud.Here?.Id, res => Held.Count(sim.World, player, res), Hold.IsFull(sim.World, player));
+        internal static Bearings Ship(ViewContext view, Simulation sim, int player) => new Bearings(Home(view), view.Hud.Here?.Id, res => Held.Count(sim.World, player, res), Hold.IsFull(sim.World, player), Bounties.Taken(sim, player));
 
         /// <summary>The Universe map's flags: where the open step of each order is (<see cref="OrderFlags"/>).</summary>
         internal static void Flags(ViewContext view, Simulation sim, int player, List<OrderFlag> into)
@@ -168,10 +188,12 @@ namespace GD.Features.Missions.View
             return cells + "\u00A0cells\u00A0" + Compass[Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8];
         }
 
-        /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there).</summary>
+        /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there), and of where each bounty of this system flies.</summary>
         static void GoalMark(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<MapMark> into)
         {
             if (!Of(sim, player, out var o)) return;
+            foreach (var b in Bounties.Taken(sim, player))
+                if (b.System == view.Hud.Here?.Id) into.Add(new MapMark { Pos = b.At, Radius = b.Radius, Kind = MapKind.Goal, Name = b.Name });
             var m = MissionsFeature.Current(missions, o);
             if (m == null || !(m.Delivers || m.Lair != null || m.Drives) || (m.Loads && o.Progress < 1) || !InSystem(view, m)) return;
             into.Add(new MapMark { Pos = m.To(o.Progress).At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });

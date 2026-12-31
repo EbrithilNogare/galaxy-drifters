@@ -88,7 +88,7 @@ namespace GD.App.Sim.Tests
             var plan = data.Get(LairPlan.Topic()).Single(l => l.Id == lairId);
             var gap = (plan.Mines?.GapDegrees ?? From) * MathF.PI / 180f;
             var outward = new Vec2(MathF.Cos(gap), MathF.Sin(gap));
-            var sim = kit.Game(data, seed, plan.At + outward * (plan.Reach + 110f), out var player, plan.System);
+            var sim = kit.Game(data, seed, plan.At + outward * (plan.Reach + 110f), out var player, plan.System, plan.Poster == null ? null : (Action<SaveData>)(d => d.Bounties.Taken.Add(lairId)));   // a bounty is there only once taken
             sim.Step(4);
             var world = sim.World;
             var lairs = world.Find<Lair>();

@@ -19,6 +19,7 @@ namespace GD.Features.Missions.View
             public MainMission Main;
             public ContractTuning Tuning;
             public DeliverRoute Route;   // where a Deliver contract goes
+            public Bounty Bounty;        // a named bounty
             public int Index = -1, N, Lode, Antimatter, Left, Xp;
         }
 
@@ -33,6 +34,12 @@ namespace GD.Features.Missions.View
         Brief Read(in Orders o, string key)
         {
             var b = new Brief { Key = key, IsMain = key == MissionsFeature.Main, Main = MissionsFeature.Current(view.Data, o), Tuning = ContractTuning.Of(view.Data) };
+            if (MissionsFeature.BountyId(key) is { } id)
+            {
+                foreach (var wanted in taken) if (wanted.Id == id) b.Bounty = wanted;
+                b.Title = b.Bounty.Name; b.N = 1; b.Lode = b.Bounty.Lode; b.Antimatter = b.Bounty.Antimatter;
+                return b;
+            }
             MissionsView.Want(view, o, key, out b.Station, out b.Resource, out b.Left);
             if (b.IsMain)
             {
@@ -60,6 +67,7 @@ namespace GD.Features.Missions.View
         string NextStep(in Orders o, Brief b)
         {
             var main = b.Main;
+            if (b.Bounty != null) return "Destroy " + b.Title + In(MissionsView.SystemCalled(view, b.Bounty.System));
             if (b.IsMain && MissionsFeature.OpenStep(view.Data, o) is { } lesson) return lesson.Do;
             if (b.Deliver)
             {
@@ -96,6 +104,7 @@ namespace GD.Features.Missions.View
         string Short(in Orders o, Brief b, out int have, out int need, out int picked)
         {
             picked = 0;
+            if (b.Bounty != null) { have = 0; need = 1; return "Wanted"; }
             if (b.Deliver && b.Main.Loads) { have = o.Progress; need = 2; return o.Progress < 1 ? "Load" : "Hand over"; }   // half: aboard, full: handed over
             if (b.Carry) { have = b.Aboard ? 1 : 0; need = 2; return b.Aboard ? "Hand over" : "Load"; }
             if (b.Hunt) { var job = o.Active[b.Index]; have = job.Done; need = job.N; return job.Left > 0 ? Of(have, need) : "Report"; }
@@ -116,13 +125,14 @@ namespace GD.Features.Missions.View
             if (b.Lode > 0) s.Add(UiWords.Spaced(b.Lode) + UiWords.LD);
             if (b.Antimatter > 0) s.Add(UiWords.Spaced(b.Antimatter) + UiWords.AM);
             if (b.Xp > 0) s.Add(b.Xp + " XP");
+            if (b.Bounty != null) s.Add("Skill\u00A0point");
             if (b.IsMain && b.Main.Extra != null) s.Add(b.Main.Extra);
             if (b.IsMain && b.Main.GivesName != null) s.Add(b.Main.Secret || b.Deliver && o.Progress < 1 ? "Technology\u00A0???" : b.Main.GivesName);
             return string.Join("\u00A0/ ", s);   // a line never starts with the stroke
         }
 
-        /// <summary>Earth's own words about an order.</summary>
-        string Asked(in Orders o, Brief b) => "\"" + (b.IsMain ? b.Main.Ask : MissionsFeature.Line(view.Data, b.Tuning, o.Active[b.Index])) + "\"";
+        /// <summary>Earth's own words about an order; a bounty's are its race's.</summary>
+        string Asked(in Orders o, Brief b) => "\"" + (b.Bounty != null ? b.Bounty.Words : b.IsMain ? b.Main.Ask : MissionsFeature.Line(view.Data, b.Tuning, o.Active[b.Index])) + "\"";
 
         /// <summary>The big key as it is shown (the tests read and press it); null without an order.</summary>
         public (string Label, UnityAction Click)? BigKey { get; private set; }
@@ -133,6 +143,13 @@ namespace GD.Features.Missions.View
             var key = b.Key;
             if (Taking(o, b)) return new Act { Label = "Take the order", Click = () => Send(MissionsFeature.TrackOf(key)), On = true };
             if (!Way(o, key, out var next)) return null;
+            if (b.Bounty != null)
+            {
+                var there = next.System == (view.Hud.Here?.Id ?? MissionsView.Home(view));
+                var at = there ? next.At : (Vec2?)null;
+                var name = there ? next.Name : TableChart.Find(Chart(), next.System)?.Name ?? next.System;
+                return new Act { Label = "Set course to " + name, Click = () => SetCourse(key, at, null), On = true };
+            }
             var collects = !b.Counts && !b.Deliver && !b.Carry && !b.Hunt;
             var lesson = b.IsMain ? MissionsFeature.OpenStep(view.Data, o) : null;
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var dock) ? dock.Name : null;
@@ -160,7 +177,8 @@ namespace GD.Features.Missions.View
             var tracked = o.Track == key;
             if (!Taking(o, b)) keys.Add(new Act { Label = tracked ? "On HUD" : "Track", Click = () => Send(MissionsFeature.TrackOf(tracked ? null : key)), On = tracked });
             if (b.IsMain && MissionsFeature.OpenStep(view.Data, o) != null) keys.Add(new Act { Label = "Skip lesson", Click = () => Send(MissionsFeature.Skip) });   // the comms card's Skip, kept here
-            if (!b.IsMain) keys.Add(new Act { Label = "Drop", Click = () => Send(MissionsFeature.DropOf(index)) });
+            if (b.Bounty != null) { var id = b.Bounty.Id; keys.Add(new Act { Label = "Drop", Click = () => Send(MissionsFeature.DropBountyOf(id)) }); }
+            else if (!b.IsMain) keys.Add(new Act { Label = "Drop", Click = () => Send(MissionsFeature.DropOf(index)) });
             return keys;
         }
     }

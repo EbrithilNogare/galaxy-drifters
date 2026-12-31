@@ -40,11 +40,11 @@ namespace GD.Features.Missions.Sim
     {
         /// <param name="home">The system Earth Station is in (<c>StartKit.SystemId</c>).</param>
         /// <param name="playerSystem">The system the player is in (null: taken as <paramref name="home"/>).</param>
-        public static TableScene Build(DataSet data, List<TableSystem> chart, in Orders o, string chosen, string home, string playerSystem, Vec2? playerAt, Func<string, int> held, bool full = false)
+        public static TableScene Build(DataSet data, List<TableSystem> chart, in Orders o, string chosen, string home, string playerSystem, Vec2? playerAt, Func<string, int> held, bool full = false, IReadOnlyList<Bounty> taken = null)
         {
             var t = HoloTuning.Of(data);
             playerSystem = playerSystem ?? home;
-            var ship = new Bearings(home, playerSystem, held, full);
+            var ship = new Bearings(home, playerSystem, held, full, taken);
             var has = chosen != null && TableStops.Of(data, chart, o, chosen, ship, out var next, out var final);
             TableStop n = default, f = default;
             if (has) TableStops.Of(data, chart, o, chosen, ship, out n, out f);
@@ -96,6 +96,7 @@ namespace GD.Features.Missions.Sim
             var keys = new List<string>();
             if (MissionsFeature.Current(data, o) != null) keys.Add(MissionsFeature.Main);
             for (var i = 0; i < o.Active.Count; i++) keys.Add(MissionsFeature.Contract(i));
+            for (var i = 0; taken != null && i < taken.Count; i++) keys.Add(MissionsFeature.BountyKey(taken[i].Id));
             foreach (var key in keys)
             {
                 if (key == chosen || !TableStops.Of(data, chart, o, key, ship, out var a, out var b)) continue;
@@ -115,16 +116,16 @@ namespace GD.Features.Missions.Sim
         /// <summary>The thing of a stop that is no station; null for an enemy of a system that has none.</summary>
         static TableThing Thing(DataSet data, HoloTuning t, in TableStop stop, TableSystem s)
         {
-            if (stop.Kind == TableKind.Foe && s?.FoeClass == null) return null;
-            var model = stop.Kind == TableKind.Miners ? t.Miner : stop.Kind == TableKind.Foe ? s.FoeOf(stop.Foe)?.Model ?? s.FoeClass : stop.Kind == TableKind.Rock ? "ore_" + Look(data, stop.Resource) + "_" + t.OreCells : null;
+            if (stop.Kind == TableKind.Foe && stop.Model == null && s?.FoeClass == null) return null;
+            var model = stop.Model != null ? stop.Model : stop.Kind == TableKind.Miners ? t.Miner : stop.Kind == TableKind.Foe ? s.FoeOf(stop.Foe)?.Model ?? s.FoeClass : stop.Kind == TableKind.Rock ? "ore_" + Look(data, stop.Resource) + "_" + t.OreCells : null;
             var ore = stop.Kind == TableKind.Rock ? Resource.Find(data, stop.Resource).Color : null;
             return new TableThing { Kind = stop.Kind, Name = stop.Name, Model = model, At = stop.At, Resource = stop.Resource, Colour = ore };
         }
 
         /// <summary>What stands for an order in its small picture: the ore's rock of a collect order, else where the order ends (the miners, the enemy, the station). Null when nothing has a model (a hidden place): its icon shows then.</summary>
-        public static TableThing Sign(DataSet data, List<TableSystem> chart, in Orders o, string key, string home)
+        public static TableThing Sign(DataSet data, List<TableSystem> chart, in Orders o, string key, string home, IReadOnlyList<Bounty> taken = null)
         {
-            if (!TableStops.Of(data, chart, o, key, new Bearings(home, null, _ => 0), out var next, out var final)) return null;
+            if (!TableStops.Of(data, chart, o, key, new Bearings(home, null, _ => 0, false, taken), out var next, out var final)) return null;
             var stop = next.Kind == TableKind.Rock || next.Kind == TableKind.Foe ? next : final;
             var system = TableChart.Find(chart, stop.System);
             if (stop.Kind != TableKind.Station) return Thing(data, HoloTuning.Of(data), stop, system) is { Model: not null } thing ? thing : null;
