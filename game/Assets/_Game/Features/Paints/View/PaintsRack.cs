@@ -88,12 +88,14 @@ namespace GD.Features.Paints.View
             float kh = 15f, kw = 46f, ky = h - kh - 5f, y = h - 5f - UiFont.Cap * .85f;
             var sale = !now.Has && p.Price > 0;
             var cost = UiWords.Spaced(p.Price) + UiWords.LD;
-            if (now.See != null)
+            if (now.See != null)   // what to do for it on the left, the key to the achievement on the right
             {
-                y = Mathf.Max(2f * 6f + chip, ky - UiFont.Cap * .85f - 3f);
-                Kit.Text(into, now.Why, 6f, y, Palette.Dim, Fit(now.Why, y + UiFont.Cap * .85f > ky ? w - kw - 16f : w - 12f, .85f));
-                Kit.Text(into, status, 6f, ky + (kh - UiFont.Cap) / 2f, colour, Fit(status, w - kw - 16f, 1f));
-                return KeyAt(into, new Rect(w - kw - 5f, ky, kw, kh), "Show", true);
+                Kit.Text(into, status, 6f, 21f, colour, Fit(status, room, 1f));
+                const float show = 32f;
+                float left = w - show - 15f, size = .85f, from = Mathf.Max(31f, 9f + chip);
+                while (size > .5f && from + UiWords.Wrap(now.Why, left, size).Count * 10f * size > h - 3f) size -= .05f;
+                foreach (var line in UiWords.Wrap(now.Why, left, size)) { Kit.Text(into, line, 6f, from, Palette.Label, size); from += 10f * size; }
+                return KeyAt(into, new Rect(w - show - 5f, ky, show, kh), "Show", true);
             }
             bool low = now.Why != null && sale && y - 10f < 21f + UiFont.Cap + 2f, lowKey = now.Why == null && sale && ky + 3f < 21f + UiFont.Cap + 2f;   // a phone's low card has no line of its own for the status: it goes before the price, or small over it beside the key
             float beside = w - kw - 16f;

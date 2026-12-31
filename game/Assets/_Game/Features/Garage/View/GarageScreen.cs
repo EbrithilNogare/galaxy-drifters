@@ -25,7 +25,6 @@ namespace GD.Features.Garage.View
         float zf, pad;
         int shownKey, w, h;
         List<ShipClass> classes;
-        ShipSpeeds speeds;
         ModelSet models;
         GarageDock dock;
         Transform pictureFrame;
@@ -49,7 +48,6 @@ namespace GD.Features.Garage.View
             root = (RectTransform)transform;
             Backdrop.Show(root, MenuPattern.Blueprint);
             classes = new List<ShipClass>(view.Data.Get(Ships.Topic()));
-            speeds = new ShipSpeeds(view.Data);   // the class's speed with a standard M1 engine in every slot: what the list can promise
             models = Resources.Load<ModelSet>(ModelSet.Ships);
             Build();
         }

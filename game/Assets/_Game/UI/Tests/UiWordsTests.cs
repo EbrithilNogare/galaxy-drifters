@@ -19,6 +19,8 @@ namespace GD.UI.Tests
             Assert.AreEqual(new[] { "aa", "verylongwordthatdoesnotfitatall", "bb" }, UiWords.Wrap("aa verylongwordthatdoesnotfitatall bb", width, 1f).ToArray());
             Assert.AreEqual(new[] { "aa bb" }, UiWords.Wrap("aa  bb", width, 1f).ToArray(), "a double space makes no empty word");
             Assert.IsEmpty(UiWords.Wrap("", width, 1f));
+            Assert.AreEqual(new[] { "Pick", "up", "10 000", "rocks." }, UiWords.Wrap("Pick up 10 000 rocks.", 1f, 1f).ToArray(), "a number is never cut in half");
+            Assert.AreEqual(new[] { "2", "1000", "rocks" }, UiWords.WrapChars("2 1000 rocks", 1).ToArray(), "two numbers are two words");
         }
 
         [Test]

@@ -14,6 +14,7 @@ namespace GD.Features.Garage.View
     {
         /// <summary>The canvases' widths in their own units: the main monitor is 2 : 1, the side ones 4 : 3 (art/specs/place_garage.md).</summary>
         const float MainUnits = 160f, SideUnits = 100f;
+        const int StatRows = 5;
 
         void Monitors()
         {
@@ -26,15 +27,15 @@ namespace GD.Features.Garage.View
             dock.Layer();
         }
 
-        /// <summary>The class's numbers as the old requisition form listed them, all of them more is better: HP, cargo, speed with M1 engines, grid cells, engine slots, laser slots.</summary>
+        /// <summary>The class's numbers as the old requisition form listed them, all of them more is better: HP, cargo, how many modules' cells its grid has, engine slots, laser slots. No speed: a ship has none without engines (the user, card #479).</summary>
         (string name, float value, string text)[] Stats(ShipClass c)
         {
             var s = c.Shape;
-            var speed = speeds.Pixels(c.Id);
+            var cells = s.W * s.H * Mathf.Max(1, s.Floors);
             return new (string, float, string)[]
             {
-                ("HP", c.Hull, c.Hull.ToString(CultureInfo.InvariantCulture)), ("Cargo", c.Cargo, UiWords.Spaced(c.Cargo)), ("Speed M1", speed, speed.ToString("0", CultureInfo.InvariantCulture)),
-                ("Grid", s.W * s.H * Mathf.Max(1, s.Floors), s.W + " x " + s.H + (s.Floors > 1 ? " x " + s.Floors : "")), ("Engines", s.Engines, s.Engines.ToString(CultureInfo.InvariantCulture)),
+                ("HP", c.Hull, c.Hull.ToString(CultureInfo.InvariantCulture)), ("Cargo", c.Cargo, UiWords.Spaced(c.Cargo)),
+                ("Grid", cells, cells.ToString(CultureInfo.InvariantCulture)), ("Engines", s.Engines, s.Engines.ToString(CultureInfo.InvariantCulture)),
                 ("Laser slots", s.Outer, s.Outer.ToString(CultureInfo.InvariantCulture)),
             };
         }
@@ -42,7 +43,7 @@ namespace GD.Features.Garage.View
         /// <summary>Each stat's best over all classes: where its bar ends, so the bars keep their scale while the classes are stepped through.</summary>
         float[] Best()
         {
-            var best = new float[6];
+            var best = new float[StatRows];
             foreach (var c in classes) { var s = Stats(c); for (var i = 0; i < best.Length; i++) best[i] = Mathf.Max(best[i], s[i].value); }
             return best;
         }
@@ -54,8 +55,8 @@ namespace GD.Features.Garage.View
             Frame(into, mw, mh);
             var title = ship.Id == flown.Id ? "The ship you fly" : "Against your " + flown.Name;
             Kit.Text(into, title, 6, 5, Palette.Label, Fit(title, mw - 12f, .9f));
-            float top = 18f, step = (mh - top - 4f) / 6f;
-            Bars(into, Stats(ship), Stats(flown), Best(), 6, 6f, top, mw - 12f, step, Mathf.Min(.75f, (step - 4f) / UiFont.Cap), 1f, true);
+            float top = 18f, step = (mh - top - 4f) / StatRows;
+            Bars(into, Stats(ship), Stats(flown), Best(), StatRows, 6f, top, mw - 12f, step, Mathf.Min(.85f, (step - 4f) / UiFont.Cap), 1f, true);
         }
 
         /// <summary>The first <paramref name="rows"/> numbers of the class shown against the ship you fly, a row each from (x, top), <paramref name="width"/> wide, <paramref name="step"/> apart: the name, a bar ending at <paramref name="best"/> (grey your ship's value,

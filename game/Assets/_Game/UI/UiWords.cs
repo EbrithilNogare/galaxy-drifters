@@ -18,14 +18,30 @@ namespace GD.UI
             return s;
         }
 
+        /// <summary>The words of a text; a number in groups of three ("10 000") is one word, never cut in half by a line's end.</summary>
+        static List<string> Words(string text)
+        {
+            var words = new List<string>();
+            foreach (var word in text.Split(' '))
+            {
+                if (word.Length == 0) continue;
+                var last = words.Count - 1;
+                if (last >= 0 && char.IsDigit(words[last][words[last].Length - 1]) && Group(word)) words[last] += " " + word;
+                else words.Add(word);
+            }
+            return words;
+        }
+
+        /// <summary>Three digits, and after them no more digits.</summary>
+        static bool Group(string word) => word.Length >= 3 && char.IsDigit(word[0]) && char.IsDigit(word[1]) && char.IsDigit(word[2]) && (word.Length == 3 || !char.IsDigit(word[3]));
+
         /// <summary>The words of a text in lines no wider than <paramref name="width"/> units at text size <paramref name="size"/> (measured by <see cref="UiFont.Width"/>; a word wider than that has a line of its own).</summary>
         public static List<string> Wrap(string text, float width, float size)
         {
             var lines = new List<string>();
             var line = "";
-            foreach (var word in text.Split(' '))
+            foreach (var word in Words(text))
             {
-                if (word.Length == 0) continue;
                 var next = line.Length == 0 ? word : line + " " + word;
                 if (line.Length > 0 && UiFont.Width(next, size) > width) { lines.Add(line); next = word; }
                 line = next;
@@ -39,7 +55,7 @@ namespace GD.UI
         {
             var lines = new List<string>();
             var line = "";
-            foreach (var word in text.Split(' '))
+            foreach (var word in Words(text))
             {
                 if (line.Length > 0 && line.Length + 1 + word.Length > max) { lines.Add(line); line = ""; }
                 line = line.Length == 0 ? word : line + " " + word;
