@@ -44,7 +44,7 @@ Flat dark glass with thin cyan light.
 - **Map** (two levels, System and Universe; the Universe drags and zooms): flags for orders, the plate of a system (a solid hex plate beside the star, one card of lines under it, Set course and More; at size 2 on a phone, keys at least `phoneTapMin` high; `03-universe-zones.md` → Map screen). A flag's press area is at least `phoneTapMin` high; on a phone the plate has its own column, a flag covers no star and no word lies on another.
 - **Zoom** the flight view with wheel or pinch (`camera.json`): it starts fully zoomed out and stops, closest, where the flown ship's length fills `fill` of the screen's height. Over a screen frame or a button nothing zooms; two fingers on the world steer nothing.
 - **Phones:** same unit, larger parts and text. Anything tapped is at least `phoneTapMin` (56) units high. Taps on the GUI never fly the ship.
-- **Debug → Load test:** doubles or halves ores, pilots and traffic until the frame rate holds `loadtest.json`'s target; a card reads fps, triangles, draws, ships, ore, ×N. Not saved.
+- **Debug → Load test:** doubles ores, pilots and traffic until the frame rate falls under `loadtest.json`'s target, then moves them by 10% up or down every 5 s until Stop; it measures only once the new ones are all there. A card reads the best fit so far, fps, triangles, draws, ships, ore, ×N. Not saved.
 
 ### Starting the game
 - No title screen: the game opens into flight at once (an HTML loader covers it while pictures load). It saves on the device.

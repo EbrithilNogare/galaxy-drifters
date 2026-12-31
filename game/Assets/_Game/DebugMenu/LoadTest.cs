@@ -10,7 +10,7 @@ namespace GD.DebugMenu
 {
     /// <summary>The Debug section's load test (bottom left, over everything, above the FPS counter): it asks the game to make the world 1, 2, 4 ... times as full as the normal Sol world (the command <see cref="WorldLoad.Name"/>: the
     /// real spawners of every feature that fills the world add more of what they add, and nothing else is changed) and finds how much the game carries at the target frame rate. Every <see cref="LoadTuning.IntervalSeconds"/> it judges the frame
-    /// rate (<see cref="LoadSearch"/>: up while it holds, down while it does not, the step narrowing each time the direction turns) until it settles, then it keeps that load and says so; the numbers are data/loadtest.json.
+    /// rate (<see cref="LoadSearch"/>: doubling while it holds, then 10% up or down without an end) and says the best fit so far; an interval starts when the new load is all there, so the peak of making it is never judged. The numbers are data/loadtest.json.
     /// The readout shows the frame rate, the triangles and draw calls (the profiler's counters where the build has them; release players do not, so then the triangles of the visible renderers' meshes and their materials, worked out once
     /// per judgement just after the frame rate was measured, shown with a "~"; N/A when even that finds nothing, never 0), the ships and the ore in the world and the factor. Stop puts the normal world back (it is also
     /// put back when the object goes away). Debug only: what the load makes is never saved and pays nothing (Core's <see cref="WorldLoad"/>).</summary>
@@ -18,6 +18,8 @@ namespace GD.DebugMenu
     {
         const int CardW = 300, CardH = 70, Lift = 106;   // above the FPS counter's card (8 up, 92 tall)
         const float TextEvery = 0.25f;
+        const int Still = 12;   // fewer things made or gone than this between two looks (a quarter second) is the world's own coming and going; the spawners make a few hundred
+        const float LongestFill = 20f;   // a world that never comes to rest is judged anyway
 
         static LoadTest shown;
 
@@ -27,10 +29,8 @@ namespace GD.DebugMenu
         UiRoot root;
         UiText line1, line2, line3, line4;
         ProfilerRecorder triangles, drawCalls;
-        float t, measured, textIn, liveFps;
-        int frames;
-        float bestFactor = 1f, bestFps;
-        string result;
+        float t, measured, textIn, liveFps, filling;
+        int frames, things;
         string trisText = "N/A", drawsText = "N/A";
         readonly Dictionary<Mesh, int> meshTriangles = new Dictionary<Mesh, int>();
         readonly List<Material> materials = new List<Material>();
@@ -60,11 +60,6 @@ namespace GD.DebugMenu
             shown = null;
             Scrap.Kill(go);
         }
-
-        /// <summary>What the last settled run found, for a test or a picture: the factor it settled on, and null while it still searches.</summary>
-        public static float? SettledFactor => shown && shown.search != null && shown.search.Settled ? shown.search.Factor : (float?)null;
-
-        public static float Factor => shown && shown.search != null ? shown.search.Factor : 1f;
 
         void Begin(GD.Data.DataSet data, TickDriver driver)
         {
@@ -107,7 +102,9 @@ namespace GD.DebugMenu
         /// <summary>The test running now, or null.</summary>
         public static LoadTest Current => shown;
         public UiRoot Root => root;
-        public bool Settled => search != null && search.Settled;
+        public LoadSearch Search => search;
+        /// <summary>How often it has judged.</summary>
+        public int Judged { get; private set; }
 
         /// <summary>One frame that took <paramref name="dt"/> seconds (<see cref="Update"/> calls it; the editor's pictures call it with the time their own frames take, as no player loop runs there).</summary>
         public void Frame(float dt)
@@ -115,10 +112,20 @@ namespace GD.DebugMenu
             if (search == null) return;
             t += dt;
             if (dt > 0f) liveFps = Mathf.Lerp(liveFps, 1f / dt, .08f);
-            if (t > tuning.WarmupSeconds) { frames++; measured += dt; }   // the new load is made in the first part of an interval: its hitches are not judged
-            if (t >= tuning.IntervalSeconds && !search.Settled) Judge();
+            if (t > tuning.WarmupSeconds) { frames++; measured += dt; }   // the first part of an interval is not judged: the new things' first frames
+            if (t >= tuning.IntervalSeconds) Judge();
             textIn -= dt;   // the frames' own time, not the player's clock: the editor's pictures run no player loop
-            if (textIn <= 0f) { textIn = TextEvery; Draw(); }
+            if (textIn <= 0f) { textIn = TextEvery; Look(); }
+        }
+
+        /// <summary>Counts the world and writes the card; while the spawners are still at it, the interval starts again.</summary>
+        void Look()
+        {
+            Counts(out var ships, out var ore);
+            var was = things;
+            things = ships + ore;
+            if (Mathf.Abs(things - was) > Still && filling < LongestFill) { filling += TextEvery; t = 0f; frames = 0; measured = 0f; }
+            Draw(ships, ore);
         }
 
         void Judge()
@@ -126,26 +133,20 @@ namespace GD.DebugMenu
             var fps = measured > 0f ? frames / measured : 0f;
             var before = search.Factor;
             var next = search.Judge(fps);
-            if (search.Holds(fps) && before >= bestFactor) { bestFactor = before; bestFps = fps; }
-            t = 0f; frames = 0; measured = 0f;
+            Judged++;
+            t = 0f; frames = 0; measured = 0f; filling = 0f;
             DebugMenu.Send(WorldLoad.Name, new Vec2(next, 0f));
             Geometry();   // after the measurement: its cost lands in the next interval's warm-up, which is not judged
-            Debug.Log($"load test: {fps:0} fps at x{before.ToString("0.##", CultureInfo.InvariantCulture)}, now x{next.ToString("0.##", CultureInfo.InvariantCulture)}");
-            if (!search.Settled) return;
-            Counts(out var ships, out var ore);
-            result = $"SETTLED X{search.Factor.ToString("0.#", CultureInfo.InvariantCulture)} AT {bestFps:0} FPS";
-            Draw();
-            Debug.Log($"load test: settled at x{search.Factor.ToString("0.##", CultureInfo.InvariantCulture)} ({bestFps:0} fps, {ships} ships, {ore} ore, {trisText} triangles, {drawsText} draws)");
+            Debug.Log($"load test: {fps:0} fps at x{before.ToString("0.##", CultureInfo.InvariantCulture)}, now x{next.ToString("0.##", CultureInfo.InvariantCulture)}, best fit x{search.Fit.ToString("0.##", CultureInfo.InvariantCulture)} ({things} ships and ore, {trisText} triangles, {drawsText} draws)");
         }
 
-        void Draw()
+        void Draw(int ships, int ore)
         {
-            Counts(out var ships, out var ore);
             var f = search.Factor.ToString("0.#", CultureInfo.InvariantCulture);
-            line1.Text = $"LOAD TEST  X{f}  ({(search.Settled ? "SETTLED" : "SEARCHING")})";
+            line1.Text = $"LOAD TEST  X{f}  ({(search.Fine ? "10% STEPS" : "DOUBLING")})";
             line2.Text = $"{liveFps:0} FPS  TRIS {trisText}  DRAWS {drawsText}";
             line3.Text = $"SHIPS {ships}  ORE {ore}  TARGET {tuning.TargetFps:0} FPS";
-            line4.Text = result ?? $"NEXT JUDGEMENT IN {Mathf.Max(0f, tuning.IntervalSeconds - t):0} S  STEP X{search.Step.ToString("0.##", CultureInfo.InvariantCulture)}";
+            line4.Text = (search.FitFps > 0f ? $"BEST FIT X{search.Fit.ToString("0.#", CultureInfo.InvariantCulture)} AT {search.FitFps:0} FPS" : "NO FIT YET") + $"  NEXT IN {Mathf.CeilToInt(Mathf.Max(0f, tuning.IntervalSeconds - t))} S";
         }
 
         /// <summary>The ships (the player's, the pilots, the traffic in the system's space) and the ore pickups in the world now, as the Sim holds them.</summary>

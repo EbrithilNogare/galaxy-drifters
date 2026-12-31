@@ -4954,13 +4954,13 @@ window.GDD_DATA = {
  "loadtest": [
   {
    "id": "default",
-   "intervalSeconds": 3,
-   "warmupSeconds": 1.5,
+   "intervalSeconds": 5,
+   "warmupSeconds": 2,
    "targetFps": 60,
    "tolerance": 0.95,
    "maxFactor": 128,
    "startStep": 2,
-   "minStep": 1.15
+   "step": 1.1
   }
  ],
  "loot": [

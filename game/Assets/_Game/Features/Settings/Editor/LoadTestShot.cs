@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Settings.Editor
 {
-    /// <summary>The Debug menu's load test in the editor (<c>node tools/unity.js shot</c>, out/unity/loadtest-*.png and a result line in the log: "LoadTestShot: settled at xN ..."): the test is started as the Debug button starts it
+    /// <summary>The Debug menu's load test in the editor (<c>node tools/unity.js shot</c>, out/unity/loadtest-*.png and a result line in the log: "LoadTestShot: best fit xN ..."): the test is started as the Debug button starts it
     /// and fed the frames of a loop that runs one Sim tick, draws the views and renders the game camera at 960 × 540 (read back, so the graphics card's time is in the frame), timed with a stopwatch. The editor has no
     /// player loop and no browser, so the frame rate is this Mac's editor, not the web build's: the proof that the search, the spawners and the readout work end to end. The world is shared with every later picture,
     /// so the shot ends with the normal world again: the extras are taken away, the views drawn without them (out/unity/loadtest-after.png), and it says so as an error when any is left.</summary>
@@ -36,7 +36,7 @@ namespace GD.Features.Settings.Editor
                 int rounds = 0, shots = 0;
                 double last = 0;
                 var total = Stopwatch.StartNew();
-                while (!LoadTest.Current.Settled && total.Elapsed.TotalSeconds < 420)
+                while (total.Elapsed.TotalSeconds < 60)   // it never ends by itself
                 {
                     watch.Restart();
                     root.Driver.Step(1);
@@ -56,8 +56,8 @@ namespace GD.Features.Settings.Editor
                         Picture(root, cam, hud, "loadtest-" + shots);
                     }
                 }
-                Picture(root, cam, hud, "loadtest-settled");
-                UnityEngine.Debug.Log($"LoadTestShot: settled at x{LoadTest.Factor:0.##} after {rounds} frames and {total.Elapsed.TotalSeconds:0} s; the world: {Ships(sim)} ships, {Ore(sim)} ore (before: {ships} and {ore})");
+                Picture(root, cam, hud, "loadtest-fit");
+                UnityEngine.Debug.Log($"LoadTestShot: best fit x{LoadTest.Current.Search.Fit:0.##} after {LoadTest.Current.Judged} judgements, {rounds} frames and {total.Elapsed.TotalSeconds:0} s; the world: {Ships(sim)} ships, {Ore(sim)} ore (before: {ships} and {ore})");
                 LoadTest.Stop();
                 Object.DestroyImmediate(target); Object.DestroyImmediate(pixel);
                 for (var i = 0; i < 40 && (Ships(sim) > ships || Ore(sim) > ore); i++) root.Driver.Step(20);   // the extras go a few dozen a tick

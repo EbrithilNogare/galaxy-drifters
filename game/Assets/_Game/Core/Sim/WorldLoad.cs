@@ -17,8 +17,8 @@ namespace GD.Core.Sim
         public const int PerTick = 24;
     }
 
-    /// <summary>The numbers of the load test, data/loadtest.json (one entry, "default"). Every <see cref="IntervalSeconds"/> the test judges the frame rate (measured over the last part of the interval, after <see cref="WarmupSeconds"/> in which the new load is still being made): at or above <see cref="TargetFps"/> × <see cref="Tolerance"/> it multiplies the load by the step, below it divides;
-    /// the step starts at <see cref="StartStep"/> and becomes its square root each time the direction turns, and the test settles once it is under <see cref="MinStep"/>. The load never goes over <see cref="MaxFactor"/>.</summary>
+    /// <summary>The numbers of the load test, data/loadtest.json (one entry, "default"). Every <see cref="IntervalSeconds"/> the test judges the frame rate (measured over the last part of the interval, after <see cref="WarmupSeconds"/> in which the new load is still being made): at or above <see cref="TargetFps"/> × <see cref="Tolerance"/> it raises the load, below it lowers it:
+    /// by <see cref="StartStep"/> until the first time it does not hold, by <see cref="Step"/> from then on, without an end. The load never goes over <see cref="MaxFactor"/>.</summary>
     public sealed class LoadTuning : IEntry
     {
         public const string Default = "default";
@@ -31,18 +31,18 @@ namespace GD.Core.Sim
         public float Tolerance { get; }
         public float MaxFactor { get; }
         public float StartStep { get; }
-        public float MinStep { get; }
+        public float Step { get; }
 
         public LoadTuning(Fields f)
         {
-            Id = f.String("id"); IntervalSeconds = f.Float("intervalSeconds"); WarmupSeconds = f.Float("warmupSeconds"); TargetFps = f.Float("targetFps"); Tolerance = f.Float("tolerance"); MaxFactor = f.Float("maxFactor"); StartStep = f.Float("startStep"); MinStep = f.Float("minStep");
+            Id = f.String("id"); IntervalSeconds = f.Float("intervalSeconds"); WarmupSeconds = f.Float("warmupSeconds"); TargetFps = f.Float("targetFps"); Tolerance = f.Float("tolerance"); MaxFactor = f.Float("maxFactor"); StartStep = f.Float("startStep"); Step = f.Float("step");
             if (!(IntervalSeconds >= 1 && IntervalSeconds <= 30)) throw f.Bad("intervalSeconds", $"is {IntervalSeconds}, must be 1 to 30");
             if (!(WarmupSeconds >= 0 && WarmupSeconds <= IntervalSeconds - 0.5f)) throw f.Bad("warmupSeconds", $"is {WarmupSeconds}, must be 0 to the interval less half a second");
             if (!(TargetFps >= 10 && TargetFps <= 240)) throw f.Bad("targetFps", $"is {TargetFps}, must be 10 to 240");
             if (!(Tolerance >= 0.5f && Tolerance <= 1f)) throw f.Bad("tolerance", $"is {Tolerance}, must be 0.5 to 1");
             if (!(MaxFactor >= 2 && MaxFactor <= 1000)) throw f.Bad("maxFactor", $"is {MaxFactor}, must be 2 to 1000");
             if (!(StartStep > 1 && StartStep <= 4)) throw f.Bad("startStep", $"is {StartStep}, must be above 1 and at most 4");
-            if (!(MinStep > 1 && MinStep < StartStep)) throw f.Bad("minStep", $"is {MinStep}, must be above 1 and below startStep");
+            if (!(Step > 1 && Step < StartStep)) throw f.Bad("step", $"is {Step}, must be above 1 and below startStep");
         }
 
         public static Topic<LoadTuning> Topic() => new Topic<LoadTuning>("loadtest", f => new LoadTuning(f));
@@ -54,23 +54,22 @@ namespace GD.Core.Sim
         }
     }
 
-    /// <summary>The search of the load test, plain C# so it is tested without the engine: start at the normal world (1), judge the frame rate now and then (<see cref="Judge"/>), multiply the load while it holds the target
-    /// and divide it while it does not, narrowing the step whenever the direction turns, until the step is under the minimum: then it <see cref="Settled"/> on the largest factor that held the target.
-    /// It also stops at the maximum (the game held it all) and at 1 (even the normal world is below the target).</summary>
+    /// <summary>The search of the load test, plain C# so it is tested without the engine: start at the normal world (1), judge the frame rate now and then (<see cref="Judge"/>) and raise the load while it holds the target, first by doubling; the
+    /// first time it does not hold, the doubling is over (<see cref="Fine"/>) and the load goes down or up by the small step for as long as the test runs (the user, card #505), so a wrong answer corrects itself and a changed scene is followed.
+    /// It then swings round the limit; what the game carries is <see cref="Fit"/>.</summary>
     public sealed class LoadSearch
     {
-        readonly float target, max, minStep;   // target: the lowest frame rate that holds (the data's target × tolerance)
-        float step, best = 1f;
-        int last;
+        readonly float target, max, start, step;   // target: the lowest frame rate that holds (the data's target × tolerance)
 
-        public LoadSearch(LoadTuning t) { target = t.TargetFps * t.Tolerance; max = t.MaxFactor; minStep = t.MinStep; step = t.StartStep; Factor = 1f; }
+        public LoadSearch(LoadTuning t) { target = t.TargetFps * t.Tolerance; max = t.MaxFactor; start = t.StartStep; step = t.Step; Factor = Fit = 1f; }
 
         /// <summary>How many times the normal world the test asks for now.</summary>
         public float Factor { get; private set; }
-        public bool Settled { get; private set; }
-        /// <summary>The largest factor that has held the target so far (1 when none yet).</summary>
-        public float Best => best;
-        public float Step => step;
+        /// <summary>True once the doubling is over.</summary>
+        public bool Fine { get; private set; }
+        /// <summary>The last factor that held the target (1 when none has yet), and the frame rate it held.</summary>
+        public float Fit { get; private set; }
+        public float FitFps { get; private set; }
 
         /// <summary>True when this frame rate holds the target (at least the target times the tolerance).</summary>
         public bool Holds(float fps) => fps >= target;
@@ -78,16 +77,16 @@ namespace GD.Core.Sim
         /// <summary>The frame rate measured over the last interval, with <see cref="Factor"/> in place: returns the factor to ask for next.</summary>
         public float Judge(float fps)
         {
-            if (Settled) return Factor;
-            var up = Holds(fps);
-            if (up && Factor > best) best = Factor;
-            var dir = up ? 1 : -1;
-            if (last != 0 && dir != last) step = (float)System.Math.Sqrt(step);
-            last = dir;
-            if (step < minStep) { Settled = true; Factor = best; return Factor; }
-            if (up && Factor >= max) { Settled = true; Factor = max; return Factor; }
-            if (!up && Factor <= 1f) { Settled = true; Factor = 1f; return Factor; }
-            Factor = up ? System.Math.Min(max, Factor * step) : System.Math.Max(1f, Factor / step);
+            if (Holds(fps))
+            {
+                Fit = Factor; FitFps = fps;
+                Factor = System.Math.Min(max, Factor * (Fine ? step : start));
+            }
+            else
+            {
+                Fine = true;
+                Factor = System.Math.Max(1f, Factor / step);
+            }
             return Factor;
         }
     }
