@@ -9,8 +9,9 @@ namespace GD.Features.Combat.View
     /// All of it is GD/WreckHull on the ship's own meshes; the caller gives the time.</summary>
     public sealed class WreckHull
     {
-        /// <summary>Seconds after the end: cold by, the ash begins, nothing is left.</summary>
-        public const float Cold = 9f, AshFrom = 8f, Gone = 20f;
+        /// <summary>Seconds after it was looted: cold by, the ash begins, nothing is left. Until then it glows and breathes slowly, so the player sees there is something to take (the user, 2027-01-01).</summary>
+        public const float Cold = .9f, AshFrom = .6f, Gone = 5f;
+        const float Glow = 1.9f, Breath = .5f, Settle = 3f;   // the heat it keeps, how much of it comes and goes, the seconds from the explosion to it
         const float Char = 0.85f, Holes = 0.62f, Cracks = 0.95f, Dent = 0.08f;
         static readonly int RestId = Shader.PropertyToID("_Rest"), BackId = Shader.PropertyToID("_Back"), HeatId = Shader.PropertyToID("_Heat"), AshId = Shader.PropertyToID("_Ash"), BaseId = Shader.PropertyToID("baseColorFactor"), MetalId = Shader.PropertyToID("metallicFactor");
 
@@ -19,6 +20,9 @@ namespace GD.Features.Combat.View
         float heatShown = -1f, ashShown = -1f;
 
         public Transform Root => root;
+        /// <summary>How hot it glows now and how much of it is ash, 0 to 1 (the tests).</summary>
+        public float Heat => heatShown;
+        public float Ash => ashShown;
         /// <summary>Cells from end to end.</summary>
         public float Size { get; }
 
@@ -40,11 +44,11 @@ namespace GD.Features.Combat.View
             Pose(0f);
         }
 
-        /// <summary>The wreck <paramref name="age"/> seconds after the ship was destroyed: its glow, then its ash.</summary>
-        public void Pose(float age)
+        /// <summary>The wreck <paramref name="age"/> seconds after the ship was destroyed: it glows; <paramref name="looted"/> seconds after it was looted (below 0: not yet) it goes out, then it is ash.</summary>
+        public void Pose(float age, float looted = -1f)
         {
-            var heat = Mathf.Clamp01(1.15f - age / Cold);
-            var ash = Mathf.Clamp01((age - AshFrom) / (Gone - AshFrom));
+            var heat = Mathf.Lerp(2.4f, Glow - Breath * (.5f - .5f * Mathf.Cos((age - Settle) * 2.2f)), age / Settle) * (looted < 0f ? 1f : Mathf.Clamp01(1f - looted / Cold));
+            var ash = looted < 0f ? 0f : Mathf.Clamp01((looted - AshFrom) / (Gone - AshFrom));
             if (heat == heatShown && ash == ashShown) return;
             heatShown = heat; ashShown = ash;
             root.gameObject.SetActive(ash < 1f);

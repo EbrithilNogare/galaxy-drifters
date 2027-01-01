@@ -20,7 +20,8 @@ namespace GD.Features.Combat.View
         WreckHull own;
         Quaternion turned;
         float born;
-        float ash = WreckHull.AshFrom;   // seconds until its canisters are seen
+        float ash = float.PositiveInfinity;   // seconds until its canisters are seen: never while the ship's own hull glows
+        float looted = -1f;   // the tick its looting began, below 0: not yet
         bool built;
 
         public Transform Root => root;
@@ -73,8 +74,10 @@ namespace GD.Features.Combat.View
             var age = (now - born) / GD.Core.Sim.Simulation.TickRate;
             if (own == null || !hull || age < 0f) return false;
             hull.localRotation = Quaternion.Euler(0f, (now - born) * (id % 2 == 0 ? 0.05f : -0.05f), 0f) * turned;
-            own.Pose(age);
-            return age < WreckHull.Gone;
+            if (!root && looted < 0f) looted = now;   // the Sim took it away unlooted
+            var since = looted < 0f ? -1f : (now - looted) / GD.Core.Sim.Simulation.TickRate;
+            own.Pose(age, since);
+            return since < WreckHull.Gone;
         }
 
         /// <param name="now">The Sim's tick plus the share of the frame between two ticks.</param>
@@ -82,6 +85,7 @@ namespace GD.Features.Combat.View
         public void Update(float now, float taken, Vector3 ship)
         {
             if (!root) return;
+            if (taken >= 0f && looted < 0f) looted = now;
             Burn(now);
             if (taken >= 0f && hull && hull.parent == root) hull.SetParent(root.parent, true);   // the Sim takes the wreck away when the loot is in: the hull burns on without it
             if (taken < 0f)

@@ -100,7 +100,7 @@ Shader "GD/WreckHull"
                 float rim = exp(-edge * 120.0) * (0.15 + 1.5 * grain * spark + 0.35 * spark);
                 float vein = 1.0 - smoothstep(0.0, 0.035, abs(Noise(i.ship * 15.0 + _Seed + 3.0) - 0.5));
                 float fire = rim + vein * burnt * _Cracks * (0.35 + 0.9 * spark) * smoothstep(0.5, 0.8, cloud + _Cracks * 0.15);
-                fire = saturate(fire * (0.75 + 0.35 * sin(_Time.y * 1.7 + grain * 9.0)) * 1.25 * _Heat - (1.0 - _Heat) * 0.35);
+                fire = saturate(fire * (0.75 + 0.35 * sin(_Time.y * 1.7 + grain * 9.0)) * 1.25 * _Heat - saturate(1.0 - _Heat) * 0.35);
                 float3 glow = (fire > 0.6 ? lerp(float3(2.6, 0.75, 0.1), float3(3.4, 2.0, 0.8), (fire - 0.6) * 2.5) : lerp(float3(0.25, 0.015, 0.0), float3(2.6, 0.75, 0.1), fire / 0.6)) * fire;
                 if (!outside) glow += float3(0.42, 0.06, 0.006) * exp(-edge * 24.0) * (0.2 + 1.3 * grain * spark) * _Heat * _Heat;
 

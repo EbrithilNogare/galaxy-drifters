@@ -184,9 +184,19 @@ namespace GD.EditorTools.Tests
             Snapshot.DrawAll(root);
             foreach (var id in Wrecks())
             {
-                Assert.IsFalse(fights.WreckOf(id).Hull.Root.gameObject.activeSelf, "the hull is ash and gone");
-                Assert.That(fights.WreckOf(id).Waiting, Is.InRange(1, 4), "its salvage waits to be picked up");
+                var left = fights.WreckOf(id).Hull;
+                Assert.IsTrue(left.Root.gameObject.activeSelf, "nobody looted it: the hull is still there");
+                Assert.That((left.Heat > .85f, left.Ash), Is.EqualTo((true, 0f)), "and it still glows (the user, 2027-01-01)");
             }
+            var last = Wrecks().Last();
+            var hull = fights.WreckOf(last).Hull;
+            root.Driver.Sim.Send(new Command(Pickups.Take, last));
+            for (int i = 0; i < 300 && World.Find<Wreck>().Has(last); i++) { root.Driver.Step(1); Snapshot.DrawAll(root); }
+            Assert.IsFalse(World.Find<Wreck>().Has(last), "its loot is in");
+            for (int i = 0; i < 3; i++) { root.Driver.Step(10); Snapshot.DrawAll(root); }
+            Assert.AreEqual(0f, hull.Heat, "a second later it is out");
+            for (int i = 0; i < 6; i++) { root.Driver.Step(30); Snapshot.DrawAll(root); }
+            Assert.IsTrue(!hull.Root || !hull.Root.gameObject.activeSelf, "then it is ash and gone");
             Assert.IsNull(fights.Felled);
         }
     }

@@ -25,13 +25,13 @@ namespace GD.Features.Combat.Editor
             Debug.Log("Snapshot: wreck ships " + string.Join(" ", seen.Keys));
             var place = new Vector3(3000f, 0f, 3000f);
             foreach (var pair in seen)
-                foreach (var (age, name) in new[] { (3f, "hot"), (7f, "cooling"), (11f, "ash"), (15f, "crumbling") })
+                foreach (var (looted, name) in new[] { (-1f, "glowing"), (.45f, "going-out"), (1.8f, "ash"), (3.2f, "crumbling") })
                 {
                     var holder = new GameObject("Shot").transform;
                     holder.position = place;
                     var hull = new WreckHull(pair.Value, holder, 11);
                     hull.Root.localRotation = Quaternion.Euler(0f, 35f, 0f);
-                    hull.Pose(age);
+                    hull.Pose(8f, looted);
                     var back = cam.transform.position; var turn = cam.transform.rotation; var ortho = cam.orthographicSize; var fov = cam.fieldOfView;
                     cam.transform.position = place - cam.transform.forward * (cam.orthographic ? 60f : hull.Size * 0.62f / Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2f));
                     cam.orthographicSize = hull.Size * 0.62f;
