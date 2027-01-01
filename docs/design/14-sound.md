@@ -6,7 +6,7 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 **The rule:** a sound may be heard 500 times an hour without getting on anyone's nerves. Quiet, dull, a soft start (at least 5 ms), next to nothing above 1 kHz, no bells, no whistles, nothing that pops out of the background.
 **The second rule:** a sound for something that lasts is exactly as long as it: it begins and ends with it, also when that is cut short. One exception, the user's pick: the pick-up sound comes only at the end.
 
-- **Music:** "Hollow pipe": noise that rings like a very long empty tube. It never changes, rises or stops; its end is blended into its start.
+- **Music:** "Breathing hall": the air of a very big empty hall whose own tones swell in a slow circle. No struck notes, no melody; its end is blended into its start after 2 minutes 24.
 - **Engines:** a low, airy push, as loud as the engines work.
 - **Lasers:** a soft hum exactly while a beam burns, with the gap between two bursts; other ships' lasers too, quieter with distance.
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam, then it dies away.
@@ -22,4 +22,5 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **Made by code:** `node art/sound/sounds.js [name]` writes the files and prints how loud an ear finds each one and how much lies above 1 kHz. No recordings, nothing to credit.
 
 ## Planned
+- **Music, version 2** (user, 2027-01-01): it changes smoothly between fights, gathering and stations, and hardly repeats in an hour. First a study of how game music does that without large files.
 - Out for now (user, 2026-12-22): ship lost, drive charging, trade, something good, not possible, cloak, menu keys.
