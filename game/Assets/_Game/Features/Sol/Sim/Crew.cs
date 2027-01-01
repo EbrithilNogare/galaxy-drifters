@@ -20,6 +20,9 @@ namespace GD.Features.Sol.Sim
         /// <summary>The colour and accent (#rrggbb) of a livery of its own (keys "color" and "accent"), or null: the crew is as the model was built.</summary>
         public string Color { get; }
         public string Accent { get; }
+        /// <summary>How much light it gets so that it stands out from its sky (key "light", 0 to 4; left out 0), and the colour of its edges (key "edge", #rrggbb).</summary>
+        public float Light { get; }
+        public string Edge { get; }
 
         public Crew(Fields f)
         {
@@ -36,6 +39,12 @@ namespace GD.Features.Sol.Sim
             {
                 var kind = f.String("kind");
                 Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : kind == "traveller" ? CastKind.Traveller : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic, crew or traveller");
+            }
+            if (f.Has("light"))
+            {
+                Light = f.Float("light"); Edge = f.String("edge");
+                if (!(Light > 0f && Light <= 4f)) throw f.Bad("light", $"is {Light}, must be above 0 and at most 4");
+                if (!IsHex(Edge)) throw f.Bad("edge", $"is \"{Edge}\", must be #rrggbb");
             }
             if (f.Has("color"))
             {

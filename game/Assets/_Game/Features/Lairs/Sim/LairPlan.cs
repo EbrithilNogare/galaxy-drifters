@@ -121,6 +121,9 @@ namespace GD.Features.Lairs.Sim
         public string Model { get; }
         public string Color { get; }
         public string Accent { get; }
+        /// <summary>How much light it gets so that it stands out from its sky (0: none), and the colour of its edges: as in data/crews.json.</summary>
+        public float Light { get; }
+        public string Edge { get; }
 
         internal LairMember(Fields f, bool counted = false)
         {
@@ -131,6 +134,7 @@ namespace GD.Features.Lairs.Sim
             Color = f.Has("color") ? LairLook.Colour(f, "color") : null;
             Accent = f.Has("accent") ? LairLook.Colour(f, "accent") : null;
             if (Color == null != (Accent == null)) throw f.Bad(Color == null ? "accent" : "color", $"needs the other of color and accent beside it");
+            if (f.Has("light")) { Light = LairPlan.Range(f, "light", 0.05f, 4f); Edge = LairLook.Colour(f, "edge"); }
             if (counted) Count = LairPlan.Whole(f, "count", 1, 12);
         }
     }

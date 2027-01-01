@@ -1871,42 +1871,54 @@ window.GDD_DATA = {
    "class": "micro",
    "foe": "krett_scout",
    "kind": "crew",
-   "model": "krett_scout"
+   "model": "krett_scout",
+   "light": 0.3,
+   "edge": "#8ce0c8"
   },
   {
    "id": "krett-warship",
    "class": "bigs",
    "foe": "krett_warship",
    "kind": "crew",
-   "model": "krett_warship"
+   "model": "krett_warship",
+   "light": 1,
+   "edge": "#8ce0c8"
   },
   {
    "id": "wenna-scout",
    "class": "micro",
    "foe": "wenna_scout",
    "kind": "crew",
-   "model": "wenna_scout"
+   "model": "wenna_scout",
+   "light": 2.6,
+   "edge": "#d8b0f0"
   },
   {
    "id": "wenna-warship",
    "class": "bigs",
    "foe": "wenna_warship",
    "kind": "crew",
-   "model": "wenna_warship"
+   "model": "wenna_warship",
+   "light": 2.4,
+   "edge": "#d8b0f0"
   },
   {
    "id": "wenna-worker",
    "class": "mili",
    "foe": "wenna_worker",
    "kind": "crew",
-   "model": "wenna_worker"
+   "model": "wenna_worker",
+   "light": 2.2,
+   "edge": "#d8b0f0"
   },
   {
    "id": "oolm-scout",
    "class": "micro",
    "foe": "oolm_scout",
    "kind": "crew",
-   "model": "oolm_scout"
+   "model": "oolm_scout",
+   "light": 0.3,
+   "edge": "#c8d47a"
   },
   {
    "id": "oolm-warship",
@@ -1927,35 +1939,45 @@ window.GDD_DATA = {
    "class": "micro",
    "foe": "umbra_scout",
    "kind": "crew",
-   "model": "umbra_scout"
+   "model": "umbra_scout",
+   "light": 0.8,
+   "edge": "#e0e8ff"
   },
   {
    "id": "umbra-warship",
    "class": "bigs",
    "foe": "umbra_warship",
    "kind": "crew",
-   "model": "umbra_warship"
+   "model": "umbra_warship",
+   "light": 0.9,
+   "edge": "#e0e8ff"
   },
   {
    "id": "tesk-scout",
    "class": "micro",
    "foe": "tesk_scout",
    "kind": "crew",
-   "model": "tesk_scout"
+   "model": "tesk_scout",
+   "light": 0.3,
+   "edge": "#a0c0ff"
   },
   {
    "id": "tesk-warship",
    "class": "bigs",
    "foe": "tesk_warship",
    "kind": "crew",
-   "model": "tesk_warship"
+   "model": "tesk_warship",
+   "light": 0.3,
+   "edge": "#a0c0ff"
   },
   {
    "id": "tesk-worker",
    "class": "mili",
    "foe": "tesk_worker",
    "kind": "crew",
-   "model": "tesk_worker"
+   "model": "tesk_worker",
+   "light": 0.3,
+   "edge": "#a0c0ff"
   },
   {
    "id": "mining-midt",
@@ -4654,7 +4676,9 @@ window.GDD_DATA = {
     "ship": {
      "foe": "krett_spire",
      "class": "mids",
-     "model": "krett_spire"
+     "model": "krett_spire",
+     "light": 0.3,
+     "edge": "#8ce0c8"
     },
     "count": 3,
     "from": 34,
@@ -4667,7 +4691,9 @@ window.GDD_DATA = {
     "ship": {
      "foe": "krett_guard",
      "class": "micro",
-     "model": "krett_scout"
+     "model": "krett_scout",
+     "light": 0.3,
+     "edge": "#8ce0c8"
     },
     "alive": 3,
     "stock": 27,
@@ -4686,13 +4712,17 @@ window.GDD_DATA = {
    "boss": {
     "foe": "lissa",
     "class": "max",
-    "model": "wenna_boss"
+    "model": "wenna_boss",
+    "light": 2.4,
+    "edge": "#d8b0f0"
    },
    "spires": {
     "ship": {
      "foe": "wenna_spinner",
      "class": "mids",
-     "model": "wenna_spinner"
+     "model": "wenna_spinner",
+     "light": 0.3,
+     "edge": "#d8b0f0"
     },
     "count": 4,
     "from": 44,
@@ -4746,7 +4776,9 @@ window.GDD_DATA = {
    "boss": {
     "foe": "listener",
     "class": "max",
-    "model": "umbra_boss"
+    "model": "umbra_boss",
+    "light": 0.8,
+    "edge": "#e0e8ff"
    },
    "shout": {
     "everySeconds": 12,
@@ -4841,7 +4873,9 @@ window.GDD_DATA = {
     "foe": "krett_guard",
     "class": "micro",
     "model": "krett_scout",
-    "count": 3
+    "count": 3,
+    "light": 0.3,
+    "edge": "#8ce0c8"
    }
   },
   {
@@ -4861,13 +4895,17 @@ window.GDD_DATA = {
    "boss": {
     "foe": "long-thread",
     "class": "max",
-    "model": "wenna_carrier"
+    "model": "wenna_carrier",
+    "light": 2.4,
+    "edge": "#d8b0f0"
    },
    "escort": {
     "foe": "wenna_scout",
     "class": "micro",
     "model": "wenna_scout",
-    "count": 2
+    "count": 2,
+    "light": 2.6,
+    "edge": "#d8b0f0"
    }
   },
   {

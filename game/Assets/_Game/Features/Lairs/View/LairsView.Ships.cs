@@ -106,6 +106,7 @@ namespace GD.Features.Lairs.View
             if (glow != null && ModelTint.Own(body, glow).TryGetValue(glow, out ship.Glow)) { ship.Awake = ship.Glow.GetColor(GlowId); ship.Skin = ship.Glow.GetColor(SkinId); }
             view.Bodies.Add(id, body, heights.Npc);
             if (member.Color != null) ShipPaint.Apply(body, new PaintColours(LairPlace.Hex(member.Color), LairPlace.Hex(member.Accent)));
+            if (member.Light > 0f) ModelTint.Lift(body, member.Light, LairPlace.Hex(member.Edge), glow);
             looks[id] = ship;
             return ship;
         }

@@ -25,6 +25,32 @@ namespace GD.Core.View
             return copies;
         }
 
+        static readonly Dictionary<(Material source, Color light), Material> Lit = new Dictionary<(Material, Color), Material>();
+
+        /// <summary>Makes a model stand out from a sky of its own shade: every material a little brighter and a light along the edges, both by <paramref name="light"/> (0: as it was built) in <paramref name="edge"/>'s colour; a material called <paramref name="not"/> stays (it is somebody's glow). Call it when the model's finished materials are on it. The materials are made once and shared by every ship of that kind.</summary>
+        public static void Lift(GameObject model, float light, Color edge, string not = null)
+        {
+            if (light <= 0f) return;
+            var key = new Color(edge.r, edge.g, edge.b, light);
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (!mats[i] || mats[i].name == not || !mats[i].HasProperty("_Edge")) continue;
+                    if (!Lit.TryGetValue((mats[i], key), out var made) || !made)
+                    {
+                        made = new Material(mats[i]) { name = mats[i].name, hideFlags = HideFlags.HideAndDontSave };
+                        made.SetVector("_Rest", new Vector4(1f + light * 0.35f, 1f, 0f, 0f));
+                        made.SetVector("_Edge", edge.linear * (light * 0.5f));
+                        Lit[(mats[i], key)] = made;
+                    }
+                    mats[i] = made;
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+
         /// <summary>Destroys an object, also in edit mode (the editmode tests and the pictures made by the editor run no play loop).</summary>
         public static void Remove(Object o)
         {

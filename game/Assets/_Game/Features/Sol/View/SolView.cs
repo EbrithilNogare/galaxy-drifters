@@ -204,6 +204,7 @@ namespace GD.Features.Sol.View
                 {
                     var crew = Crew.Of(view.Data, pilots.Get(id).Class, pilots.Get(id).Kind, sim.World.Npcs.Has(id) ? sim.World.Npcs.Get(id).Foe : null);   // a human of another company flies its crew model, the Wakeful their class's own in red (data/crews.json)
                     Show(id, models.Find(crew?.Model ?? pilots.Get(id).Class), true, 0f, crew?.Color != null ? new PaintColours(GD.UI.Palette.Hex(crew.Color), GD.UI.Palette.Hex(crew.Accent)) : (PaintColours?)null);
+                    if (crew != null && crew.Light > 0f && view.Bodies.Of(id) is { } lit && lit) ModelTint.Lift(lit.gameObject, crew.Light, GD.UI.Palette.Hex(crew.Edge));
                 }
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
