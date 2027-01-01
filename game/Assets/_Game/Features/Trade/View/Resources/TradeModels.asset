@@ -16,8 +16,8 @@ MonoBehaviour:
   models:
   - id: place_trade
     model: {fileID: 1905344390096077996, guid: d8ae99033ae6a44b5953c91a4b68aa56, type: 3}
-  - id: planet_terran
-    model: {fileID: -7908296834667646985, guid: 76d6a4de9b5417c4fbdc98ae6fb9e2f6, type: 3}
+  - id: globe_terran
+    model: {fileID: -8206579118711712090, guid: 12df8136bc9e51945af1466b7bcefbc5, type: 3}
   - id: module_shield_1x1
     model: {fileID: -793106209929241015, guid: 2944d16f339261c42a9abe9145a63d46, type: 3}
   - id: module_shield_1x2

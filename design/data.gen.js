@@ -5611,7 +5611,8 @@ window.GDD_DATA = {
      },
      {
       "models": [
-       "planet_terran"
+       "planet_terran",
+       "globe_terran"
       ],
       "ground": "land",
       "axis": [

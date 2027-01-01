@@ -279,7 +279,7 @@ def _land_colour(lon, lat, zones, lines, greenland):
         if _above(line, lon, lat): return m
     return 'land'
 
-def terran(b):
+def terran(b, balls=4):
     """Earth as it is, seen from one side: a smooth sea ball coloured by depth, the real continents (Natural Earth, art/earth_land.py)
     as their own faces just above it, coloured by climate, ice caps, and a half see-through cloud shell; Africa and Europe face the game camera."""
     b.radial = (0, 0, 0)
@@ -296,7 +296,7 @@ def terran(b):
         if at(lat, lon): return 'ocean_shallow'                                 # under the land: the shelf shows round the coast
         d = near(lat, lon, 14)
         return 'ocean_shallow' if d <= 4.5 else 'ocean' if d <= 14 else 'ocean_deep'
-    b.ico(4, EARTH_R, sea, seed=3)
+    b.ico(balls, EARTH_R, sea, seed=3)
     n_sea = len(b.f)
     loops, land = coast_loops()
     zones, lines = climate()
@@ -327,6 +327,7 @@ def terran(b):
         a2 = sum(vs[tri[k]].x * vs[tri[(k + 1) % 3]].y - vs[tri[(k + 1) % 3]].x * vs[tri[k]].y for k in range(3))
         n3 = (w[1] - w[0]).cross(w[2] - w[0]) * (1 if a2 > 0 else -1)
         if n3.dot(w[0] + w[1] + w[2]) <= 0: continue                         # folded over near the pole: it would face into the ball
+        if n3.length * lift * lift < 1e-4: continue                          # a sliver nobody can see
         b.face([b.vert(p * lift) for p in w], _land_colour(cx, cy, zones, lines, cy > 59 and -74 < cx < -10 and _inside([green], cx, cy)))
     def sky(c, n, i):
         v = c.normalized()
@@ -335,9 +336,17 @@ def terran(b):
         band = noise.noise(Vector((warp.x * 1.1, warp.y * 3.4, warp.z * 1.1)) + off3) + .3 * noise.noise(v * 6 + off2)
         return 'cloud' if band > .36 + .3 * max(0, v.dot(f) - .55) / .45 else None       # thinner over the middle of the view, so Africa shows
     n_land = len(b.f)
-    b.ico(4, EARTH_CLOUDS, sky, seed=3)
+    b.ico(balls, EARTH_CLOUDS, sky, seed=3)
     b.outward()
     print('EARTH sea %d land %d clouds %d faces' % (n_sea, n_land - n_sea, len(b.f) - n_land))
+
+def terran_near(b):
+    """The same Earth for a picture it fills (Trade's hall): a rounder ball, finer coasts, smaller islands, land bent round the ball in smaller steps."""
+    global COAST_TOL, ISLAND_MIN, LAND_STEP
+    kept = COAST_TOL, ISLAND_MIN, LAND_STEP
+    COAST_TOL, ISLAND_MIN, LAND_STEP = .35, 1.0, 5.0
+    try: terran(b, 5)
+    finally: COAST_TOL, ISLAND_MIN, LAND_STEP = kept
 
 def gas(b, r=4.2, sub=4):
     """Bands across the view (the axis lies along +Y), so the camera from above sees stripes; wavy edges, and one oval storm south of the middle."""
@@ -439,6 +448,7 @@ draw('sun_star', 'sun', sun)
 draw('sun_burnt', 'sun', burnt)
 draw('planet_rocky', 'planet', rocky)
 draw('planet_terran', 'planet', terran)
+draw('globe_terran', 'globe', terran_near)
 draw('planet_gas', 'planet', gas)
 draw('planet_moon', 'planet', moon)
 draw('ringed_gas', 'ringed', ringed)
