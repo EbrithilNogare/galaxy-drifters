@@ -34,6 +34,8 @@ namespace GD.Features.Combat.Sim
         public const string SalvoMarks = "salvo.marks", SalvoBursts = "salvo.bursts";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
+        /// <summary>Event: why the player's ship was lost (entity = the ship, other = the foe that hurt it most, counted from 1 in data/foes.json, 0 none; point.X = how many shot at it; value = the <see cref="Harm"/>). Sent just before Core's <see cref="ShipEvents.Lost"/>.</summary>
+        public const string Downfall = "combat.downfall";
         /// <summary>Event: an enemy shot from outside its reach flares up its engines; a moment later it dashes (entity = the enemy, other = the ship, point = where it is).</summary>
         public const string Surges = "enemy.surges";
         /// <summary>Events of a <see cref="MineGrid"/> (entity = who laid it, point = the mine): a mine lies there; it bursts (other = the ship it hits or 0, value = the damage).</summary>

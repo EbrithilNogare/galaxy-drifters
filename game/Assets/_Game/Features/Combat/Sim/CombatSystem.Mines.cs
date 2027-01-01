@@ -43,7 +43,7 @@ namespace GD.Features.Combat.Sim
                 ref readonly var hit = ref fighters.Get(f.Target);
                 var hurt = Math.Min(grid.Damage, grid.Most * (hit.HpMax + hit.ShieldMax));
                 sim.Emit(new Event(Combat.MineBursts, id, inside ? f.Target : 0, mine.At, hurt));
-                if (inside) Hit(sim, f.Target, id, hurt, to.Length > 1e-3f ? to * (1f / to.Length) : new Vec2(0f, 1f));
+                if (inside) Hit(sim, Harm.Mine, f.Target, id, hurt, to.Length > 1e-3f ? to * (1f / to.Length) : new Vec2(0f, 1f));
             }
         }
 

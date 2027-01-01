@@ -34,7 +34,7 @@ namespace GD.Features.Combat.Sim
         public CombatSystem(DataSet data)
         {
             t = CombatTuning.Of(data);
-            foreach (var f in data.Get(Foe.Topic())) foes[f.Id] = f;
+            foreach (var f in data.Get(Foe.Topic())) { foes[f.Id] = f; foeNumbers[f.Id] = foes.Count; }
             foreach (var s in data.Get(Ships.Topic())) classes[s.Id] = s;
             var ids = new List<string>();
             var ores = new List<string>();
@@ -81,7 +81,7 @@ namespace GD.Features.Combat.Sim
             dark = Dark(world);
             foreach (var c in sim.Commands) Command(world, c);
             foreach (var e in sim.Events.Items)   // a hit that is no beam (Core's ShipEvents.Struck, the rim's asteroids): the same path, shield first, then hull
-                if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, e.Entity, 0, e.Value, e.Point);
+                if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, Harm.Rock, e.Entity, 0, e.Value, e.Point);
                 else if (e.Type == ShipEvents.Alarm && world.Npcs.Has(e.Entity) && fighters.Has(e.Entity) && world.Ships.Has(e.Other)) Attack(world, e.Entity, e.Other, ref fighters.Get(e.Entity));   // one of its group hunts: so does it
             for (int id = 1; id < world.NextId; id++)
                 if (fighters.Has(id) && world.Bodies.Has(id)) { var beam = fighters.Get(id).Beaming; Step(sim, id, ref fighters.Get(id)); Tell(sim, id, beam, fighters.Get(id)); }
@@ -287,6 +287,7 @@ namespace GD.Features.Combat.Sim
         void Lose(Simulation sim, int id)
         {
             var world = sim.World;
+            Explain(sim, id);
             world.Ships.Get(id).Class = freeShip;
             fighters.Set(id, PlayerFighter(world, id, freeShip));
             for (int p = 1; p < world.NextId; p++)

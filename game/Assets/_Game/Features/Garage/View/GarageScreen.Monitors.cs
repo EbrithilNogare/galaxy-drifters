@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Garage.View
 {
-    /// <summary>What the Dry dock's three monitors show (world-space canvases over their faces, <see cref="GarageDock.Monitor"/>): the main one the class shown against the ship you fly, number by number: from yours, to its own, and the change;
+    /// <summary>What the Dry dock's three monitors show (world-space canvases over their faces, <see cref="GarageDock.Monitor"/>): the main one the class shown against the ship you fly, number by number: from yours, to its own, and the change (after a loss why it was lost, <see cref="Report"/>);
     /// the left one what it is (name, size and role, its state, its length, the level it needs); the right one your hangar (level, lode, ships) and what is going on
     /// (the robots at work, the Sim's refusal, the line about the loss).</summary>
     public sealed partial class GarageScreen
@@ -21,7 +21,8 @@ namespace GD.Features.Garage.View
             if (dock == null || !dock.Alive) return;
             var ship = Find(chosen);
             var flown = Find(Flying) ?? ship;
-            Compare(dock.Monitor("main", MainUnits), ship, flown);
+            if (GarageLoss.Why(chosen, Hangar.Version) is { } why) Report(dock.Monitor("main", MainUnits), why);
+            else Compare(dock.Monitor("main", MainUnits), ship, flown);
             About(dock.Monitor("left", SideUnits), ship);
             Yours(dock.Monitor("right", SideUnits));
             dock.Layer();

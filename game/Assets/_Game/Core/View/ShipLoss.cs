@@ -41,6 +41,9 @@ namespace GD.Core.View
         /// <summary>The Sim was replaced or went back in time while a show ran: end it where it stands.</summary>
         public event Action Cancelled;
 
+        /// <summary>Why it was lost, in three short lines: what destroyed it, how, and what helps against that. Whoever knows the fight (Combat) writes it on <see cref="Happened"/>; null: nobody knows.</summary>
+        public (string who, string how, string tip)? Why { get; set; }
+
         /// <summary>True from <see cref="Happened"/> until <see cref="Settled"/>.</summary>
         public bool Open => open;
 
@@ -99,6 +102,7 @@ namespace GD.Core.View
             current = new LostShip(flown ?? (model ? model.name : ""), e.Point, model, sim.Tick);
             ScreenRemote.Open?.Invoke("", -1f, null);   // an open screen dims the whole view
             open = true;
+            Why = null;
             Happened?.Invoke(current);
             if (holds == 0) Finish();
         }

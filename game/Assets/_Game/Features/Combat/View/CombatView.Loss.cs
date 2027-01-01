@@ -31,6 +31,7 @@ namespace GD.Features.Combat.View
         void StartBreakup()
         {
             explosionSeconds = CombatTuning.Of(view.Data).ExplosionSeconds;
+            view.Loss.Happened += Explain;
             view.Loss.Happened += Explode;
             view.Loss.Cancelled += Abandon;
         }
@@ -39,6 +40,7 @@ namespace GD.Features.Combat.View
         {
             if (view == null) return;
             if (view.Driver) { view.Driver.Ticked -= Looted; view.Driver.Ticked -= LanceBurnt; view.Driver.Ticked -= Burst; }
+            view.Loss.Happened -= Explain;
             view.Loss.Happened -= Explode;
             view.Loss.Cancelled -= Abandon;
             breakup?.Destroy();

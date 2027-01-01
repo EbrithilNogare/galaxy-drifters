@@ -74,7 +74,7 @@ namespace GD.Features.Combat.Sim
             ref readonly var hit = ref fighters.Get(f.Target);
             var hurt = Math.Min(f.Lance.Damage(f.Dps), f.Lance.Most * (hit.HpMax + hit.ShieldMax));
             sim.Emit(new Event(Combat.LanceBurns, id, hits ? f.Target : 0, f.LanceWay, hurt));
-            if (hits) Hit(sim, f.Target, id, hurt, f.LanceWay * -1f);
+            if (hits) Hit(sim, f.Lance.Ram > 0f ? Harm.Ram : Harm.Lance, f.Target, id, hurt, f.LanceWay * -1f);
         }
     }
 }

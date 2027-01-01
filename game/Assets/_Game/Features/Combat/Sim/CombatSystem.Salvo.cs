@@ -33,7 +33,7 @@ namespace GD.Features.Combat.Sim
                 var hurt = Math.Min(s.Damage(f.Dps), s.Most * (hit.HpMax + hit.ShieldMax) / s.Count);
                 if (since == s.FuseTicks) sim.Emit(new Event(Combat.SalvoBursts, id, d <= s.Near ? f.Target : 0, f.Circle(i), hurt));
                 if (s.StayTicks > 0) hurt /= s.StayTicks;
-                if (d <= s.Near) Hit(sim, f.Target, id, hurt, d > 1e-3f ? to * (1f / d) : new Vec2(0f, 1f));
+                if (d <= s.Near) Hit(sim, Harm.Circle, f.Target, id, hurt, d > 1e-3f ? to * (1f / d) : new Vec2(0f, 1f));
             }
             if (f.SalvoTick >= s.EveryTicks) f.SalvoTick = 0;
         }

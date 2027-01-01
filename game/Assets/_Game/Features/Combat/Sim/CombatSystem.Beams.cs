@@ -53,6 +53,7 @@ namespace GD.Features.Combat.Sim
             var shell = sim.World.Npcs.Has(target) && (sim.World.Npcs.Get(target).Shell || sim.World.Npcs.Get(target).Shut);   // something else takes the hit: it is told, not hurt
             damage = shell ? 0f : AtWar(sim.World, target, shooter, damage);
             ref var f = ref fighters.Get(target);
+            if (sim.World.Ships.Has(target)) Note(sim.World, f, shooter, damage);
             f.Hits++; f.Quiet = 0;
             if (f.Hides) Reveal(sim.World, target, ref f);
             if (sim.World.Ships.Has(target)) sim.World.Ships.Get(target).CombatUntil = sim.Tick + quietTicks; f.HitDir = towardShooter; f.HitShield = f.Shield > 0 || shell;

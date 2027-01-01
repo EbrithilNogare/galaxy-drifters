@@ -27,7 +27,7 @@ namespace GD.Features.Garage.View
 
         public static void Forget()
         {
-            Repairs.Clear(); LostSeen.Clear(); noticeClass = notice = null; open = 0; noticeVersion = 0;
+            Repairs.Clear(); LostSeen.Clear(); noticeClass = notice = null; why = null; open = 0; noticeVersion = 0;
         }
 
         /// <summary>When the repair of the class began (seconds of the Sim's clock), or -1.</summary>
@@ -36,6 +36,10 @@ namespace GD.Features.Garage.View
         public static bool Repairing(string id) => Repairs.ContainsKey(id);
 
         public static void Done(string id) => Repairs.Remove(id);
+
+        /// <summary>Why that ship was lost, as long as the line about it is true (<see cref="ShipLoss.Why"/>).</summary>
+        static (string who, string how, string tip)? why;
+        public static (string who, string how, string tip)? Why(string id, int version) => Shown(id, version) == null ? null : why;
 
         static readonly List<string> Over = new List<string>();
 
@@ -77,7 +81,7 @@ namespace GD.Features.Garage.View
             if (g.HasLost(lost.Class)) line = "Your " + ship.Name + (saved > 0 ? " was lost. Its vault saved " + saved.ToString(System.Globalization.CultureInfo.InvariantCulture) + " pieces of cargo." : " was lost with its cargo.");
             else if (g.Owns(lost.Class) && sim.World.Ships.Get(view.Player).Class == lost.Class) line = "Your " + ship.Name + " was lost. A new one is ready.";
             else return;   // the Sim says otherwise (a game loaded meanwhile): nothing to tell
-            noticeClass = lost.Class; notice = line; noticeVersion = g.Version;
+            noticeClass = lost.Class; notice = line; noticeVersion = g.Version; why = view.Loss.Why;
             ScreenRemote.Open(GarageView.Screen, -1f, lost.Class);
         }
     }

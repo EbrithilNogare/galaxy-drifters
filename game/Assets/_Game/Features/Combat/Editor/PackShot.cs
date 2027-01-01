@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
+using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Combat.Sim;
 using GD.Features.Hud.Editor;
@@ -190,6 +191,35 @@ namespace GD.Features.Combat.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "surge-flare");
                 Hold(root, here, 12);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "surge-dash");
+            });
+        }
+
+        /// <summary>A Mid Speed lost to a Krett warship: the Garage says how (in Trikk, which has a station to wake at) (out/unity/loss-report.png and -phone.png).</summary>
+        [SnapshotShot(206)]
+        public static void Report(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            var save = new SaveData { System = "trikk", X = 75, Y = 305, Flying = "mids", Lode = 40000, Level = 9 };
+            save.Ships.Add(new OwnedShip { Id = "mids", Paint = "steel", Hp = 400 });
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(3);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            var sim = root.Driver.Sim;
+            int hunter = Enumerable.Range(1, sim.World.NextId - 1).FirstOrDefault(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && sim.World.Npcs.Get(id).FoeId == "krett_warship");
+            if (!hud || hunter == 0) { Debug.LogError("Snapshot: no HUD, or no Krett warship in Trikk"); return; }
+            var here = sim.World.Bodies.Get(hunter).Pos + new Vec2(-16f, -4f);
+            sim.Emit(new GD.Core.Sim.Event(ShipEvents.Alarm, hunter, 1));
+            for (int i = 0; i < 3600 && sim.World.Ships.Get(1).Class == "mids"; i++) { sim.World.Bodies.Get(1) = Body.At(here); root.Driver.Step(1); }
+            if (sim.World.Ships.Get(1).Class == "mids") Debug.LogError("Snapshot: no loss to report");
+            Snapshot.DrawAll(root);
+            for (int i = 0; i < 20; i++) { root.Driver.Step(10); Snapshot.DrawAll(root); }
+            HudShot.Crisp(() =>
+            {
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "loss-report", h => ScreenRemote.Open?.Invoke("Garage", -1f, "mids"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "loss-report-phone", h => ScreenRemote.Open?.Invoke("Garage", -1f, "mids"));
             });
         }
 
