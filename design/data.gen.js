@@ -2262,7 +2262,16 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.5,
    "pack": "oolm",
-   "fights": "tesk"
+   "fights": "tesk",
+   "salvo": {
+    "every": 10,
+    "count": 1,
+    "fuse": 1.8,
+    "stay": 4,
+    "near": 7,
+    "steady": 0.5,
+    "most": 0.6
+   }
   },
   {
    "id": "oolm_warship",
@@ -2285,7 +2294,16 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.6,
    "pack": "oolm",
-   "fights": "tesk"
+   "fights": "tesk",
+   "salvo": {
+    "every": 10,
+    "count": 1,
+    "fuse": 1.8,
+    "stay": 4,
+    "near": 7,
+    "steady": 0.5,
+    "most": 0.6
+   }
   },
   {
    "id": "umbra_scout",

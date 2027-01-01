@@ -57,6 +57,52 @@ namespace GD.App.Sim.Tests
             if (ship == "max") Assert.That(turns.lost, Is.LessThan(0.6f * stands.lost), "in a ship big enough that no circle is held back by its most");
         }
 
+        /// <summary>Two clouds of an Oolm on a ship at rest: the share of their time it was in them.</summary>
+        static float InCloud(string ship, string foe, bool leaves, out int clouds)
+        {
+            var sim = LanceTests.Game(ship, foe, 1, out var player, out var enemy);
+            var fighters = sim.World.Find<Fighter>();
+            var f = Data.Get(Foe.Topic()).Single(x => x.Id == foe);
+            clouds = 0; var react = -1; var ticks = 0;
+            for (var i = 0; i < 2 * f.Salvo.Every * Simulation.TickRate; i++)
+            {
+                var me = sim.World.Bodies.Get(player).Pos;
+                if (react >= 0 && react-- == 0) sim.Send(new Command(Commands.MoveTo, player, me + new Vec2(40f, 0f)));
+                sim.World.Bodies.Get(enemy).Pos = me + new Vec2(0f, 22f);
+                sim.Send(new Command(CombatApi.Heal, player));
+                sim.Step();
+                foreach (var e in sim.Events.Items) if (e.Entity == enemy && e.Type == CombatApi.SalvoMarks) { clouds++; if (leaves) react = Simulation.Ticks(LanceTests.Reaction); }
+                if (f.Salvo.Cloud(fighters.Get(enemy).SalvoTick) >= 0f && (sim.World.Bodies.Get(player).Pos - fighters.Get(enemy).Circle(0)).Length <= f.Salvo.Near) ticks++;
+            }
+            return ticks / (f.Salvo.Stay * Simulation.TickRate * clouds);
+        }
+
+        [Test]
+        public void WhoLeavesTheCloudIsHardlyEaten([Values("oolm_scout", "oolm_warship")] string foe, [Values("nano", "micro", "mili", "mids", "midt", "bigs", "bigt", "max", "maxs", "maxf", "maxt")] string ship)
+        {
+            var stays = InCloud(ship, foe, false, out var clouds); var leaves = InCloud(ship, foe, true, out _);
+            TestContext.Out.WriteLine($"CLOUD {foe} {ship}: stays {stays:P0}, leaves {leaves:P0}");
+            Assert.That(clouds, Is.EqualTo(2));
+            Assert.That(stays, Is.GreaterThan(0.97f));
+            Assert.That(leaves, Is.LessThan(0.4f), "from rest, a person's reaction late, level 1 engines");
+        }
+
+        [Test]
+        public void StayingInTheCloudCostsWhatTheBeamGaveUp()
+        {
+            var sim = LanceTests.Game("max", "oolm_warship", 1, out var player, out var enemy);
+            var fighters = sim.World.Find<Fighter>();
+            var f = Data.Get(Foe.Topic()).Single(x => x.Id == "oolm_warship");
+            var lost = 0f;
+            for (var i = 0; i < 3 * f.Salvo.Every * Simulation.TickRate; i++)
+            {
+                sim.Send(new Command(CombatApi.Heal, player));
+                sim.Step();
+                lost += fighters.Get(player).HpMax + fighters.Get(player).ShieldMax - fighters.Get(player).Hp - fighters.Get(player).Shield;
+            }
+            Assert.That(lost, Is.EqualTo(f.Dps * 3 * f.Salvo.Every).Within(8).Percent);
+        }
+
         [Test]
         public void TheCirclesCarryWhatTheBeamGaveUp()
         {

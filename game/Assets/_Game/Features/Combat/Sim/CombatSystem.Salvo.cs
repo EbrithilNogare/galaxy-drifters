@@ -22,15 +22,17 @@ namespace GD.Features.Combat.Sim
                 var since = f.SalvoTick - s.First - i * s.GapTicks;
                 if (since == 0)
                 {
-                    f.Lay(i, i == 0 ? target.Pos : target.Pos + target.Vel * s.Fuse);
+                    f.Lay(i, i == 0 && s.Stay <= 0f ? target.Pos : target.Pos + target.Vel * s.Fuse);   // a cloud lies where the ship is going
+                    if (f.Hides) Reveal(world, id, ref f);
                     sim.Emit(new Event(Combat.SalvoMarks, id, f.Target, f.Circle(i), i));
                 }
-                if (since != s.FuseTicks) continue;
+                if (since < s.FuseTicks || since > s.FuseTicks + Math.Max(0, s.StayTicks - 1)) continue;
                 var to = f.Circle(i) - target.Pos;
                 var d = to.Length;
                 ref readonly var hit = ref fighters.Get(f.Target);
                 var hurt = Math.Min(s.Damage(f.Dps), s.Most * (hit.HpMax + hit.ShieldMax) / s.Count);
-                sim.Emit(new Event(Combat.SalvoBursts, id, d <= s.Near ? f.Target : 0, f.Circle(i), hurt));
+                if (since == s.FuseTicks) sim.Emit(new Event(Combat.SalvoBursts, id, d <= s.Near ? f.Target : 0, f.Circle(i), hurt));
+                if (s.StayTicks > 0) hurt /= s.StayTicks;
                 if (d <= s.Near) Hit(sim, f.Target, id, hurt, d > 1e-3f ? to * (1f / d) : new Vec2(0f, 1f));
             }
             if (f.SalvoTick >= s.EveryTicks) f.SalvoTick = 0;

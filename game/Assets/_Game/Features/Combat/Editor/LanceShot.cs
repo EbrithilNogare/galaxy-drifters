@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.Editor
 {
-    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps; a Tesk warship's counted shots: salvo-marks, salvo-bursts; a Krett scout's ram: ram-locks, ram-flies.</summary>
+    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps; a Tesk warship's counted shots: salvo-marks, salvo-bursts; a Krett scout's ram: ram-locks, ram-flies; an Oolm warship's cloud: cloud-lies, cloud-fills, cloud-goes.</summary>
     public static class LanceShot
     {
         [SnapshotShot(211)]
@@ -79,6 +79,17 @@ namespace GD.Features.Combat.Editor
                 for (var i = 0; i < 100 && !fighters.Get(krett).Ramming; i++) Step(root, out_, 1);
                 Step(root, out_, 9);
                 Both(root, cam, hud, "ram-flies");
+                sim.World.Destroy(krett);
+                var oolm = Foe(sim, "oolm_warship", here + new Vec2(22f, 8f));
+                Step(root, here, 2);
+                sim.Send(new Command(Sim.Combat.Fire, oolm));
+                Step(root, here, 5);
+                for (var i = 0; i < 600 && !(fighters.Get(oolm).SalvoTick > 0 && fighters.Get(oolm).Salvo.Left(0, fighters.Get(oolm).SalvoTick) is > 0f and < .6f); i++) Step(root, here, 1);
+                Both(root, cam, hud, "cloud-lies");
+                for (var i = 0; i < 200 && fighters.Get(oolm).Salvo.Cloud(fighters.Get(oolm).SalvoTick) is < 0f or > .7f; i++) Step(root, here + new Vec2(-3f, -2f), 1);
+                Both(root, cam, hud, "cloud-fills");
+                for (var i = 0; i < 200 && fighters.Get(oolm).Salvo.Cloud(fighters.Get(oolm).SalvoTick) > .12f; i++) Step(root, here + new Vec2(-6f, -10f), 1);
+                Both(root, cam, hud, "cloud-goes");
             });
         }
 

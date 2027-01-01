@@ -17,10 +17,11 @@ namespace GD.Core.View
 
         public bool Shown => go && go.activeSelf;
 
-        public DangerCircle(string name, Transform parent, Color color)
+        /// <param name="shaderName">Another look for the same circle, a shader of a Resources folder that reads _Color, _Left and _Lit.</param>
+        public DangerCircle(string name, Transform parent, Color color, string shaderName = "DangerCircle")
         {
-            var shader = Resources.Load<Shader>("DangerCircle");
-            if (!shader) Debug.LogError("DangerCircle: the shader is missing");
+            var shader = Resources.Load<Shader>(shaderName);
+            if (!shader) Debug.LogError($"DangerCircle: the shader {shaderName} is missing");
             look = new Material(shader ? shader : Shader.Find("Hidden/InternalErrorShader")) { name = name };
             look.SetColor(ColorId, color);
             go = new GameObject(name);

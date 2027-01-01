@@ -145,7 +145,7 @@ namespace GD.Features.Combat.View
             var wreckStore = world.Find<Wreck>();
             effects.BeginFrame();
             DrawBurns(now);
-            circled = 0;
+            circled = clouded = 0;
             marks.Begin(view.Camera.Camera);
             ChooseFocus(sim, fighters);
             for (int id = 1; id < world.NextId; id++)
@@ -155,6 +155,7 @@ namespace GD.Features.Combat.View
             }
             effects.EndFrame();
             for (int i = circled; i < circles.Count; i++) circles[i].Hide();
+            for (int i = clouded; i < clouds.Count; i++) clouds[i].Hide();
             silk.EndFrame();
             gel.EndFrame(now / Simulation.TickRate);
             apart.EndFrame();
@@ -184,7 +185,9 @@ namespace GD.Features.Combat.View
             }
             Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
             if (InPieces(sim, id, model, ship, now)) return;
-            if (id != view.Player && Cloaked.Is(sim.World, id)) { Hidden(sim, id, model, ship); return; }
+            var hidden = id != view.Player && Cloaked.Is(sim.World, id);
+            Circles(id, model, f, now, hidden);   // what it laid is there, also when nobody sees the ship
+            if (hidden) { Hidden(sim, id, model, ship); return; }
             var shell = sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).Shell;
             if ((f.Silk || shell || silk.Has(id)) && silk.Draw(id, model, ship.Radius, shell ? 1f : f.Silk ? Share(f.Shield, f.ShieldMax) : 0f) is var torn && torn > 0) effects.Tear(model.position, ship.Radius, torn, now, Silk.Torn);
             if (f.Gel && gel.Draw(id, model, ship.Radius, Share(f.Shield, f.ShieldMax)) is var drops && drops > 0) effects.Tear(model.position, ship.Radius, drops, now, Gel.Torn);
@@ -198,7 +201,6 @@ namespace GD.Features.Combat.View
             }
             else ship.Since = -1f;
             Aim(id, model, f);
-            Circles(id, model, f);
             Label(sim, id, model, ship, ref f, fighters, f.Alert > 0 ? Blink(now) : 0f);   // an Alert ship has seen you and is about to attack: its label blinks a mark
         }
 
