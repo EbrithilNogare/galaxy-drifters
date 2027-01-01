@@ -200,5 +200,20 @@ namespace GD.App.Sim.Tests
             }
             Assert.That(turned, Is.GreaterThan(0));
         }
+
+        /// <summary>The first ships cannot outrun a raider: turning round at the mark must still let them live for the 30 seconds it takes to reach help or to shoot back.</summary>
+        [TestCase("sieve", "nano"), TestCase("sieve", "micro"), TestCase("breakers", "nano"), TestCase("breakers", "micro")]
+        public void TheFirstShipsThatTurnRoundAtTheMarkAreStillAliveAfterHalfAMinute(string system, string ship)
+        {
+            var turned = 0;
+            for (float side = 0f; side < 360f; side += 45f)
+            {
+                if (Fly(system, Bare(ship, 1), system == "sieve" ? "mili" : "kiter", side, Reaction, 30f) is not { Alerted: true } f) continue;
+                turned++;
+                TestContext.Out.WriteLine($"FIRST {system} {ship} from {side:0}: left {f.Left:0.00} shot {f.Shot} nearest {f.Nearest:0}");
+                Assert.That(f.Left, Is.GreaterThan(0f), $"from {side:0} degrees");
+            }
+            Assert.That(turned, Is.GreaterThan(0));
+        }
     }
 }

@@ -2924,6 +2924,7 @@ window.GDD_DATA = {
   {
    "id": "shardback",
    "class": "max",
+   "stands": true,
    "name": "Shardback",
    "tells": "A Krett that took a nest for itself. It hardly shoots. Its guards do.",
    "race": "krett",
@@ -2944,6 +2945,7 @@ window.GDD_DATA = {
   {
    "id": "long-thread",
    "class": "max",
+   "stands": true,
    "name": "Long Thread",
    "tells": "It shoots from far away. Its silk takes the hits first.",
    "race": "wenna",
@@ -2966,6 +2968,7 @@ window.GDD_DATA = {
   {
    "id": "debtor",
    "class": "max",
+   "stands": true,
    "name": "The Debtor",
    "tells": "It keeps its distance and has the time. Its shield is thick.",
    "race": "tesk",
@@ -2987,6 +2990,7 @@ window.GDD_DATA = {
   {
    "id": "pale-drift",
    "class": "max",
+   "stands": true,
    "name": "Pale Drift",
    "tells": "Nobody sees it until it fires. Its gel grows back.",
    "race": "oolm",

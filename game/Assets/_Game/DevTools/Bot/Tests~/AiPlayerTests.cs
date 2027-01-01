@@ -71,6 +71,17 @@ namespace GD.DevTools.Bot.Tests
             Assert.That(fitted, Does.Contain("laser:1"));
         }
 
+        /// <summary>The slower player owns the shields by the time it has the Micro, so it needs no other fit, and still wins the crew's fight.</summary>
+        [Test]
+        public void TheSlowerBotBeatsTheMiningCrewWithTheFitItHas()
+        {
+            var bot = Play(0.8f, 1, 140);
+            Assert.That(bot.Ms.TickOf("kill:mili"), Is.GreaterThan(0), "the lone Wakeful first");
+            Assert.That(bot.Ms.TickOf("fight:midt"), Is.GreaterThan(bot.Ms.TickOf("ship:micro")), "the crew with the Micro");
+            Assert.That(bot.Ms.TickOf("kill:midt"), Is.GreaterThan(bot.Ms.TickOf("fight:midt")), "and the fight is won");
+            Assert.That(bot.Summary()["shipsLost"].AsFloat(), Is.Zero);
+        }
+
         [Test]
         public void TheBotBuysTheTutorialsShieldAfterTheFirstSaleAndBeatsTheLoneWakefulBeforeTheNightShiftIsDone()
         {

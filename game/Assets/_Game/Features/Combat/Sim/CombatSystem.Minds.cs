@@ -133,11 +133,11 @@ namespace GD.Features.Combat.Sim
         /// <summary>The least distance it goes down to, as a share of the level-1 reach.</summary>
         const float Closest = 0.3f;
 
-        /// <summary>The distance a hunter wants to keep this tick: its own (<see cref="Fighter.Keep"/>), less the faster its prey runs from it, so a ship that runs and is slower stays under its guns. The bosses hold theirs.</summary>
+        /// <summary>The distance a hunter wants to keep this tick: its own (<see cref="Fighter.Keep"/>), less the faster its prey runs from it, so a ship that runs and is slower stays under its guns. The bosses and the wanted ships hold theirs (<see cref="Foe.Stands"/>).</summary>
         void Close(World world, int id, in Fighter f, Vec2 here)
         {
             ref var n = ref world.Npcs.Get(id);
-            if (!world.Ships.Has(n.Follow) || foes.TryGetValue(n.FoeId, out var foe) && foe.Boss) return;
+            if (!world.Ships.Has(n.Follow) || foes.TryGetValue(n.FoeId, out var foe) && foe.Stands) return;
             ref readonly var prey = ref world.Bodies.Get(n.Follow);
             var to = prey.Pos - here;
             var runs = Math.Max(0f, (prey.Vel.X * to.X + prey.Vel.Y * to.Y) / Math.Max(to.Length, 0.1f));
