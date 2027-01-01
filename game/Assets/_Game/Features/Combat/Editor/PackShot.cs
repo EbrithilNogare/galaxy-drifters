@@ -223,6 +223,45 @@ namespace GD.Features.Combat.Editor
             });
         }
 
+        /// <summary>Damage one can see (out/unity/scorch.png and -phone.png): your ship at 40 % of its hull, and hunters and raiders whole, under a half and under a quarter.</summary>
+        [SnapshotShot(207)]
+        public static void Damage(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = "breakers" });
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(3);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            var sim = root.Driver.Sim;
+            sim.World.Ships.Get(1).Class = "mids";
+            var at = new Vec2(0f, 260f);
+            var all = new List<(int id, Vec2 by, float share)>();
+            foreach (var (foe, y) in new[] { ("bigs", -19f), ("mili", 18f) })
+            {
+                var some = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && sim.World.Npcs.Get(id).FoeId == foe).Take(3).ToList();
+                for (var i = 0; i < some.Count; i++) all.Add((some[i], new Vec2(-26f + i * 26f, y), new[] { 1f, .4f, .15f }[i]));
+            }
+            void One()
+            {
+                sim.World.Bodies.Set(1, Body.At(at));
+                root.Driver.Step(1);
+                var fighters = sim.World.Find<Fighter>();
+                foreach (var (id, by, share) in all) { sim.World.Bodies.Get(id) = Body.At(at + by); if (fighters.Has(id)) { ref var f = ref fighters.Get(id); f.Shield = 0f; f.Hp = f.HpMax * share; f.Angry = f.Firing = false; } }
+                { ref var f = ref fighters.Get(1); f.Shield = 0f; f.Hp = f.HpMax * .4f; }
+                sim.World.Bodies.Set(1, Body.At(at));
+            }
+            HudShot.Crisp(() =>
+            {
+                for (var i = 0; i < 6; i++) One();
+                Snapshot.DrawAll(root);
+                Object.FindAnyObjectByType<GameCamera>().LookAt(root.Bodies.Of(1).position);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "scorch");
+                HudShot.Take(root, cam, hud, 1334, 750, true, "scorch-phone");
+            });
+        }
+
         static List<int> Pack(Simulation sim, Vec2 at)
         {
             var ids = new List<int>();

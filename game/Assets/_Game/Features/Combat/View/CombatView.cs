@@ -20,6 +20,8 @@ namespace GD.Features.Combat.View
         sealed class Ship
         {
             public Transform[] Guns = new Transform[0];
+            /// <summary>The soot and cracks on it, made when its hull first falls under a half.</summary>
+            public Scorch Scorch;
             /// <summary>Where each gun's barrel ends, in that gun's own frame (<see cref="Muzzle"/>); a beam starts there.</summary>
             public Vector3[] Muzzles = new Vector3[0];
             /// <summary>Where gun <paramref name="i"/>'s barrel ends now, in the world (the gun turns, so this is asked every frame).</summary>
@@ -159,6 +161,7 @@ namespace GD.Features.Combat.View
             effects.EndFrame();
             for (int i = circled; i < circles.Count; i++) circles[i].Hide();
             for (int i = clouded; i < clouds.Count; i++) clouds[i].Hide();
+            foreach (var s in ships.Values) s.Scorch?.EndFrame();
             silk.EndFrame();
             gel.EndFrame(now / Simulation.TickRate);
             apart.EndFrame();
@@ -183,7 +186,7 @@ namespace GD.Features.Combat.View
             var model = view.Bodies.Of(id);
             if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
-                if (ship != null) Guns -= ship.Guns.Length;
+                if (ship != null) { Guns -= ship.Guns.Length; ship.Scorch?.Destroy(); }
                 ship = new Ship { Model = model, Radius = ClickPick.RadiusOf(model), Reach = ShipLabels.RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject), Tap = TapShape.Of(model.gameObject) };   // the hull before a gun is on it
                 ships[id] = ship;
             }
@@ -206,6 +209,7 @@ namespace GD.Features.Combat.View
                 Jump(id, ship, aimed, f.Target, f.Split, 0, now); Jump(id, ship, aimed, f.Target, f.SplitToo, 1, now);
             }
             else ship.Since = -1f;
+            if (ship.Scorch != null || Share(f.Hp, f.HpMax) < Scorch.Half) if (!Cloaked.Is(sim.World, id)) (ship.Scorch ??= new Scorch(model, transform, id)).Draw(Share(f.Hp, f.HpMax), now / Simulation.TickRate);
             Aim(id, model, f);
             Spin(model, f, now / Simulation.TickRate);
             Surge(id, model, f);
