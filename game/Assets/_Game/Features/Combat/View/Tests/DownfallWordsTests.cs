@@ -11,6 +11,16 @@ namespace GD.Features.Combat.View.Tests
     public class DownfallWordsTests
     {
         [Test]
+        public void EveryEnemySaysWhatToKnowOfItInOneShortLine()
+        {
+            foreach (var foe in GameData.Load().Get(Foe.Topic()))
+            {
+                Assert.That(foe.Tells, Is.Not.Null.And.Not.Empty, foe.Id);
+                Assert.That(foe.Tells.Length, Is.LessThanOrEqualTo(80), foe.Id);
+            }
+        }
+
+        [Test]
         public void EveryWayToLoseAShipHasItsThreeLines()
         {
             var data = GameData.Load();

@@ -146,6 +146,11 @@ namespace GD.Features.Map.View
         {
             void Add(string label, string text) { if (text.Length > 0) into.Add(new Line { Name = label, Label = label, Text = text, Group = label == "Held by" && into.Count > 0, Spare = 4 }); }
             Add("Held by", tune.Owner(node.Owner));
+            if (view.Hud.TryZone(node.Zone, out var zone))
+            {
+                var name = zone.Name;
+                foreach (var words in UiWords.Wrap(zone.Rule, PlateMaxWidth - 2 * CardPad - LabelRoom, Fs)) { Add(name, words); name = " "; }
+            }
             var label = "Who";
             foreach (var words in UiWords.Wrap(SystemFacts.Danger(view.Hud.FoesOf(node.Id), tune), PlateMaxWidth - 2 * CardPad - LabelRoom, Fs)) { Add(label, words); label = " "; }
             Add("Kind", tune.Kind(node.Kind));

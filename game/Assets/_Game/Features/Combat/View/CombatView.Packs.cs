@@ -50,6 +50,7 @@ namespace GD.Features.Combat.View
             if (Locked(sim, fighters)) locked.End(true);
             else if (sim.Tick < packUntil && fighters.Has(view.Player)) locked.Say(PackText, Palette.Bad);
             else if (sim.Tick < noRoomUntil) locked.Say(NoRoomText, Palette.Amber);
+            else if (Tells(sim) is { } words) locked.Say(words, Palette.Text);
             else locked.End(false);
         }
     }

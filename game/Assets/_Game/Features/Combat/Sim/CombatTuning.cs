@@ -135,6 +135,8 @@ namespace GD.Features.Combat.Sim
         public float Shield { get; }
         /// <summary>Silk round the hull instead of a shield, points (the key "silk"; <see cref="Fighter.Silk"/>).</summary>
         public float Silk { get; }
+        /// <summary>What one should know of it, one or two short sentences (the key "tells"): shown when a player clicks it.</summary>
+        public string Tells { get; }
         /// <summary>It dashes at a ship that shoots it from outside its reach (the key "surges"; left out: it does). Not for one that holds a place or stays behind the others.</summary>
         public bool Surges { get; } = true;
         /// <summary>The seconds it rests after a dash (the key "surgeRest"; 0: <see cref="CombatTuning.SurgeRest"/>).</summary>
@@ -215,7 +217,7 @@ namespace GD.Features.Combat.Sim
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
-            if (f.Has("surges")) Surges = f.Bool("surges");
+            Tells = f.Has("tells") ? f.String("tells") : null; if (f.Has("surges")) Surges = f.Bool("surges");
             if (f.Has("surgeRest") && !((SurgeRest = f.Float("surgeRest")) >= 0.5f && SurgeRest <= 120)) throw f.Bad("surgeRest", $"is {SurgeRest}, must be 0.5 to 120 seconds");
             if (f.Has("mines")) Mines = f.Object("mines", g => new MineGrid(g));
             if (f.Has("weaves")) { Weaves = f.Float("weaves"); WeaveReach = f.Float("weaveReach"); if (!(Weaves > 0 && Weaves <= 10000)) throw f.Bad("weaves", $"is {Weaves}, must be above 0 and at most 10000"); if (!(WeaveReach > 0 && WeaveReach <= 10000)) throw f.Bad("weaveReach", $"is {WeaveReach}, must be above 0 and at most 10000"); }
