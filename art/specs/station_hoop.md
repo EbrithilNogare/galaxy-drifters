@@ -24,7 +24,8 @@ About 128 cells across with the solar wings (the rim's nodes at radius 57, the t
 7. **Docking stations**, four, hanging in from the tunnel ring on sides 1, 7, 13 and 16: a stub, a crossbar, a collar with two clamp arms and blue lamps at each end. Anchor `berth` beyond each collar (8 in all).
 8. **Solar wings**, five pairs, on booms at the rim's nodes 1, 7, 12, 15 and 17. One yellow work cart on the rim.
 
-9. **Sports halls** (the user's pick, 2026-12-31): two long rounded roofs of white fabric held up by air, each on a dark floor with an air lock to its tunnel. The one by the deck has a clear back over a blue and a green tennis court; the one on the ring is lit from inside, warm along its back, with six dark ribs across.
+9. **Sports halls** (the user's pick, 2026-12-31): two long rounded roofs of white fabric held up by air, each on a dark floor with an air lock to its tunnel. The one by the deck has a clear back over a blue and a green tennis court; the one on the ring is white all over, a little brighter along its back, with six black ribs across (the user, 2027-01-01: no yellow).
+10. **Nothing people use floats** (the user, 2027-01-01): a short passage joins the deck to each of the five rooms round it, each of those to the tunnel hexagon, and every room block on the ring to the tunnel (two each). Pipes join the tanks and the radiator. Thin black cables (two triangles, 0.12 cells: about a pixel at the widest zoom) run under the solar panels from the tunnel to the rim and along the wings.
 
 ## Colour and light (Night)
 Walls and truss iron (`station_dark`), roofs one step lighter (`station_hull`), tunnels one more (`hull_dark`), ties and frames black (`metal_black`). Solar is a near-black mirror (`solar_dark`). The lit windows (`station_window`) and the lamps are the brightest things; about a third of the windows are unlit dark glass (`window_glass`). Truss rails and node tops are glossy metal (`metal_dark`), so they mirror the game's sky. Each roof has a plate or two replaced in darker steel. The two sports halls are the only white (`air_skin`, `air_lit`).
@@ -42,8 +43,8 @@ A pale wall or roof besides the two sports halls, orange or any signal colour on
 ## Measured
 
 - Size: 118.38 x 120.45 x 2.8 cells (across x along x height); lowest z -4.3, highest z -1.5.
-- Triangles: 20126.
-- Materials by surface area: `station_dark` 44%, `hull_dark` 19%, `metal_black` 11%, `station_hull` 11%, `solar_dark` 5%, `metal_dark` 4%, `runway` 2%, `glass_dark` 1%.
+- Triangles: 20630.
+- Materials by surface area: `station_dark` 45%, `hull_dark` 19%, `metal_black` 11%, `station_hull` 10%, `solar_dark` 5%, `metal_dark` 4%, `runway` 2%, `glass_dark` 1%.
 - Anchors: berth x8, dock x1.
 ### Top view (front = top row, one character = 9.87 x 10.04 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31.
@@ -63,20 +64,20 @@ Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31
 ```
 Paint map of what is seen from above:
 ```
-.ddlabaaa...
-ddabcbccab..
-ddb.ba..caf.
-abbcccabfbdd
-bfbcacfc.bdd
-..cbmbmaguad
-c.cccmqcccb.
-ccccbfacbcad
-aac.gccgbddd
-dfdcbbfcbdd.
-.dddaddbaf..
-...f.fddd...
+.ddiabaaa...
+ddaccbccab..
+ddb.ba..cag.
+abbcccabgbdd
+bgbcacgc.bdd
+..cbmbcaftad
+c.cccmpcccc.
+ccccbgacbcad
+aac.fccfbddd
+dgdcbbgcbdd.
+.dddaddbag..
+...g.gddd...
 ```
-Key: `a` = `station_hull`, `b` = `station_dark`, `c` = `hull_dark`, `d` = `solar_dark`, `f` = `metal_dark`, `g` = `metal_black`, `l` = `air_lit`, `m` = `hazard`, `q` = `court_green`, `u` = `lamp_b`.
+Key: `a` = `station_hull`, `b` = `station_dark`, `c` = `hull_dark`, `d` = `solar_dark`, `f` = `metal_black`, `g` = `metal_dark`, `i` = `air_skin`, `m` = `hazard`, `p` = `court_green`, `t` = `lamp_b`.
 
 ### Anchors (x, y, z in cells)
 - `berth_0` at (-24.96, 32.17, -2.80)
@@ -92,11 +93,10 @@ Key: `a` = `station_hull`, `b` = `station_dark`, `c` = `hull_dark`, `d` = `solar
 ### Lit faces (the only glow)
 - `lamp_y`: 270 faces, e.g. (-8.4,47.7) (-8.4,47.6) (-8.4,47.6) (-8.2,47.6) (-8.5,47.5) (-8.4,47.4) (0.0,47.2) (-0.2,47.0) (0.0,47.0) (0.0,47.0) ...
 - `station_window`: 249 faces, e.g. (3.1,54.0) (6.2,53.5) (9.3,52.9) (15.5,51.8) (-21.8,49.5) (21.8,49.5) (3.0,49.1) (5.7,48.6) (8.5,48.2) (11.3,47.7) ...
+- `air_skin`: 240 faces, e.g. (-5.3,54.0) (-4.7,54.0) (-4.4,54.0) (-4.2,54.0) (-6.4,53.9) (-4.5,53.8) (-4.2,53.8) (-4.0,53.8) (-7.6,53.7) (-5.2,53.7) ...
 - `lamp_b`: 120 faces, e.g. (-27.4,32.5) (-27.2,32.5) (-27.3,32.4) (-27.3,32.4) (-27.3,32.3) (-27.1,32.3) (-24.5,30.1) (-24.2,30.1) (-24.3,30.0) (-24.3,30.0) ...
-- `air_lit`: 120 faces, e.g. (-5.3,54.0) (-4.7,54.0) (-4.4,54.0) (-4.2,54.0) (-6.4,53.9) (-4.5,53.8) (-4.2,53.8) (-4.0,53.8) (-7.6,53.7) (-5.2,53.7) ...
-- `air_skin`: 120 faces, e.g. (14.2,-9.1) (14.4,-9.1) (14.0,-9.2) (14.2,-9.2) (14.7,-9.2) (13.6,-9.4) (14.5,-9.4) (13.8,-9.5) (15.2,-9.5) (13.1,-9.7) ...
 - `lamp_r`: 72 faces, e.g. (-36.6,43.9) (-36.8,43.7) (-36.6,43.7) (-36.6,43.7) (-36.4,43.7) (-36.6,43.5) (-49.4,28.7) (49.4,28.7) (-49.6,28.5) (-49.4,28.5) ...
-- `window`: 48 faces, e.g. (-4.9,52.8) (-6.1,52.6) (-7.4,52.3) (-4.8,52.2) (-8.6,52.1) (-6.0,52.0) (-9.8,51.9) (-7.3,51.8) (-11.0,51.7) (-4.7,51.6) ...
+- `air_lit`: 48 faces, e.g. (-4.9,52.8) (-6.1,52.6) (-7.4,52.3) (-4.8,52.2) (-8.6,52.1) (-6.0,52.0) (-9.8,51.9) (-7.3,51.8) (-11.0,51.7) (-4.7,51.6) ...
 - `court_line`: 18 faces, e.g. (15.7,-11.7) (13.3,-11.8) (13.5,-12.1) (15.0,-12.2) (14.2,-12.9) (13.5,-13.5) (14.9,-13.7) (15.1,-14.0) (12.8,-14.1) (11.7,-15.0) ...
 - `glass_dark`: 13 faces, e.g. (-17.7,1.7) (-20.2,1.3) (-15.3,0.8) (-22.1,-0.4) (-13.7,-1.1) (-23.0,-2.8) (-18.1,-3.2) (-13.2,-3.6) (-22.6,-5.3) (-14.1,-6.0) ...
 - `lamp_g`: 6 faces, e.g. (-46.3,8.4) (-46.5,8.2) (-46.3,8.2) (-46.3,8.2) (-46.1,8.2) (-46.3,8.0)

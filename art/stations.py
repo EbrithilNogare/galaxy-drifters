@@ -553,9 +553,9 @@ def strap(b, at, line, w, m, axis):
         b.decal([(x0 - off[0], y0 - off[1], z0), (x1 - off[0], y1 - off[1], z1), (x1 + off[0], y1 + off[1], z1), (x0 + off[0], y0 + off[1], z0)], m, (0, 0, 1))
 
 def lantern(b, a, c):
-    """Lit from inside: a white skin, the light along its back, six dark ribs."""
+    """White all over, a little brighter along its back where the light inside shows through, six dark ribs."""
     us = [-1, -.93, -.8, -.6, -.4, -.2, 0, .2, .4, .6, .8, .93, 1]; vs = [-1, -.96, -.9, -.82, -.62, -.41, -.2, 0, .2, .41, .62, .82, .9, .96, 1]
-    at = airskin(b, a, c, us, vs, lambda u, v: 'window' if abs(u) < .6 and abs(v) < .82 else 'air_lit')
+    at = airskin(b, a, c, us, vs, lambda u, v: 'air_lit' if abs(u) < .6 and abs(v) < .82 else 'air_skin')
     for k in range(6): strap(b, at, [(u, -1 + (2 * k + 1) / 6) for u in us[1:-1]], .24, 'metal_black', 0)
 
 def tennis(b, a, c):
@@ -572,6 +572,20 @@ def tennis(b, a, c):
     at = airskin(b, a, c, us, vs, lambda u, v: 'lab_glass' if abs(u) < .7 and abs(v) < .9 else 'air_skin')
     for x in (-.7, .7): strap(b, at, [(x, v) for v in vs if abs(v) <= .9], .13, 'hull_mid', 1)
     for y in (-.9, -.45, 0, .45, .9): strap(b, at, [(u, y) for u in us if abs(u) <= .7], .11, 'hull_mid', 0)
+
+def link(b, x0, x1, y=0.0, w=1.7):
+    """A short passage people walk through (in a side frame): it runs into what it joins at both ends, so nothing they live in floats."""
+    with b.allow_clip(): b.box((x0 + x1) / 2, y, ZT - .75, x1 - x0, w, 1.35, 'station_dark', top='hull_dark')
+
+def pipe(b, x0, x1, y, w=.5):
+    """A line for fuel, air or heat (in a side frame): no people in it."""
+    with b.allow_clip(): b.box((x0 + x1) / 2, y, ZW - .75, x1 - x0, w, .4, 'metal_black', top='station_hull')
+
+WIRE = .12                                                      # a cable or a thin strut: two triangles, about a pixel wide at the widest zoom
+def wire(b, x0, y0, x1, y1, z=ZW - .2):
+    """Two black triangles that hold the solar panels together and bring their power in (under the panels, in the gaps between them they show)."""
+    L = math.hypot(x1 - x0, y1 - y0); nx, ny = -(y1 - y0) / L * WIRE / 2, (x1 - x0) / L * WIRE / 2
+    b.decal([(x0 - nx, y0 - ny, z), (x1 - nx, y1 - ny, z), (x1 + nx, y1 + ny, z), (x0 + nx, y0 + ny, z)], 'metal_black', (0, 0, 1))
 
 def airhall(b, q, x, a, c, way, skin):
     """A sports hall in a side frame: a dark floor on the outline q, the hall (`skin`) in its middle at x, an air lock on the side (`way`) of the tunnel it is reached from."""
@@ -595,21 +609,31 @@ def hoop(b):
         if k in (1, 7, 12, 15, 17):                                                                  # solar wings outside the truss ring
             with b.at((0, 0, 0), rz=a):
                 b.box(61, 0, ZW - .4, 6, .9, .4, 'station_dark')
+                for x in (60.4, 62.8): wire(b, x, -11.6, x, 11.6)
+                for y in (-10.4, -2.4, 2.4, 10.4): wire(b, 59.5, y, 63.7, y)
                 for y in (-6.4, 6.4): suns(b, 59.4, 63.8, lambda x: y - 5.4, lambda x: y + 5.4, 2, 5.4, gap=.2)
     q = trap(18, 47.95, 54.7, 1.6)
     kinds = {0: 'rooms', 1: 'solar_dark', 2: 'rooms', 3: 'rooms', 4: 'rooms', 5: 'sport', 6: 'rooms', 7: 'solar_dark', 8: 'tanks', 10: 'radiator', 11: 'rooms', 12: 'solar_dark',
              13: 'rooms', 14: 'solar_dark', 15: 'rooms', 16: 'solar_dark', 17: 'rooms'}
     for k, kind in kinds.items():
         with side(b, 18, k, P):
-            if kind == 'rooms': rooms(b, q, (4, 5, 3)[k % 3], 'station_dark' if k % 4 else 'station_dark', (.9, .7, .9, .5)[k % 4])
+            if kind == 'rooms':
+                rooms(b, q, (4, 5, 3)[k % 3], 'station_dark' if k % 4 else 'station_dark', (.9, .7, .9, .5)[k % 4])
+                for y in (-3.6, 3.6): link(b, 46.9, 48.4, y)
             elif kind == 'sport': airhall(b, trap(18, 48.1, 54.5, 1.9), 51.35, 2.95, 6.0, -1, lantern)
             elif kind == 'tanks':
                 with b.allow_clip(): b.box(51.3, 0, ZW - .5, 1.2, 14, .4, 'station_dark')                                   # the cradle beam runs through the tanks
+                for y in (-3.6, 3.6): pipe(b, 47.0, 49.2, y)
                 for y in (-3.6, 3.6): roundtank(b, 51.3, y, ZW - 1.0, 2.7, 1.8, 'station_hull' if y < 0 else 'station_dark')
             elif kind == 'radiator':
                 b.box(51.5, 0, ZW - .5, 1.1, 14, .6, 'metal_black', top='station_dark')
+                for y in (-4.0, 4.0): pipe(b, 47.0, 51.2, y)
                 for y in range(-6, 7, 2): b.box(51.5, y, ZW + .1, 6.0, 1.4, .1, 'metal_black', top='hull_dark')
-            elif kind == 'solar_dark': t = math.tan(math.pi / 18); suns(b, 48.4, 54.3, lambda x: -x * t + 1.4, lambda x: x * t - 1.4, 2, 5.4)
+            elif kind == 'solar_dark':
+                t = math.tan(math.pi / 18)
+                for y in (-5.2, -1.7, 1.7, 5.2): wire(b, 47.1, y, 55.4, y)                               # from the tunnel under the panels to the truss rim
+                for x in (49.8, 52.9): wire(b, x, -7.0, x, 7.0)
+                suns(b, 48.4, 54.3, lambda x: -x * t + 1.4, lambda x: x * t - 1.4, 2, 5.4)
             if k in (1, 7, 13, 16): port(b)
     def fr(a): return b.at((0, 0, 0), rz=math.radians(a))
     def inner(a0=14.6, a1=22.7, g=2.5): return trap(6, a0, a1, g)
@@ -620,6 +644,8 @@ def hoop(b):
             tunnel(b, 11.4 * c, 11.4 * s, RI * c, RI * s, 1.5); tunnel(b, RI * c, RI * s, 46.3 * c, 46.3 * s, 1.6); joint(b, 46.3 * c, 46.3 * s, 1.8)
         else:
             lattice(b, 13 * c, 13 * s, 26.2 * c, 26.2 * s, ZW, 1.4); lattice(b, 29.8 * c, 29.8 * s, 45.0 * c, 45.0 * s, ZW, 1.4)
+    for a in (10, 70, 130, 250, 310):                                                              # from the deck into each room, and on to the tunnel hexagon
+        with fr(a): link(b, 11.2, 15.2, 0, 1.9); link(b, 22.3, 23.6, 0)
     with fr(70): rooms(b, inner(), 4)
     with fr(130): rooms(b, inner(), 3, 'station_dark', .7)
     with fr(190): control(b, 18.4, 0); b.box(12.8, 0, ZT - .5, 2.2, 1.6, 1.0, 'station_dark'); b.box(23.2, 0, ZT - .5, 1.0, 1.6, 1.0, 'station_dark'); dish(b, 20.4, 7.4, ZT - 1.0, 1.5, 1.0, 'metal_black')
