@@ -1,5 +1,5 @@
 # Purpose: the web build, runs on every push (skipping intermediate commits) and can also be started by hand.
-# The nightly run calls it for a dev build. Release → GitHub Pages; dev (with DevTools: the TestBridge) → an artifact only, never on Pages.
+# The nightly run calls it for a dev build. Release → GitHub Pages, once the Check run of the same commit has passed (it does not wait for Unity's tests); dev (with DevTools: the TestBridge) → an artifact only, never on Pages.
 # The summary lists every file's size. Compression: gzip with Unity's decompression fallback (Build.cs; Pages sends no Content-Encoding).
 name: Build web
 on:
@@ -90,12 +90,18 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Only a commit whose quick checks passed goes live (after a repaired check, run this job again)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: node tools/ci.js wait check.yml --must
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 

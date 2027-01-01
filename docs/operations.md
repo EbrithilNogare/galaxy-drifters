@@ -32,7 +32,7 @@ Unity locks a project it has open: if the editor is open the tool says so, and t
 |---|---|---|
 | `check.yml` | every push | `node tools/check.js` and the guard over all history |
 | `unity-check.yml` | push touching `game/` or `data/` | GameCI test runner: import, compile, all Unity tests, then fails if Unity rewrote a tracked file. No build |
-| `build-web.yml` | every push to `main` that touches `game/`; by hand | GameCI builder: release web build → GitHub Pages (each finished task is deployed, decision 2026-12-10). Input `dev`: dev build as an artifact only, never on Pages. Sizes in the run summary |
+| `build-web.yml` | every push to `main` that touches `game/`; by hand | GameCI builder: release web build → GitHub Pages (each finished task is deployed, decision 2026-12-10), but only when `check.yml` passed for the same commit; Unity's own tests are not waited for (User, 2027-01-01). Input `dev`: dev build as an artifact only, never on Pages. Sizes in the run summary |
 | `nightly.yml` | every night; by hand (`node tools/ci.js start nightly.yml -f hours=24`) | The heavy end-to-end tests (`docs/testing.md` → Nightly) |
 | `build-android.yml` | **by hand, the user** | Android APK, the file itself and not a zip, as an artifact and a public GitHub release (the README links the latest `galaxy-drifters.apk`), always signed with the same key so a phone can update the game; `versionCode` = commit count |
 | `build-ios.yml` | **by hand, the user** | GameCI makes the Xcode project on Ubuntu, `xcodebuild` without signing on GitHub's macOS machine (free for a public repository) |

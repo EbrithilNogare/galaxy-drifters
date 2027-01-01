@@ -1,5 +1,5 @@
 /* Wait for GitHub runs without burning the API limit (5,000 calls an hour, shared by every session and agent).
-   node tools/ci.js wait <workflow.yml>... [--commit <sha>]   waits for each workflow's run of that commit (default HEAD)
+   node tools/ci.js wait <workflow.yml>... [--commit <sha>] [--must]   waits for each workflow's run of that commit (default HEAD); --must: a commit without a run fails (the gate before a deploy)
    node tools/ci.js start <workflow.yml> [-f key=value]...    starts a workflow on main, then waits for that run
    Prints one line per run: workflow, conclusion, url. Exit 1 if any run did not succeed. A workflow with a path filter
    that this commit does not touch has no run: that prints "no run" and is not a failure.
@@ -44,12 +44,13 @@ function main() {
   const flag = n => { const i = rest.indexOf(n); return i >= 0 ? rest.splice(i, 2)[1] : null; };
   if (cmd === 'wait') {
     const sha = execFileSync('git', ['rev-parse', flag('--commit') || 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    const must = rest.includes('--must'); if (must) rest.splice(rest.indexOf('--must'), 1);
     if (!rest.length) throw new Error('wait needs at least one workflow file, e.g. check.yml');
     budget();
     let ok = true;
     for (const w of rest) {
       const id = find(w, r => r.headSha === sha);
-      if (id) ok = watch(w, id) && ok; else console.log(`${w}: no run for ${sha.slice(0, 7)} (its path filter may skip this commit)`);
+      if (id) ok = watch(w, id) && ok; else { console.log(`${w}: no run for ${sha.slice(0, 7)} (its path filter may skip this commit)`); ok = ok && !must; }
     }
     process.exitCode = ok ? 0 : 1;
   } else if (cmd === 'start') {
