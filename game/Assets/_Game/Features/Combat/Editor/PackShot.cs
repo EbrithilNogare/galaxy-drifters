@@ -160,6 +160,39 @@ namespace GD.Features.Combat.Editor
             });
         }
 
+        /// <summary>A Wakeful hunter that was shot from too far: out/unity/surge-flare.png and surge-dash.png.</summary>
+        [SnapshotShot(205)]
+        public static void Surge(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = "breakers" });
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(3);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            var sim = root.Driver.Sim;
+            int hunter = Enumerable.Range(1, sim.World.NextId - 1).FirstOrDefault(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && sim.World.Npcs.Get(id).FoeId == "bigs");
+            if (!hud || hunter == 0) { Debug.LogError("Snapshot: no HUD, or no hunter in the Breakers"); return; }
+            sim.World.Ships.Get(1).Class = "mids";
+            var here = sim.World.Bodies.Get(hunter).Pos + new Vec2(-52f, -6f);
+            var tuning = CombatTuning.Of(GameData.Load());
+            HudShot.Crisp(() =>
+            {
+                Hold(root, here, 3);
+                sim.Send(new Command(Sim.Combat.Fire, hunter));
+                Hold(root, here, 4);
+                ref var hunts = ref sim.World.Find<Fighter>().Get(hunter);
+                hunts.LanceTick = 0; hunts.Angry = hunts.Firing = true; hunts.Target = 1;
+                sim.World.Npcs.Get(hunter).Follow = 1;
+                sim.World.Find<Fighter>().Get(hunter).Surge = tuning.SurgeFrom;   // as after three seconds of shots from too far
+                Hold(root, here, 16);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "surge-flare");
+                Hold(root, here, 12);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "surge-dash");
+            });
+        }
+
         static List<int> Pack(Simulation sim, Vec2 at)
         {
             var ids = new List<int>();

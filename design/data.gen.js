@@ -1054,6 +1054,11 @@ window.GDD_DATA = {
    "shardReach": 400,
    "warReach": 2400,
    "warDamage": 0.25,
+   "surgeAfter": 3,
+   "surgeFlare": 0.7,
+   "surgeDash": 2,
+   "surgeSpeed": 24,
+   "surgeRest": 8,
    "lodeBase": 150,
    "lodePerPoint": 0.45,
    "packPatience": 60,
@@ -2291,7 +2296,8 @@ window.GDD_DATA = {
    "pack": "wenna",
    "fights": "krett",
    "weaves": 60,
-   "weaveReach": 900
+   "weaveReach": 900,
+   "surges": false
   },
   {
    "id": "oolm_scout",
@@ -2375,7 +2381,8 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.9,
    "pack": "oolm",
-   "fights": "tesk"
+   "fights": "tesk",
+   "surges": false
   },
   {
    "id": "umbra_scout",
@@ -2501,7 +2508,8 @@ window.GDD_DATA = {
     "fuse": 1.1,
     "damage": 260,
     "most": 0.12
-   }
+   },
+   "surges": false
   },
   {
    "id": "oru",
@@ -2576,7 +2584,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.7
+   "keep": 0.7,
+   "surges": false
   },
   {
    "id": "krett_spire",
@@ -2589,7 +2598,8 @@ window.GDD_DATA = {
    "dps": 0,
    "antimatter": 1,
    "guns": [],
-   "hullGuns": true
+   "hullGuns": true,
+   "surges": false
   },
   {
    "id": "krett_guard",
@@ -2626,7 +2636,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.8
+   "keep": 0.8,
+   "surges": false
   },
   {
    "id": "wenna_spinner",
@@ -2642,7 +2653,8 @@ window.GDD_DATA = {
     "laser"
    ],
    "hullGuns": true,
-   "keep": 0.6
+   "keep": 0.6,
+   "surges": false
   },
   {
    "id": "ullo",
@@ -2662,7 +2674,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.7
+   "keep": 0.7,
+   "surgeRest": 1.5
   },
   {
    "id": "ullo_piece",
@@ -2675,7 +2688,8 @@ window.GDD_DATA = {
    "dps": 0,
    "antimatter": 1,
    "guns": [],
-   "hullGuns": true
+   "hullGuns": true,
+   "surges": false
   },
   {
    "id": "listener",
@@ -2695,7 +2709,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.7
+   "keep": 0.7,
+   "surges": false
   },
   {
    "id": "auditor",
@@ -2716,7 +2731,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.9
+   "keep": 0.9,
+   "surges": false
   },
   {
    "id": "tesk_clerk",
@@ -2793,7 +2809,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.6
+   "keep": 0.6,
+   "surges": false
   },
   {
    "id": "hive_brood",
@@ -2868,7 +2885,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.95
+   "keep": 0.95,
+   "surgeRest": 1
   },
   {
    "id": "pale-drift",
@@ -2908,7 +2926,8 @@ window.GDD_DATA = {
     "heavy"
    ],
    "hullGuns": true,
-   "keep": 0.6
+   "keep": 0.6,
+   "surgeRest": 2
   }
  ],
  "galaxies": [

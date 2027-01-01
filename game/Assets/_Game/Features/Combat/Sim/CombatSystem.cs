@@ -105,7 +105,7 @@ namespace GD.Features.Combat.Sim
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = foe.Hull > 0 ? foe.Hull : classes[foe.ClassId].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Grid = foe.Mines, Mines = foe.Mines != null ? new Mine[foe.Mines.Count] : null, Hides = foe.Hides, Near = foe.Near / Ships.PixelsPerCell, Wake = foe.Wake, Hears = foe.Hears, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare), Lance = foe.Lance, Salvo = foe.Salvo });
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Surges = foe.Surges, Grid = foe.Mines, Mines = foe.Mines != null ? new Mine[foe.Mines.Count] : null, Hides = foe.Hides, Near = foe.Near / Ships.PixelsPerCell, Wake = foe.Wake, Hears = foe.Hears, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare), Lance = foe.Lance, Salvo = foe.Salvo });
             }
         }
 
@@ -222,6 +222,7 @@ namespace GD.Features.Combat.Sim
             if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0 && !world.Ships.Has(id)) { f.Target = 0; StopBeam(ref f); return; }   // your beam still lands on one that fell in this tick, whatever the order of the ships
             if (Locked(world, id, here, f.Target)) { StopBeam(ref f); return; }   // a safe zone or a zone of locked weapons: the guns stop (a press on Fire after leaving starts them again)
             if (world.Ships.Has(id) && world.Ships.Get(id).CombatUntil < sim.Tick + 1) world.Ships.Get(id).CombatUntil = sim.Tick + 1;   // guns firing: in a fight this tick (Core's mark; the lab and the fitting read it)
+            Surge(sim, id, ref f, here);
             Charge(sim, id, ref f, here);
             CountDown(sim, id, ref f, here);
             var dps = Lances(world, f) ? f.Dps * f.Lance.Steady : Counts(world, f) ? f.Dps * f.Salvo.Steady : f.Dps;   // the rest of it is in its heavy shots

@@ -90,7 +90,8 @@ namespace GD.Features.Combat.View
             self.ally = Palette.Ally; ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
             ColorUtility.TryParseHtmlString(look.MarkHostile, out self.hostile); ColorUtility.TryParseHtmlString(look.MarkAttack, out self.attack);
             self.locked = LockedLine.Create(view.Hud);
-            self.baseReach = CombatTuning.Of(view.Data).Reach(1f, 1) / Ships.PixelsPerCell;
+            self.surge = CombatTuning.Of(view.Data);
+            self.baseReach = self.surge.Reach(1f, 1) / Ships.PixelsPerCell;
             self.alertHz = look.AlertBlinkHz; self.lockedTicks = look.LockedSeconds * Simulation.TickRate;
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
@@ -207,6 +208,7 @@ namespace GD.Features.Combat.View
             else ship.Since = -1f;
             Aim(id, model, f);
             Spin(model, f, now / Simulation.TickRate);
+            Surge(id, model, f);
             Label(sim, id, model, ship, ref f, fighters, f.Alert > 0 ? Blink(now) : 0f);   // an Alert ship has seen you and is about to attack: its label blinks a mark
         }
 

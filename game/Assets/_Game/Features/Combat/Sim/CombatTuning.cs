@@ -52,6 +52,15 @@ namespace GD.Features.Combat.Sim
         /// <summary>The lode a wreck holds: <see cref="LodeBase"/>, and for each point of hull and cover the ship had.</summary>
         public float LodePerPoint { get; }
         public float LodeBase { get; }
+        /// <summary>The dash of an enemy that is shot from outside its reach: after so many seconds of that, its flare, the longest dash and its speed (cells a second), and its rest.</summary>
+        public float SurgeAfter { get; }
+        public float SurgeFlare { get; }
+        public float SurgeDash { get; }
+        public float SurgeSpeed { get; }
+        public float SurgeRest { get; }
+        /// <summary>A <see cref="Fighter.Surge"/> at which the flare begins, and the last one before the dash.</summary>
+        public int SurgeFrom => Simulation.Ticks(SurgeAfter);
+        public int SurgeGo => SurgeFrom + Simulation.Ticks(SurgeFlare);
         /// <summary>How far from the enemy it hits (px) the beam of a Shard Laser jumps to a second one.</summary>
         public float ShardReach { get; }
         public float PackPatience { get; }
@@ -71,6 +80,7 @@ namespace GD.Features.Combat.Sim
             SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); WarnTimes = Min(f, "warnTimes", 1, 10); SafeMargin = Min(f, "safeMargin", 0, 10000);
             KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
             WarReach = Min(f, "warReach", 1, 100000); WarDamage = Min(f, "warDamage", 0.01f, 1);
+            SurgeAfter = Min(f, "surgeAfter", 0.5f, 60); SurgeFlare = Min(f, "surgeFlare", 0.3f, 5); SurgeDash = Min(f, "surgeDash", 0.3f, 10); SurgeSpeed = Min(f, "surgeSpeed", 1, 100); SurgeRest = Min(f, "surgeRest", 0.5f, 120);
             LodePerPoint = Min(f, "lodePerPoint", 0, 100); LodeBase = Min(f, "lodeBase", 0, 100000);
             ShardReach = Min(f, "shardReach", 1, 100000); PackReach = Min(f, "packReach", 1, 100000); CallMost = (int)Min(f, "callMost", 1, 64); PackPatience = Min(f, "packPatience", 0, 600);
             var scale = f.Floats("rangeScale");
@@ -125,6 +135,10 @@ namespace GD.Features.Combat.Sim
         public float Shield { get; }
         /// <summary>Silk round the hull instead of a shield, points (the key "silk"; <see cref="Fighter.Silk"/>).</summary>
         public float Silk { get; }
+        /// <summary>It dashes at a ship that shoots it from outside its reach (the key "surges"; left out: it does). Not for one that holds a place or stays behind the others.</summary>
+        public bool Surges { get; } = true;
+        /// <summary>The seconds it rests after a dash (the key "surgeRest"; 0: <see cref="CombatTuning.SurgeRest"/>).</summary>
+        public float SurgeRest { get; }
         /// <summary>The mines it lays while it hunts (the key "mines"; null: none).</summary>
         public MineGrid Mines { get; }
         /// <summary>The silk it spins for the others of its pack, points a second (the key "weaves"; 0: none), as far as <see cref="WeaveReach"/> (pixels).</summary>
@@ -201,6 +215,8 @@ namespace GD.Features.Combat.Sim
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
+            if (f.Has("surges")) Surges = f.Bool("surges");
+            if (f.Has("surgeRest") && !((SurgeRest = f.Float("surgeRest")) >= 0.5f && SurgeRest <= 120)) throw f.Bad("surgeRest", $"is {SurgeRest}, must be 0.5 to 120 seconds");
             if (f.Has("mines")) Mines = f.Object("mines", g => new MineGrid(g));
             if (f.Has("weaves")) { Weaves = f.Float("weaves"); WeaveReach = f.Float("weaveReach"); if (!(Weaves > 0 && Weaves <= 10000)) throw f.Bad("weaves", $"is {Weaves}, must be above 0 and at most 10000"); if (!(WeaveReach > 0 && WeaveReach <= 10000)) throw f.Bad("weaveReach", $"is {WeaveReach}, must be above 0 and at most 10000"); }
             if (f.Has("silk")) Silk = f.Float("silk");

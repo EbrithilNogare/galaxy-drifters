@@ -34,6 +34,8 @@ namespace GD.Features.Combat.Sim
         public const string SalvoMarks = "salvo.marks", SalvoBursts = "salvo.bursts";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
+        /// <summary>Event: an enemy shot from outside its reach flares up its engines; a moment later it dashes (entity = the enemy, other = the ship, point = where it is).</summary>
+        public const string Surges = "enemy.surges";
         /// <summary>Events of a <see cref="MineGrid"/> (entity = who laid it, point = the mine): a mine lies there; it bursts (other = the ship it hits or 0, value = the damage).</summary>
         public const string MineLaid = "mine.laid", MineBursts = "mine.bursts";
         /// <summary>A plate threw a share of the shooter's (<see cref="Event.Entity"/>) own beam back into it this tick: a hit like any other (the jump drive stops charging).</summary>
@@ -94,6 +96,9 @@ namespace GD.Features.Combat.Sim
         public float Reach;
         /// <summary>Its "shield" is silk (the Wenna): it never recharges in a fight and radiation leaves it alone; after a quiet while (data/combat.json combatSeconds) it is spun again. Not hashed: it follows the foe.</summary>
         public bool Silk;
+        /// <summary>It dashes at who shoots it from outside its reach (<see cref="Foe.Surges"/>), and where it is in that: up to the tuning's "after" the ticks it was shot so, then its flare and its dash; below 0 the rest.</summary>
+        public bool Surges;
+        public int Surge;
         /// <summary>The mines it lays (<see cref="MineGrid"/>, null: none), their places, the ticks since the last one and since their last step.</summary>
         public MineGrid Grid;
         public Mine[] Mines;
@@ -163,6 +168,7 @@ namespace GD.Features.Combat.Sim
                 h = SimHash.Mix(h, 0x313E00000000UL | ((uint)f.MineTick << 12) | (uint)f.MineBeat);
                 foreach (var m in f.Mines) if (m.Fuse != Mine.None) h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(m.At.X) << 32) | SimHash.Bits(m.At.Y)), (uint)m.Fuse);
             }
+            if (f.Surge != 0) h = SimHash.Mix(h, 0x5E43E00000000UL | (uint)f.Surge);
             if (f.Weaving != 0) h = SimHash.Mix(h, 0x511C00000000UL | (uint)f.Weaving);
             if (f.Chain != 0) h = SimHash.Mix(h, 0xC4A1000000000UL | (uint)f.Chain);
             return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
