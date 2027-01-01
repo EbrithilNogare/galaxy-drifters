@@ -257,8 +257,11 @@ namespace GD.App.Sim.Tests
             var wrecks = sim.World.Find<Wreck>();
             var wreck = wrecks.Get(Enumerable.Range(1, sim.World.NextId - 1).Single(wrecks.Has));
             Assert.That(wreck.Loot.Zip(wreck.Pieces, (l, n) => (l, n)), Is.EqualTo(table.Drops.Select(d => (d.Resource, d.Min))));
+            var killed = sim.Events.Items.ToArray().Single(e => e.Type == CombatApi.BossKilled);
+            var pays = Data.Get(XpGain.Topic()).Single(g => g.Id == "boss").Of(killed);
+            Assert.That(pays, Is.GreaterThanOrEqualTo(50 + (int)(0.04f * Data.Get(Foe.Topic()).Single(f => f.Id == plan.Boss.Foe).Hull)), "a boss pays by what it can take");
             sim.Step(120);
-            Assert.That((Lode() - lode, Xp() - xp, Am() - am), Is.EqualTo((plan.Lode, 50, plan.Antimatter)), "paid once");
+            Assert.That((Lode() - lode, Xp() - xp, Am() - am), Is.EqualTo((plan.Lode, pays, plan.Antimatter)), "paid once");
         }
 
         [NonParallelizable] [Test]

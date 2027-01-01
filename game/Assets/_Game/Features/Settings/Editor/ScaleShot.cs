@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Settings.Editor
 {
-    /// <summary>The UI scale from end to end (scale-&lt;screen&gt;-&lt;percent&gt;[-phone|-4k].png): the HUD, the widest menu and the Settings, and the question that keeps a new size.</summary>
+    /// <summary>The UI scale from end to end (scale-&lt;screen&gt;-&lt;percent&gt;[-phone|-4k].png; at 100% also scale-&lt;screen&gt;-&lt;width&gt;.png): the HUD, the widest menu and the Settings, and the question that keeps a new size.</summary>
     public static class ScaleShot
     {
         [SnapshotShot(23)]
@@ -33,6 +33,10 @@ namespace GD.Features.Settings.Editor
                         HudShot.Take(root, cam, hud, 3840, 2160, false, name + "-4k", Show);
                     }
                 }
+                UiScale.Percent = UiScale.Normal;   // what a new player sees, on the desktop sizes between
+                foreach (var (w, h) in new[] { (1366, 768), (1600, 900), (2560, 1440) })
+                    foreach (var id in new[] { null, "Fit", "Lab", "Map", "Missions", "Settings" })
+                        HudShot.Take(root, cam, hud, w, h, false, "scale-" + (id ?? "hud").ToLowerInvariant() + "-" + w, v => { if (id == null) v.Close(); else v.Open(id); });
                 foreach (var phone in new[] { false, true })
                 {
                     UiScale.Percent = 100;

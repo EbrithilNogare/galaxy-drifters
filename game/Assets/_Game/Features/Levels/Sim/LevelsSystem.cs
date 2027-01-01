@@ -49,7 +49,7 @@ namespace GD.Features.Levels.Sim
                 foreach (var g in gains)
                 {
                     if (g.Event != e.Type) continue;
-                    Give(sim, e.Entity, g.Xp);
+                    Give(sim, e.Entity, g.Of(e));
                 }
             }
             foreach (var c in sim.Commands)   // a tool for the Debug menu and for scenarios (a level-up in one step); nothing in the game sends it

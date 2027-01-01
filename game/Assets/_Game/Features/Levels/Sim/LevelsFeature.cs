@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Data;
@@ -73,12 +74,19 @@ namespace GD.Features.Levels.Sim
     {
         public string Id { get; }
         public int Xp { get; }
+        /// <summary>More XP for each point of the event's value (a kill's is the enemy's hull and shield), rounded; 0: the same for all.</summary>
+        public float PerPoint { get; }
         public string Event { get; }
+
+        /// <summary>What one such event pays.</summary>
+        public int Of(in Event e) => Xp + (int)Math.Round(Math.Max(0f, e.Value) * PerPoint);
 
         public XpGain(Fields f)
         {
             Id = f.String("id"); Xp = f.Int("xp");
             Event = f.Has("event") ? f.String("event") : null;
+            PerPoint = f.Has("perPoint") ? f.Float("perPoint") : 0f;
+            if (!(PerPoint >= 0f && PerPoint <= 10f)) throw f.Bad("perPoint", $"is {PerPoint}, must be 0 to 10");
             if (Xp < 0 || Xp > 100000) throw f.Bad("xp", $"is {Xp}, must be 0 to 100000");
         }
 

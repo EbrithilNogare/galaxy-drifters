@@ -580,6 +580,6 @@ window.GDD.universe.systems = window.GDD.starmap;
   const fit = one('fit'), trade = one('trade'), levels = one('levels'), start = one('start'), R = window.GDD.shipRules;
   if (fit) { R.corePower = { base: fit.powerBase, perSlot: fit.powerPerSlot }; R.coreEnergy = fit.energy; R.minPower = fit.minPower; }
   if (trade) { R.resourceValue = trade.resourceValue; }
-  if (levels && window.GDD.xp) R.xp = Object.assign({ perLevel: levels.perLevel }, ...window.GDD.xp.map(e => ({ [e.id]: e.xp })));
+  if (levels && window.GDD.xp) R.xp = Object.assign({ perLevel: levels.perLevel }, ...window.GDD.xp.map(e => ({ [e.id]: e.xp, [e.id + 'PerPoint']: e.perPoint || 0 })));
   if (start) R.start = { coins: start.lode, ship: start.ship, modules: start.modules, fitting: start.fitting };
 }

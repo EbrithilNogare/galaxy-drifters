@@ -62,7 +62,10 @@ namespace GD.UI
         public static int FromChoice(int choice, int w, int h, bool big, int step)
         {
             var factor = choice == 1 ? (big ? 1f : .55f) : choice == 2 ? 1f : choice == 3 ? 1.4f : big ? 1f : .7f;
-            return Pixel.Round(Near(Pixel.Scale(w, h), factor) / Near(Pixel.Scale(w, h), big ? 1f : .55f) * Normal / step) * step;
+            return Pixel.Round(Near(Pixel.Scale(w, h), factor) / Near(Pixel.Scale(w, h), big ? 1f : .66f) * Normal / step) * step;
         }
+
+        /// <summary>The percent that draws the GUI as large as <paramref name="percent"/> did before 2027-01-01, when the 120% of a desktop became its 100%; a phone's did not change. Frozen like <see cref="FromChoice"/>.</summary>
+        public static int FromBefore(int percent, bool big, int step) => big ? percent : Pixel.Round(percent / 1.2f / step) * step;
     }
 }

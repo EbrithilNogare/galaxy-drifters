@@ -1,5 +1,5 @@
 [
-  { "id": "default", "desktopUi": 0.55, "uiLeast": 25, "uiMost": 400, "uiStep": 5, "uiAsk": 10,
+  { "id": "default", "desktopUi": 0.66, "uiLeast": 25, "uiMost": 400, "uiStep": 5, "uiAsk": 10,
     "resolutionLeast": 50, "resolutionStep": 5, "mirrorFrom": 80,
     "presets": ["low", "medium", "high", "ultra"],
     "presetAa": ["off", "msaa2", "msaa2", "msaa4"],

@@ -51,6 +51,11 @@ const EXCHANGE = D.contracts[0], collectMost = hold => 60 / EXCHANGE.refreshMinu
 /** The skills (data/skills.json) a pilot has by a level, as if the points were spread evenly over the whole tree: a stat's sum times the share of the tree that is learned. */
 const TREE = D.skills.length, STEPS = {}; for (const s of D.skills) if (s.stat) STEPS[s.stat] = (STEPS[s.stat] || 0) + s.step;
 const skill = (stat, level) => 1 + STEPS[stat] / 100 * Math.min(1, (level - 1) / TREE);
+/** What an ordinary enemy of each galaxy can take on average (hull and what covers it), from the real ones that live there (data/systems.json cast, data/foes.json): a kill's XP goes by it. A galaxy without systems yet counts as the one before it. */
+const POINTS = {}; { let last = 0; for (const g of D.universe.galaxies) {
+  const own = D.systems.filter(s => D.universe.systems.some(u => u.id === s.id && u.galaxy === g.id)).flatMap(s => s.cast || []).filter(c => c.kind === 'crew' && (c.foe || c.class) !== 'midt')
+    .map(c => D.foes.find(f => f.id === (c.foe || c.class))).filter(Boolean).map(f => (f.hull || S.SHIP[f.class || f.id].hull) + (f.shield || 0) + (f.silk || 0) + (f.gel || 0));
+  POINTS[g.id] = last = own.length ? sum(own, p => p) / own.length : last; } }
 /** Coins per hour for every job one ship can do in one place. */
 function jobs(ship, mark, place, level = 1) {
   const me = S.stats(ship, fill(ship, mark)), k = stat => skill(stat, level), where = PLACE[place], pace = me.speed * k('speed') * A.straight, hour = 3600 * A.busy, C = R.contracts;
@@ -65,14 +70,14 @@ function jobs(ship, mark, place, level = 1) {
   const deliver = k('pay') * Math.max(deliverPay(me, pace, hour), haulPay(ship, mark, level, me.speed * k('speed'), hour));
   const foes = enemiesIn(where).map(e => fight(me, e)), prey = foes.filter(e => e.win && !e.boss), most = f => Math.max(0, ...prey.map(f));
   const loot = most(e => k('sell') * k('salvage') * e.loot * hour / e.seconds), hunt = most(e => (k('sell') * k('salvage') * e.loot + k('pay') * e.hp * C.hunt) * hour / e.seconds);
-  return { ship, foes, mine, best, loot, deliver, hunt, asked, collect: mine * Math.min(1, asked) * C.collect * k('pay'), rocks, kills: most(e => hour / e.seconds) };
+  return { ship, foes, mine, best, loot, deliver, hunt, asked, collect: mine * Math.min(1, asked) * C.collect * k('pay'), rocks, kills: most(e => hour / e.seconds), killXp: most(e => hour / e.seconds) * (R.xp.enemy + POINTS[place] * R.xp.enemyPerPoint) };
 }
 /** What the player earns with the best of their ships. fast = a player who only does the best-paid thing. */
 function income({ owned, mark, place, level }, fast) {
   return owned.map(ship => {
     const j = jobs(ship, mark, place, level), contract = Math.max(j.deliver, j.hunt, fast ? j.best * Math.min(1, j.asked) * R.contracts.collect * skill('pay', level) : j.mine * Math.min(1, j.asked / B.day.contract) * R.contracts.collect * skill('pay', level)), day = fast ? { mine: 0, contract: 1, hunt: 0 } : B.day, X = R.xp;
     return { ...j, coins: day.mine * j.mine + day.contract * contract + day.hunt * j.loot,
-      xp: (day.mine + day.contract / 3) * j.rocks * X.ore + day.contract * 60 * A.busy / A.contractMinutes * X.contract + day.hunt * j.kills * X.enemy };
+      xp: (day.mine + day.contract / 3) * j.rocks * X.ore + day.contract * 60 * A.busy / A.contractMinutes * X.contract + day.hunt * j.killXp };
   }).reduce((a, b) => b.coins > a.coins ? b : a);
 }
 

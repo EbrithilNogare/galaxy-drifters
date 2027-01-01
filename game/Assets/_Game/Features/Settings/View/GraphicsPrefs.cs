@@ -18,7 +18,7 @@ namespace GD.Features.Settings.View
     {
         public enum Aa { Off, Fxaa, Msaa2, Msaa4 }
 
-        public const string AaKey = "gd.aa", ResolutionKey = "gd.resolution", OldQualityKey = "gd.quality", DustKey = "gd.dust", LimitKey = "gd.fpslimit", FpsKey = "gd.fps", GlowKey = "gd.glow", UiKey = "gd.uiscale", OldUiKey = "gd.ui";
+        public const string AaKey = "gd.aa", ResolutionKey = "gd.resolution", OldQualityKey = "gd.quality", DustKey = "gd.dust", LimitKey = "gd.fpslimit", FpsKey = "gd.fps", GlowKey = "gd.glow", UiKey = "gd.uisize", SliderUiKey = "gd.uiscale", OldUiKey = "gd.ui";
 
         static GraphicsTuning tuning;
         static UniversalRenderPipelineAsset copy;
@@ -57,6 +57,7 @@ namespace GD.Features.Settings.View
             if (Found != null) Write();   // kept: the next start needs no test
             var ui = UiScale.Normal;
             if (Persist && PlayerPrefs.HasKey(UiKey)) ui = PlayerPrefs.GetInt(UiKey);
+            else if (Persist && PlayerPrefs.HasKey(SliderUiKey)) ui = UiScale.FromBefore(PlayerPrefs.GetInt(SliderUiKey), isPhone, data.UiStep);   // the slider while a desktop's 100% was smaller
             else if (Persist && PlayerPrefs.HasKey(OldUiKey)) ui = UiScale.FromChoice(PlayerPrefs.GetInt(OldUiKey), Screen.width, Screen.height, isPhone, data.UiStep);   // the four choices before the slider
             UiScale.Percent = Mathf.Clamp(ui, data.UiLeast, data.UiMost);
             Apply();

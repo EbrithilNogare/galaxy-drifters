@@ -35,7 +35,7 @@ namespace GD.Features.Settings.Tests
         {
             var g = GraphicsTuning.Of(AppSimTests.RepoData());
             Assert.That((g.UiLeast, g.UiMost), Is.EqualTo((25, 400)), "the user, 2026-12-23");
-            Assert.That(g.DesktopUi, Is.EqualTo(0.55f), "100% is what Small was");
+            Assert.That(g.DesktopUi, Is.EqualTo(0.66f), "100% is the 120% of before 2027-01-01");
             var desktop = g.Named(g.PresetDesktop);
             var phone = g.Named(g.PresetPhone);
             Assert.That(desktop.Aa, Is.EqualTo("msaa4"));

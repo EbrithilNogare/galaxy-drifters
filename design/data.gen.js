@@ -2795,7 +2795,7 @@ window.GDD_DATA = {
  "graphics": [
   {
    "id": "default",
-   "desktopUi": 0.55,
+   "desktopUi": 0.66,
    "uiLeast": 25,
    "uiMost": 400,
    "uiStep": 5,
@@ -10255,7 +10255,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Speed",
    "level": 14,
-   "price": 1100000,
+   "price": 1150000,
    "floors": 2,
    "w": 3,
    "h": 7,
@@ -10271,7 +10271,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Transporter",
    "level": 20,
-   "price": 1750000,
+   "price": 1700000,
    "floors": 2,
    "w": 4,
    "h": 8,
@@ -10288,7 +10288,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "All-round",
    "level": 25,
-   "price": 3750000,
+   "price": 3800000,
    "floors": 2,
    "w": 5,
    "h": 8,
@@ -10305,7 +10305,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Speed",
    "level": 30,
-   "price": 4600000,
+   "price": 4700000,
    "floors": 2,
    "w": 4,
    "h": 6,
@@ -10321,7 +10321,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Fighter",
    "level": 35,
-   "price": 5250000,
+   "price": 5400000,
    "floors": 2,
    "w": 4,
    "h": 7,
@@ -21399,11 +21399,13 @@ window.GDD_DATA = {
   {
    "id": "enemy",
    "xp": 8,
+   "perPoint": 0.04,
    "event": "enemy.killed"
   },
   {
    "id": "boss",
    "xp": 50,
+   "perPoint": 0.04,
    "event": "boss.killed"
   },
   {
