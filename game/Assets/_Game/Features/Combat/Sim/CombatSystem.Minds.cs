@@ -121,11 +121,19 @@ namespace GD.Features.Combat.Sim
         /// <summary>That one ship turns on the enemy; its pack is <see cref="Attack"/>'s business.</summary>
         void Turn(World world, int id, int enemy, ref Fighter f)
         {
-            if (!f.Angry) { f.Away = 0; f.Call = 0; if (f.Lance != null) f.LanceTick = f.Lance.Start(id); if (f.Salvo != null) f.SalvoTick = f.Salvo.Start(id); }
+            if (!f.Angry) { f.Away = 0; f.Call = 0; if (f.Lance != null) f.LanceTick = f.Lance.Start(Hunters(world, enemy)); if (f.Salvo != null) f.SalvoTick = f.Salvo.Start(Hunters(world, enemy)); }
             f.Angry = true; f.Alert = 0; f.Target = enemy; f.Firing = true;
             ref var n = ref world.Npcs.Get(id);
             n.Follow = enemy; n.Keep = f.Keep > 0 ? f.Keep : range * t.KeepShare;
             n.Asleep = n.Silent = false;   // a hit wakes it
+        }
+
+        /// <summary>How many already hunt that ship.</summary>
+        int Hunters(World world, int enemy)
+        {
+            var n = 0;
+            for (int id = 1; id < world.NextId; id++) if (fighters.Has(id) && world.Npcs.Has(id) && fighters.Get(id).Angry && fighters.Get(id).Target == enemy) n++;
+            return n;
         }
 
         /// <summary>An angry NPC calms down when the one it follows is gone, or has been beyond forgetting range for <see cref="CombatTuning.ForgetSeconds"/> in a row (and everyone else stays calm).

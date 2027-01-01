@@ -31,7 +31,7 @@ namespace GD.Features.Combat.Sim
         }
 
         /// <summary>Where in the cycle a ship begins a hunt: the clouds of three that attack together come one after another; who counts to three counts together.</summary>
-        internal int Start(int id) => Stay > 0f ? id % 3 * (First / 3) : 0;
+        internal int Start(int before) => Lance.StartOf(First, Stay > 0f ? before : 0);
 
         /// <summary>What is left of a circle that stays at that tick of the cycle: 1 as it fills to 0 as it is gone, below 0: it is not there.</summary>
         public float Cloud(int tick)

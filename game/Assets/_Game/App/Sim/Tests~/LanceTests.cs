@@ -16,7 +16,7 @@ namespace GD.App.Sim.Tests
         static readonly DataSet Data = AppSimTests.RepoData();
 
         /// <summary>A game without anybody, the player in that class with a level 1 engine in every slot and nothing else, and one enemy that already hunts it.</summary>
-        internal static Simulation Game(string ship, string foe, int seed, out int player, out int enemy)
+        internal static Simulation Game(string ship, string foe, int seed, out int player, out int enemy, string gun = null)
         {
             var sim = NewGame.Bare((ulong)seed, Data, out player);
             sim.World.Ships.Get(player).Class = ship;
@@ -24,6 +24,7 @@ namespace GD.App.Sim.Tests
             var shape = Ships.Find(Data, ship).Shape;
             Locker.Of(sim.World, player).Items.Add("thruster", 1, shape.Engines);
             for (var e = 0; e < shape.Engines; e++) sim.Send(new Command("fit.place:thruster:1", player, new Vec2(shape.Inner + e, 0)));
+            if (gun != null) { Locker.Of(sim.World, player).Items.Add(gun, 1, 1); sim.Send(new Command($"fit.place:{gun}:1", player, new Vec2(shape.Inner + shape.Engines, 0))); }
             sim.Step(3);
             Assert.That(sim.World.Stats.Get(player).Speed, Is.GreaterThan(0f), ship + " has its engines");
             var at = new Vec2(300, 300);
@@ -35,10 +36,10 @@ namespace GD.App.Sim.Tests
             sim.World.Bodies.Get(player) = Body.At(at + new Vec2(MathF.Cos(angle), MathF.Sin(angle)) * (16 + seed % 6 * 2));
             sim.Step(2);
             sim.Send(new Command(CombatApi.Fire, enemy));   // one hit turns it on you
-            sim.Step(40);
+            var fighters = sim.World.Find<Fighter>();
+            for (var i = 0; i < 40 && !fighters.Get(enemy).Angry; i++) sim.Step();   // no longer: its first heavy shot comes soon
             sim.Send(new Command(CombatApi.Fire, enemy));
             sim.Step();
-            var fighters = sim.World.Find<Fighter>();
             if (!fighters.Get(enemy).Angry) { ref var e2 = ref fighters.Get(enemy); e2.Angry = e2.Firing = true; e2.Target = player; ref var n = ref sim.World.Npcs.Get(enemy); n.Follow = player; n.Keep = e2.Keep; }   // no laser is fitted: it is told
             return sim;
         }

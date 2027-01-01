@@ -43,8 +43,11 @@ namespace GD.Features.Combat.Sim
             Burns = Simulation.Ticks(Every); Locks = Burns - Simulation.Ticks(Lock); Aims = Locks - Simulation.Ticks(Aim);
         }
 
-        /// <summary>Where in the cycle a ship begins a hunt: three that attack together come one after another, never all at once.</summary>
-        internal int Start(int id) => id % 3 * (Aims / 3);
+        /// <summary>A hunt begins this long before the first heavy shot shows itself, seconds, and three that attack together show theirs this far apart: never all at once.</summary>
+        internal const float FirstAfter = 1f, Apart = 1.7f;
+        /// <summary>Where in its cycle a ship begins a hunt whose heavy shot shows itself at tick <paramref name="shows"/> of it; <paramref name="before"/>: how many already hunt the same ship.</summary>
+        internal static int StartOf(int shows, int before) => System.Math.Max(0, shows - Simulation.Ticks(FirstAfter + before % 3 * Apart));
+        internal int Start(int before) => StartOf(Aims, before);
 
         /// <summary>What one burn does for a foe of that dps: what its beam gave up over a whole cycle, its silence while the line stands still included.</summary>
         public float Damage(float dps) => dps * (Cycle - Steady * (Cycle - Silent));

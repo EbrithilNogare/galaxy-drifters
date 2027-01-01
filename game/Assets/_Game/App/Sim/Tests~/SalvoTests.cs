@@ -103,6 +103,28 @@ namespace GD.App.Sim.Tests
             Assert.That(lost, Is.EqualTo(f.Dps * 3 * f.Salvo.Every).Within(8).Percent);
         }
 
+        /// <summary>Every kind of enemy with a heavy shot, hit by a real laser: how long after it turns on the ship the line or the circle is there.</summary>
+        [Test]
+        public void TheFirstHeavyShotShowsItselfRightAfterTheAttackBegins()
+        {
+            foreach (var foe in Data.Get(Foe.Topic()).Where(f => f.Lance != null || f.Salvo != null))
+            {
+                var sim = LanceTests.Game("max", foe.Id, 1, out var player, out var enemy, "laser");
+                var fighters = sim.World.Find<Fighter>();
+                Assert.That(fighters.Get(enemy).Angry, foe.Id + " was hit");
+                var shown = -1;
+                for (var i = 0; i < 8 * Simulation.TickRate && shown < 0; i++)
+                {
+                    sim.Send(new Command(CombatApi.Heal, player));
+                    fighters.Get(enemy).Hp = fighters.Get(enemy).HpMax; fighters.Get(enemy).Shield = fighters.Get(enemy).ShieldMax;
+                    sim.Step();
+                    foreach (var e in sim.Events.Items) if (e.Entity == enemy && (e.Type == CombatApi.LanceAims || e.Type == CombatApi.SalvoMarks)) shown = i;
+                }
+                TestContext.Out.WriteLine($"FIRST {foe.Id}: {shown / (float)Simulation.TickRate:0.0} s");
+                Assert.That(shown, Is.InRange(0, Simulation.Ticks(1.1f)), foe.Id);
+            }
+        }
+
         [Test]
         public void TheCirclesCarryWhatTheBeamGaveUp()
         {
