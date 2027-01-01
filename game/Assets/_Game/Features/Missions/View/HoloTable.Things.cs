@@ -13,20 +13,20 @@ namespace GD.Features.Missions.View
         Mark Make(TableScene s, int i)
         {
             var thing = s.Things[i];
-            var next = i == s.Next; var final = i == s.Final; var you = i == s.Player;
+            var next = i == 0 && s.Chosen != null; var you = i == s.Player;
             var mark = new Mark();
             var colour = next ? Amber : Cyan;
             var foot = On(thing.Disc, .004f);
-            var size = (thing.Kind == TableKind.Station ? tuning.Station : thing.Kind == TableKind.Rock ? tuning.Rock : you || thing.Model == null ? tuning.Marker : tuning.Ship) * radius;
-            if (next || final) size *= tuning.Lead;   // the order's own places are the large ones
-            var lift = you ? .07f : thing.Model == null ? .17f : .06f;
+            var size = (thing.Kind == TableKind.Station ? tuning.Station : thing.Kind == TableKind.Rock ? tuning.Rock : thing.Kind == TableKind.Jump ? tuning.Jump : thing.Model == null ? tuning.Marker : tuning.Ship) * radius;
+            if (next) size *= tuning.Lead;   // the step to do now is the large one
+            var lift = you || thing.Kind == TableKind.Jump ? .07f : thing.Model == null ? .17f : .06f;
             mark.At = foot + Vector3.up * (lift * radius);
             var model = thing.Model != null ? set.Find(thing.Model) : null;
             if (thing.Model != null && !model) Debug.LogError($"Missions: no model \"{thing.Model}\" in {Models}: run MissionsSetup");
             if (model) Model3D(mark, thing, model, size);
             else if (you)
             {
-                var way = s.Next >= 0 ? On(s.Things[s.Next].Disc) - On(thing.Disc) : back;
+                var way = s.Chosen != null ? On(s.Things[0].Disc) - On(thing.Disc) : back;
                 way.y = 0f;
                 if (way.sqrMagnitude < 1e-8f) way = back;
                 var turned = Quaternion.LookRotation(way.normalized, Vector3.up);
@@ -38,8 +38,7 @@ namespace GD.Features.Missions.View
             mark.Scale = mark.Body.transform.localScale;
             mark.Box = BoxOf(mark.Body);
             mark.Ringed = Mathf.Max(size * .48f, .09f * radius);
-            var strong = next || final || you;
-            mark.Ring = Shape("Foot " + thing.Name, sceneRoot, ringMesh, Ink(colour, next ? 1f : strong ? .8f : .45f, true, made), foot, Quaternion.identity, Vector3.one * mark.Ringed, made, 1);
+            mark.Ring = Shape("Foot " + thing.Name, sceneRoot, ringMesh, Ink(colour, next ? 1f : .8f, true, made), foot, Quaternion.identity, Vector3.one * mark.Ringed, made, 1);
             if (next) mark.Glow = Shape("Foot glow", sceneRoot, cardMesh, Ink(Amber, .75f, true, made, glow: true), foot, Quaternion.Euler(90f, 0f, 0f), Vector3.one * (mark.Ringed * 3.2f), made, 1);
             var turn = picture.Camera.transform.rotation;
             var height = mark.At.y - foot.y;
@@ -54,13 +53,13 @@ namespace GD.Features.Missions.View
             go.name = "Thing " + thing.Name;
             made.Add(go);
             ModelParts.Fill(go, set.parts);
-            if (thing.Kind != TableKind.Station && thing.Kind != TableKind.Rock) ModelParts.Mount(go, set.parts, "engine_", "part:thruster");
+            if (thing.Kind != TableKind.Station && thing.Kind != TableKind.Rock && thing.Kind != TableKind.Jump) ModelParts.Mount(go, set.parts, "engine_", "part:thruster");
             ModelParts.Show(go, Side.Outside, detail: true);
             WorldLook.Finish(go);
             Dress(go, thing, tuning, made);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
-            var yaw = thing.Kind == TableKind.Station ? 0f : thing.Kind == TableKind.Miners ? -55f : thing.Kind == TableKind.Foe ? 125f : 25f;
+            var yaw = thing.Kind == TableKind.Station ? 0f : thing.Kind == TableKind.Miners ? -55f : thing.Kind == TableKind.Player ? -70f : thing.Kind == TableKind.Foe ? 125f : 25f;
             go.transform.rotation = Quaternion.LookRotation(-back, Vector3.up) * Quaternion.Euler(0f, yaw, 0f);
             var box = ModelParts.BoundsOf(go);
             var wide = Mathf.Max(box.size.x, box.size.z, 1e-4f);
@@ -90,11 +89,12 @@ namespace GD.Features.Missions.View
             }
         }
 
-        /// <summary>A thing's own colours on its model: an enemy's red, the miners' paint, the ore's glowing veins. The materials made are added to <paramref name="made"/>.</summary>
+        /// <summary>A thing's own colours on its model: an enemy's red, the miners' and the player's paint, the ore's glowing veins, the moving star of a fuel cell. The materials made are added to <paramref name="made"/>.</summary>
         internal static void Dress(GameObject go, TableThing thing, HoloTuning tuning, List<Object> made)
         {
             if (thing.Kind == TableKind.Foe && Hex(tuning.FoeColor, out var red) && Hex(tuning.FoeAccent, out var trim)) ShipPaint.Apply(go, new PaintColours(red, trim));
-            if (thing.Kind == TableKind.Miners && Hex(thing.Colour, out var main) && Hex(thing.Accent, out var accent)) ShipPaint.Apply(go, new PaintColours(main, accent));
+            if (thing.Kind == TableKind.Jump) CellStar.Light(go);
+            if ((thing.Kind == TableKind.Miners || thing.Kind == TableKind.Player) && Hex(thing.Colour, out var main) && Hex(thing.Accent, out var accent)) ShipPaint.Apply(go, new PaintColours(main, accent));
             if (thing.Kind == TableKind.Rock && Hex(thing.Colour, out var ore)) Veins(go, ore, made);
         }
 

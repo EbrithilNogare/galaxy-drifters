@@ -5,21 +5,12 @@ using GD.Data;
 using GD.Features.Missions.Sim;
 using GD.UI;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GD.Features.Missions.View
 {
-    /// <summary>A press on the holo table's picture.</summary>
-    sealed class TableClick : MonoBehaviour, IPointerClickHandler
-    {
-        public System.Action<PointerEventData> Do;
-
-        public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
-    }
-
-    /// <summary>The holo table on the Active tab (HoloTable): the picture, the plates on pins over it (the next stop with what to do there in amber, where the order ends, you; on a phone only the next stop's name),
-    /// the name of another star system on the disc's edge, and a press on a place another order goes to chooses that order. The picture is kept while the screen is made again and let go with the tab and the screen.</summary>
+    /// <summary>The holo table on the Active tab (HoloTable): the picture, the plates on pins over it (the step to do now in amber, the steps after it, you; on a phone only the step to do now).
+    /// The picture is kept while the screen is made again and let go with the tab and the screen.</summary>
     public sealed partial class MissionsScreen
     {
         HoloTable table;
@@ -27,7 +18,6 @@ namespace GD.Features.Missions.View
         (string colour, string accent) minerPaint;
         string shape;              // the hologram shown: another one builds itself again
         Vector2Int tableSize;      // the picture in art units
-        Vector2Int youAt;          // where "You" stands on the disc shown, in fortieths of its radius
         RectTransform tableFrame;
         readonly List<Rect> plateRects = new List<Rect>();
 
@@ -75,8 +65,7 @@ namespace GD.Features.Missions.View
             tableSize = new Vector2Int(w, h);
             var image = Kit.Rect("Table picture", root, x, y, w, h).gameObject.AddComponent<RawImage>();
             image.texture = table.Texture;
-            image.raycastTarget = true;
-            image.gameObject.AddComponent<TableClick>().Do = PressPicture;
+            image.raycastTarget = false;
             tableFrame = image.rectTransform;
 
             Scenery(o);
@@ -88,25 +77,10 @@ namespace GD.Features.Missions.View
         {
             var scene = Plan(o);
             var now = scene.Shape();
-            var spot = scene.Player < 0 ? Vector2Int.zero : new Vector2Int(Mathf.RoundToInt(scene.Things[scene.Player].Disc.X * 40f), Mathf.RoundToInt(scene.Things[scene.Player].Disc.Y * 40f));
-            if (now != shape || spot != youAt || table.Scene == null) table.Show(scene, now != shape);
-            else table.Retell(scene);   // the screen is made again for much that leaves the hologram as it is: only the words and the orders are new
-            shape = now; youAt = spot;
+            if (now != shape || table.Scene == null) table.Show(scene, true);
+            else table.Retell(scene);   // the screen is made again for much that leaves the hologram as it is: only the words are new
+            shape = now;
             if (Application.isPlaying) table.Frame(0f); else table.Pose(-1f);   // edit mode runs no frames: all built
-            stood = Place();
-        }
-
-        long stood;   // where the ship was when the table was last set
-
-        /// <summary>The ship has moved while a phone shows the table: only "You" and the course follow, the keys under a finger stay.</summary>
-        void Stand()
-        {
-            stood = Place();
-            if (!TableShown || !Orders(out var o)) return;
-            for (var i = tableFrame.childCount - 1; i >= 0; i--) Scrap.OffAndKill(tableFrame.GetChild(i).gameObject);
-            plateRects.Clear();
-            Scenery(o);
-            BuildPlates();
         }
 
         /// <summary>The systems of the data and the miners' paint, read once a screen.</summary>
@@ -125,8 +99,16 @@ namespace GD.Features.Missions.View
             var at = sim.World.Bodies.Has(view.Player) ? sim.World.Bodies.Get(view.Player).Pos : (Vec2?)null;
             var scene = TablePlan.Build(view.Data, Chart(), o, chosen, MissionsView.Home(view), view.Hud.Here?.Id, at, InHold, Hold.IsFull(sim.World, view.Player), taken);
             foreach (var thing in scene.Things)
+            {
                 if (thing.Kind == TableKind.Miners) (thing.Colour, thing.Accent) = minerPaint;
+                if (thing.Kind != TableKind.Player || !sim.World.Ships.Has(view.Player)) continue;
+                thing.Model = sim.World.Ships.Get(view.Player).Class;
+                if (view.Paint.Of(sim, view.Player, thing.Model) is { } paint) (thing.Colour, thing.Accent) = (Hex(paint.Color), Hex(paint.Accent));
+            }
+            if (!scene.Here && scene.Things.Count > 0 && scene.Things[0].Kind == TableKind.Jump && JumpWords(scene.System) is { } cost) scene.Things[0].Words = cost;
             return scene;
+
+            static string Hex(Color32 c) => "#" + ColorUtility.ToHtmlStringRGB(c).ToLowerInvariant();
         }
 
         // ---- the plates
@@ -142,10 +124,12 @@ namespace GD.Features.Missions.View
             var size = new Vector2(tableSize.x, tableSize.y);
 
             RimPlate(scene, taken);
-            if (scene.Next >= 0) Plate(scene.Things[scene.Next].Name, big ? null : scene.NextWords, Palette.Chosen, Palette.ChosenText, things[scene.Next], taken, things, lines, size);
-            if (big) return;   // a phone's picture is small: the words beside it say the rest
-            if (scene.Final >= 0) Plate(scene.Things[scene.Final].Name, scene.FinalWords, Palette.Holo, Palette.Label, things[scene.Final], taken, things, lines, size);
-            if (scene.Player >= 0) Plate(scene.Things[scene.Player].Name, null, Palette.Holo, Palette.Label, things[scene.Player], taken, things, lines, size);
+            for (var i = 0; i < scene.Things.Count; i++)
+            {
+                var thing = scene.Things[i];
+                var now = i == 0 && scene.Chosen != null;
+                if (now || !big) Plate(thing.Name, big ? null : thing.Words, now ? Palette.Chosen : Palette.Holo, now ? Palette.ChosenText : Palette.Label, things[i], taken, things, lines, size);   // a phone's picture is small: the words beside it say the rest
+            }
         }
 
         float ps => big ? 2f : Mathf.Max(1f, u * .72f);   // the plates' size
@@ -182,26 +166,24 @@ namespace GD.Features.Missions.View
             Box(lines, Mathf.RoundToInt(to.x) - z, Mathf.RoundToInt(to.y) - z, P(3), P(3), colour);
         }
 
-        /// <summary>On the front edge of the disc: the name of a system the ship is not in with the way there, or what the chart lacks.</summary>
+        /// <summary>How many jumps and fuel cells it is to a system, and how many the ship has; null when there is no way.</summary>
+        string JumpWords(string system)
+        {
+            var jumps = view.Hud.JumpsTo?.Invoke(system) ?? 0;
+            if (jumps <= 0) return null;
+            var words = jumps == 1 ? "1 jump" : jumps + " jumps";
+            if (Perks.Has(Sim.World, view.Player, BigPerk.FreeJumps)) return words;
+            var cells = Sim.World.Find<Cells>();
+            var have = cells != null && cells.Has(view.Player) ? Mathf.Min(jumps, cells.Get(view.Player).Count) : 0;
+            return words + ", " + have + "/" + jumps + (jumps == 1 ? " cell" : " cells");
+        }
+
+        /// <summary>On the front edge of the disc: what the chart lacks.</summary>
         void RimPlate(TableScene scene, List<Rect> taken)
         {
             string name = null, words = null;
             if (!scene.Charted) name = scene.SystemName + " is not on the chart";
             else if (scene.Missing != null) name = scene.Missing + " is not on the chart";
-            else if (!scene.Here)
-            {
-                name = scene.SystemName;
-                var jumps = view.Hud.JumpsTo?.Invoke(scene.System) ?? 0;
-                if (jumps > 0)
-                {
-                    var free = Perks.Has(Sim.World, view.Player, BigPerk.FreeJumps);
-                    words = jumps == 1 ? "1 jump" : jumps + " jumps" + (free ? "" : ", " + jumps + " fuel cells");
-                    var cells = Sim.World.Find<Cells>();
-                    if (!free && cells != null && cells.Has(view.Player) && cells.Get(view.Player).Count < jumps) words += ", you have " + cells.Get(view.Player).Count;
-                    if (!free && UiFont.WidthUnits(words, ps) + P(12) > tableSize.x - 4)   // a phone: the same in short
-                        words = jumps + (jumps == 1 ? " jump, " : " jumps, ") + (cells != null && cells.Has(view.Player) ? Mathf.Min(jumps, cells.Get(view.Player).Count) : 0) + "/" + jumps + " cells";
-                }
-            }
             if (name == null) return;
             var w = Mathf.Max(UiFont.WidthUnits(name, ps), words == null ? 0 : UiFont.WidthUnits(words, ps)) + P(12);
             var h = P(words == null ? 13 : 23);
@@ -213,25 +195,6 @@ namespace GD.Features.Missions.View
             card.name = "Plate";
             Kit.Text(card.transform, name, r.width / 2f, P(3), Palette.White, ps, .5f);
             if (words != null) Kit.Text(card.transform, words, r.width / 2f, P(13), Palette.ChosenText, ps, .5f);
-        }
-
-        // ---- presses
-
-        void PressPicture(PointerEventData e)
-        {
-            if (!tableFrame || !RectTransformUtility.ScreenPointToLocalPointInRectangle(tableFrame, e.position, e.pressEventCamera, out var local)) return;
-            var r = tableFrame.rect;
-            PressTable((local.x - r.xMin) / r.width, (r.yMax - local.y) / r.height);
-        }
-
-        /// <summary>A press at (x, y) of the table's picture (0..1 from the top left): a place where another taken order goes chooses that order; anything else does nothing.</summary>
-        public void PressTable(float x, float y)
-        {
-            if (table?.Scene == null) return;
-            var i = table.Hit(x, y, 14f * z / Mathf.Max(1, tableSize.x), 14f * z / Mathf.Max(1, tableSize.y));
-            if (i < 0) return;
-            var orders = table.Scene.Things[i].Orders;
-            if (orders.Count > 0 && !orders.Contains(chosen)) Show(TabActive, orders[0]);
         }
     }
 }

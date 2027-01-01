@@ -410,6 +410,11 @@ MonoBehaviour:
     model: {fileID: -5358926417019940920, guid: 97d882d0b1bb7a74087cd73d0e7bc0de, type: 3}
     parts: {fileID: 0}
   - group: Loot
+    name: Fuel Cell
+    path: Loot/fuel_cell.glb
+    model: {fileID: -4442358721828321874, guid: 6c90aaa6e9fb2ef4cb49865c2459e01f, type: 3}
+    parts: {fileID: 0}
+  - group: Loot
     name: Mine Raider
     path: Loot/mine_raider.glb
     model: {fileID: -5516845530872355031, guid: 48c759d641cf1e442b7b6b023dfd3293, type: 3}

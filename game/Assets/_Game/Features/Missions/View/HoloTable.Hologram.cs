@@ -99,8 +99,7 @@ namespace GD.Features.Missions.View
             Layer("Glass", HoloShapes.Band(0f, 1f, .02f, .1f), Cyan, 1f);
             Layer("Rim", HoloShapes.Band(.984f, 1f, 1f, 1f), Cyan, .6f, .001f);
             Layer("Rim glow", HoloShapes.Band(.88f, 1f, 0f, 1f), Cyan, .09f, .002f);
-            Layer("Ring inner", HoloShapes.Band(tuning.Inner - .006f, tuning.Inner, 1f, 1f), Cyan, .2f, .001f);
-            Layer("Ring edge", HoloShapes.Band(tuning.Edge - .005f, tuning.Edge, 1f, 1f), Cyan, .15f, .001f);
+            Layer("Ring", HoloShapes.Band(tuning.Ring - .006f, tuning.Ring, 1f, 1f), Cyan, .25f, .001f);
             Layer("Ticks", HoloShapes.Ticks(72, .03f, .006f), Cyan, .35f, .003f);
             var under = origin.y - hub.y;
             Shape("Beam", holo, Keep(HoloShapes.Band(.52f * radius, .985f * radius, .16f, 0f, -under, 0f), baseMade), Ink(Cyan, .6f, true, baseMade), origin, flat, Vector3.one, baseMade);
@@ -177,31 +176,11 @@ namespace GD.Features.Missions.View
         /// <summary>The room thing <paramref name="i"/> takes in the picture (x 0..1 from the left, y from the top), built.</summary>
         public Rect Box(int i) => marks[i].Box;
 
-        /// <summary>Where the foot of thing <paramref name="i"/> is in the picture.</summary>
-        public Vector2 Foot(int i) => picture.Where(On(scene.Things[i].Disc));
-
         /// <summary>The room the star and its glow take in the picture.</summary>
         public Rect StarBox { get; private set; }
 
         /// <summary>Where the front of the disc's rim is in the picture: the name of another system stands there.</summary>
         public Vector2 FrontRim => picture.Where(On(new Vec2(0f, -1f)));
-
-        /// <summary>The thing a press at (x, y) of the picture hits (0..1 from the top left), each at least <paramref name="minW"/> × <paramref name="minH"/> (shares of the picture); -1: none.</summary>
-        public int Hit(float x, float y, float minW, float minH)
-        {
-            var best = -1;
-            var near = float.MaxValue;
-            var at = new Vector2(x, y);
-            for (var i = 0; i < marks.Count; i++)
-            {
-                var r = marks[i].Box;
-                float w = Mathf.Max(r.width, minW), h = Mathf.Max(r.height, minH);
-                if (!new Rect(r.center.x - w / 2f, r.center.y - h / 2f, w, h).Contains(at)) continue;
-                var d = (r.center - at).sqrMagnitude;
-                if (d < near) { near = d; best = i; }
-            }
-            return best;
-        }
 
         void Clear()
         {

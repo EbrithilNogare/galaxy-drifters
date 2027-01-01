@@ -117,8 +117,8 @@ namespace GD.Features.Missions.View.Tests
             screen.Show(MissionsScreen.TabActive, MissionsFeature.Main);
             Assert.AreEqual("sieve", screen.Table.System);
             Assert.AreEqual(TableKind.Foe, Next(screen).Kind);
-            CollectionAssert.DoesNotContain(Kinds(screen), TableKind.Player, "no marker for a ship that is elsewhere");
-            Assert.IsTrue(screen.GetComponentsInChildren<UiText>().Any(t => string.Equals(t.Text, screen.Table.SystemName, StringComparison.OrdinalIgnoreCase)), "its name on the disc's edge");
+            CollectionAssert.AreEqual(new[] { TableKind.Jump, TableKind.Foe, TableKind.Player }, Kinds(screen), "the jump first; you are shown too");
+            Assert.IsTrue(screen.GetComponentsInChildren<UiText>().Any(t => string.Equals(t.Text, screen.Table.SystemName, StringComparison.OrdinalIgnoreCase)), "its name at the jump");
 
             Orders(3);
             screen.Show(MissionsScreen.TabActive, MissionsFeature.Main);
@@ -206,18 +206,16 @@ namespace GD.Features.Missions.View.Tests
         }
 
         [Test]
-        public void APressOnAPlaceOfAnotherOrderChoosesItAndAPressElsewhereDoesNothing()
+        public void TheStepToDoNowStandsNearestYouAreYourOwnShipAndTheFuelCellsStarMoves()
         {
-            Orders(1, Iron());
+            Orders(4);
             var screen = Open();
-            screen.PressTable(.01f, .99f);
-            Assert.AreEqual("m", screen.Chosen, "the floor");
-            var rock = Enumerable.Range(0, screen.Table.Things.Count).Single(i => screen.Table.Things[i].Kind == TableKind.Rock);
-            var at = screen.ThingRect(rock).center;
-            screen.PressTable(at.x / screen.TableSize.x, at.y / screen.TableSize.y);
-            Assert.AreEqual("c0", screen.Chosen);
+            var feet = Enumerable.Range(0, screen.Table.Things.Count).Select(i => screen.ThingRect(i).yMax).ToArray();
+            Assert.AreEqual(feet.Max(), feet[0], "the first step is lowest in the picture");
+            Assert.AreEqual(root.Driver.Sim.World.Ships.Get(1).Class, screen.Table.Things[screen.Table.Player].Model);
+            var cell = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single(t => t.name == "Thing " + screen.Table.SystemName);
+            Assert.AreEqual(1, cell.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Count(m => m && m.shader.name == "GD/CellStar"));
         }
-
         [Test]
         public void TheTableIsLetGoWithTheScreenAndWithTheTab()
         {

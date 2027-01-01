@@ -12,7 +12,7 @@ namespace GD.Features.Missions.View
     /// <summary>The 3D picture of the Missions screen (the user's pick "Holo table"): the projector table table_holo.glb (art/specs/table_holo.md) from <see cref="ModelSet"/> Resources/MissionsModels.asset
     /// (Features/Missions/Editor/MissionsSetup), finished like every model, lit by its own lamps, seen from the front and above, and over its anchor "holo" the hologram of a <see cref="TableScene"/>
     /// (HoloTable.Hologram.cs, HoloTable.Course.cs). It builds itself in <see cref="HoloTuning.RebuildSeconds"/>, then is drawn only when something changes, and at most <see cref="HoloTuning.DashFps"/>
-    /// times a second while the course's dashes run. It says where each thing is in the picture (<see cref="Box"/>, <see cref="Top"/>) and which one a press hits (<see cref="Hit"/>).</summary>
+    /// times a second while the course's dashes run. It says where each thing is in the picture (<see cref="Box"/>).</summary>
     sealed partial class HoloTable : IDisposable
     {
         public const string Models = "MissionsModels", Model = "table_holo";
@@ -98,7 +98,7 @@ namespace GD.Features.Missions.View
                 var a = 2f * Mathf.PI * k / n;
                 var flat = right * Mathf.Cos(a) + back * Mathf.Sin(a);
                 points[k] = origin + flat * radius;
-                points[n + k] = origin + flat * (radius * tuning.Edge) + Vector3.up * (radius * .24f);   // the height of what stands there
+                points[n + k] = origin + flat * (radius * (tuning.Ring + .14f)) + Vector3.up * (radius * .24f);   // the height of what stands there
             }
             float x0 = .17f, x1 = .83f, y0 = .05f, y1 = .9f;   // y from the bottom
             var target = origin;

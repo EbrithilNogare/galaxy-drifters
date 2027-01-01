@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GD.Features.Missions.View
 {
-    /// <summary>The course over the disc: a dashed arc that runs from the player to where to go now (amber), and on from there to where the order ends (dim cyan). No player (another system): only the second part.</summary>
+    /// <summary>The course over the disc: a dashed arc from the player to the step to do now (amber), and on from step to step, clockwise, to where the order ends (dim cyan).</summary>
     sealed partial class HoloTable
     {
         const int Steps = 32;
@@ -20,9 +20,10 @@ namespace GD.Features.Missions.View
         void Course(TableScene s)
         {
             Legs = 0;
-            if (s.Next < 0) return;
-            if (s.Player >= 0) Leg(s, s.Player, s.Next, Amber, 1f, .06f);
-            if (s.Final >= 0 && s.Final != s.Next) Leg(s, s.Next, s.Final, Cyan, .85f, .045f);
+            if (s.Chosen == null) return;
+            var steps = s.Player >= 0 ? s.Player : s.Things.Count;   // the player stands last
+            if (s.Player > 0) Leg(s, s.Player, 0, Amber, 1f, .06f);
+            for (var i = 1; i < steps; i++) Leg(s, i - 1, i, Cyan, .85f, .045f);
         }
 
         /// <summary>One leg: an arc well over the disc from the ring of one thing to the ring of the other, solid colour over a soft glow, with an arrow head at its end.</summary>

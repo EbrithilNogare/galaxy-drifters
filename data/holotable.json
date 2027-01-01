@@ -2,8 +2,8 @@
   { "id": "default",
     "tilt": 34, "fov": 30, "ambient": 0.8, "key": 0.6, "hall": 0.12, "rebuildSeconds": 0.4, "dashFps": 30,
     "discMetres": 4.0, "floatMetres": 0.45,
-    "compress": 0.5, "inner": 0.46, "edge": 0.8, "apart": 0.46, "spread": 55, "things": 6,
-    "station": 0.4, "ship": 0.38, "rock": 0.26, "marker": 0.11, "lead": 1.5,
+    "ring": 0.66,
+    "station": 0.4, "ship": 0.38, "rock": 0.26, "marker": 0.11, "jump": 0.26, "lead": 1.4,
     "miner": "crew_miner", "foeColor": "#5c2f2a", "foeAccent": "#8f8a80", "oreCells": 3
   }
 ]

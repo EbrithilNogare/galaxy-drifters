@@ -78,7 +78,6 @@ namespace GD.Features.Missions.View
         public void Refresh()
         {
             if (Key() != shown && !(cardRow && cardRow.Held)) Build();   // not while the row of cards is being dragged
-            else if (big && tab == TabActive && Place() != stood) Stand();
             pictures.Next();
             if (Application.isPlaying) Tick(Time.unscaledDeltaTime);   // the hologram building and its running dashes
         }
@@ -91,7 +90,7 @@ namespace GD.Features.Missions.View
             var salvage = Sim.World.Find<Salvage>();
             if (salvage != null && salvage.Has(view.Player)) hold = (long)Salvage.Hash((ulong)hold, salvage.Get(view.Player));   // a wreck picked up can fill an order
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
-            var place = !big && tab == TabActive ? Place() : 0;   // only the table shows where the ship is: elsewhere a flying ship must not remake a list being read
+            var place = tab == TabActive ? (view.Hud.Here?.Id.GetHashCode() ?? 0) + (Sim.World.Bodies.Has(view.Player) ? 1 : 0) : 0;   // the table's steps: a jump or not, you or not
             var logs = Sim.World.Find<BountyLog>();
             if (logs != null && logs.Has(view.Player)) hold = (long)BountyLog.Hash((ulong)hold, logs.Get(view.Player));
             return place * 15485863L ^ (long)(wanted ?? "").GetHashCode() * 193L ^ Rank.LevelOf(Sim.World, view.Player) * 389L ^ Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode() ^ Bucket(BossAway(ChosenMission(o))) * 6700417L;
@@ -108,13 +107,6 @@ namespace GD.Features.Missions.View
             var m = ChosenMission(o);
             if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !Sim.World.Bodies.Has(view.Player)) return 0;
             return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.To(MissionsFeature.ProgressOf(o, m))).GetHashCode();
-        }
-
-        /// <summary>The system the ship is in and, coarsely, where in it (the table's "You" follows).</summary>
-        long Place()
-        {
-            var at = Sim.World.Bodies.Has(view.Player) ? Sim.World.Bodies.Get(view.Player).Pos : new Vec2(1e6f, 1e6f);
-            return (view.Hud.Here?.Id.GetHashCode() ?? 0) * 7919L + Mathf.RoundToInt(at.X / 60f) * 4099L + Mathf.RoundToInt(at.Y / 60f);
         }
 
         int MinutesLeft(in Orders o) => System.Math.Max(0, (o.OffersAt - Sim.Tick + Simulation.TickRate * 60 - 1) / (Simulation.TickRate * 60));

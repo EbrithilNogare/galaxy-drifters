@@ -8,15 +8,14 @@ namespace GD.Features.Missions.View.Tests
 {
     public partial class MissionsTableTests
     {
-        /// <summary>A screen that is remade loses its lists' place and the finger on them: only the table, which shows where the ship is, may ask for that while it flies.</summary>
+        /// <summary>A screen that is remade loses its lists' place and the finger on them: nothing may ask for that while the ship flies, the table neither (its steps have fixed places round the circle).</summary>
         [Test]
-        public void AFlyingShipRemakesOnlyTheTableNeverAListOrThePhone()
+        public void AFlyingShipRemakesNothingOnNoTab()
         {
             Orders(1);
             root.Driver.Sim.World.Bodies.Get(1).Pos = new Vec2(900f, 900f);   // away from every dock
             var desktop = Open();
-            Assert.IsTrue(Remade(desktop), "the table follows the ship");
-            foreach (var tab in new[] { MissionsScreen.TabContracts, MissionsScreen.TabDone })
+            foreach (var tab in new[] { MissionsScreen.TabActive, MissionsScreen.TabContracts, MissionsScreen.TabDone })
             {
                 desktop.Show(tab);
                 Assert.IsFalse(Remade(desktop), "desktop, tab " + tab);
@@ -30,7 +29,7 @@ namespace GD.Features.Missions.View.Tests
                 phone.Show(tab);
                 var you = tab == MissionsScreen.TabActive ? phone.ThingRect(phone.Table.Player).center : default;
                 Assert.IsFalse(Remade(phone), "phone, tab " + tab);
-                if (tab == MissionsScreen.TabActive) Assert.AreNotEqual(you, phone.ThingRect(phone.Table.Player).center, "the ship on the phone's table follows, though no key is made again");
+                if (tab == MissionsScreen.TabActive) Assert.AreEqual(you, phone.ThingRect(phone.Table.Player).center, "you keep your place on the circle");
             }
 
             bool Remade(MissionsScreen screen)

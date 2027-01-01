@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.Features.Missions.Sim
 {
     /// <summary>What kind of thing stands on the holo table.</summary>
-    public enum TableKind { Station, Miners, Rock, Foe, Hidden, Player }
+    public enum TableKind { Station, Miners, Rock, Foe, Hidden, Player, Jump }
 
     /// <summary>One place an order sends the ship: the system, the kind of thing there, its name (a station's dock name, who waits), what to do there in a few words and, for what is not a station, where it is.</summary>
     public struct TableStop

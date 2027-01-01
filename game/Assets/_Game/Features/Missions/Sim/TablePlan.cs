@@ -6,36 +6,38 @@ using GD.Data;
 
 namespace GD.Features.Missions.Sim
 {
-    /// <summary>A thing on the holo table: what it is, its name, the model that stands for it (null: a mark drawn in code), where it is in the system (cells) and on the disc (<see cref="Disc"/>, shares of the radius,
-    /// x east, y north) and the orders that go there (their keys, the main one first).</summary>
+    /// <summary>A thing on the holo table: what it is, its name and what to do there, the model that stands for it (null: a mark drawn in code), where it is in the system (cells) and on the disc
+    /// (<see cref="Disc"/>, shares of the radius, x right, y away from the viewer).</summary>
     public sealed class TableThing
     {
         public TableKind Kind;
-        public string Name, Model, Resource, Colour, Accent;   // Colour, Accent: a rock's ore, a miners' paint ("#rrggbb")
+        public string Name, Words, Model, Resource, Colour, Accent;   // Colour, Accent: a rock's ore, a miners' or the player's paint ("#rrggbb")
         public Vec2 At, Disc;
-        public readonly List<string> Orders = new List<string>(2);
     }
 
-    /// <summary>What the holo table shows: a star system with its star and the things on its disc. <see cref="Next"/>, <see cref="Final"/> and <see cref="Player"/> are places in <see cref="Things"/> (-1: not there).</summary>
+    /// <summary>What the holo table shows: the steps of the chosen order, one after the other round the circle (the user, 2027-01-01). <see cref="Things"/> is in that order: the step to do now first, the player last.
+    /// <see cref="Next"/> (where to go now, after the jump when it is in another system), <see cref="Final"/> and <see cref="Player"/> are places in it (-1: not there).</summary>
     public sealed class TableScene
     {
-        public string System, SystemName, StarCore, StarEdge, Chosen, NextWords, FinalWords;
+        public string System, SystemName, StarCore, StarEdge, Chosen;
         public bool Hole, Here, Charted;   // Here: the player is in the system; Charted: the data has it
         public string Missing;             // the station of the next step when the system has none of that name
         public int Next = -1, Final = -1, Player = -1;
         public readonly List<TableThing> Things = new List<TableThing>();
 
-        /// <summary>What makes two scenes another hologram (not where the player stands): the screen builds the hologram again when it changes.</summary>
+        public string NextWords => Next >= 0 ? Things[Next].Words : null;
+
+        /// <summary>What makes two scenes another hologram: the screen builds the hologram again when it changes.</summary>
         public string Shape()
         {
             var s = new StringBuilder().Append(System).Append('|').Append(Chosen).Append('|').Append(Next).Append('|').Append(Final).Append('|').Append(Missing);
-            foreach (var t in Things) if (t.Kind != TableKind.Player) s.Append('|').Append((int)t.Kind).Append(t.Name).Append(t.Model);
+            foreach (var t in Things) s.Append('|').Append((int)t.Kind).Append(t.Name).Append(t.Model).Append(t.Colour).Append(t.Accent);
             return s.ToString();
         }
     }
 
-    /// <summary>Reads the orders into a <see cref="TableScene"/>: the system of the chosen order's open step, its stations, the places the chosen order goes and those of the other taken orders (at most
-    /// <see cref="HoloTuning.Things"/> things) and the player while in it. With no order: the system the player is in.</summary>
+    /// <summary>Reads the chosen order into a <see cref="TableScene"/>: a jump when its place is in another system, the place to go now, a jump and the place where the order ends when something follows, and the
+    /// player. With no order: the system the player is in, its stations and the player.</summary>
     public static class TablePlan
     {
         /// <param name="home">The system Earth Station is in (<c>StartKit.SystemId</c>).</param>
@@ -53,65 +55,37 @@ namespace GD.Features.Missions.Sim
             var scene = new TableScene { System = id, SystemName = system?.Name ?? id, Chosen = has ? chosen : null, Charted = system != null, Here = id == playerSystem };
             if (system == null) return scene;
             scene.Hole = system.Hole; scene.StarCore = system.StarCore; scene.StarEdge = system.StarEdge;
-            var stations = new List<TableThing>();
-            foreach (var s in system.Stations) stations.Add(new TableThing { Kind = TableKind.Station, Name = s.Name, Model = s.Model, At = s.At });
-
-            TableThing Station(string name) => stations.Find(x => x.Name == name);
-            TableThing Place(in TableStop stop, TableSystem s)
+            TableThing Place(in TableStop stop)
             {
-                if (stop.Kind == TableKind.Station) return Station(stop.Name);
-                foreach (var x in scene.Things) if (x.Kind == stop.Kind && x.Name == stop.Name) return x;
-                return Thing(data, t, stop, s);
+                var at = TableChart.Find(chart, stop.System);
+                var thing = stop.Kind != TableKind.Station ? Thing(data, t, stop, at) : null;
+                foreach (var x in at?.Stations ?? new List<TableStation>())
+                    if (stop.Kind == TableKind.Station && x.Name == stop.Name) thing = new TableThing { Kind = TableKind.Station, Name = x.Name, Model = x.Model, At = x.At };
+                if (thing != null) thing.Words = stop.Words;
+                return thing;
             }
-            void Add(TableThing thing, string key)
+            int Add(TableThing thing)
             {
-                if (!scene.Things.Contains(thing)) scene.Things.Add(thing);
-                if (!thing.Orders.Contains(key)) thing.Orders.Add(key);
+                scene.Things.Add(thing);
+                return scene.Things.Count - 1;
             }
+            void Jump(string to, string words) => Add(new TableThing { Kind = TableKind.Jump, Name = TableChart.Find(chart, to)?.Name ?? to, Words = words, Model = HoloTuning.Cell });
 
             if (has)
             {
-                var first = Place(n, system);
-                if (first != null)
-                {
-                    Add(first, chosen);
-                    scene.Next = scene.Things.IndexOf(first); scene.NextWords = n.Words;
-                }
+                if (!scene.Here) Jump(id, "Jump there");
+                if (Place(n) is { } first) scene.Next = Add(first);
                 else if (n.Kind == TableKind.Station) scene.Missing = n.Name;
-                if (f.System == id && (f.Kind != n.Kind || f.Name != n.Name) && Place(f, system) is { } last)
+                if ((f.System != n.System || f.Kind != n.Kind || f.Name != n.Name) && Place(f) is { } last)
                 {
-                    Add(last, chosen);
-                    scene.Final = scene.Things.IndexOf(last); scene.FinalWords = f.Words;
+                    if (f.System != id) Jump(f.System, "Then jump");
+                    scene.Final = Add(last);
                 }
             }
-            if (scene.Here && playerAt.HasValue)
-            {
-                scene.Player = scene.Things.Count;
-                scene.Things.Add(new TableThing { Kind = TableKind.Player, Name = "You", At = playerAt.Value });
-            }
-            foreach (var s in stations)
-                if (!scene.Things.Contains(s) && scene.Things.Count < t.Things) scene.Things.Add(s);
-
-            // where the other taken orders go
-            var keys = new List<string>();
-            if (MissionsFeature.Current(data, o) != null) keys.Add(MissionsFeature.Main);
-            var story = data.Get(MainMission.Topic());
-            for (var i = 0; i < story.Count; i++) if (MissionsFeature.IsOpen(story, o, i)) keys.Add(MissionsFeature.SideKey(story[i].Id));
-            for (var i = 0; i < o.Active.Count; i++) keys.Add(MissionsFeature.Contract(i));
-            for (var i = 0; taken != null && i < taken.Count; i++) keys.Add(MissionsFeature.BountyKey(taken[i].Id));
-            foreach (var key in keys)
-            {
-                if (key == chosen || !TableStops.Of(data, chart, o, key, ship, out var a, out var b)) continue;
-                for (var k = 0; k < 2; k++)
-                {
-                    var stop = k == 0 ? a : b;
-                    if (stop.System != id || Place(stop, system) is not { } thing) continue;
-                    if (!scene.Things.Contains(thing) && scene.Things.Count >= t.Things) continue;
-                    Add(thing, key);
-                }
-            }
-            foreach (var thing in scene.Things) thing.Orders.Sort((x, y) => string.CompareOrdinal(x == MissionsFeature.Main ? "" : x, y == MissionsFeature.Main ? "" : y));
-            TableLayout.Place(scene.Things, system.Star, t);
+            else
+                foreach (var s in system.Stations) Add(new TableThing { Kind = TableKind.Station, Name = s.Name, Model = s.Model, At = s.At });
+            if (playerAt.HasValue) scene.Player = Add(new TableThing { Kind = TableKind.Player, Name = "You", At = playerAt.Value });
+            TableLayout.Place(scene.Things, t.Ring);
             return scene;
         }
 

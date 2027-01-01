@@ -100,3 +100,21 @@ MonoBehaviour:
     model: {fileID: -7833581183215060120, guid: 6a3ce204d36c7d143bc111a3c65c674f, type: 3}
   - id: ore_burst_3
     model: {fileID: -7588172960860413935, guid: b127f8af4b4a1e14e570b2fef3cb9664, type: 3}
+  - id: fuel_cell
+    model: {fileID: -4442358721828321874, guid: 6c90aaa6e9fb2ef4cb49865c2459e01f, type: 3}
+  - id: nano
+    model: {fileID: 8771091787928289351, guid: faec1c4dfe376334d821d4ba789e584c, type: 3}
+  - id: micro
+    model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
+  - id: mids
+    model: {fileID: 8771091787928289351, guid: 2a8f8346ec8568461621d68f34da2cd2, type: 3}
+  - id: bigs
+    model: {fileID: 8771091787928289351, guid: 13bac51e80ada2f505db0e56008585cf, type: 3}
+  - id: bigt
+    model: {fileID: 8771091787928289351, guid: 3e98394e5c8f921f1ed5b6b01344e5b3, type: 3}
+  - id: max
+    model: {fileID: 8771091787928289351, guid: 449128c7f314d184a15ee4180e319f0d, type: 3}
+  - id: maxs
+    model: {fileID: 8771091787928289351, guid: 1330c9fdc029cea5920b3688c4d6bbf4, type: 3}
+  - id: maxt
+    model: {fileID: 8771091787928289351, guid: 300d7491f9c85d97b44fb1e51745d407, type: 3}

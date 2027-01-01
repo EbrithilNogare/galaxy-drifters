@@ -40,6 +40,8 @@ namespace GD.Features.Missions.Editor
             foreach (var b in Bounties.Of(new Simulation(1, FeatureList.Systems(data, false)))) ids.Add(b.Model);
             foreach (var r in data.Get(Resource.Topic()))
                 if (r.Look != null) ids.Add($"ore_{r.Look}_{t.OreCells}");
+            ids.Add(HoloTuning.Cell);
+            ids.AddRange(data.Get(Ships.Topic()).Select(c => c.Id));   // the player's own ship
             return ids.Distinct().ToList();
         }
 

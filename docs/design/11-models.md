@@ -54,6 +54,7 @@ Only the player's ship keeps its decks in memory; NPC ships are drawn from outsi
 ### Loot (in game)
 - **Wreck:** no model of its own: the ship's, burnt out by a shader (`04-combat-death.md` → Wrecks and loot). `wreck_fresh` stands in for a ship that was never drawn. `wreck_old` (dark) is for old finds, not placed.
 - **Salvage:** a sealed hexagonal canister (0.4 cell) with a band in the tier's colour and a gold ring.
+- **Fuel cell** (`fuel_cell`, 1 cell, in the game: a jump on the Missions table): a star held by six steel ribs on a heavy foot, the lid an open ring. The game draws the star itself with a shader, plasma that flows and drifts from cyan through violet to gold (`Core/View/CellStar.cs`).
 - Alien drops (0.4 cell, the species' glow): Krett Teeth a curved fang, Wenna Silk a wound cocoon, Oolm Gel a blob in a membrane, Tesk Glyphs a tablet of nested squares. Not placed.
 
 ### Human NPC ships (in game, Sol)

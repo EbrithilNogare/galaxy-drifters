@@ -123,19 +123,18 @@ namespace GD.Features.Missions.Tests
         }
 
         [Test]
-        public void AHuntShowsTheEnemysShipInItsSystemWithoutYou()
+        public void AHuntInAnotherSystemStartsWithTheJump()
         {
             var s = Plan(On("night-shift", "past-mars", "copper", "impossible-star"), "m");
             Assert.That(s.System, Is.EqualTo("sieve"));
             Assert.That(s.Here, Is.False);
-            Assert.That(s.Player, Is.EqualTo(-1), "no player marker in another system");
-            Assert.That(s.Things[s.Next].Kind, Is.EqualTo(TableKind.Foe));
+            Assert.That(Kinds(s), Is.EqualTo("Jump,Foe,Player"), "first the jump, then the enemy; you stand on the table too");
+            Assert.That(s.Things[0].Model, Is.EqualTo("fuel_cell"));
             Assert.That(s.Things[s.Next].Model, Is.EqualTo("mili"));
-            Assert.That(s.Things.Any(t => t.Name == "Riddle Station"), "the system's station stands there too");
         }
 
         [Test]
-        public void AFindShowsTheHiddenPlaceInTheOtherSystemAndAnOtherOrdersPlaceIsNotThere()
+        public void AFindShowsTheHiddenPlaceInTheOtherSystem()
         {
             var o = On("night-shift", "past-mars", "copper");
             o.Active.Add(new Job { Resource = "iron", N = 150 });
@@ -143,29 +142,27 @@ namespace GD.Features.Missions.Tests
             Assert.That(s.System, Is.EqualTo("fence"));
             Assert.That(s.Things[s.Next].Kind, Is.EqualTo(TableKind.Hidden));
             Assert.That(s.Things[s.Next].Model, Is.Null, "a mark drawn in code");
-            Assert.That(s.Things.Where(t => t.Orders.Contains("c0")), Is.Empty, "the contract is in Sol");
+            Assert.That(Kinds(s), Is.EqualTo("Jump,Hidden,Player"), "only the steps of this order");
         }
 
         [Test]
-        public void TheOtherOrdersPlacesStandThereAndAPressCanChooseThem()
+        public void ADeliveryToAnotherSystemIsLoadJumpAndHandOver()
         {
             var o = On("night-shift");
             o.Active.Add(new Job { Resource = "iron", N = 150 });
             o.Active.Add(new Job { Resource = "cobalt", N = 300, To = "shallows" });
-            var s = Plan(o, "m");
-            var rock = s.Things.Single(t => t.Kind == TableKind.Rock);
-            Assert.That(rock.Orders, Is.EqualTo(new[] { "c0" }));
-            Assert.That(s.Things.Single(t => t.Name == "Earth Station").Orders, Is.EqualTo(new[] { "m", "c0", "c1" }), "the main order loads there, the contracts hand in and load there");
             var c1 = Plan(o, "c1");
-            Assert.That(c1.Things[c1.Next].Name, Is.EqualTo("Earth Station"));
-            Assert.That(c1.Final, Is.EqualTo(-1), "the destination is in another system");
+            Assert.That(Kinds(c1), Is.EqualTo("Station,Jump,Station,Player"));
+            Assert.That(c1.Things.Select(t => t.Name), Is.EqualTo(new[] { "Earth Station", "The Shallows", "Adit Station", "You" }));
+            Assert.That(c1.Things.Select(t => t.Words), Is.EqualTo(new[] { "Load 300 Cobalt", "Then jump", "Then deliver", null }));
             o.Active[1] = new Job { Resource = "cobalt", N = 300, To = "shallows", Aboard = true };
             var there = Plan(o, "c1");
             Assert.That(there.System, Is.EqualTo("shallows"));
+            Assert.That(Kinds(there), Is.EqualTo("Jump,Station,Player"), "loaded: the jump comes first");
             Assert.That(there.Things[there.Next].Name, Is.EqualTo("Adit Station"));
             Assert.That(there.NextWords, Is.EqualTo("Hand over"));
+            Assert.That(Kinds(Plan(o, "c1", "shallows")), Is.EqualTo("Station,Player"), "there: no jump");
         }
-
         [Test]
         public void NoOrderShowsTheSystemYouAreInAndAStationOrSystemTheDataLacksDoesNotBreak()
         {
@@ -174,7 +171,7 @@ namespace GD.Features.Missions.Tests
             Assert.That(none.System, Is.EqualTo("narrows"));
             Assert.That(none.Chosen, Is.Null);
             Assert.That(none.Next, Is.EqualTo(-1));
-            Assert.That(Kinds(none), Is.EqualTo("Player,Station"));
+            Assert.That(Kinds(none), Is.EqualTo("Station,Player"));
 
             o.Active.Add(new Job { Resource = "iron", N = 100, To = "nowhere", Aboard = true });
             var lost = Plan(o, "c0");
@@ -190,60 +187,33 @@ namespace GD.Features.Missions.Tests
             Assert.That(full.Missing, Is.Null);
         }
 
+        /// <summary>The user, 2027-01-01: evenly round the circle, three things 120 degrees apart, clockwise, the step to do now nearest to the viewer, the player shown.</summary>
         [Test]
-        public void NeverMoreThanSixThingsAndNoneOnAnother()
+        public void TheStepsStandEvenlyRoundTheCircleClockwiseFromTheViewer()
         {
             var t = HoloTuning.Of(Data);
             var o = On("night-shift");
-            o.Active.Add(new Job { Resource = "iron", N = 150 });
-            o.Active.Add(new Job { Resource = "cobalt", N = 300 });
-            o.Active.Add(new Job { Resource = "copper", N = 200 });
-            foreach (var at in new[] { Vec2.Zero, new Vec2(89, 6), new Vec2(112, 400), new Vec2(-221, 21) })
+            o.Active.Add(new Job { Resource = "cobalt", N = 300, To = "shallows" });
+            foreach (var (key, count) in new[] { ("m", 3), ("c0", 4) })
             {
-                var s = Plan(o, "m", at: at);
-                Assert.That(s.Things.Count, Is.LessThanOrEqualTo(t.Things));
-                Assert.That(s.Things, Has.Some.Matches<TableThing>(x => x.Kind == TableKind.Player));
-                for (var i = 0; i < s.Things.Count; i++)
+                var s = Plan(o, key);
+                Assert.That(s.Things.Count, Is.EqualTo(count), key);
+                Assert.That(s.Player, Is.EqualTo(count - 1), "the player stands last, before the first step");
+                for (var i = 0; i < count; i++)
                 {
-                    Assert.That(s.Things[i].Disc.Length, Is.InRange(t.Inner - .001f, t.Edge + .001f), s.Things[i].Name);
-                    for (var j = 0; j < i; j++) Assert.That((s.Things[i].Disc - s.Things[j].Disc).Length, Is.GreaterThan(t.Apart * .8f), s.Things[i].Name + " and " + s.Things[j].Name);
+                    var d = s.Things[i].Disc;
+                    Assert.That(d.Length, Is.EqualTo(t.Ring).Within(.001f));
+                    var clockwise = (Math.Atan2(-d.X, -d.Y) * 180 / Math.PI + 360.001) % 360;   // from the viewer's side, clockwise seen from above
+                    Assert.That(clockwise, Is.EqualTo(360.0 / count * i).Within(.01), $"{key}: {s.Things[i].Name}");
                 }
             }
         }
-
         [Test]
         public void ALostShipHasNoMarker()
         {
             var s = TablePlan.Build(Data, Chart, On("night-shift"), "m", "sol", "sol", null, _ => 0);
             Assert.That(s.Player, Is.EqualTo(-1));
             Assert.That(s.Next, Is.GreaterThanOrEqualTo(0));
-        }
-
-        [Test]
-        public void NearDirectionsAreSpreadAndTheirOrderRoundTheStarKept()
-        {
-            var o = On("night-shift");
-            o.Active.Add(new Job { Resource = "iron", N = 150 });
-            var s = Plan(o, "m", at: Vec2.Zero);
-            var star = TableChart.Find(Chart, "sol").Star;
-            static double Turn(Vec2 v) => (Math.Atan2(v.Y, v.X) + 2 * Math.PI) % (2 * Math.PI);
-            var byPlace = s.Things.OrderBy(t => Turn(t.At - star)).Select(t => t.Name).ToList();
-            var byDisc = s.Things.OrderBy(t => Turn(t.Disc)).Select(t => t.Name).ToList();
-            var from = byDisc.IndexOf(byPlace[0]);
-            Assert.That(byDisc.Skip(from).Concat(byDisc.Take(from)), Is.EqualTo(byPlace), "the same way round");
-            var turns = s.Things.Select(t => Turn(t.Disc)).OrderBy(a => a).ToList();
-            for (var i = 1; i < turns.Count; i++) Assert.That((turns[i] - turns[i - 1]) * 180 / Math.PI, Is.GreaterThan(35), "apart");
-        }
-
-        [Test]
-        public void AShipNorthOfTheStarStandsNorthOnTheDisc()
-        {
-            var o = On("night-shift");
-            o.SideDone = new List<string> { "raiders-belt" };   // no side mission's place to stand clear of
-            var s = Plan(o, "m", at: new Vec2(-221, 500));   // the player north of the star
-            var you = s.Things[s.Player];
-            Assert.That(you.Disc.Y, Is.GreaterThan(0.3f));
-            Assert.That(Math.Abs(you.Disc.X), Is.LessThan(0.25f), "off only by what keeps it clear of the next thing");
         }
     }
 }
