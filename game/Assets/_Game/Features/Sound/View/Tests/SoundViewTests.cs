@@ -60,7 +60,7 @@ namespace GD.Features.Sound.View.Tests
             Game();
             var all = GameData.Load().Get(Cue.Topic());
             foreach (var f in all.SelectMany(s => s.Files)) Assert.IsTrue(Resources.Load<AudioClip>("Sounds/" + f), f);
-            Assert.AreEqual(all.Count(s => s.Loop != ""), view.Player.Loops.Count);
+            Assert.AreEqual(all.Count(s => s.Loop != ""), view.Player.Loops.Count + view.Player.Tones.Count);
         }
 
         [Test]

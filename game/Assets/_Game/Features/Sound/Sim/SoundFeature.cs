@@ -34,10 +34,10 @@ namespace GD.Features.Sound.Sim
         public static Topic[] Topics() => new Topic[] { Cue.Topic(), SoundTuning.Topic() };
     }
 
-    /// <summary>One sound of data/sounds.json: played once at each of its events, or a loop that swells and fades: always (the music), as hard as the engines work, or from its event to the one that ends it (the lasers).</summary>
+    /// <summary>One sound of data/sounds.json: played once at each of its events, or a loop that swells and fades: always (the layers of the music), single tones now and then (the music too), as hard as the engines work, or from its event to the one that ends it (the lasers).</summary>
     public sealed class Cue : IEntry
     {
-        public const string Always = "always", Thrust = "thrust", Event = "event";
+        public const string Always = "always", Tones = "tones", Thrust = "thrust", Event = "event";
 
         public string Id { get; }
         /// <summary>Which volume of the settings it obeys (<see cref="SoundFeature.Groups"/>, without the master).</summary>
@@ -62,9 +62,16 @@ namespace GD.Features.Sound.Sim
         public float Fall { get; }
         /// <summary>A loop of events goes on at most this long after the last one.</summary>
         public float Hold { get; }
-        /// <summary>A loop that is always on: how loud it is in each <see cref="Mood"/> (key "moods", "dark 0.3"; a mood that is left out: 1), and the seconds the whole way from silent to loud takes when the mood changes (key "turns").</summary>
+        /// <summary>Always or tones: how loud it is in each <see cref="Mood"/> (key "moods", "dark 0.3"; a mood that is left out: silent). It goes there by <see cref="Rise"/> and <see cref="Fall"/>.</summary>
         public float[] Moods { get; }
-        public float Turns { get; }
+        /// <summary>Always, with a beat or chords in it: after exactly this many seconds it is at its start again; its file goes on a little longer, so a late frame does no harm. 0: noise, whose end is blended into its start.</summary>
+        public float Round { get; }
+        /// <summary>A loop with a round keeps step with this one: it joins in where that one is.</summary>
+        public string With { get; } = "";
+        /// <summary>Tones: the least and the most seconds from one to the next, the note of its recording and the notes it may have (piano keys as numbers, 60 is the middle C).</summary>
+        public float[] Every { get; } = Array.Empty<float>();
+        public int Key { get; }
+        public int[] Notes { get; } = Array.Empty<int>();
         /// <summary>A loop of events that waits for the flight between two systems (Core's ViewContext.Rushing): how loud it is until then; 1 = it does not wait.</summary>
         public float Ready { get; } = 1f;
         /// <summary>A loop's pitch when it begins to swell and at its loudest (the engines: idle and flat out).</summary>
@@ -79,10 +86,19 @@ namespace GD.Features.Sound.Sim
             if (f.Has("loop"))
             {
                 Loop = f.String("loop");
-                if (Loop != Always && Loop != Thrust && Loop != Event) throw f.Bad("loop", $"\"{Loop}\" is not always, thrust or event");
+                if (Loop != Always && Loop != Tones && Loop != Thrust && Loop != Event) throw f.Bad("loop", $"\"{Loop}\" is not always, tones, thrust or event");
                 Rise = Within(f, "rise", 0.01f, 30f); Fall = Within(f, "fall", 0.01f, 30f);
                 if (Loop == Thrust || f.Has("low")) { Low = Within(f, "low", 0.5f, 2f); High = Within(f, "high", 0.5f, 2f); }
-                if (Loop == Always && f.Has("moods")) { Moods = ReadMoods(f); Turns = Within(f, "turns", 0.1f, 60f); }
+                if (Loop == Always || Loop == Tones) Moods = ReadMoods(f);
+                if (Loop == Always && f.Has("round")) Round = Within(f, "round", 5f, 600f);
+                if (Round > 0f && f.Has("with")) With = f.String("with");
+                if (Loop == Tones)
+                {
+                    Every = f.Floats("every"); Notes = f.Ints("notes"); Key = f.Int("key");
+                    if (Every.Length != 2 || !(Every[0] >= 1f && Every[1] >= Every[0] && Every[1] <= 600f)) throw f.Bad("every", $"must be two numbers of seconds, the smaller first, from 1 to 600");
+                    if (Key < 24 || Key > 84) throw f.Bad("key", $"is {Key}, must be 24 to 84");
+                    if (Notes.Length < 2 || Array.Exists(Notes, n => Math.Abs(n - Key) > 12)) throw f.Bad("notes", $"must be at least two notes, none farther than 12 from the key");
+                }
                 if (Loop == Event) Hold = Within(f, "hold", 0f, 30f);
                 if (Loop == Event && f.Has("ready")) Ready = Within(f, "ready", 0f, 1f);
             }
@@ -101,7 +117,7 @@ namespace GD.Features.Sound.Sim
         static float[] ReadMoods(Fields f)
         {
             var names = new[] { "calm", "seen", "fight", "hard", "station", "dark" };   // in the order of Mood
-            var loud = new[] { 1f, 1f, 1f, 1f, 1f, 1f };
+            var loud = new float[names.Length];
             foreach (var text in f.Strings("moods"))
             {
                 var at = text.IndexOf(' ');
@@ -110,6 +126,14 @@ namespace GD.Features.Sound.Sim
                 loud[mood] = v;
             }
             return loud;
+        }
+
+        /// <summary>The tone after <paramref name="last"/>, by a chance from 0 to 1: another one, and never a wide leap (more than a fifth) where a nearer one is there.</summary>
+        public int NextNote(int last, float chance)
+        {
+            var near = Array.FindAll(Notes, n => n != last && Math.Abs(n - last) <= 7);
+            if (near.Length == 0) near = Array.FindAll(Notes, n => n != last);
+            return near.Length == 0 ? last : near[Math.Min(near.Length - 1, (int)(chance * near.Length))];
         }
 
         internal static float Within(Fields f, string name, float from, float to)

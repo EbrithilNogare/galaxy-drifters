@@ -6,8 +6,12 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 **The rule:** a sound may be heard 500 times an hour without getting on anyone's nerves. Quiet, dull, a soft start (at least 5 ms), next to nothing above 1 kHz, no bells, no whistles, nothing that pops out of the background.
 **The second rule:** a sound for something that lasts is exactly as long as it: it begins and ends with it, also when that is cut short. One exception, the user's pick: the pick-up sound comes only at the end.
 
-- **Music:** "Breathing hall": the air of a very big empty hall whose own tones swell in a slow circle. No struck notes, no melody; its end is blended into its start after 2 minutes 24.
-- **The music follows what goes on** (`MoodReader.cs`): calm, noticed by a hunter, a fight, a hard fight (`hardFrom` hunters), at a station, in a dark system. A fight goes on for `fightHolds` seconds after its last shot. An endless sound says how loud it is in each (`moods`) and how slowly it changes (`turns`). Today only this: in dark systems the music is much quieter.
+- **Music, "The belt starts":** seven layers that the game mixes, all from the notes A C D E G, so any two fit together. Smooth and dark: about 1 % of what the ear hears lies above 500 Hz.
+  - Always: the air of a very big empty hall (`music`); in dark systems much quieter, with two deep tones that come and go (`music_deep`).
+  - Calm: single soft tones, every 5 to 11 seconds another one (`music_tone`, `SoundTones.cs`), over slow warm chords that are hardly there (`music_warm`). Chance picks the tone, so it never repeats.
+  - At a station: the warm chords come forward.
+  - A hunter has seen you: a circle of soft notes begins at half speed (`music_seen`). Shots fall: it runs (`music_fight`). Many hunters: deep pushes under it (`music_hard`). These three keep step (`with`, `round` in `sounds.json`).
+- **What goes on** is read by `MoodReader.cs`: calm, seen, fight, hard (`hardFrom` hunters), station, dark. A fight goes on for `fightHolds` seconds after its last shot. Each layer says how loud it is in each (`moods`, left out: silent) and how slowly it comes and goes (`rise`, `fall`).
 - **Engines:** a low, airy push, as loud as the engines work.
 - **Lasers:** a soft hum exactly while a beam burns, with the gap between two bursts; other ships' lasers too, quieter with distance.
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam, then it dies away.
@@ -24,5 +28,4 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **Made by code:** `node art/sound/sounds.js [name]` writes the files and prints how loud an ear finds each one and how much lies above 1 kHz. No recordings, nothing to credit.
 
 ## Planned
-- **Music, version 2** (user, 2027-01-01): it changes smoothly between fights, gathering and stations, and hardly repeats in an hour. First a study of how game music does that without large files.
 - Out for now (user, 2026-12-22): ship lost, drive charging, trade, something good, not possible, cloak, menu keys.

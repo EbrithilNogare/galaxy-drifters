@@ -28,7 +28,6 @@ namespace GD.Features.Sound.View
         readonly System.Collections.Generic.List<(int tick, Cue cue, float volume)> due = new System.Collections.Generic.List<(int, Cue, float)>();   // the sounds that say a collecting is over, and when
         int[] cues;   // which sound each loop of the player is
         MoodReader reader;
-        float[] turned;   // per loop: how loud its mood lets it be now
 
         /// <summary>What goes on, as the music hears it (the tests read it).</summary>
         public Mood Mood { get; private set; }
@@ -54,8 +53,6 @@ namespace GD.Features.Sound.View
             }
             self.cues = new int[self.player.Loops.Count];
             self.reader = new MoodReader(self.tuning);
-            self.turned = new float[self.cues.Length];
-            for (var k = 0; k < self.turned.Length; k++) self.turned[k] = 1f;
             for (var k = 0; k < self.cues.Length; k++) for (var i = 0; i < list.Count; i++) if (list[i].Id == self.player.Loops[k].Sound.Id) self.cues[k] = i;
             view.Driver.Ticked += self.Tick;
             view.Hud.Screen(Section, (content, big) => SoundPane.Build(content, big, view, self.tuning, self));
@@ -76,6 +73,8 @@ namespace GD.Features.Sound.View
             if (fit != null) player.Play(fit.Files[0], fit.Volume * Volume(view.Driver.Sim?.World, fit.Group), 1f, 0f);
         }
 
+        static readonly string[] groups = SoundFeature.Groups();   // asked for every frame
+
         /// <summary>How loud a group is, 0 to 1, the master included; a slider being dragged counts as chosen.</summary>
         public float Volume(World world, string group)
         {
@@ -85,7 +84,7 @@ namespace GD.Features.Sound.View
                 if (tried[g] == chosen) tried[g] = -1;
                 return tried[g] < 0 ? chosen : tried[g];
             }
-            return At(0) * At(System.Array.IndexOf(SoundFeature.Groups(), group)) / (float)(SoundFeature.Loudest * SoundFeature.Loudest);
+            return At(0) * At(System.Array.IndexOf(groups, group)) / (float)(SoundFeature.Loudest * SoundFeature.Loudest);
         }
 
         void OnDestroy()
@@ -182,10 +181,10 @@ namespace GD.Features.Sound.View
                 var i = cues[k];
                 var s = loop.Sound;
                 var volume = Volume(view.Driver.Sim?.World, s.Group);
-                if (s.Moods != null) turned[k] = Mathf.MoveTowards(turned[k], s.Moods[(int)Mood], dt / s.Turns);
-                var wanted = s.Loop == Cue.Always ? turned[k] : s.Loop == Cue.Thrust ? push : s.Ready < 1f && view.Rushing ? 1f : Time.unscaledTime < until[i] ? heard[i] * s.Ready : 0f;
+                var wanted = s.Loop == Cue.Always ? s.Moods[(int)Mood] : s.Loop == Cue.Thrust ? push : s.Ready < 1f && view.Rushing ? 1f : Time.unscaledTime < until[i] ? heard[i] * s.Ready : 0f;
                 loop.Move(wanted, Mathf.SmoothStep(s.Low, s.High, loop.Level), volume, dt);
             }
+            foreach (var t in player.Tones) t.Move(t.Sound.Moods[(int)Mood], Volume(view.Driver.Sim?.World, t.Sound.Group), dt);
         }
 
         /// <summary>How hard the player's engines work, 0 to 1: the length of their fire (0 while the clock stands).</summary>

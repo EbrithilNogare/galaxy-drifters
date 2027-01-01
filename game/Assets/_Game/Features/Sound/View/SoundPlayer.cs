@@ -24,6 +24,8 @@ namespace GD.Features.Sound.View
         public bool Unlocked { get; private set; } = Application.platform != RuntimePlatform.WebGLPlayer;
 
         public List<SoundLoop> Loops => loops;
+        /// <summary>The single tones of the music.</summary>
+        public List<SoundTones> Tones { get; } = new List<SoundTones>();
         /// <summary>The files of the short sounds started so far, the newest last (the tests read it).</summary>
         public List<string> Played { get; } = new List<string>();
 
@@ -43,8 +45,10 @@ namespace GD.Features.Sound.View
                     var clip = Resources.Load<AudioClip>("Sounds/" + f);
                     if (clip) self.clips[f] = clip; else Debug.LogError("Sound: Resources/Sounds/" + f + " is missing");
                 }
-                if (s.Loop != "" && self.clips.TryGetValue(s.Files[0], out var loop)) self.loops.Add(new SoundLoop(go, s, loop, SoundTuning.Of(data).Seam));
+                if (s.Loop == "" || !self.clips.TryGetValue(s.Files[0], out var loop)) continue;
+                if (s.Loop == Cue.Tones) self.Tones.Add(new SoundTones(go, s, loop)); else self.loops.Add(new SoundLoop(go, s, loop, SoundTuning.Of(data).Seam));
             }
+            foreach (var l in self.loops) if (l.Sound.With != "") l.With = self.loops.Find(o => o.Sound.Id == l.Sound.With);
             return self;
         }
 

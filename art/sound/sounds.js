@@ -72,32 +72,60 @@ const LOOPS = {
 };
 const mix = (b, o, v) => { for (const c of b.ch) for (let i = 0; i < b.n; i++) c[i] += o[i] * v; };
 
-/** The music, "Breathing hall" (the user's pick, 2027-01-01): the air of a very big empty hall whose own tones swell in a slow circle. No struck notes, no melody. It repeats exactly after 144 s; the slow swells fit into
- *  that 7, 11 and 16 times, so no stretch of it sounds like another. */
-function breathingHall() {
-  seed = 168;
-  const sr = 8000, S = 144, n = sr * S, sin = Math.sin, hall = () => [new Float32Array(n), new Float32Array(n)], b = hall(), pulse = hall();
-  const size = c => Math.sqrt(c.reduce((s, v) => s + v * v, 0) / n);
-  // noise that rings near f, another one left and right, its end blended into its start; sway: [times in the loop, how much, where it starts]
-  const air = (to, f, q, vol, sway, part = () => 1) => { const F = sr * 4; to.forEach((c, side) => { const o = ringing(n + F, sr, f, q); for (let i = 0; i < n; i++) { let v = o[i]; if (i < F) { const t = i / F * Math.PI / 2; v = v * sin(t) + o[n + i] * Math.cos(t); } c[i] += v * vol * (sway ? 1 - sway[1] * (.5 + .5 * sin(TAU * (sway[0] * i / n + sway[2]))) : 1) * part(i / sr, side); } }); };
-  // a big soft room: how much of it, seconds to nothing, what the walls let back (Hz)
-  const room = (to, wet, long, soft) => {
-    const k = 1 - Math.exp(-TAU * soft / sr), dry = to.map(c => c.slice()), mid = dry[0].map((v, i) => (v + dry[1][i]) * .5), at0 = i => (i + n) % n;
-    to.forEach((c, side) => {
-      const sum = new Float32Array(n), pre = Math.round(sr * .03);
-      for (const d0 of [.0797, .0871, .0983, .1069, .1187, .1301]) { const d = Math.round(sr * (d0 + side * .0023)), g = 10 ** (-3 * d0 / long), line = new Float32Array(d); let lp = 0, at = 0; for (let i = -sr * 12; i < n; i++) { const j = at0(i - pre), o = line[at]; lp += k * (o - lp); line[at] = mid[j] * .6 + dry[side][j] * .4 + lp * g; at = (at + 1) % d; if (i >= 0) sum[i] += o; } }
-      for (const d0 of [.0127, .0051]) { const d = Math.round(sr * (d0 + side * .0007)), line = new Float32Array(d), out = new Float32Array(n); let at = 0; for (let i = -sr; i < n; i++) { const o = line[at], v = sum[at0(i)] + o * .6; line[at] = v; at = (at + 1) % d; if (i >= 0) out[i] = o - v * .6; } sum.set(out); }
-      for (let i = 0; i < n; i++) c[i] = dry[side][i] * (1 - wet) + sum[i] * wet * .45;
-    });
-  };
-  for (const [f, q, v, s] of [[55, 16, .5], [110, 22, .4], [164.8, 30, .24, [7, .5, .1]], [220, 34, .13, [11, .7, .6]], [329.6, 40, .05, [16, .9, .3]]]) air(b, f, q, v, s);
-  room(b, .5, 7, 700);
-  const circle = [110, 164.8, 220, 164.8], at = (t, f) => circle.reduce((m, g, j) => g === f ? Math.max(m, Math.exp(-(((t / .75 % 4 - j + 6) % 4 - 2) ** 2) * 5)) : m, 0);   // a step of the circle is .75 s
-  [110, 164.8, 220].forEach((f, k) => air(pulse, f, 26, .5, null, (t, side) => at(t, f) * (side === k % 2 ? 1 : .6)));
-  room(pulse, .55, 5, 700);
-  const kb = .7 / size(b[0]), kp = .75 / size(pulse[0]);
-  b.forEach((c, side) => { let m = 0; for (let i = 0; i < n; i++) { c[i] = c[i] * kb + pulse[side][i] * kp; m += c[i] / n; } for (let i = 0; i < n; i++) c[i] -= m; });
-  return { sr, n, ch: b };
+// ---- the music: layers that the game mixes by what goes on (data/sounds.json moods), all from the notes A C D E G, so any two fit together. Every layer is a ring: its end runs into its start.
+const SR = 8000, sin = Math.sin, hz = n => 440 * 2 ** ((n - 69) / 12);
+const sides = (b, pan) => b.ch.length > 1 ? [Math.cos((pan + 1) * Math.PI / 4), sin((pan + 1) * Math.PI / 4)] : [1];
+/** Noise that rings near f, another one in each ear; sway: [times in the ring, how much, where it starts] of its volume. */
+function air(b, f, q, vol, sway) {
+  const F = b.sr * 4; for (const c of b.ch) { const o = ringing(b.n + F, b.sr, f, q); for (let i = 0; i < b.n; i++) { let v = o[i]; if (i < F) { const t = i / F * Math.PI / 2; v = v * sin(t) + o[b.n + i] * Math.cos(t); } c[i] += v * vol * (sway ? 1 - sway[1] * (.5 + .5 * sin(TAU * (sway[0] * i / b.n + sway[2]))) : 1); } }
+}
+/** One soft note. harm: how loud each multiple of it is. It swells for up seconds, then either stands for hold and sinks for down, or dies away with fall. */
+function note(b, at, f, harm, vol, { up = .03, hold = 0, down = 1, fall, pan = 0 } = {}) {
+  const g = sides(b, pan), len = Math.min(b.n, Math.round((fall ? up + fall * 7 : up + hold + down) * b.sr)), from = Math.round(at * b.sr), half = x => .5 - .5 * Math.cos(Math.PI * x);
+  harm.forEach((a, h) => { const w = TAU * f * (h + 1) / b.sr, p = rnd() * TAU, d = fall && fall / (1 + h * .55); for (let i = 0; i < len; i++) { const t = i / b.sr, e = t < up ? half(t / up) : fall ? Math.exp(-(t - up) / d) * Math.min(1, (len - i) / 400) : t < up + hold ? 1 : half(1 - (t - up - hold) / down), v = sin(p + w * i) * a * vol * e, j = (from + i) % b.n; b.ch.forEach((c, s) => { c[j] += v * g[s]; }); } });
+}
+/** Takes off what lies above cut (twice). */
+function dull(b, cut) { const k = 1 - Math.exp(-TAU * cut / b.sr); for (const c of b.ch) { let x = 0, y = 0; const o = c.slice(); for (let i = -b.sr; i < b.n; i++) { const j = (i + b.n) % b.n; x += k * (o[j] - x); y += k * (x - y); if (i >= 0) c[i] = y; } } }
+/** A big soft room: how much of it, seconds to nothing, what the walls let back (Hz). */
+function room(b, wet, long, soft) {
+  const { sr, n } = b, k = 1 - Math.exp(-TAU * soft / sr), dry = b.ch.map(c => c.slice()), last = dry[dry.length - 1], mid = dry[0].map((v, i) => (v + last[i]) * .5), at0 = i => ((i % n) + n) % n;
+  b.ch.forEach((c, side) => {
+    const sum = new Float32Array(n), pre = Math.round(sr * .03);
+    for (const d0 of [.0797, .0871, .0983, .1069, .1187, .1301]) { const d = Math.round(sr * (d0 + side * .0023)), g = 10 ** (-3 * d0 / long), line = new Float32Array(d); let lp = 0, at = 0; for (let i = -sr * 12; i < n; i++) { const j = at0(i - pre), o = line[at]; lp += k * (o - lp); line[at] = mid[j] * .6 + dry[side][j] * .4 + lp * g; at = (at + 1) % d; if (i >= 0) sum[i] += o; } }
+    for (const d0 of [.0127, .0051]) { const d = Math.round(sr * (d0 + side * .0007)), line = new Float32Array(d), out = new Float32Array(n); let at = 0; for (let i = -sr; i < n; i++) { const o = line[at], v = sum[at0(i)] + o * .6; line[at] = v; at = (at + 1) % d; if (i >= 0) out[i] = o - v * .6; } sum.set(out); }
+    for (let i = 0; i < n; i++) c[i] = dry[side][i] * (1 - wet) + sum[i] * wet * .45;
+  });
+}
+/** An echo that goes from ear to ear. */
+function echo(b, every, back, vol) { const d = Math.round(every * b.sr), o = b.ch.map(c => c.slice()); for (let k = 1, g = vol; g > .02; k++, g *= back) b.ch.forEach((c, s) => { const from = o[(s + k) % o.length]; for (let i = 0; i < b.n; i++) c[i] += from[(i - d * k % b.n + b.n) % b.n] * g; }); }
+/** The belt: a circle of eight soft notes, one each step seconds, over four chords of 12 s. No round is like the one before: some notes are left out, each is a little louder or quieter. */
+const CHORDS = [[45, 52, 57, 52, 60, 57, 52, 57], [45, 52, 55, 52, 60, 55, 52, 55], [48, 52, 55, 52, 60, 55, 52, 55], [43, 50, 55, 50, 57, 55, 50, 55]];
+const belt = (b, step, fall) => { const all = Math.round(b.n / b.sr / step); for (let i = 0; i < all; i++) { const seq = CHORDS[Math.floor(i * step / 12) % 4], k = i % 8; if (k % 4 && rnd() < .14) continue; note(b, i * step, hz(seq[k]), [1, .3, .1], (k ? .68 : 1) * (.85 + rnd() * .3), { fall, pan: sin(TAU * i / all * 6) * .5 }); } };
+/** Each: [seconds of the ring, ears, level in dB, how it is made, how the file ends: seconds of its start once more (for a ring with a beat or chords, data/sounds.json round), or "out" for a single tone]. */
+const MUSIC = {
+  // always there: "Breathing hall" without its circle, the air of a very big empty hall
+  music: [53, 2, -35.5, b => { for (const [f, q, v, s] of [[55, 16, .5], [110, 22, .4], [164.8, 30, .24, [2, .5, .1]], [220, 34, .11, [3, .7, .6]]]) air(b, f, q, v, s); room(b, .5, 7, 600); }],
+  // dark systems: two deep tones that come and go
+  music_deep: [47, 1, -40, b => { air(b, 55, 22, .6, [2, .5, .2]); air(b, 82.4, 30, .2, [3, .9, .5]); room(b, .6, 8, 300); }],
+  // a hunter has seen you: the belt at half speed, far away
+  music_seen: [48, 1, -35.5, b => { belt(b, .75, .3); echo(b, .5625, .45, .4); dull(b, 300); room(b, .5, 5, 500); }, 1.5],
+  // a fight: the belt runs
+  music_fight: [48, 2, -30.5, b => { belt(b, .375, .24); echo(b, .5625, .45, .4); dull(b, 480); room(b, .45, 4.5, 600); }, 1.5],
+  // a hard fight: a deep push every 1.5 s and a smaller one after it, and two low tones that lean in
+  music_hard: [24, 1, -33.5, b => { const t = make(b.sr, 24), push = (x, at, v, d) => x < at ? 0 : v * (.5 - .5 * Math.cos(Math.PI * Math.min(1, (x - at) / .07))) * Math.exp(-Math.max(0, x - at - .07) / d); air(t, 82.4, 8, 1); for (let i = 0; i < b.n; i++) { const x = i / b.sr % 1.5; b.ch[0][i] = t.ch[0][i] * (push(x, 0, 1, .16) + push(x, .375, .55, .14)); } air(b, 130.8, 30, .1, [4, .6, .2]); air(b, 98, 30, .1, [3, .6, .7]); dull(b, 260); room(b, .35, 3.5, 350); }, 1.5],
+  // at a station, and very quietly out in the calm: three slow warm chords
+  music_warm: [45, 2, -35, b => { [[45, 52, 57, 60], [43, 50, 55, 60], [48, 52, 55, 57]].forEach((c, k) => c.forEach((n, j) => { for (const v of [-1, 0, 1]) note(b, (k * 15 - 4 + 45) % 45, hz(n + v * .06), [1, .3, .08], j === 3 ? .1 : .17, { up: 8, hold: 7, down: 8, pan: v * .7 * (j % 2 ? 1 : -1) }); })); dull(b, 480); room(b, .5, 6, 600); }, 1.5],
+  // now and then in the calm: one soft tone (D) that swells and goes; the game plays it higher or lower (data/sounds.json notes)
+  music_tone: [16, 1, -34, b => { for (const v of [-1, 1]) { note(b, .05, hz(50 + v * .04), [1, .16, .03], .5, { up: 3.5, hold: 1, down: 5 }); note(b, .05, hz(38 + v * .04), [1], .12, { up: 4.5, hold: 1, down: 4 }); } dull(b, 500); room(b, .5, 5, 500); }, 'out'],
+};
+/** One layer as it goes into its file. */
+function layer(name) {
+  const [s, ears, , how, end] = MUSIC[name], b = make(SR, s, ears);
+  seed = 900 + name.length * 31 + name.charCodeAt(name.length - 1); how(b);
+  for (const c of b.ch) { const m = c.reduce((a, v) => a + v, 0) / b.n; for (let i = 0; i < b.n; i++) c[i] -= m; }
+  if (end === 'out') for (const c of b.ch) for (let i = 0; i < b.n; i++) c[i] *= held(i / b.sr, .05, s - 4, 3.9);
+  if (!(end > 0)) return b;
+  const long = make(SR, s + end, ears); long.ch.forEach((c, k) => { for (let i = 0; i < long.n; i++) c[i] = b.ch[k][i % b.n]; }); return long;
 }
 
 const aWeight = f => { const x = f * f; return x === 0 ? 0 : (148693636 * x * x / ((x + 424.36) * Math.sqrt((x + 11599.29) * (x + 544496.41)) * (x + 148693636))) * 1.2589; };
@@ -123,9 +151,9 @@ function save(name, b, db, ends = true, dir = OUT) {
   console.log(`${name.padEnd(9)} ${(b.n / b.sr).toFixed(2)} s  heard ${h.db.toFixed(1)} dB  peak ${peak.toFixed(2)}  above 1 kHz ${(h.high * 100).toFixed(1)}%  seam ${Math.abs(b.ch[0][0] - b.ch[0][b.n - 1]).toFixed(4)} (largest step ${step.toFixed(4)})  ${(w.length / 1024).toFixed(0)} KB`);
 }
 
-module.exports = { TAU, rnd, reseed: n => { seed = n; }, make, ringing, dark, scale, shape, body, puff, breath, mix, save };   // for trials of new sounds
+module.exports = { MUSIC, layer, heard, TAU, rnd, reseed: n => { seed = n; }, make, ringing, dark, scale, shape, body, puff, breath, mix, save };   // for trials of new sounds
 if (require.main !== module) return;
 const only = process.argv.slice(2), want = n => !only.length || only.includes(n);
 for (const [n, [s, db, how]] of Object.entries(SOUNDS)) if (want(n)) { seed = 7 + n.length * 31 + n.charCodeAt(n.length - 1); const b = make(ONE, s); how(b); save(n, b, db + UP); }
 for (const [n, [s, db, how]] of Object.entries(LOOPS)) if (want(n)) { seed = 5 + n.length; const b = make(12000, s); how(b); save(n, b, db + UP, false); }
-if (want('music')) save('music', breathingHall(), -36 + UP, false);
+for (const [n, [, , db]] of Object.entries(MUSIC)) if (want(n)) save(n, layer(n), db, false);

@@ -13156,11 +13156,125 @@ window.GDD_DATA = {
    "loop": "always",
    "volume": 1,
    "rise": 4,
-   "fall": 2,
+   "fall": 9,
    "moods": [
+    "calm 1",
+    "seen 1",
+    "fight 1",
+    "hard 1",
+    "station 1",
     "dark 0.35"
+   ]
+  },
+  {
+   "id": "music_deep",
+   "group": "background",
+   "files": [
+    "music_deep"
    ],
-   "turns": 12
+   "loop": "always",
+   "volume": 1,
+   "rise": 9,
+   "fall": 6,
+   "moods": [
+    "dark 1"
+   ]
+  },
+  {
+   "id": "music_warm",
+   "group": "background",
+   "files": [
+    "music_warm"
+   ],
+   "loop": "always",
+   "volume": 1,
+   "rise": 8,
+   "fall": 6,
+   "moods": [
+    "calm 0.5",
+    "station 1"
+   ],
+   "round": 45
+  },
+  {
+   "id": "music_tone",
+   "group": "background",
+   "files": [
+    "music_tone"
+   ],
+   "loop": "tones",
+   "volume": 1,
+   "rise": 3,
+   "fall": 4,
+   "moods": [
+    "calm 1",
+    "station 0.7",
+    "dark 0.6"
+   ],
+   "every": [
+    5,
+    11
+   ],
+   "key": 50,
+   "notes": [
+    45,
+    48,
+    50,
+    52,
+    55,
+    57,
+    60
+   ]
+  },
+  {
+   "id": "music_seen",
+   "group": "background",
+   "files": [
+    "music_seen"
+   ],
+   "loop": "always",
+   "volume": 1,
+   "rise": 3,
+   "fall": 9,
+   "moods": [
+    "seen 1",
+    "fight 1",
+    "hard 1"
+   ],
+   "round": 48
+  },
+  {
+   "id": "music_fight",
+   "group": "background",
+   "files": [
+    "music_fight"
+   ],
+   "loop": "always",
+   "volume": 1,
+   "rise": 2,
+   "fall": 6,
+   "moods": [
+    "fight 1",
+    "hard 1"
+   ],
+   "round": 48,
+   "with": "music_seen"
+  },
+  {
+   "id": "music_hard",
+   "group": "background",
+   "files": [
+    "music_hard"
+   ],
+   "loop": "always",
+   "volume": 1,
+   "rise": 3,
+   "fall": 5,
+   "moods": [
+    "hard 1"
+   ],
+   "round": 24,
+   "with": "music_seen"
   },
   {
    "id": "engine",
