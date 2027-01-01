@@ -197,7 +197,7 @@ namespace GD.Features.Combat.View
                 if (f.Split != 0 && fighters.Has(f.Split) && view.Bodies.Of(f.Split) is { } second && second) Jump(id, ship, aimed, f.Target, second, f.Split, fighters.Get(f.Split).HitShield, now);
             }
             else ship.Since = -1f;
-            Aim(model, ship, f);
+            Aim(id, model, f);
             Circles(id, model, f);
             Label(sim, id, model, ship, ref f, fighters, f.Alert > 0 ? Blink(now) : 0f);   // an Alert ship has seen you and is about to attack: its label blinks a mark
         }

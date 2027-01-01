@@ -184,6 +184,7 @@ namespace GD.Features.Combat.Sim
         void Step(Simulation sim, int id, ref Fighter f)
         {
             var world = sim.World;
+            if (world.Npcs.Has(id) && world.Npcs.Get(id).Steered) { ref var n = ref world.Npcs.Get(id); n.Steered = false; n.Course = Vec2.Zero; }   // asked again every tick
             if (InPieces(world, id)) { Mend(sim, id, ref f); return; }
             float boost = 1f, bud = 0f;
             if (world.Ships.Has(id) && world.Ships.Get(id).Class != f.Class && classes.TryGetValue(world.Ships.Get(id).Class, out var flown)) { f.Class = flown.Id; f.HpMax = f.Hp = HullOf(world, id, flown.Id); }   // another class boarded at a station (the garage): its own hull, whole

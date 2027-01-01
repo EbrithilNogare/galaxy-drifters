@@ -20,10 +20,12 @@ namespace GD.Features.Combat.View
         public int LancesLit => burns.Count;
 
         /// <summary>The line of its lance in this frame, from the enemy's middle along its way, at the height the player flies at (the lane is a place on the plane).</summary>
-        void Aim(Transform model, Ship ship, in Fighter f)
+        void Aim(int id, Transform model, in Fighter f)
         {
             if (!f.LanceAiming || !view.Bodies.Of(f.Target)) return;
-            var (from, to) = Lane(model.position, f.LanceWay, f.LanceTo);
+            var (from, to) = Lane(f);
+            if (f.Ramming) { Wake(id, model, f, to); return; }
+            if (!f.LanceLocked) from = Flat(model.position, from.y);   // it follows the ship as it is drawn
             if (!f.LanceLocked) { effects.Line(from, to, f.Lance.OnSilk ? Silk.Torn : theirs, 0.9f, 0.25f, 0.55f); return; }
             var charge = f.LanceCharge;
             var way = (to - from).normalized;
@@ -35,11 +37,27 @@ namespace GD.Features.Combat.View
             effects.Line(from, from + way * (2f + 3f * charge), theirs, 2f + 3f * charge, 0.4f, charge);   // the gun glows up
         }
 
-        (Vector3 from, Vector3 to) Lane(Vector3 at, Vec2 way, float length)
+        (Vector3 from, Vector3 to) Lane(in Fighter f)
         {
-            var own = view.Bodies.Of(view.Player);
-            var from = Flat(at, own ? own.position.y : at.y);
-            return (from, from + new Vector3(way.X, 0f, way.Y) * length);
+            var from = OnPlane(f.LanceFrom);
+            return (from, from + new Vector3(f.LanceWay.X, 0f, f.LanceWay.Y) * f.LanceTo);
+        }
+
+        /// <summary>A ship that rams: a trail and a bow wave in its own light, and before it the rest of the lane, still red.</summary>
+        void Wake(int id, Transform model, in Fighter f, Vector3 end)
+        {
+            var start = OnPlane(f.LanceFrom);
+            var nose = Flat(model.position, start.y);
+            var way = (end - start).normalized;
+            var aside = new Vector3(-way.z, 0f, way.x) * f.Lance.Near;
+            var flown = Vector3.Distance(start, nose);
+            var tail = nose - way * 2f;
+            effects.Line(nose - way * Mathf.Min(flown, 18f), tail, SideOf(id), 1.6f, 0.3f, 0.55f);
+            effects.Line(nose - way * Mathf.Min(flown, 7f), tail, SideOf(id), 2.6f, 0.35f, 0.7f);
+            var bow = nose + way * (f.Lance.Near + 0.6f);   // a bow wave as wide as the danger, open at the back so the ship is seen
+            effects.Line(bow, nose - way * 1.5f + aside, SideOf(id), 1f, 0.35f, 0.9f);
+            effects.Line(bow, nose - way * 1.5f - aside, SideOf(id), 1f, 0.35f, 0.9f);
+            if (Vector3.Dot(end - bow, way) > 1f) effects.Line(bow, end, theirs, f.Lance.Near * 2f, 0f, 0.7f);
         }
 
         void LanceBurnt(Simulation sim)
@@ -49,7 +67,14 @@ namespace GD.Features.Combat.View
                 var snapped = e.Type == Sim.Combat.LanceSnaps;
                 if (!snapped && e.Type != Sim.Combat.LanceBurns || !view.Bodies.Of(e.Entity)) continue;
                 var fighters = sim.World.Find<Fighter>();
-                var (from, to) = Lane(view.Bodies.Of(e.Entity).position, e.Point, fighters.Has(e.Entity) ? fighters.Get(e.Entity).LanceTo : 30f);
+                if (!fighters.Has(e.Entity)) continue;
+                ref readonly var f = ref fighters.Get(e.Entity);
+                if (f.Lance.Ram > 0f)   // no beam: the ship itself, and a burst where it hit
+                {
+                    if (view.Bodies.Of(e.Other) is { } struck && struck) effects.Pop(struck.position, 5f, sim.Tick / (float)Simulation.TickRate);
+                    continue;
+                }
+                var (from, to) = Lane(f);
                 burns.Add(new Burnt { From = from, To = to, Since = sim.Tick, Colour = snapped ? Silk.Torn : theirs, Snapped = snapped });
             }
         }

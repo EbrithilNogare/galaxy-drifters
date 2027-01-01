@@ -28,6 +28,8 @@ namespace GD.Features.Combat.Sim
         public const string LanceAims = "lance.aims", LanceLocks = "lance.locks", LanceBurns = "lance.burns";
         /// <summary>The line of a thread is gone because the silk was torn (<see cref="Lance.OnSilk"/>): entity = the enemy, other = the ship it aimed at, point = the line's way.</summary>
         public const string LanceSnaps = "lance.snaps";
+        /// <summary>It starts to fly along its lane (<see cref="Lance.Ram"/>): entity = the enemy, other = the ship it aims at, point = the way. <see cref="LanceBurns"/> follows when it hits, or at the end when it did not.</summary>
+        public const string LanceRams = "lance.rams";
         /// <summary>The counted shots of an enemy (<see cref="Salvo"/>; entity = the enemy, point = the middle of the circle): a circle lies down (other = the ship it is for, value = which one, from 0) and bursts (other = the ship it hit, 0: it missed; value = the damage).</summary>
         public const string SalvoMarks = "salvo.marks", SalvoBursts = "salvo.bursts";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
@@ -113,13 +115,18 @@ namespace GD.Features.Combat.Sim
         public Lance Lance;
         public int LanceTick;
         public Vec2 LanceWay;
+        /// <summary>Where the line begins: at the ship while it aims, nailed to that place once it is locked. <see cref="LanceHit"/>: a ram has hit already.</summary>
+        public Vec2 LanceFrom;
+        public bool LanceHit;
         /// <summary>How far that line reaches, cells. Not hashed: it follows the foe.</summary>
         public float LanceTo;
         /// <summary>The line of its lance is there; it stands still and will burn.</summary>
         public readonly bool LanceAiming => Lance != null && LanceTick >= Lance.Aims;
         public readonly bool LanceLocked => Lance != null && LanceTick >= Lance.Locks;
         /// <summary>How far the locked line is on its way to the burn, 0 to 1.</summary>
-        public readonly float LanceCharge => LanceLocked ? (LanceTick - Lance.Locks) / (float)(Lance.Burns - Lance.Locks) : 0f;
+        public readonly float LanceCharge => LanceLocked ? System.Math.Min(1f, (LanceTick - Lance.Locks) / (float)(Lance.Burns - Lance.Locks)) : 0f;
+        /// <summary>It flies along its lane now.</summary>
+        public readonly bool Ramming => Lance != null && Lance.Ram > 0f && LanceTick >= Lance.Burns;
 
         /// <summary>Its counted shots (null: none; not hashed: it follows the foe), where in their cycle it is, and the places of its circles (<see cref="Circle"/>).</summary>
         public Salvo Salvo;
@@ -136,7 +143,7 @@ namespace GD.Features.Combat.Sim
             h = SimHash.Mix(h, ((ulong)(uint)f.Away << 1) | (f.Beaming ? 1UL : 0UL));
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
             if (f.Shown != 0) h = SimHash.Mix(h, 0x5E0000000000UL | (uint)f.Shown);
-            if (f.LanceTick != 0) h = SimHash.Mix(SimHash.Mix(h, 0x1A4CE00000000UL | (uint)f.LanceTick), SimHash.Bits(f.LanceWay));
+            if (f.LanceTick != 0) h = SimHash.Mix(SimHash.Mix(h, 0x1A4CE00000000UL | (uint)f.LanceTick), SimHash.Bits(f.LanceWay) ^ SimHash.Bits(f.LanceFrom) * 31UL ^ (f.LanceHit ? 1UL : 0UL));
             if (f.SalvoTick != 0) h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(h, 0x5A140000000000UL | (uint)f.SalvoTick), SimHash.Bits(f.circle0)), SimHash.Bits(f.circle1)), SimHash.Bits(f.circle2));
             if (f.Call != 0) h = SimHash.Mix(h, 0xCA1100000000UL | (uint)f.Call);
             return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before

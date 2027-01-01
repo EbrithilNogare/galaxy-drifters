@@ -2137,7 +2137,17 @@ window.GDD_DATA = {
    "keep": 0.3,
    "pack": "krett",
    "fights": "wenna",
-   "callSeconds": 12
+   "callSeconds": 12,
+   "lance": {
+    "every": 7.4,
+    "aim": 0.8,
+    "lock": 1.5,
+    "near": 3.2,
+    "steady": 0.5,
+    "most": 0.5,
+    "ram": 40,
+    "length": 24
+   }
   },
   {
    "id": "krett_warship",
@@ -2160,7 +2170,17 @@ window.GDD_DATA = {
    "keep": 0.6,
    "pack": "krett",
    "fights": "wenna",
-   "callSeconds": 12
+   "callSeconds": 12,
+   "lance": {
+    "every": 7.4,
+    "aim": 0.8,
+    "lock": 1.7,
+    "near": 4,
+    "steady": 0.5,
+    "most": 0.5,
+    "ram": 34,
+    "length": 30
+   }
   },
   {
    "id": "wenna_scout",

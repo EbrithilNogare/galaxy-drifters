@@ -208,6 +208,14 @@ namespace GD.Features.Sol.Sim
             if (npc.Follow != 0 && world.Bodies.Has(npc.Follow))
             {
                 p.Far = false;
+                if (npc.Steered)
+                {
+                    npc.Obey(ref b, t.Steer);
+                    b.Pos = circle.Inside(b.Pos);
+                    Turn(ref p, b);
+                    if (npc.Course == Vec2.Zero) AddNear(id, p.Class);   // one that rams is pushed aside by nobody
+                    return;
+                }
                 var want = Chase(circle.Inside(world.Bodies.Get(npc.Follow).Pos) - b.Pos, npc.Keep, Top(p.Class) * t.Chase);   // the chase stops at the rim
                 b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
                 KeepApart(ref b, world.Bodies.Get(npc.Follow), npc.Keep * t.Gap);

@@ -53,8 +53,9 @@ namespace GD.App.Sim.Tests
             var before = F(player).Hits;
             Hold(42f, 3f);
             Assert.That(F(player).Hits, Is.GreaterThan(before), "42 cells: a level 1 laser reaches 32");
+            Hold(47f, 3f);   // a thread that stood still already burns to the end of its lane
             before = F(player).Hits;
-            Hold(47f, 3f);
+            Hold(47f, 12f);
             Assert.That(F(player).Hits, Is.EqualTo(before), "her reach is 45");
         }
 

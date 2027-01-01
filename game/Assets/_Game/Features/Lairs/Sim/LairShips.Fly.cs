@@ -23,6 +23,13 @@ namespace GD.Features.Lairs.Sim
             ref var n = ref world.Npcs.Get(id);
             if (s.Role == LairRole.Drone && plan.Pieces != null) { Swim(l, plan, ref s, ref b); return; }
             if (n.Apart > 0 || (s.Role == LairRole.Boss && l.Mouth != MawPhase.Shut)) { b.Vel += b.Vel * (-t.Steer * Simulation.Dt); return; }   // its pieces drift to rest; a boss that breathes in stays where it is
+            if (n.Steered)   // its heavy shot is locked, or it rams
+            {
+                n.Obey(ref b, t.Steer);
+                b.Pos = Inside(n.Follow, b.Pos);
+                Heading.Follow(ref s.PrevHeading, ref s.Heading, b.Vel, t.Turn, t.TurnFrom);
+                return;
+            }
             var top = speeds.Cells(n.Class) * Conditions.SpeedOf(world, id);
             Vec2 want;
             if (n.Follow != 0 && world.Bodies.Has(n.Follow))

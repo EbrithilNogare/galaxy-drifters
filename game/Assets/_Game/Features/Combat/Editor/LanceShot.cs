@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.Editor
 {
-    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps; a Tesk warship's counted shots: salvo-marks, salvo-bursts.</summary>
+    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps; a Tesk warship's counted shots: salvo-marks, salvo-bursts; a Krett scout's ram: ram-locks, ram-flies.</summary>
     public static class LanceShot
     {
         [SnapshotShot(211)]
@@ -68,16 +68,27 @@ namespace GD.Features.Combat.Editor
                 for (var i = 0; i < 100 && fighters.Get(tesk).Salvo.Left(1, fighters.Get(tesk).SalvoTick) >= 0f; i++) { at += new Vec2(.2f, -.05f); Step(root, at, 1, new Vec2(4f, -1f)); }
                 Step(root, at, 2);
                 Both(root, cam, hud, "salvo-bursts");
+                sim.World.Destroy(tesk);
+                var krett = Foe(sim, "krett_scout", here + new Vec2(15f, 6f), "micro");
+                Step(root, here, 2);
+                sim.Send(new Command(Sim.Combat.Fire, krett));
+                Step(root, here, 5);
+                for (var i = 0; i < 600 && fighters.Get(krett).LanceCharge < .45f; i++) Step(root, here, 1);
+                Both(root, cam, hud, "ram-locks");
+                var out_ = here + new Vec2(-3f, 7f);
+                for (var i = 0; i < 100 && !fighters.Get(krett).Ramming; i++) Step(root, out_, 1);
+                Step(root, out_, 9);
+                Both(root, cam, hud, "ram-flies");
             });
         }
 
-        /// <summary>One big enemy of that kind there, at rest.</summary>
-        static int Foe(Simulation sim, string foe, Vec2 at)
+        /// <summary>One enemy of that kind there, at rest.</summary>
+        static int Foe(Simulation sim, string foe, Vec2 at, string shipClass = "bigs")
         {
             var id = sim.World.Create();
             sim.World.Bodies.Set(id, Body.At(at));
-            sim.World.Npcs.Set(id, new Npc { Class = "bigs", Foe = foe == "bigs" ? null : foe });
-            sim.World.Find<Pilot>().Set(id, new Pilot { Class = "bigs", Kind = CastKind.Crew, Member = -1, Heading = Heading.North, PrevHeading = Heading.North, Target = at, Wait = 100000 });
+            sim.World.Npcs.Set(id, new Npc { Class = shipClass, Foe = foe == shipClass ? null : foe });
+            sim.World.Find<Pilot>().Set(id, new Pilot { Class = shipClass, Kind = CastKind.Crew, Member = -1, Heading = Heading.North, PrevHeading = Heading.North, Target = at, Wait = 100000 });
             return id;
         }
 

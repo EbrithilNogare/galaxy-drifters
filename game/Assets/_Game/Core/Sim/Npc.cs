@@ -36,6 +36,14 @@ namespace GD.Core.Sim
         /// <summary>Ticks it still lies in pieces (0: whole). One that cannot be killed (the Hush) falls apart instead; Combat counts it down and then it is whole again. Until then it does nothing and nothing can aim at it. In the hash and the state only when set.</summary>
         public int Apart;
 
+        /// <summary>A request for one tick that goes before <see cref="Follow"/>: fly exactly at <see cref="Course"/> (cells a second; zero: brake and stand still). Combat sets it while a ship's heavy shot is locked and while it rams; the feature that flies the ship does it by <see cref="Obey"/>. In the hash and the state only when set.</summary>
+        public bool Steered;
+        public Vec2 Course;
+
+        /// <summary>Does what <see cref="Steered"/> asks: takes the course at once, or brakes hard (<paramref name="steer"/>: how fast the ship turns its velocity otherwise, a second).</summary>
+        public readonly void Obey(ref Body b, float steer) =>
+            b.Vel = Course.Length > 0f ? Course : b.Vel * System.Math.Max(0f, 1f - 4f * steer * Simulation.Dt);
+
         /// <summary>The id of its foe: <see cref="Foe"/>, else its class.</summary>
         public readonly string FoeId => Foe ?? Class;
 
@@ -48,6 +56,7 @@ namespace GD.Core.Sim
             if (n.Shut) h = SimHash.Mix(h, 0x5407UL);
             if (n.Holds) h = SimHash.Mix(h, 0x401DUL);
             if (n.Apart != 0) h = SimHash.Mix(h, 0xA9A4700000000UL | (uint)n.Apart);
+            if (n.Steered) h = SimHash.Mix(SimHash.Mix(h, 0x57EE4UL), SimHash.Bits(n.Course));
             return n.Asleep ? SimHash.Mix(h, 0x51EEB5UL) : h;
         }
 
@@ -63,6 +72,7 @@ namespace GD.Core.Sim
             if (n.Shell) e.Add("shell", Json.Of(true));
             if (n.Shut) e.Add("shut", Json.Of(true));
             if (n.Holds) e.Add("holds", Json.Of(true));
+            if (n.Steered) e.Add("steered", Json.Of(true));
             if (n.Apart != 0) e.Add("apart", Json.Of(n.Apart));
         }
     }

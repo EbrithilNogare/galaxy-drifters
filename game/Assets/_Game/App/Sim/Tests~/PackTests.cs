@@ -109,6 +109,24 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void ThreeThatAttackTogetherRamOneAfterAnother()
+        {
+            var sim = Game(out var player, out var packs, out _, out _);
+            var rams = new List<(long tick, int id)>();
+            for (int i = 0; i < 11 * Simulation.TickRate; i++)
+            {
+                sim.World.Bodies.Get(player) = Body.At(new Vec2(185, 0));
+                ref var f = ref sim.World.Find<Fighter>().Get(player);
+                f.Hp = f.HpMax;
+                sim.Step(1);
+                foreach (var e in sim.Events.Items) if (e.Type == Combat.LanceRams) rams.Add((sim.Tick, e.Entity));
+            }
+            TestContext.Out.WriteLine("RAMS " + string.Join(" ", rams));
+            Assert.That(rams.Take(3).Select(r => r.id), Is.EquivalentTo(packs[0]), "each of them once");
+            for (int i = 1; i < 3; i++) Assert.That(rams[i].tick - rams[i - 1].tick, Is.GreaterThan(Simulation.TickRate), "more than a second apart, never all at once");
+        }
+
+        [Test]
         public void APackBeatenInTimeCallsNobody()
         {
             var sim = Game(out var player, out var packs, out var t, out var scout);

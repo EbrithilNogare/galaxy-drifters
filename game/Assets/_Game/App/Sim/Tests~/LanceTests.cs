@@ -99,7 +99,7 @@ namespace GD.App.Sim.Tests
         public void ItCarriesWhatItsBeamGaveUpSoWhoStandsLosesWhatTheDpsSays()
         {
             foreach (var f in Data.Get(Foe.Topic()).Where(x => x.Lance != null))
-                Assert.That((f.Dps * f.Lance.Steady * (f.Lance.Every - f.Lance.Lock) + f.Lance.Damage(f.Dps)) / f.Lance.Every, Is.EqualTo(f.Dps).Within(0.01f), f.Id);
+                Assert.That((f.Dps * f.Lance.Steady * (f.Lance.Cycle - f.Lance.Silent) + f.Lance.Damage(f.Dps)) / f.Lance.Cycle, Is.EqualTo(f.Dps).Within(0.01f), f.Id);
         }
 
         static int Said(Simulation sim, string type, int entity)
