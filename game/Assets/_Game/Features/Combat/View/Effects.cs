@@ -75,6 +75,9 @@ namespace GD.Features.Combat.View
         /// <summary>One gun's beam this frame (see <see cref="Beams.Draw"/>); <paramref name="now"/> in ticks.</summary>
         public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt, bool onTop = false, bool horn = false) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt, onTop, horn);
 
+        /// <summary>A line of its own width this frame (<see cref="Beams.Line"/>).</summary>
+        public void Line(Vector3 from, Vector3 to, Color color, float width, float core, float light) => beams.Line(from, to, color, width, core, light);
+
         public void EndFrame() => beams.End();
 
         /// <summary>What a beam does where it lands this frame: <paramref name="at"/> is the point on the target's edge, <paramref name="outward"/> a unit vector on the plane away from the target's middle,

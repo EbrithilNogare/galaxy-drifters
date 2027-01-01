@@ -2084,7 +2084,15 @@ window.GDD_DATA = {
     "laser",
     "laser"
    ],
-   "keep": 0.8
+   "keep": 0.8,
+   "lance": {
+    "every": 8,
+    "aim": 0.8,
+    "lock": 1.6,
+    "near": 3.5,
+    "steady": 0.65,
+    "most": 0.6
+   }
   },
   {
    "id": "maxf",
@@ -2101,7 +2109,15 @@ window.GDD_DATA = {
     "laser",
     "laser"
    ],
-   "keep": 0.7
+   "keep": 0.7,
+   "lance": {
+    "every": 8,
+    "aim": 0.8,
+    "lock": 1.6,
+    "near": 3.5,
+    "steady": 0.65,
+    "most": 0.6
+   }
   },
   {
    "id": "krett_scout",
@@ -2319,7 +2335,7 @@ window.GDD_DATA = {
    "boss": true,
    "hull": 2700,
    "shield": 180,
-   "dps": 130,
+   "dps": 165,
    "guns": [
     "heavy",
     "heavy",
@@ -2328,7 +2344,15 @@ window.GDD_DATA = {
     "laser",
     "laser"
    ],
-   "keep": 0.7
+   "keep": 0.7,
+   "lance": {
+    "every": 8,
+    "aim": 0.8,
+    "lock": 1.6,
+    "near": 3.5,
+    "steady": 0.65,
+    "most": 0.6
+   }
   },
   {
    "id": "quiet",

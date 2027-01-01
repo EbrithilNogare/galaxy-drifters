@@ -73,6 +73,27 @@ namespace GD.Features.Combat.View
             m.SetFloat(ZTestId, (float)(onTop ? CompareFunction.Always : CompareFunction.LessEqual));
         }
 
+        /// <summary>A line of its own width this frame (an enemy's lance), over every ship: <paramref name="width"/> cells of glow, <paramref name="core"/> the share of it that is the hot middle (0: glow alone); <paramref name="light"/> how bright, 0 to 1.</summary>
+        public void Line(Vector3 from, Vector3 to, Color glow, float width, float core, float light)
+        {
+            var d = to - from;
+            var length = d.magnitude;
+            if (length < 0.05f || light <= 0f) return;
+            var piece = used < pieces.Count ? pieces[used] : Make();
+            used++;
+            piece.Go.SetActive(true);
+            piece.Body.SetPositionAndRotation((from + to) * 0.5f, Quaternion.LookRotation(d / length, Vector3.up));
+            piece.Body.localScale = new Vector3(width, 1f, length);
+            var m = piece.Material;
+            m.SetColor(GlowId, glow);
+            m.SetColor(CoreId, core > 0f ? Color.Lerp(glow, this.core, look.CoreShare) : Color.black);
+            m.SetFloat(CoreWId, Mathf.Max(core, 0.01f));
+            m.SetFloat(FlickerId, light);
+            m.SetFloat(GrowId, 2f);
+            m.SetFloat(HornId, 0f);
+            m.SetFloat(ZTestId, (float)CompareFunction.Always);
+        }
+
         /// <summary>Brightness 1 minus up to the flicker depth, from two slow sines of the Sim's time at the data's frequency (never a random number: a picture at a tick is always the same).</summary>
         public float Flicker(float now, int salt)
         {

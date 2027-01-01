@@ -23,6 +23,10 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - **Impact:** on a shield, the cells of a wide cap of its ball light up and the bubble's outline shows, with a cyan flare and sparks; on the hull, exactly where the beam meets the model: orange sparks, a pale flash, small debris. The target's own state (shield points left at the last tick) picks which.
 - Pooled ribbons and one dynamic mesh for sparks: nothing allocated per frame, no textures.
 
+### The Lance
+- A foe with `lance` (`foes.json`: the hunter, the leader and Oru; code: `CombatSystem.Lance.cs`, `View/CombatView.Lance.cs`) has one heavy shot that you see coming, only at a player. Every `every` seconds of a fight a thin red line follows you for `aim` seconds. Then it stands still for `lock` seconds with its guns silent: the lane that will burn shows at once, and its two edges close on the middle. When they meet, it burns whoever is within `near` cells of the line.
+- It carries exactly what the foe's beam gave up (`steady`), so a ship that stands still loses what the foe's dps says; one that steps aside loses about 60 % less (`LanceTests`: every class gets out from rest with level 1 engines and a person's reaction). One burn never takes more than `most` of what the ship has when whole.
+
 ### Two sides
 - A foe with `fights` (`foes.json`: the Krett and the Wenna in the Burn, the Oolm and the Tesk in the Scar) attacks the other side on sight like a player, with its pack, while a player's ship is within `warReach` (120 cells). They hurt each other with a quarter of their damage (`warDamage`), so a battle lasts, and call no other pack for it.
 - Their beams at each other burn in their own light; red is at you. Who you shoot turns on you. A ship that falls to the other side leaves half of its loot and pays nothing, but it is your kill, with all its loot, XP and Antimatter, when your ship hurt it in the same instant.

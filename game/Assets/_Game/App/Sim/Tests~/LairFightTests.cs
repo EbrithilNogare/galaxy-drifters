@@ -49,8 +49,8 @@ namespace GD.App.Sim.Tests
             var pulse = Play(Kit("mids", "laser"), "oru", true);
             var heavy = Play(Kit("mids"), "oru", true);
             Assert.That((pulse.wins, heavy.wins), Is.EqualTo((Seeds, Seeds)));
-            Assert.That(pulse.seconds, Is.InRange(110f, 180f));
-            Assert.That(heavy.seconds, Is.InRange(60f, 110f));
+            Assert.That(pulse.seconds, Is.InRange(60f, 120f), "who steps out of his lance needs fewer rests than before there was one (110 to 180 s)");
+            Assert.That(heavy.seconds, Is.InRange(35f, 90f));
         }
 
         [Test]

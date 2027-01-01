@@ -24,6 +24,8 @@ namespace GD.Features.Combat.Sim
         public const string Rest = "laser.rest";
         /// <summary>A beam that started burns a shield, or the hull: entity = the ship hit, other = the shooter.</summary>
         public const string OnShield = "laser.shield", OnHull = "laser.hull";
+        /// <summary>The heavy shot of an enemy (<see cref="Lance"/>; entity = the enemy, other = the ship it aims at): its line appears (point: where the enemy is), stands still (point: the line's way), and burns (other = the ship it hit, 0: it missed; point: the way; value: the damage).</summary>
+        public const string LanceAims = "lance.aims", LanceLocks = "lance.locks", LanceBurns = "lance.burns";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
         /// <summary>A plate threw a share of the shooter's (<see cref="Event.Entity"/>) own beam back into it this tick: a hit like any other (the jump drive stops charging).</summary>
@@ -103,6 +105,17 @@ namespace GD.Features.Combat.Sim
         /// <summary>The second enemy this ship's beam splits to this tick (a Shard Laser), 0: none. Not hashed: it follows from the rest.</summary>
         public int Split;
         public bool HitShield;
+        /// <summary>Its heavy shot (null: none; not hashed: it follows the foe), where in its cycle it is, and the line it aims along (a unit vector, standing still once it is locked).</summary>
+        public Lance Lance;
+        public int LanceTick;
+        public Vec2 LanceWay;
+        /// <summary>How far that line reaches, cells. Not hashed: it follows the foe.</summary>
+        public float LanceTo;
+        /// <summary>The line of its lance is there; it stands still and will burn.</summary>
+        public readonly bool LanceAiming => Lance != null && LanceTick >= Lance.Aims;
+        public readonly bool LanceLocked => Lance != null && LanceTick >= Lance.Locks;
+        /// <summary>How far the locked line is on its way to the burn, 0 to 1.</summary>
+        public readonly float LanceCharge => LanceLocked ? (LanceTick - Lance.Locks) / (float)(Lance.Burns - Lance.Locks) : 0f;
 
         internal static ulong Hash(ulong h, in Fighter f)
         {
@@ -112,6 +125,7 @@ namespace GD.Features.Combat.Sim
             h = SimHash.Mix(h, ((ulong)(uint)f.Away << 1) | (f.Beaming ? 1UL : 0UL));
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
             if (f.Shown != 0) h = SimHash.Mix(h, 0x5E0000000000UL | (uint)f.Shown);
+            if (f.LanceTick != 0) h = SimHash.Mix(SimHash.Mix(h, 0x1A4CE00000000UL | (uint)f.LanceTick), SimHash.Bits(f.LanceWay));
             if (f.Call != 0) h = SimHash.Mix(h, 0xCA1100000000UL | (uint)f.Call);
             return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
         }
@@ -120,6 +134,7 @@ namespace GD.Features.Combat.Sim
         {
             e.Add("hp", SimHash.ToJson(f.Hp)).Add("shield", SimHash.ToJson(f.Shield)).Add("target", Json.Of(f.Target)).Add("firing", Json.Of(f.Firing)).Add("angry", Json.Of(f.Angry)).Add("beaming", Json.Of(f.Beaming));
             if (f.Alert != 0) e.Add("alert", Json.Of(true));
+            if (f.LanceAiming) e.Add("lance", Json.Of(f.LanceLocked ? "locked" : "aiming"));
             if (f.Refused != 0) e.Add("refused", Json.Of(f.Refused));
         }
     }

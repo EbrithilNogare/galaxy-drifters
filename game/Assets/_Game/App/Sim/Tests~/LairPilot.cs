@@ -114,6 +114,7 @@ namespace GD.App.Sim.Tests
                 }
                 if (tick % 5 != 0) continue;
                 var me = world.Bodies.Get(player).Pos;
+                if (Rest && Lane(world, fighters, player, me) is { } aside) { sim.Send(new Command(Commands.MoveTo, player, me + aside * 12f)); continue; }   // out of the lane of a lance that stands still
                 var f = fighters.Get(player);
                 var target = Target(world, lairs.Get(lair), me, out var nearest);
                 if (OnlyBoss) target = boss;
@@ -154,6 +155,20 @@ namespace GD.App.Sim.Tests
                 if (to.Length < 34f && !(f.Target == target && f.Firing)) sim.Send(new Command(CombatApi.Fire, target));
             }
             return r;
+        }
+
+        /// <summary>The way out of the lane of an enemy's lance that is about to burn through the ship, or null: to the side the ship is on already.</summary>
+        static Vec2? Lane(World world, Store<Fighter> fighters, int player, Vec2 me)
+        {
+            for (int id = 1; id < world.NextId; id++)
+            {
+                if (!fighters.Has(id) || !world.Bodies.Has(id) || fighters.Get(id) is not { LanceLocked: true } f || f.Target != player) continue;
+                var to = me - world.Bodies.Get(id).Pos;
+                var side = new Vec2(-f.LanceWay.Y, f.LanceWay.X);
+                var off = to.X * side.X + to.Y * side.Y;
+                if (Math.Abs(off) <= f.Lance.Near + 1f) return side * (off < 0f ? -1f : 1f);
+            }
+            return null;
         }
 
         /// <summary>The nearest helper of the boss within 45 cells, else the boss; and how far the nearest of them all is.</summary>

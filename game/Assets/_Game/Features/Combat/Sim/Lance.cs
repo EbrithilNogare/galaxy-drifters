@@ -1,0 +1,31 @@
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Combat.Sim
+{
+    /// <summary>The heavy shot of a foe (the key "lance" of data/foes.json; docs/design/04-combat-death.md → The Lance): every <see cref="Every"/> seconds of a fight a thin line follows its target for <see cref="Aim"/> seconds,
+    /// stands still for <see cref="Lock"/>, while its guns are silent, then burns along it. Whoever is within <see cref="Near"/> of the line then is hit. It carries exactly what <see cref="Steady"/> takes from the foe's beam, so a ship that stands
+    /// loses what the foe's dps says, and one that steps aside loses only the steady share.</summary>
+    public sealed class Lance
+    {
+        public readonly float Every, Aim, Lock, Near, Steady;
+        /// <summary>The most one burn takes, as a share of what the ship hit has when it is whole (hull and shield): nobody is lost to a single shot.</summary>
+        public readonly float Most;
+        /// <summary>The ticks of the cycle: the line appears, it stands still, it burns.</summary>
+        internal readonly int Aims, Locks, Burns;
+
+        public Lance(Fields f)
+        {
+            Every = f.Float("every"); Aim = f.Float("aim"); Lock = f.Float("lock"); Near = f.Float("near"); Steady = f.Float("steady"); Most = f.Float("most");
+            if (!(Every >= 2f && Every <= 60f)) throw f.Bad("every", $"is {Every}, must be 2 to 60 seconds");
+            if (!(Aim >= 0.2f && Lock >= 0.5f && Aim + Lock < Every)) throw f.Bad("lock", $"is {Lock} after an aim of {Aim}: aim must be at least 0.2, lock at least 0.5 (a player has to see it), both together under {Every}");
+            if (!(Near >= 0.5f && Near <= 30f)) throw f.Bad("near", $"is {Near}, must be 0.5 to 30 cells");
+            if (!(Steady >= 0f && Steady <= 1f)) throw f.Bad("steady", $"is {Steady}, must be 0 to 1, the share of its beam that is left");
+            if (!(Most > 0f && Most < 1f)) throw f.Bad("most", $"is {Most}, must be between 0 and 1, so that one burn never takes a whole ship");
+            Burns = Simulation.Ticks(Every); Locks = Burns - Simulation.Ticks(Lock); Aims = Locks - Simulation.Ticks(Aim);
+        }
+
+        /// <summary>What one burn does for a foe of that dps: what its beam gave up over a whole cycle, its silence while the line stands still included.</summary>
+        public float Damage(float dps) => dps * (Every - Steady * (Every - Lock));
+    }
+}

@@ -156,9 +156,12 @@ namespace GD.Features.Combat.Sim
         public string Warns { get; }
         /// <summary>The kind of pack it is at war with (the key "fights", a "pack" of other foes; null: nobody): it attacks those it sees, while a player is near enough to watch (<see cref="CombatTuning.WarReach"/>).</summary>
         public string Fights { get; }
+        /// <summary>Its heavy shot that one sees coming (the key "lance"); null: none.</summary>
+        public Lance Lance { get; }
 
         public Foe(Fields f)
         {
+            if (f.Has("lance")) Lance = f.Object("lance", l => new Lance(l));
             if (f.Has("antimatter")) Antimatter = f.Int("antimatter");
             if (Antimatter < 0 || Antimatter > 100) throw f.Bad("antimatter", $"is {Antimatter}, must be 0 to 100");
             if (f.Has("boss")) Boss = f.Bool("boss");
