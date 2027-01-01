@@ -56,6 +56,33 @@ namespace GD.App.Sim.Tests
             Assert.That(Speed, Is.GreaterThan(.5f), "its engines are back");
         }
 
+        /// <summary>A Krett that rams and an enemy that dashes at a far shooter are stopped like any other (docs/design/04-combat-death.md → The Lance, The surge).</summary>
+        [TestCase("krett_warship", true), TestCase("umbra_warship", false)]
+        public void ItStopsARamAndADashToo(string kind, bool ram)
+        {
+            Game(3, 30f);
+            var f = Data.Get(Foe.Topic()).Single(x => x.Id == kind);
+            sim.World.Npcs.Get(foe).Class = f.ClassId; sim.World.Npcs.Get(foe).Foe = kind;
+            sim.World.Find<Fighter>().Remove(foe);
+            sim.Step(1);
+            var fast = 0f;
+            for (var i = 0; i < 40 * Rate && fast < 20f; i++)
+            {
+                ref var me = ref sim.World.Find<Fighter>().Get(player);
+                me.Hp = me.HpMax;
+                ref var it = ref sim.World.Find<Fighter>().Get(foe);
+                it.Angry = it.Firing = true; it.Target = player; it.Hp = it.HpMax;
+                sim.World.Npcs.Get(foe).Follow = player;
+                if (!ram && it.Surge >= 0 && it.Surge < CombatTuning.Of(Data).SurgeGo) { it.LanceTick = 0; it.Surge = CombatTuning.Of(Data).SurgeGo; sim.World.Bodies.Get(foe) = Body.At(Empty + new Vec2(0f, 36f)); }   // as after three seconds of shots from too far
+                sim.Step(1);
+                fast = Speed;
+            }
+            Assert.That(fast, Is.GreaterThanOrEqualTo(20f), "it shoots forward");
+            Ring();
+            sim.Step(Rate / 2);
+            Assert.That(Speed, Is.LessThan(fast * .2f), "and hangs there half a second later");
+        }
+
         [Test]
         public void ItStillShoots()
         {

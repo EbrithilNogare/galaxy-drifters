@@ -117,7 +117,7 @@ const when = h => h < 24 ? `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).
 const ores = id => (SYS[id]?.ores || []).map(o => `<i class="ore" style="background:${esc(RES[o]?.color)}" title="${esc(RES[o]?.name)}"></i>`).join('');
 const KIND = { ship: ['Ship', '#5fe0ff'], mission: ['Mission', '#7fd8ff'], side: ['Side thread', '#5fc7b0'], bounty: ['Bounty', '#ff9a4a'], boss: ['Boss', '#ff6b5f'],
   system: ['New system', '#c9d6dd'], species: ['Species', '#c69cff'], module: ['Module', '#6fe0a0'], research: ['Research', '#9fc4ff'], lab: ['Lab', '#ffd36a'],
-  skill: ['Skill', '#ffe08a'], paint: ['Paint', '#ff8fc8'], unlock: ['Unlock', '#ffffff'], contract: ['Contract', '#a9b3c4'], title: ['Title', '#ffd36a'],
+  skill: ['Skill', '#ffe08a'], paint: ['Paint', '#ff8fc8'], unlock: ['Unlock', '#ffffff'], contract: ['Contract', '#a9b3c4'], achievement: ['Achievement', '#ffd36a'],
   prep: ['Prepare', '#a9b3c4'], film: ['Film', '#8aa3b0'], tutorial: ['Tutorial', '#5fe0ff'], goal: ['Goal', '#a9b3c4'] };
 
 // Ships from balance.path join the steps at their hour

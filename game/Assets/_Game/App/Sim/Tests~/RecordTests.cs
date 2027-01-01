@@ -22,6 +22,8 @@ namespace GD.App.Sim.Tests
             var chart = data.Get(GD.Features.Map.Sim.StarNode.Topic());
             Assert.That(Goal("boss8"), Is.EqualTo(bosses.Length));
             Assert.That(Goal("milky9"), Is.EqualTo(chart.Count(n => n.Galaxy == "milky")));
+            Assert.That(Goal("ember9"), Is.EqualTo(chart.Count(n => n.Galaxy == "ember")));
+            Assert.That(Goal("shroud7"), Is.EqualTo(chart.Count(n => n.Galaxy == "shroud")));
             Assert.That(Goal("stars"), Is.EqualTo(chart.Count));
             Assert.That(chart.Count(n => n.Galaxy == "milky"), Is.LessThanOrEqualTo(Counter.MostOfSet));
             Assert.That(Goal("ship11"), Is.EqualTo(data.Get(Ships.Topic()).Count));

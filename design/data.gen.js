@@ -369,6 +369,24 @@ window.GDD_DATA = {
    "icon": "Map"
   },
   {
+   "id": "ember9",
+   "kind": "travel",
+   "name": "Every last ember",
+   "text": "Visit every system of the Ember Reach",
+   "counter": "emberstars",
+   "goal": 9,
+   "icon": "Map"
+  },
+  {
+   "id": "shroud7",
+   "kind": "travel",
+   "name": "Nothing to see here",
+   "text": "Visit every system of Shroud",
+   "counter": "shroudstars",
+   "goal": 7,
+   "icon": "Map"
+  },
+  {
    "id": "galaxy4",
    "kind": "travel",
    "name": "Somebody built this",

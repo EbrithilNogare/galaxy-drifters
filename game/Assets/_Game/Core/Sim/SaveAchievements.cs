@@ -20,7 +20,7 @@ namespace GD.Core.Sim
     public sealed class AchievementsSave
     {
         /// <summary>Room for the game's 26 achievements, the six kinds that are full and 28 counters with some to spare (a data check keeps the lists inside; a save that is full of long ids still fits the cap, SaveSizeTests).</summary>
-        public const int MaxGot = 32, MaxCounts = 32;
+        public const int MaxGot = 40, MaxCounts = 32;
         public List<string> Got = new List<string>();
         public List<SavedCount> Counts = new List<SavedCount>();
     }

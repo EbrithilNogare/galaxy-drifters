@@ -219,6 +219,9 @@ namespace GD.Core.Sim
                 if (s.Kind == JsonKind.Object && s["back"] != null) throw new FormatException("save: ships.back came in version 20, but this version 19 save has it");
         }
 
+        /// <summary>Version 21 has room for 40 achievements earned (<c>ach.got</c>) instead of 32: nothing changes in an older save, but a game that knows only 32 must not read a longer list.</summary>
+        public static void V20ToV21(Json save) { }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {

@@ -35,12 +35,12 @@ namespace GD.Features.Achievements.Tests
         }
 
         [Test]
-        public void TheDataHasTheDesignsSixKindsAndTwentySixAchievementsEachWithACounter()
+        public void TheDataHasTheDesignsSixKindsAndItsAchievementsEachWithACounter()
         {
             var data = AppSimTests.RepoData();
             Assert.That(data.Get(AchievementKind.Topic()).Select(k => k.Id), Is.EqualTo(new[] { "mining", "fight", "fleet", "travel", "missions", "history" }));
             var list = data.Get(Achievement.Topic());
-            Assert.That(list.Count, Is.EqualTo(26));
+            Assert.That(list.Count, Is.EqualTo(28));
             var counters = data.Get(Counter.Topic()).Select(c => c.Id).ToList();
             foreach (var a in list) Assert.That(counters, Does.Contain(a.Counter), a.Id);
             foreach (var k in data.Get(AchievementKind.Topic())) Assert.That(list.Count(a => a.Kind == k.Id), Is.GreaterThan(0), $"{k.Name}: a kind with nothing in it");

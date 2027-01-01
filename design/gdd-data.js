@@ -457,7 +457,7 @@ window.GDD = {
         { h: 90.5, kind: "side",     name: "The quiet one", do: "Go home and stop the Quiet One", at: "fence", pic: "maxf", thread: "wakeful", gets: "Raspberry paint" },
         { h: 93.2, kind: "research", name: "Wenna Silk", do: "Research the drop in the lab", at: "wehla", pic: "drop_silk" },
         { h: 96,   kind: "skill",    name: "Keystone: Mining robot", idea: true, do: "Finish the Mining branch: a module that picks up rocks", at: "kilns", pic: "module_pickup_1x1" },
-        { h: 98.5, kind: "title",    name: "Title: Reach-walker", idea: true, do: "Visit every Ember system", at: "kilns", pic: "gdd:achievements" },
+        { h: 98.5, kind: "achievement", name: "Every last ember", do: "Visit every Ember system", at: "kilns", pic: "gdd:achievements" },
         { h: 101.2, kind: "mission", name: "A map in the wrecks", do: "Follow a pattern in the wrecks of both sides", at: "burn", pic: "wreck_old", thread: "ember" },
         { h: 104,  kind: "unlock",   name: "Second Sunlighter map", do: "The map points through the Swallow to Shroud", at: "swallow", pic: "hole_black" },
         // Shroud
@@ -504,7 +504,7 @@ window.GDD = {
         { h: 240,  kind: "boss",     name: "Boss: The Hive", do: "Beat the Hush hive in the Hollow", at: "hollow", pic: "hush_boss" },
         { h: 244,  kind: "bounty",   name: "Bounty: The Deaf One", idea: true, do: "Hunt the Umbra who cannot hear; it fights by sight", at: "uloh", pic: "umbra_fighter", gets: "Lode, Antimatter, skill point" },
         { h: 249,  kind: "module",   name: "Bell", do: "Buy it at Uloh: ring it, enemies near you lose their engines for 3 s", at: "uloh", pic: "umbra_warship" },
-        { h: 254,  kind: "title",    name: "Title: Shroud-sounder", idea: true, do: "Visit every Shroud system", at: "setik", pic: "gdd:achievements" },
+        { h: 254,  kind: "achievement", name: "Nothing to see here", do: "Visit every Shroud system", at: "setik", pic: "gdd:achievements" },
         { h: 259,  kind: "prep",     name: "Stock up for the Halo", idea: true, do: "No stations ahead: buy extra cells for Antimatter, fill the cargo", at: "setik", pic: "gdd:trade" },
         { h: 264,  kind: "mission",  name: "Go on", do: "Fly to the Leaving with the Seal Key", at: "leaving", pic: "hole_black", thread: "shroud", gets: "Third Sunlighter map" },
         // The Halo
