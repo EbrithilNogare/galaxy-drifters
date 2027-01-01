@@ -43,6 +43,7 @@ Code is a liability: before adding one, look for a way without it.
 | Dependency | Pin | Why |
 |---|---|---|
 | `wrangler` | `^4.171.0` | Runs and deploys the Cloudflare Worker, D1 migrations |
+| `ws` (inside `wrangler`, not ours) | `8.23.4`, `overrides` in the root `package.json` | `wrangler` pins 8.23.1, which has two known holes (Dependabot). Take the override out once `wrangler` itself brings 8.23.4 or newer |
 | `@cloudflare/workers-types` | `^5.20261203.1` | Types of the Worker runtime |
 | `typescript` | `^7.0.2` | Type-check (`npm run typecheck`) |
 | Cloudflare Workers + D1 | free plan | The server and its database (`docs/architecture.md`) |
