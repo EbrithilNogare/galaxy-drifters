@@ -16,7 +16,7 @@ using UnityEngine;
 
 namespace GD.Features.Trade.View.Tests
 {
-    /// <summary>The Trade screen's hall on the real game: the model list is current; Buy stands the station's eight items on the crane's platforms as the modules' models with a world-space plate each (name, mark, price in capitals);
+    /// <summary>The Trade screen's hall on the real game: the model list is current; Buy stands the station's items on the crane's platforms as the modules' models with a world-space plate each (name, mark, price in capitals);
     /// a mark above the pilot's level is dim with its level on the plate; a press opens the pop-up, whose Buy sends the Sim's command; a refusal shows under the screen; another tab or undocking closes it;
     /// on a phone every platform is a finger wide and high and the pop-up fits.</summary>
     public partial class TradeViewTests
@@ -100,6 +100,9 @@ namespace GD.Features.Trade.View.Tests
             }
         }
 
+        /// <summary>How many of the eight platforms hold a module; the rest are free.</summary>
+        static int Sold(TradeScreen screen) => Enumerable.Range(0, 8).Count(s => screen.ModuleAt(s) != null);
+
         [Test]
         public void BuyStandsTheShopOnThePlatformsWithAPlateEach()
         {
@@ -110,7 +113,15 @@ namespace GD.Features.Trade.View.Tests
             var hall = Hall();
             Assert.IsNotNull(hall, "the hall is its own model");
             Assert.IsNotNull(Node(hall, "trade_room"), "place_trade.glb, not a ship");
-            for (var slot = 0; slot < 8; slot++)
+            for (var slot = shop.Items.Length; slot < 8; slot++)
+            {
+                Assert.IsNull(screen.ModuleAt(slot));
+                Assert.IsNull(ItemOn(hall, slot), $"platform {slot} is free");
+                Assert.IsNull(Node(hall, "Plate " + slot), $"platform {slot}: no words on its plate");
+                screen.Pick(slot);
+                Assert.AreEqual(Rect.zero, screen.PopupRect, "a free platform opens nothing");
+            }
+            for (var slot = 0; slot < shop.Items.Length; slot++)
             {
                 var id = shop.Items[slot].Module;
                 Assert.AreEqual(id, screen.ModuleAt(slot));
@@ -251,7 +262,7 @@ namespace GD.Features.Trade.View.Tests
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1334, 750, true);
             var screen = Open(hud, "Buy");
             var size = ((RectTransform)screen.transform).sizeDelta;
-            for (var slot = 0; slot < 8; slot++)
+            for (var slot = 0; slot < Sold(screen); slot++)
             {
                 var r = screen.SlotRect(slot);
                 Assert.GreaterOrEqual(r.width, min - .01f, $"platform {slot}");

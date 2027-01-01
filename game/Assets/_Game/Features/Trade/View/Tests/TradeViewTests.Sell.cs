@@ -76,7 +76,7 @@ namespace GD.Features.Trade.View.Tests
             for (var i = 0; i < hold.Count; i++) hold.Add(hold.IdAt(i), 20 + 700 * i);
             var screen = Open(hud, "Sell");
             var plates = Node(Hall(), "Pivot 0").parent.Cast<Transform>().Where(t => t.name.StartsWith("Plate ", System.StringComparison.Ordinal)).ToList();
-            Assert.AreEqual(18, plates.Count);
+            Assert.AreEqual(10 + Sold(screen), plates.Count);
             Assert.LessOrEqual(plates.Select(p => ((RectTransform)p).rect.size).Distinct().Count(), sizes, string.Join(" ", plates.Select(p => p.name + ((RectTransform)p).rect.size)));
             foreach (var side in plates.GroupBy(p => int.Parse(p.name.Substring(6)) < 8))
             {

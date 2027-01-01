@@ -14,7 +14,7 @@ namespace GD.Core.Sim.Tests
         static readonly SaveRules Rules = SaveSamples.Rules();
 
         // Nano: inner cells 0 to 2, engine slot 3, laser slot 4. Mili: inner cells 0 to 8, engine slot 9, laser slots 10 and 11.
-        const string NanoFit = "A100b101C102H103F104", MiliFit = "G40aG40b", Stock = "A11 B11 C11 D34 F11 G42 H11";
+        const string NanoFit = "A100b101C102H103F104", MiliFit = "F40aF40b", Stock = "A11 B11 C11 D34 F11 F42 H11";
 
         // ---- A fitting
         [TestCase(NanoFit, "Z100b101C102H103F104", "not a module letter")]
@@ -35,9 +35,9 @@ namespace GD.Core.Sim.Tests
         [TestCase(NanoFit, "H100", "slot of this ship")]
         [TestCase(NanoFit, "A103", "slot of this ship")]
         [TestCase(NanoFit, "A105", "slot of this ship")]
-        [TestCase(MiliFit, "G40cG40b", "slot of this ship")]
-        [TestCase(MiliFit, "G40aG40a", "two modules in cell 10")]
-        // ---- The module stock (the setups of the sample need Shield, Generator, Cargo, Laser, Thruster once and Heavy Laser M4 twice)
+        [TestCase(MiliFit, "F40cF40b", "slot of this ship")]
+        [TestCase(MiliFit, "F40aF40a", "two modules in cell 10")]
+        // ---- The module stock (the setups of the sample need Shield, Generator, Cargo, Laser M1, Thruster once and Laser M4 twice)
         [TestCase(Stock, "A1", "needs a module letter")]
         [TestCase(Stock, "A11 B1", "needs a module letter")]
         [TestCase(Stock, "a11 B11", "needs a module letter")]
@@ -55,10 +55,10 @@ namespace GD.Core.Sim.Tests
         [TestCase(Stock, "A110000001 B11", "not a plain number")]
         [TestCase(Stock, "A199999999999999999999 B11", "not a plain number")]
         // ---- A setup may use no more copies than owned
-        [TestCase(Stock, "A11 B11 C11 D34 F11 H11", "uses 1 heavy of mark 4, only 0 owned")]
-        [TestCase(Stock, "A11 B11 C11 D34 F11 G41 H11", "uses 2 heavy of mark 4, only 1 owned")]
-        [TestCase(Stock, "B11 C11 D34 F11 G42 H11", "uses 1 shield of mark 1, only 0 owned")]
-        [TestCase(Stock, "A21 B11 C11 D34 F11 G42 H11", "uses 1 shield of mark 1, only 0 owned")]
+        [TestCase(Stock, "A11 B11 C11 D34 F11 H11", "uses 1 laser of mark 4, only 0 owned")]
+        [TestCase(Stock, "A11 B11 C11 D34 F11 F41 H11", "uses 2 laser of mark 4, only 1 owned")]
+        [TestCase(Stock, "B11 C11 D34 F11 F42 H11", "uses 1 shield of mark 1, only 0 owned")]
+        [TestCase(Stock, "A21 B11 C11 D34 F11 F42 H11", "uses 1 shield of mark 1, only 0 owned")]
         // ---- The cargo
         [TestCase("12,0,340", "12,,340", "number is expected")]
         [TestCase("12,0,340", "12,0,340,", "number is expected")]
@@ -93,11 +93,11 @@ namespace GD.Core.Sim.Tests
         [TestCase("'shield':40", "'shield':-1", "shield -1 is outside")]
         [TestCase("'hp':80", "'hp':-1", "ship hp -1 is outside")]
         [TestCase("'hp':80", "'hp':1.5", "not a whole number")]
-        [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
+        [TestCase("'stock':'A11 B11 C11 D34 F11 F42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':21,", "", "no version")]
-        [TestCase("'v':21", "'v':'12'", "expected a number")]
+        [TestCase("'v':22,", "", "no version")]
+        [TestCase("'v':22", "'v':'12'", "expected a number")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1 rock1'", "earned twice")]
         [TestCase("'got':'rock1 kill1'", "'got':'Rock1'", "achievement id must be")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1  kill1'", "achievement id must be")]
@@ -111,7 +111,7 @@ namespace GD.Core.Sim.Tests
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'Deaths 2'", "counter id must be")]
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':5", "expected a string")]
         [TestCase(",'ach':", ",'achz':", "ach is missing")]
-        [TestCase("'v':21", "'v':22", "unknown")]
+        [TestCase("'v':22", "'v':23", "unknown")]
         [TestCase("oru 1765431000,quiet 1765432000", "", "is not \"id second\"")]
         [TestCase("oru 1765431000,quiet 1765432000", "oru", "is not \"id second\"")]
         [TestCase("oru 1765431000,quiet 1765432000", "oru 1765431000,", "is not \"id second\"")]

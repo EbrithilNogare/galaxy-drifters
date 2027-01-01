@@ -771,15 +771,6 @@ def module(kind, w, d, m4=False):
         MODULES[kind]['m4' if m4 else (w, d)](b)
     return f
 
-def _heavy(g):
-    """Heavy laser: the pulse gun's mount, a taller housing, one thick barrel with cooling rings, a radiator at the back."""
-    g.prism(hexagon(.3), 0, .3, 'metal_dark', top='metal_mid', inset=.06)
-    g.box(0, -.22, .08, .3, .16, .16, 'metal_mid', top='metal_light')
-    for k in range(4): g.box(-.12 + .08 * k, -.22, .24, .03, .16, .03, 'metal_light')
-    g.lathe((0, .2, .18), (0, 1.18, .18), [(0, .1), (.15, .09), (1, .065)], 6, 'metal_mid', cap1='laser_glow')
-    for t in (.4, .62, .84):
-        g.lathe((0, t, .18), (0, t + .06, .18), [(0, .12), (1, .12)], 6, 'metal_dark')
-
 def _shard(g):
     """Shard Laser (Krett): the human mount, two broad crystal blades that part like a tongue, a mint seam between them."""
     g.prism(hexagon(.3), 0, .16, 'metal_dark', top='metal_mid', inset=.05)
@@ -886,7 +877,6 @@ for kind in MODULES:
         draw('module_%s_%dx%d' % (kind, w, d), 'module', module(kind, w, d))
     if grows: draw('module_%s_2x2_m4' % kind, 'module', module(kind, 2, 2, True))     # the top mark has its own machine
 draw('gun_laser', 'gun', lambda b: b.place(part_def('gun', _gun)))
-draw('gun_heavy', 'gun', lambda b: b.place(part_def('gun_heavy', _heavy)))
 draw('gun_shard', 'gun', lambda b: b.place(part_def('gun_shard', _shard)))
 draw('robot_miner', 'miner', _crab)
 for k, fn in enumerate((_engine_1, _engine_2, _engine_3, _engine_4)):

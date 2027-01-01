@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GD.Features.Combat.View
 {
     /// <summary>The guns on a ship (decisions 2026-12-14: a ship flies with exactly the guns fitted, no laser = no gun): on each laser anchor the model of the module on that slot (data/modules.json <c>model</c>:
-    /// gun_laser, gun_heavy), nothing on an empty slot. Who says what is on the slots: the feature that fits ships (<see cref="ShipGear"/>), else an NPC's data/foes.json <c>guns</c>, else the player's start gear of
+    /// gun_laser, gun_shard), nothing on an empty slot. Who says what is on the slots: the feature that fits ships (<see cref="ShipGear"/>), else an NPC's data/foes.json <c>guns</c>, else the player's start gear of
     /// data/combat.json (a game without the fitting feature). Made again only when the list changes.</summary>
     public sealed partial class CombatView
     {

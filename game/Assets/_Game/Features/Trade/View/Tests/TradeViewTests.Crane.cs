@@ -15,12 +15,12 @@ namespace GD.Features.Trade.View.Tests
             Dock(hud, root);
             var screen = OpenAt(hud, width, height, phone, "Buy");
             var size = ((RectTransform)screen.transform).sizeDelta;
-            var from = Enumerable.Range(0, 8).Select(Drawn).ToArray();
-            var far = new float[8];
+            var from = Enumerable.Range(0, Sold(screen)).Select(Drawn).ToArray();
+            var far = new float[from.Length];
             for (var t = 0; t < 120; t++)
             {
                 screen.Tick(.25f);
-                for (var slot = 0; slot < 8; slot++)
+                for (var slot = 0; slot < from.Length; slot++)
                 {
                     var at = Drawn(slot);
                     far[slot] = Mathf.Max(far[slot], Vector2.Scale(at - from[slot], size).magnitude);

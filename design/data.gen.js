@@ -1096,8 +1096,8 @@ window.GDD_DATA = {
    "surgeDash": 2,
    "surgeSpeed": 24,
    "surgeRest": 8,
-   "lodeBase": 150,
-   "lodePerPoint": 0.45,
+   "lodeBase": 155,
+   "lodePerPoint": 0.41,
    "packPatience": 60,
    "callMost": 2,
    "wreckPerCell": 2,
@@ -2175,8 +2175,8 @@ window.GDD_DATA = {
    "dps": 78,
    "antimatter": 3,
    "guns": [
-    "heavy",
-    "heavy",
+    "laser",
+    "laser",
     "laser",
     "laser"
    ],
@@ -2199,10 +2199,10 @@ window.GDD_DATA = {
    "dps": 150,
    "antimatter": 8,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy",
+    "laser",
+    "laser",
+    "laser",
+    "laser",
     "laser",
     "laser"
    ],
@@ -2327,8 +2327,8 @@ window.GDD_DATA = {
    "reach": 900,
    "antimatter": 1,
    "guns": [
-    "heavy",
-    "heavy"
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.9,
@@ -2364,7 +2364,7 @@ window.GDD_DATA = {
    "keep": 0.95,
    "pack": "wenna",
    "fights": "krett",
-   "weaves": 60,
+   "weaves": 80,
    "weaveReach": 900,
    "surges": false
   },
@@ -2414,9 +2414,9 @@ window.GDD_DATA = {
    "dps": 95,
    "antimatter": 1,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.6,
@@ -2447,8 +2447,8 @@ window.GDD_DATA = {
    "dps": 60,
    "antimatter": 2,
    "guns": [
-    "heavy",
-    "heavy"
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.9,
@@ -2488,9 +2488,9 @@ window.GDD_DATA = {
    "dps": 100,
    "antimatter": 1,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.6,
@@ -2538,9 +2538,9 @@ window.GDD_DATA = {
    "dps": 97,
    "antimatter": 1,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.95,
@@ -2599,10 +2599,10 @@ window.GDD_DATA = {
    "shield": 180,
    "dps": 165,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy",
+    "laser",
+    "laser",
+    "laser",
+    "laser",
     "laser",
     "laser"
    ],
@@ -2627,10 +2627,10 @@ window.GDD_DATA = {
    "shield": 200,
    "dps": 120,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "keep": 0.7
   },
@@ -2659,10 +2659,10 @@ window.GDD_DATA = {
    "shield": 0,
    "dps": 85,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.7,
@@ -2714,10 +2714,10 @@ window.GDD_DATA = {
    "dps": 160,
    "reach": 900,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.8,
@@ -2752,12 +2752,12 @@ window.GDD_DATA = {
    "boss": true,
    "hull": 18000,
    "shield": 0,
-   "dps": 290,
+   "dps": 297,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.7,
@@ -2791,10 +2791,10 @@ window.GDD_DATA = {
    "sensors": 1200,
    "dps": 270,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.7,
@@ -2814,10 +2814,10 @@ window.GDD_DATA = {
    "dps": 213,
    "reach": 940,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.9,
@@ -2878,7 +2878,7 @@ window.GDD_DATA = {
    "mends": 40,
    "dps": 80,
    "guns": [
-    "heavy"
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.45,
@@ -2896,10 +2896,10 @@ window.GDD_DATA = {
    "dps": 300,
    "reach": 800,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.6,
@@ -2934,10 +2934,10 @@ window.GDD_DATA = {
    "shield": 0,
    "dps": 30,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.6
@@ -2956,10 +2956,10 @@ window.GDD_DATA = {
    "dps": 200,
    "reach": 900,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.95
@@ -2976,10 +2976,10 @@ window.GDD_DATA = {
    "shield": 8000,
    "dps": 160,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.95,
@@ -2999,10 +2999,10 @@ window.GDD_DATA = {
    "hides": true,
    "dps": 140,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.6
@@ -3019,10 +3019,10 @@ window.GDD_DATA = {
    "dps": 190,
    "reach": 600,
    "guns": [
-    "heavy",
-    "heavy",
-    "heavy",
-    "heavy"
+    "laser",
+    "laser",
+    "laser",
+    "laser"
    ],
    "hullGuns": true,
    "keep": 0.6,
@@ -4899,7 +4899,7 @@ window.GDD_DATA = {
    "y": 320,
    "radius": 14,
    "lode": 24000,
-   "antimatter": 14,
+   "antimatter": 13,
    "backMinutes": 60,
    "boss": {
     "foe": "hive",
@@ -7852,15 +7852,21 @@ window.GDD_DATA = {
   {
    "id": "laser",
    "letter": "F",
-   "name": "Pulse Laser",
+   "name": "Laser",
    "model": "gun_laser",
    "cat": "laser",
    "slot": "outer",
    "price": 300,
-   "use": 2,
+   "use": 3,
    "out": {
     "dps": 20
    },
+   "factors": [
+    1,
+    2.7,
+    3.96,
+    5.76
+   ],
    "needs": {
     "3": {
      "lens": 10
@@ -7871,29 +7877,6 @@ window.GDD_DATA = {
     }
    },
    "note": "The standard gun."
-  },
-  {
-   "id": "heavy",
-   "letter": "G",
-   "name": "Heavy Laser",
-   "model": "gun_heavy",
-   "cat": "laser",
-   "slot": "outer",
-   "price": 1200,
-   "use": 4,
-   "out": {
-    "dps": 36
-   },
-   "needs": {
-    "3": {
-     "pyrax": 100
-    },
-    "4": {
-     "pyrax": 200,
-     "voidglass": 100
-    }
-   },
-   "note": "Hits harder, needs more power."
   },
   {
    "id": "thruster",
@@ -10999,10 +10982,6 @@ window.GDD_DATA = {
      "mark": 1
     },
     {
-     "module": "heavy",
-     "mark": 1
-    },
-    {
      "module": "repair",
      "mark": 1
     },
@@ -11034,10 +11013,6 @@ window.GDD_DATA = {
     },
     {
      "module": "laser",
-     "mark": 1
-    },
-    {
-     "module": "heavy",
      "mark": 1
     },
     {
@@ -11075,10 +11050,6 @@ window.GDD_DATA = {
      "mark": 2
     },
     {
-     "module": "heavy",
-     "mark": 2
-    },
-    {
      "module": "repair",
      "mark": 1
     },
@@ -11110,10 +11081,6 @@ window.GDD_DATA = {
     },
     {
      "module": "laser",
-     "mark": 1
-    },
-    {
-     "module": "heavy",
      "mark": 1
     },
     {
@@ -11151,10 +11118,6 @@ window.GDD_DATA = {
      "mark": 1
     },
     {
-     "module": "heavy",
-     "mark": 1
-    },
-    {
      "module": "repair",
      "mark": 1
     },
@@ -11186,10 +11149,6 @@ window.GDD_DATA = {
     },
     {
      "module": "laser",
-     "mark": 1
-    },
-    {
-     "module": "heavy",
      "mark": 1
     },
     {
@@ -11227,10 +11186,6 @@ window.GDD_DATA = {
      "mark": 2
     },
     {
-     "module": "heavy",
-     "mark": 1
-    },
-    {
      "module": "repair",
      "mark": 1
     },
@@ -11265,10 +11220,6 @@ window.GDD_DATA = {
      "mark": 3
     },
     {
-     "module": "heavy",
-     "mark": 2
-    },
-    {
      "module": "repair",
      "mark": 2
     },
@@ -11300,10 +11251,6 @@ window.GDD_DATA = {
     },
     {
      "module": "laser",
-     "mark": 1
-    },
-    {
-     "module": "heavy",
      "mark": 2
     },
     {
@@ -11341,7 +11288,7 @@ window.GDD_DATA = {
      "mark": 3
     },
     {
-     "module": "heavy",
+     "module": "laser",
      "mark": 3
     },
     {
@@ -11387,7 +11334,7 @@ window.GDD_DATA = {
      "mark": 3
     },
     {
-     "module": "heavy",
+     "module": "laser",
      "mark": 2
     }
    ]
@@ -11418,10 +11365,6 @@ window.GDD_DATA = {
     },
     {
      "module": "cargo",
-     "mark": 3
-    },
-    {
-     "module": "heavy",
      "mark": 3
     },
     {
@@ -11460,10 +11403,6 @@ window.GDD_DATA = {
     },
     {
      "module": "laser",
-     "mark": 3
-    },
-    {
-     "module": "heavy",
      "mark": 3
     }
    ]

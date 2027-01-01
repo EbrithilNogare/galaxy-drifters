@@ -44,8 +44,6 @@ MonoBehaviour:
     model: {fileID: -2801171182344570587, guid: e02241bd1d067984aa45b4be8e7c24fb, type: 3}
   - id: gun_laser
     model: {fileID: -3549473389007484678, guid: b39db406851688349b98202132ab924b, type: 3}
-  - id: gun_heavy
-    model: {fileID: -5836693200970396107, guid: f6b8b4ceebc5d3b43aa2d6a7807c4c12, type: 3}
   - id: thruster
     model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}
   - id: thruster_m2

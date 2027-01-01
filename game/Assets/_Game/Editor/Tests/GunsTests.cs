@@ -9,8 +9,8 @@ using UnityEngine;
 
 namespace GD.EditorTools.Tests
 {
-    /// <summary>Two features together on the real game (decisions 2026-12-14: a ship flies with exactly the guns fitted): what the fitting feature fits, the combat feature draws. No laser, no gun; a heavy laser shows
-    /// the heavy gun; an NPC shows the guns of data/foes.json on its first slots and nothing on the rest. It lives here, not in either feature, so removing one breaks no test of the other.</summary>
+    /// <summary>Two features together on the real game (decisions 2026-12-14: a ship flies with exactly the guns fitted): what the fitting feature fits, the combat feature draws. No laser, no gun; a Shard Laser shows
+    /// its own gun; an NPC shows the guns of data/foes.json on its first slots and nothing on the rest. It lives here, not in either feature, so removing one breaks no test of the other.</summary>
     public class GunsTests
     {
         [OneTimeSetUp]
@@ -39,16 +39,16 @@ namespace GD.EditorTools.Tests
             var shape = new FitRules(GameData.Load()).Ship("nano").Shape;
             var slot = shape.Inner + shape.Engines;
             combat.Draw();
-            CollectionAssert.AreEqual(new[] { "gun:laser" }, Guns(root.Bodies.Of(1)), "the Nano starts with its pulse laser fitted, and its gun shows");
+            CollectionAssert.AreEqual(new[] { "gun:laser" }, Guns(root.Bodies.Of(1)), "the Nano starts with its laser fitted, and its gun shows");
             sim.Send(new Command(FitFeature.Take, 1, new Vec2(slot, 0)));
             root.Driver.Step(2);
             combat.Draw();
             CollectionAssert.AreEqual(new string[] { null }, Guns(root.Bodies.Of(1)), "no laser fitted: no gun on the ship");
-            Locker.Of(sim.World, 1).Items.Add("heavy", 1, 1);
-            sim.Send(new Command(FitFeature.PlaceOf("heavy", 1), 1, new Vec2(slot, 0)));
+            Locker.Of(sim.World, 1).Items.Add("shard", 1, 1);
+            sim.Send(new Command(FitFeature.PlaceOf("shard", 1), 1, new Vec2(slot, 0)));
             root.Driver.Step(2);
             combat.Draw();
-            CollectionAssert.AreEqual(new[] { "gun:heavy" }, Guns(root.Bodies.Of(1)), "a heavy laser shows the heavy gun");
+            CollectionAssert.AreEqual(new[] { "gun:shard" }, Guns(root.Bodies.Of(1)), "a Shard Laser shows its own gun");
             var crew = Enumerable.Range(1, sim.World.NextId - 1).First(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).Class == "midt" && !sim.World.Npcs.Get(id).Friendly);
             var foe = GameData.Load().Get(GD.Features.Combat.Sim.Foe.Topic()).First(f => f.Id == "midt");
             var shown = Guns(root.Bodies.Of(crew));

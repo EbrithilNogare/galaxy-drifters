@@ -65,7 +65,7 @@ namespace GD.Features.Fit.View.Tests
             }
         }
 
-        /// <summary>The Max Fighter of <see cref="FitPickTests"/> plus a spare Repair Bot, Thruster and Pulse Laser in the hold, the Fit screen open on <paramref name="layer"/> and the fake pick installed.</summary>
+        /// <summary>The Max Fighter of <see cref="FitPickTests"/> plus a spare Repair Bot, Thruster and Laser in the hold, the Fit screen open on <paramref name="layer"/> and the fake pick installed.</summary>
         static Rig Open(int layer, bool fake = true)
         {
             var rig = new Rig { Hud = FitPickTests.Fitted(out var root, out var rules, out _), Root = root, Rules = rules };

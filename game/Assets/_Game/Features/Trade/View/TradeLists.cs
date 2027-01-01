@@ -33,7 +33,7 @@ namespace GD.Features.Trade.View
             CellKey.SetOn(can && store.HasRoom);
         }
 
-        /// <summary>The shop of the dock the ship is over (the Trade key is only shown there): its eight items; null when the station sells nothing.</summary>
+        /// <summary>The shop of the dock the ship is over (the Trade key is only shown there): its items; null when the station sells nothing.</summary>
         Shop ShopHere(Simulation sim) =>
             Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var dock) ? TradeCommands.ShopAt(view.Data, dock.Name) : null;
     }

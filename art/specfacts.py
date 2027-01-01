@@ -49,7 +49,7 @@ def seed(mid, group, fam):
     if group == 'module':
         return ('Seen only on the fit screen, inside the ship.', 'A %s on a skid of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; a control desk at the front-left corner carries 4 lamps for the level (`level_1`..`level_4`). Machine: %s. A bigger mark is one bigger machine, never copies of the small one.' % (k[1], MOD[k[1]]), 'More than 0.65 cell tall (it must fit under the deck above).')
     if group == 'gun':
-        return ('A gun on a ship slot, seen all the time.', {'laser': 'The twin cannon of the ship recipe on a hexagonal mount that turns 360 degrees.', 'heavy': 'The same housing, taller, one thick barrel with cooling rings, a radiator box at the back.'}[k[1]], 'Reaching further than 1.2 cells from its origin (the ship swing check).')
+        return ('A gun on a ship slot, seen all the time.', {'laser': 'The twin cannon of the ship recipe on a hexagonal mount that turns 360 degrees.'}[k[1]], 'Reaching further than 1.2 cells from its origin (the ship swing check).')
     if group == 'thruster': return ('The engine nozzle on a ship slot.', "The recipe's hexagonal nozzle; the game draws the fire.", 'Its own flame (the game draws it).')
     if group == 'stone': return ('The field round the ore rocks and the Belt.', 'A plain rock without ore, 1 to 6 cells, very few triangles (variant %s).' % k[1], 'Glow, symmetry.')
     if group == 'piece': return ('What flies to the ship when a rock breaks.', 'A single crystal shard, 0.3 cell, in the `vein` colour.', 'Anything bigger than 0.4 cell.')

@@ -13,7 +13,7 @@ namespace GD.App.Sim.Tests
 
         static readonly DataSet Data = AppSimTests.RepoData();
 
-        static LairKit Kit(string ship, string laser = "heavy") => LairPilot.Path.Last(p => p.Kit.Ship == ship && p.Kit.Laser == laser).Kit;
+        static LairKit Kit(string ship) => LairPilot.Path.Last(p => p.Kit.Ship == ship).Kit;
 
         static (int wins, float seconds) Play(LairKit kit, string lair, bool rest)
         {
@@ -37,32 +37,27 @@ namespace GD.App.Sim.Tests
         [TestCase("quiet")]
         public void AMiliLosesHoweverItFights(string lair)
         {
-            foreach (var laser in new[] { "laser", "heavy" })
+            foreach (var (_, kit) in LairPilot.Path.Where(p => p.Kit.Ship == "mili"))
                 foreach (var rest in new[] { false, true })
-                    Assert.That(Play(Kit("mili", laser), lair, rest).wins, Is.EqualTo(0));
+                    Assert.That(Play(kit, lair, rest).wins, Is.EqualTo(0));
         }
 
         [Test]
         public void AMidSpeedLosesToOruStandingAndBeatsHimWhenItLetsItsShieldComeBack()
         {
-            foreach (var laser in new[] { "laser", "heavy" }) Assert.That(Play(Kit("mids", laser), "oru", false).wins, Is.EqualTo(0), "too strong for now");
-            var pulse = Play(Kit("mids", "laser"), "oru", true);
-            var heavy = Play(Kit("mids"), "oru", true);
-            Assert.That((pulse.wins, heavy.wins), Is.EqualTo((Seeds, Seeds)));
-            Assert.That(pulse.seconds, Is.InRange(60f, 120f), "who steps out of his lance needs fewer rests than before there was one (110 to 180 s)");
-            Assert.That(heavy.seconds, Is.InRange(35f, 90f));
+            Assert.That(Play(Kit("mids"), "oru", false).wins, Is.EqualTo(0), "too strong for now");
+            var rests = Play(Kit("mids"), "oru", true);
+            Assert.That(rests.wins, Is.EqualTo(Seeds));
+            Assert.That(rests.seconds, Is.InRange(35f, 90f));
         }
 
         [Test]
         public void TheQuietOneIsHarderThanOruForTheSameShip()
         {
-            foreach (var laser in new[] { "laser", "heavy" })
-            {
-                Assert.That(Play(Kit("mids", laser), "quiet", false).wins, Is.EqualTo(0));
-                var quiet = Play(Kit("mids", laser), "quiet", true);
-                Assert.That(quiet.wins, Is.EqualTo(Seeds));
-                Assert.That(quiet.seconds, Is.GreaterThan(Play(Kit("mids", laser), "oru", true).seconds * 1.1f));
-            }
+            Assert.That(Play(Kit("mids"), "quiet", false).wins, Is.EqualTo(0));
+            var quiet = Play(Kit("mids"), "quiet", true);
+            Assert.That(quiet.wins, Is.EqualTo(Seeds));
+            Assert.That(quiet.seconds, Is.GreaterThan(Play(Kit("mids"), "oru", true).seconds * 1.1f));
         }
 
         [Test]

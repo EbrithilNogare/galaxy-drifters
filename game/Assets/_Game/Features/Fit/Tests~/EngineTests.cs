@@ -39,8 +39,8 @@ namespace GD.Features.Fit.Tests
             for (int m = 1; m <= 4; m++) Assert.That(rules.MarkOf(m).FactorFor(thruster), Is.EqualTo(thruster.Factors[m - 1]));
             Assert.That(new[] { 1, 2, 3, 4 }.Select(m => rules.Report("nano", Engines(rules, "nano", m)).Stats.Speed), Is.EqualTo(new[] { 160f, 192f, 224f, 272f }).Within(1e-3));
             foreach (var other in rules.Modules)
-                if (!new[] { "thruster", "prism", "spinner", "silkcargo", "lightless", "budding", "vault", "ledger", "echo", "drift", "muffler", "bell" }.Contains(other.Id)) Assert.That(other.Factors, Is.Null, other.Id + " keeps the general factor of its mark (data/marks.json)");
-            Assert.That(rules.MarkOf(4).FactorFor(rules.Module("laser")), Is.EqualTo(3.2f), "a laser still grows x3.2 at M4");
+                if (!new[] { "thruster", "laser", "prism", "spinner", "silkcargo", "lightless", "budding", "vault", "ledger", "echo", "drift", "muffler", "bell" }.Contains(other.Id)) Assert.That(other.Factors, Is.Null, other.Id + " keeps the general factor of its mark (data/marks.json)");
+            Assert.That(rules.MarkOf(4).FactorFor(rules.Module("shard")), Is.EqualTo(3.2f), "a Shard Laser still grows x3.2 at M4");
         }
 
         // The same table as tools/ship-rules.test.js (the JS rules and these agree): speed at M1 and M4 with an engine in every slot.

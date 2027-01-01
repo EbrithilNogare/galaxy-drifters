@@ -20,7 +20,7 @@ test('no engine, no speed: an empty ship has speed 0, one engine of several slot
 test('thrust grows by its own factors per mark, 1 / 1.2 / 1.4 / 1.7, not by the general mark multiplier', () => {
   assert.deepEqual(S.MODULE.thruster.factors, [1, 1.2, 1.4, 1.7]);
   assert.deepEqual([1, 2, 3, 4].map(m => S.outOf('thruster', m).thrust), [640, 768, 896, 1088]);
-  assert.deepEqual([1, 2, 3, 4].map(m => S.outOf('laser', m).dps / S.outOf('laser', 1).dps), [1, 1.5, 2.2, 3.2], 'the other modules keep the general multiplier');
+  assert.deepEqual([1, 2, 3, 4].map(m => S.outOf('shard', m).dps / S.outOf('shard', 1).dps), [1, 1.5, 2.2, 3.2], 'the other modules keep the general multiplier');
   const f = S.MODULE.thruster.factors; assert.equal(f.length, D.marks.length); assert.equal(f[0], 1); for (let i = 1; i < f.length; i++) assert.ok(f[i] >= f[i - 1]);
 });
 test('speed of the 11 classes with an engine in every slot (the table FitTests in C# holds too)', () => {
@@ -52,7 +52,7 @@ test('a ship full of shields works, even with no generator', () => {
 });
 test('shield, generator and cargo grow from 1×1 to 2×2; lasers and engines stay 1×1', () => {
   for (const id of ['shield', 'generator', 'cargo']) assert.deepEqual([1, 2, 3, 4].map(m => S.sizeOf(id, m).join('x')), ['1x1', '1x2', '2x2', '2x2']);
-  for (const id of ['laser', 'heavy', 'thruster']) for (const m of [1, 2, 3, 4]) assert.deepEqual(S.sizeOf(id, m), [1, 1]);
+  for (const id of ['laser', 'shard', 'thruster']) for (const m of [1, 2, 3, 4]) assert.deepEqual(S.sizeOf(id, m), [1, 1]);
   for (const id of ['shield', 'generator', 'cargo']) for (const m of [2, 3, 4]) { const per = n => { const [w, h] = S.sizeOf(id, n); return Object.values(S.outOf(id, n))[0] / w / h; }; assert.ok(per(m) > per(m - 1)); }
 });
 test('an M3 module does not fit in the 1-wide Nano', () => {
@@ -75,9 +75,9 @@ test('loot: 1–3 from small and mid enemies, 10–15 from big ones and bosses, 
 test('a generator also adds a battery, and an empty battery only slows modules down', () => {
   const st = rich(), none = S.emptySetup('nano'), one = S.emptySetup('nano'); one.inner.push({ id: 'generator', m: 1, f: 0, x: 0, y: 0 });
   assert.ok(S.stats('nano', one).energy > S.stats('nano', none).energy && S.stats('nano', one).supply > S.stats('nano', none).supply);
-  S.buyShip(st, 'mili'); for (let i = 0; i < 9; i++) S.buyModule(st, 'shield', 1); S.buyModule(st, 'laser', 1); S.buyModule(st, 'heavy', 1);
+  S.buyShip(st, 'mili'); for (let i = 0; i < 9; i++) S.buyModule(st, 'shield', 1); S.buyModule(st, 'laser', 1);
   for (let k = 0; k < 9; k++) S.place(st, 'mili', { id: 'shield', m: 1 }, inner(0, k % 3, k / 3 | 0));
-  S.place(st, 'mili', { id: 'heavy', m: 1 }, { kind: 'outer', i: 0 }); S.switchShip(st, 'mili'); st.docked = false;
+  S.place(st, 'mili', { id: 'laser', m: 1 }, { kind: 'outer', i: 0 }); S.switchShip(st, 'mili'); st.docked = false;
   for (let i = 0; i < 40; i++) { S.hit(st, 1); S.tick(st, 5); }
   assert.equal(st.energy, 0); S.hit(st, 300); const a = st.shield; S.tick(st, 1); assert.ok(st.shield > a);
   S.tick(st, 60); assert.ok(st.energy > 0);

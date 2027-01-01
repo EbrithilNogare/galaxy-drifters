@@ -23,9 +23,15 @@ function fill(id, mark, kinds = ['cargo', 'shield', 'generator'], share = 1) {
   return set;
 }
 
-/** The bosses of the plan's factions, each a ship of its class filled by a guess (the built ones are checked with their real numbers further down). */
+/** A built lair as one enemy (data/lairs.json, foes.json): its boss, and its helpers at half their damage, because they die first. */
+function lairFight(lair) {
+  const foe = id => D.foes.find(f => f.id === id), points = f => (f.hull || S.SHIP[f.class || f.id].hull) + f.shield, boss = foe(lair.boss.foe), ring = lair.spires?.openSeconds ? lair.spires : null, helper = foe(lair.escort?.foe ?? lair.drones?.ship.foe ?? ring?.ship.foe), many = lair.escort?.count ?? lair.drones?.alive ?? ring?.count ?? 0;
+  return { name: boss.name, hp: points(boss) + (many && points(helper) * many), dps: boss.dps + (many && helper.dps * many / 2), worth: 0 };
+}
+/** The bosses of the plan's factions: a built one with its real numbers, another as a ship of its class filled by a guess. */
 function bossesIn(place) {
   return D.factions.filter(f => f.stance !== 'pilot' && place.zones.includes(f.zone)).flatMap(f => f.ships.filter(e => e.boss).map(e => {
+    const lair = D.lairs.find(l => l.boss.foe === e.id); if (lair) return { ...lairFight(lair), boss: true };
     const id = e.like || e.id, t = S.stats(id, fill(id, 1, ['shield', 'generator'], A.bossFill));
     return { name: f.name + ' ' + e.id, boss: true, hp: (t.hull + t.shield) * place.enemies, dps: t.dps * t.low * A.enemyAim * place.enemies, worth: 0 };
   }));
@@ -205,8 +211,7 @@ for (const place of D.universe.galaxies) for (const boss of bossesIn(place)) { /
 }
 // The built lairs (data/lairs.json, foes.json): boss, escort (half its damage: it dies first), drones or spinners, or nobody (the Listener). Fought standing, the ships before M2 must lose and some ship must win; how a pilot really fares: LairFightTests.
 for (const lair of D.lairs) {
-  const foe = id => D.foes.find(f => f.id === id), points = f => (f.hull || S.SHIP[f.class || f.id].hull) + f.shield, boss = foe(lair.boss.foe), ring = lair.spires?.openSeconds ? lair.spires : null, helper = foe(lair.escort?.foe ?? lair.drones?.ship.foe ?? ring?.ship.foe), many = lair.escort?.count ?? lair.drones?.alive ?? ring?.count ?? 0;
-  const all = { hp: points(boss) + (many && points(helper) * many), dps: boss.dps + (many && helper.dps * many / 2), worth: 0 };
+  const all = lairFight(lair), boss = all;
   const against = (id, m) => { const me = S.stats(id, fill(id, m, ['shield', 'generator'])); return fight(lair.storm ? { ...me, regen: 0 } : me, all); };
   if (process.argv.includes('--enemies')) console.log(`${boss.name}: ` + B.path.map(p => [p, against(p.ship, p.mark)]).map(([p, f]) => `${p.ship} M${p.mark} ${f.win ? 'wins' : 'loses'} (${Math.round(f.time)} s)`).join(', '));
   for (const p of B.path) if (p.mark === 1 && against(p.ship, 1).win) bad.push(`${boss.name} is too easy for a ${p.ship} M1`);

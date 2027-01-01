@@ -53,7 +53,7 @@ namespace GD.Features.Trade.View.Tests
             SellAs(root, station);
             var screen = OpenAt(hud, width, height, phone, "Buy");
             var size = ((RectTransform)screen.transform).sizeDelta;
-            for (var slot = 0; slot < 8; slot++)
+            for (var slot = 0; slot < Sold(screen); slot++)
             {
                 var item = Drawn(slot);
                 Assert.AreEqual(slot, screen.HitAt(item.x, item.y), $"a press on the module of platform {slot}");
@@ -62,7 +62,7 @@ namespace GD.Features.Trade.View.Tests
                 Assert.IsTrue(card.xMin >= 0f && card.yMin >= 0f && card.xMax <= size.x && card.yMax <= size.y, $"card {slot} {card} is whole on the screen {size}");
                 foreach (var at in new[] { card.center, new Vector2(card.center.x, card.yMin + 2f), new Vector2(card.center.x, card.yMax - 2f) })
                     Assert.AreEqual(slot, screen.HitAt(at.x / size.x, at.y / size.y), $"a press on the card of platform {slot} at {at}");
-                for (var other = 0; other < 8; other++)
+                for (var other = 0; other < Sold(screen); other++)
                 {
                     if (other == slot) continue;
                     if (other < slot) Assert.IsFalse(card.Overlaps(screen.CardRect(other)), $"cards {slot} {card} and {other} {screen.CardRect(other)} meet");

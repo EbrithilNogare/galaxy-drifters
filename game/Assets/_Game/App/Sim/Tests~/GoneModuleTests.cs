@@ -10,7 +10,7 @@ namespace GD.App.Sim.Tests
     /// <summary>A module that is no longer owned and stands only in a ship you do not fly: it leaves that ship too, and the game still saves (docs/design/12-save.md).</summary>
     public class GoneModuleTests
     {
-        /// <summary>Over Earth Station in the Nano; the Micro in the garage has the only copies of a Shield and a Heavy Laser.</summary>
+        /// <summary>Over Earth Station in the Nano; the Micro in the garage has the only copies of a Shield and a Thruster.</summary>
         static Simulation Docked(out int player)
         {
             var data = AppSimTests.RepoData();
@@ -28,6 +28,19 @@ namespace GD.App.Sim.Tests
         }
 
         static List<string> Micro(SaveData d) => d.Setups.Where(s => s.Ship == "micro").SelectMany(s => s.Fitting).Select(p => p.Module).ToList();
+
+        /// <summary>A pilot of version 21 in a Mili with two level 4 Heavy Lasers (tests/saves): the whole game starts with two Lasers of that level in their slots, and saves again.</summary>
+        [Test]
+        public void AnOldSaveWithHeavyLasersFliesWithLasersOfTheirLevel()
+        {
+            var data = AppSimTests.RepoData();
+            var text = System.IO.File.ReadAllText(System.IO.Path.Combine(GD.Core.Sim.Tests.SaveSamples.Root(), "tests", "saves", "v21-heavy-lasers.json"));
+            var sim = NewGame.Create(1, data, out var player, Save.Read(text, GameSave.Rules(data)), 0);
+            sim.Step(3);
+            Assert.That(FitFeature.Of(sim.World.Find<Fitted>().Get(player), "mili").Count(p => p.Module == "laser" && p.Mark == 4), Is.EqualTo(2));
+            Assert.That(sim.World.Stats.Get(player).Dps, Is.EqualTo(2 * 115.2f).Within(1e-2));
+            Assert.DoesNotThrow(() => Save.Write(GameSave.Capture(sim, player, null, 0), GameSave.Rules(data)));
+        }
 
         [Test]
         public void AModuleGoneOutOfAnotherShipsFittingLeavesItAndTheGameStillSaves()

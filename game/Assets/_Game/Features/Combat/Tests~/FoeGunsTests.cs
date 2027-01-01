@@ -18,7 +18,7 @@ namespace GD.Features.Combat.Tests
             var files = AppSimTests.RepoFiles();
             var foes = files["foes"];
             Assert.That(foes, Does.Contain("\"guns\": [\"laser\", \"laser\"]"), "the test changes this line of data/foes.json");
-            files["foes"] = foes.Replace("\"guns\": [\"laser\", \"laser\"]", "\"guns\": [\"shield\", \"laser\", \"laser\", \"laser\", \"heavy\"]");
+            files["foes"] = foes.Replace("\"guns\": [\"laser\", \"laser\"]", "\"guns\": [\"shield\", \"laser\", \"laser\", \"laser\", \"laser\"]");
             var data = DataSet.Load(files, FeatureList.Topics());
             var problems = Foe.GunProblems(data);
             Assert.That(problems, Has.Some.Contains("which is no laser"));

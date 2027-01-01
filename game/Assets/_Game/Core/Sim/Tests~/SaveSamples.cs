@@ -90,14 +90,14 @@ namespace GD.Core.Sim.Tests
                 new Placed("thruster", 1, 3), new Placed("shield", 1, 0), new Placed("generator", 1, 1, turned: true), new Placed("cargo", 1, 2), new Placed("laser", 1, 4),
             });
             var mili = new ShipSetup { Ship = "mili" };
-            mili.Fitting.AddRange(new[] { new Placed("heavy", 4, 10), new Placed("shield", 1, 0), new Placed("heavy", 4, 11) });
+            mili.Fitting.AddRange(new[] { new Placed("laser", 4, 10), new Placed("shield", 1, 0), new Placed("laser", 4, 11) });
             var micro = new ShipSetup { Ship = "micro" };   // not owned: its setup is kept
             micro.Fitting.Add(new Placed("shield", 1, 0));
             d.Setups.AddRange(new[] { nano, mili, micro });
-            // One shield serves the setups of all three ships (a copy may sit in many setups); two heavy lasers are needed by the Mili at once.
+            // One shield serves the setups of all three ships (a copy may sit in many setups); two M4 lasers are needed by the Mili at once.
             d.Stock.AddRange(new[]
             {
-                new Stocked("heavy", 4, 2), new Stocked("shield", 1, 1), new Stocked("generator", 1, 1), new Stocked("cargo", 1, 1),
+                new Stocked("laser", 4, 2), new Stocked("shield", 1, 1), new Stocked("generator", 1, 1), new Stocked("cargo", 1, 1),
                 new Stocked("repair", 3, 4), new Stocked("laser", 1, 1), new Stocked("thruster", 1, 1),
             });
             d.Cargo.AddRange(new[] { 12, 0, 340, 0, 0 });
@@ -129,11 +129,11 @@ namespace GD.Core.Sim.Tests
         }
 
         /// <summary>What <see cref="Rich"/> is written as: the format at a glance.</summary>
-        public const string RichText = "{\"v\":21,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
+        public const string RichText = "{\"v\":22,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
             + "\"pilot\":{\"lode\":500,\"am\":7,\"xp\":42,\"level\":3,\"shield\":40,\"jump\":1},"
             + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],\"paints\":\"steel blue\","
-            + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100G40aG40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"
-            + "\"stock\":\"A11 B11 C11 D34 F11 G42 H11\",\"cargo\":\"12,0,340\","
+            + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100F40aF40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"
+            + "\"stock\":\"A11 B11 C11 D34 F11 F42 H11\",\"cargo\":\"12,0,340\","
             + "\"lab\":{\"lv\":\"3210\",\"mv\":\"2123\",\"gas\":\"500,120,8\",\"cells\":2,\"parts\":1,\"q\":\"cell parts cell\",\"qt\":1234,\"up\":\"crafter 3 4000\",\"rs\":\"faster1 300\","
             + "\"done\":\"krett\",\"books\":\"wenna\",\"drops\":\"teeth\",\"z\":\"frontier\",\"t\":\"1765432100\"},"
             + "\"miss\":{\"done\":\"night-shift\",\"p\":40,\"c\":\"iron 150 60 180 1,iron 40 0 48 0\",\"cd\":7,\"tr\":\"c1\",\"st\":2},"

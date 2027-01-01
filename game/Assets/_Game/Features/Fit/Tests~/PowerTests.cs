@@ -44,14 +44,14 @@ namespace GD.Features.Fit.Tests
         {
             var sim = Game(out var player);
             Fight(sim, player, 1000);
-            sim.Step(20);   // 4 made, 5 drawn: 1 a second out of 3
+            sim.Step(20);   // 4 made, 6 drawn: 2 a second out of 3
             var s = sim.World.Stats.Get(player);
-            Assert.That(Power(sim, player).Charge, Is.InRange(2f, 3f).And.LessThan(3f), "the battery covers the missing power");
+            Assert.That(Power(sim, player).Charge, Is.InRange(1f, 2f), "the battery covers the missing power");
             Assert.That((Power(sim, player).Power, s.Dps, s.Speed, s.Regen), Is.EqualTo((1f, 20f, 160f, 2f)).Within(1e-3));
             var rich = Game(out var other, generator: true);
             Fight(rich, other, 1000);
             rich.Step(200);
-            Assert.That(Power(rich, other).Charge, Is.EqualTo(Power(rich, other).Max), "with the Generator (8 made, 5 needed) the battery never goes down");
+            Assert.That(Power(rich, other).Charge, Is.EqualTo(Power(rich, other).Max), "with the Generator (8 made, 6 needed) the battery never goes down");
         }
 
         [Test]
@@ -59,13 +59,13 @@ namespace GD.Features.Fit.Tests
         {
             var sim = Game(out var player);
             Fight(sim, player, 1000);
-            sim.Step(150);   // more than the 3 seconds it lasts
+            sim.Step(150);   // more than the 1.5 seconds it lasts
             Assert.That(Power(sim, player).Charge, Is.EqualTo(0f));
             var s = sim.World.Stats.Get(player);
-            Assert.That(Power(sim, player).Power, Is.EqualTo(0.8f).Within(1e-4), "4 made, 5 needed");
-            Assert.That(s.Dps, Is.EqualTo(16f).Within(1e-3), "laser damage x 0.8");
-            Assert.That(s.Regen, Is.EqualTo(1.6f).Within(1e-3), "shield recharge x 0.8");
-            Assert.That(s.Speed, Is.EqualTo(160f * 0.8f).Within(1e-3), "all of the speed is thrust: x 0.8");
+            Assert.That(Power(sim, player).Power, Is.EqualTo(4f / 6f).Within(1e-4), "4 made, 6 needed");
+            Assert.That(s.Dps, Is.EqualTo(20f * 4f / 6f).Within(1e-3), "laser damage x 2/3");
+            Assert.That(s.Regen, Is.EqualTo(2f * 4f / 6f).Within(1e-3), "shield recharge x 2/3");
+            Assert.That(s.Speed, Is.EqualTo(160f * 4f / 6f).Within(1e-3), "all of the speed is thrust: x 2/3");
             Assert.That((s.Shield, s.Cargo), Is.EqualTo((50f, 500f)), "shield points and cargo stay");
         }
 
@@ -75,7 +75,7 @@ namespace GD.Features.Fit.Tests
             var sim = Game(out var player, minPower: "0.9");
             Fight(sim, player, 1000);
             sim.Step(150);
-            Assert.That(Power(sim, player).Power, Is.EqualTo(0.9f).Within(1e-4), "0.8 would be below the floor");
+            Assert.That(Power(sim, player).Power, Is.EqualTo(0.9f).Within(1e-4), "2/3 would be below the floor");
             Assert.That(sim.World.Stats.Get(player).Dps, Is.EqualTo(18f).Within(1e-3));
             Assert.That(sim.World.Stats.Get(player).Speed, Is.EqualTo(144f).Within(1e-3), "the floor holds the speed too: 0.9 x 160, never 0");
         }
@@ -85,11 +85,11 @@ namespace GD.Features.Fit.Tests
         {
             var rules = new FitRules(AppSimTests.RepoData());
             var shape = rules.Ship("nano").Shape;
-            var worst = new System.Collections.Generic.List<Placed> { new Placed("heavy", 1, shape.Inner + shape.Engines), new Placed("thruster", 1, shape.Inner), new Placed("shield", 2, 0), new Placed("shield", 1, 2) };
+            var worst = new System.Collections.Generic.List<Placed> { new Placed("laser", 1, shape.Inner + shape.Engines), new Placed("thruster", 1, shape.Inner), new Placed("shield", 2, 0), new Placed("shield", 1, 2) };
             var report = rules.Report("nano", worst);
-            Assert.That((report.Supply, report.Use), Is.EqualTo((4f, 9f)), "the heaviest fitting a Nano holds: a Heavy Laser, a Thruster, an M2 and an M1 Shield");
-            Assert.That(report.Low, Is.EqualTo(4f / 9f).Within(1e-4), "power made over needed: above the 0.25 floor");
-            Assert.That(report.Stats.Speed * report.Low, Is.EqualTo(160f * 4f / 9f).Within(1e-3), "about 71 px/s at M1: the slowest the rule can make a Nano, never 0; the floor 0.25 would be 40");
+            Assert.That((report.Supply, report.Use), Is.EqualTo((4f, 8f)), "the heaviest fitting a Nano holds: a Laser, a Thruster, an M2 and an M1 Shield");
+            Assert.That(report.Low, Is.EqualTo(4f / 8f).Within(1e-4), "power made over needed: above the 0.25 floor");
+            Assert.That(report.Stats.Speed * report.Low, Is.EqualTo(160f * 4f / 8f).Within(1e-3), "80 px/s at M1: the slowest the rule can make a Nano, never 0; the floor 0.25 would be 40");
         }
 
         [Test]
@@ -97,7 +97,7 @@ namespace GD.Features.Fit.Tests
         {
             var sim = Game(out var player);
             Fight(sim, player, 150);
-            sim.Step(160);   // empty at 3 s, the fight ends at tick +150: 10 ticks of the 4 a second the generators make
+            sim.Step(160);   // empty at 1.5 s, the fight ends at tick +150: 10 ticks of the 4 a second the generators make
             Assert.That(Power(sim, player).Charge, Is.InRange(0.1f, 2.9f), "charging again");
             sim.Step(60);
             Assert.That(Power(sim, player).Charge, Is.EqualTo(3f), "full again, at 4 a second");

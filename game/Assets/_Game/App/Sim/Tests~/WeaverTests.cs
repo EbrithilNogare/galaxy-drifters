@@ -84,7 +84,7 @@ namespace GD.App.Sim.Tests
             Assert.That(fighters.Get(pack[3]).Weaving, Is.Not.EqualTo(pack[1]), "out of the thread's reach");
         }
 
-        [TestCase("\"weaves\": 60", "\"weaves\": 0")]
+        [TestCase("\"weaves\": 80", "\"weaves\": 0")]
         [TestCase("\"weaveReach\": 900", "\"weaveReach\": -1")]
         public void WrongNumbersAreRefused(string from, string to)
         {

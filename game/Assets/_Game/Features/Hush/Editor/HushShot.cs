@@ -146,8 +146,8 @@ namespace GD.Features.Hush.Editor
             save.Ships.Add(new OwnedShip { Id = "max", Hp = 100000 });
             var setup = new GD.Core.Sim.ShipSetup { Ship = "max", Fitting = new List<Placed>() };
             for (var e = 0; e < shape.Engines; e++) setup.Fitting.Add(new Placed("thruster", 3, shape.Inner + e, false));
-            for (var l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("heavy", 3, shape.Inner + shape.Engines + l, false));
-            save.Stock.Add(new Stocked("thruster", 3, shape.Engines)); save.Stock.Add(new Stocked("heavy", 3, shape.Outer));
+            for (var l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("laser", 3, shape.Inner + shape.Engines + l, false));
+            save.Stock.Add(new Stocked("thruster", 3, shape.Engines)); save.Stock.Add(new Stocked("laser", 3, shape.Outer));
             save.Setups.Add(setup);
             typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
             cam = root.Show();

@@ -49,24 +49,16 @@ namespace GD.DevTools.Bot
             return kind == earlyKind;
         }
 
-        /// <summary>Whether a ship with this damage, HP, shield points and shield recharge wins against the foe. The Wakeful must be beaten with less than all of what the ship can take on average (the shield's recharge counted while it holds,
-        /// the beam's damage as its average); the crews keep <see cref="Wins"/>' 80 % margin.</summary>
+        /// <summary>Whether a ship with this damage, HP, shield points and shield recharge wins against the foe, the shield's recharge counted while it holds. The Wakeful must be beaten with less than all of what the ship can take on average
+        /// (the beam's damage as its average); the crews with less than 80 % of it, the margin of tools/balance.js, and the rests between the beams on top.</summary>
         bool Beats(Thing foe, float dps, float hp, float shield, float regen, out float seconds, out float taken)
         {
-            if (!Early(foe.Kind)) return Wins(foe, dps, hp + shield, out seconds, out taken);
+            var early = Early(foe.Kind);
             var hits = data.Foes[foe.Kind][1];
-            seconds = dps > 0f ? (foe.Hp + foe.Shield) / dps : float.MaxValue;
+            seconds = dps > 0f ? (foe.Hp + foe.Shield) / (early ? dps : dps * data.Duty) : float.MaxValue;
             var holds = hits > regen ? shield / (hits - regen) : float.MaxValue;   // how long the shield stands
             taken = seconds * hits - regen * Math.Min(seconds, holds);
-            return dps > 0f && taken < hp + shield;
-        }
-
-        /// <summary>The time to kill the foe (its HP and shield over the damage per second while the beam burns) times its damage must cost less than 80 % of what the ship can take (<paramref name="hpShield"/>), the margin of tools/balance.js.</summary>
-        bool Wins(Thing foe, float dps, float hpShield, out float seconds, out float taken)
-        {
-            seconds = dps > 0f ? (foe.Hp + foe.Shield) / (dps * data.Duty) : float.MaxValue;
-            taken = seconds * data.Foes[foe.Kind][1];
-            return dps > 0f && taken <= 0.8f * hpShield;
+            return dps > 0f && taken < (early ? 1f : 0.8f) * (hp + shield);
         }
 
         /// <summary>Shoots the nearest enemy ship if the fight looks won (<see cref="Beats"/>), full of HP and shield. At most twice a kind. <see cref="KitStep"/> fits the ship for it at the dock first.</summary>

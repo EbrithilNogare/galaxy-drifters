@@ -22,7 +22,7 @@
   { "id": "auditor", "system": "setik", "x": -230, "y": 590, "radius": 14, "lode": 20000, "antimatter": 12, "backMinutes": 60,
     "boss": { "foe": "auditor", "class": "max", "model": "tesk_boss" },
     "drones": { "ship": { "foe": "tesk_clerk", "class": "micro", "model": "tesk_scout" }, "alive": 5, "stock": 12, "everySeconds": 3, "circle": 35 } },
-  { "id": "hive", "system": "hollow", "x": 330, "y": 320, "radius": 14, "lode": 24000, "antimatter": 14, "backMinutes": 60,
+  { "id": "hive", "system": "hollow", "x": 330, "y": 320, "radius": 14, "lode": 24000, "antimatter": 13, "backMinutes": 60,
     "boss": { "foe": "hive", "class": "max", "model": "hush_boss" },
     "maw": { "shutSeconds": 8, "openSeconds": 2.5, "breathSeconds": 6, "reach": 60, "pull": 16, "bite": 20, "damage": 2500 },
     "drones": { "ship": { "foe": "hive_brood", "class": "nano", "model": "hush_scout" }, "alive": 3, "stock": 3, "everySeconds": 2, "circle": 35 } },

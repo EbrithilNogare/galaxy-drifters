@@ -264,7 +264,7 @@ window.GDD = {
     // budget = an id in art.budget. The Blender catalog (art/catalog.py) checks every model against both.
     models: [
       { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup", "cloak", "robot", "prism", "spinner", "silkcargo", "lightless", "budding", "vault", "ledger", "echo", "drift", "muffler", "bell"], size: [0.9, 3],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
-      { id: "gun",      family: "gear",     kinds: ["laser", "heavy", "shard"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
+      { id: "gun",      family: "gear",     kinds: ["laser", "shard"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
       { id: "miner",    family: "gear",     kinds: ["robot_miner"],                        size: [1, 1.6],   budget: "gun", note: "the mining robot in flight; its bay in the ship is module_robot" },
       { id: "thruster", family: "gear",     kinds: ["thruster"],                           size: [1.2, 1.35], budget: "engine", note: "the machine behind the wall, one per mark, reaching the stern wall" },
       { id: "nozzle",   family: "gear",     kinds: ["nozzles"],                            size: [3, 3.5],   budget: "gun", note: "the four outer nozzles side by side; the game takes each from parts.glb" },
@@ -395,7 +395,7 @@ window.GDD = {
         { h: 0.15, kind: "tutorial", name: "Night shift", do: "Bring the rest: 300 Iron in all", at: "sol", pic: "station_hoop", gets: "600 LD", small: true, check: { mission: "night-shift" } },
         { h: 0.17, kind: "lab",      name: "First lab job", do: "Craft a fuel cell from the gas already in the tanks", at: "sol", pic: "lab", small: true, check: { lab: "job" } },
         { h: 0.35, kind: "contract", name: "First contract", do: "Take and finish a Collect contract", at: "sol", pic: "gdd:missions", small: true, check: { contracts: 1 } },
-        { h: 0.7,  kind: "tutorial", name: "The Mining crew", do: "Fit a Heavy Laser and Shields, then dare to shoot an Earth Mining hauler", at: "sol", pic: "crew_hauler", gets: "Scrap", small: true, check: { kill: "midt" } },
+        { h: 0.7,  kind: "tutorial", name: "The Mining crew", do: "Fit two Shields and a Generator, then dare to shoot an Earth Mining hauler", at: "sol", pic: "crew_hauler", gets: "Scrap", small: true, check: { kill: "midt" } },
         { h: 0.9,  kind: "goal",     name: "Level 3", do: "Reach level 3 (the Mili's level)", at: "sol", pic: "gdd:account", small: true, check: { level: 3 } },
         // First week
         { h: 1.5,  kind: "unlock",   name: "Daily reward", do: "Come back tomorrow: 10 to 100 Antimatter, rising for 7 days", at: "sol", pic: "gdd:account" },

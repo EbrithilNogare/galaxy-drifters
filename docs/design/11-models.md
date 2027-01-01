@@ -33,7 +33,7 @@ Only the player's ship keeps its decks in memory; NPC ships are drawn from outsi
   - **Shield** (a dome with three arms): emitter dome on three capacitor pylons → plus a capacitor bank → one big projector with finned pylons → a two-stage dome on six pylons.
   - **Cargo** (rows of rectangles): containers in a rack with one bay empty → two rows under a hoist → a yard under a bridge crane → a closed automated store with a stacker crane.
   - **Repair Bot** (asymmetric): a drone on its hexagonal pad, a folded welding arm, a rack of spare plates. **Pickup Booster** (a square): a stepped hopper, a tractor coil on each corner, a chute.
-- **Guns** turn 360° on the hexagonal mount. Pulse Laser: the twin cannon. Heavy Laser: taller, one thick barrel with cooling rings. **Thruster:** each mark is another engine inside the hull, reaching the stern wall (M1 rocket, M2 one turbine, M3 two turbines, M4 ring drive); outside only its short nozzle shows, mounted by the game, which draws the fire. No bolt models: lasers are beams.
+- **Guns** turn 360° on the hexagonal mount. Laser (`gun_laser`): the twin cannon. **Thruster:** each mark is another engine inside the hull, reaching the stern wall (M1 rocket, M2 one turbine, M3 two turbines, M4 ring drive); outside only its short nozzle shows, mounted by the game, which draws the fire. No bolt models: lasers are beams.
 
 ### Rocks and ore
 - Rock with ore: a faceted stone with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`; the game sets the mineral's colour), 2/3/4 cells for richness x1/x1.5/x2, anchor `pickup` on top. The look comes from `data/resources.json` `look`, model `ore_<look>_<cells>`. Drawn for one ore, with shader materials (`art/ores.py`):

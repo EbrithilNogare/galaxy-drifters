@@ -113,8 +113,8 @@ namespace GD.EditorTools.Gdd
             {
                 ("shield", 3, 0), ("shield", 2, 2), ("generator", 2, 3), ("generator", 3, 8), ("cargo", 2, 10), ("cargo", 2, 11),
                 ("repair", 1, 16), ("pickup", 1, 17), ("shield", 1, 18), ("generator", 1, 19), ("cargo", 3, 20), ("repair", 1, 22), ("cargo", 1, 23),
-                ("laser", 1, 60), ("laser", 1, 61), ("laser", 1, 62), ("laser", 1, 63), ("heavy", 1, 64), ("heavy", 1, 65), ("heavy", 1, 66), ("heavy", 1, 67),
-                ("laser", 1, 68), ("laser", 1, 69), ("laser", 1, 70), ("laser", 1, 71), ("heavy", 1, 72), ("heavy", 1, 73), ("heavy", 1, 74), ("heavy", 1, 75),
+                ("laser", 1, 60), ("laser", 1, 61), ("laser", 1, 62), ("laser", 1, 63), ("laser", 1, 64), ("laser", 1, 65), ("laser", 1, 66), ("laser", 1, 67),
+                ("laser", 1, 68), ("laser", 1, 69), ("laser", 1, 70), ("laser", 1, 71), ("laser", 1, 72), ("laser", 1, 73), ("laser", 1, 74), ("laser", 1, 75),
                 ("thruster", 1, 56), ("thruster", 1, 57), ("thruster", 1, 58), ("thruster", 1, 59),
             };
             foreach (var (module, mark, cell) in plan)

@@ -79,7 +79,7 @@ namespace GD.Features.Trade.Tests
         static GD.Data.DataSet M3Hall()
         {
             var files = AppSimTests.RepoFiles();
-            var items = new[] { ("thruster", 1), ("cargo", 3), ("shield", 3), ("generator", 1), ("laser", 1), ("heavy", 1), ("repair", 1), ("pickup", 1) };
+            var items = new[] { ("thruster", 1), ("cargo", 3), ("shield", 3), ("generator", 1), ("laser", 1), ("repair", 1), ("pickup", 1) };
             files["shops"] = "[{ \"id\": \"earth\", \"station\": \"Earth Station\", \"items\": [" + string.Join(", ", System.Linq.Enumerable.Select(items, i => "{ \"module\": \"" + i.Item1 + "\", \"mark\": " + i.Item2 + " }")) + "] }]";
             return GD.Data.DataSet.Load(files, FeatureList.Topics());
         }

@@ -61,8 +61,8 @@ namespace GD.App.Sim.Tests
             Assert.That(fighters.Get(player).Split, Is.EqualTo(b).Or.EqualTo(0));
         }
 
-        /// <summary>The Shard Laser's job (docs/design/04-combat-death.md → Weapons): against three it does more in all than a Heavy Laser, against one alone less. A fourth is left out.</summary>
-        [TestCase("shard", 1, 44f), TestCase("heavy", 1, 79.2f), TestCase("shard", 3, 105.6f), TestCase("heavy", 3, 79.2f), TestCase("shard", 4, 105.6f)]
+        /// <summary>The Shard Laser's job (docs/design/04-combat-death.md → Weapons): against three it does more in all than a Laser of its level, against one alone less. A fourth is left out.</summary>
+        [TestCase("shard", 1, 44f), TestCase("laser", 1, 79.2f), TestCase("shard", 3, 105.6f), TestCase("laser", 3, 79.2f), TestCase("shard", 4, 105.6f)]
         public void TheShardLaserIsTheGunAgainstGroups(string gun, int enemies, float dps)
         {
             Game(Out(gun, 0));
@@ -86,7 +86,7 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void ItNeverReachesOneTooFarOrOneThatDoesNotFightYouAndAPulseLaserDoesNotSplit()
+        public void ItNeverReachesOneTooFarOrOneThatDoesNotFightYouAndALaserDoesNotSplit()
         {
             Game(Out("shard", 0));
             Assert.That(Second(25f).b, Is.Zero, "400 px are 20 cells");

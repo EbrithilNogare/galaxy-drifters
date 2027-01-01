@@ -57,18 +57,17 @@ namespace GD.DevTools.Bot.Tests
         }
 
         [Test]
-        public void TheBotFitsAStrongerLaserAndShieldsBeforeItFightsTheMiningCrewAndPutsItsMiningFitBackAfterIt()
+        public void TheBotFitsShieldsBeforeItFightsTheMiningCrewAndPutsItsMiningFitBackAfterIt()
         {
             var bot = Play(0.8f, 1, 140);
             var fit = bot.Ms.TickOf("kit:fit:midt");
             var fight = bot.Ms.TickOf("fight:midt");
             Assert.That(bot.Ms.TickOf("kill:mili"), Is.InRange(1, fight), "the lone Wakeful is its first fight, won before the crew");
-            Assert.That(bot.Ms.TickOf("module:heavy:1"), Is.GreaterThan(0), "the Micro's one laser slot needs the Heavy Laser to win");
-            Assert.That(fit, Is.GreaterThanOrEqualTo(bot.Ms.TickOf("module:heavy:1")), "the kit is fitted after the laser is bought");
+            Assert.That(fit, Is.GreaterThan(bot.Ms.TickOf("ship:micro")), "the Micro has room for the shields it needs");
             Assert.That(fight, Is.GreaterThan(fit), "the fight starts only once the ship is fitted for it");
             Assert.That(bot.Ms.TickOf("kill:midt"), Is.GreaterThan(fight), "an honest win test: the fight it starts is won");
             var fitted = BotView.Read(GD.DevTools.Scenarios.StateJson.Of(bot.Sim)).Fitted.Values;
-            Assert.That(fitted, Does.Not.Contain("heavy:1"), "after the fight the mining fit is back");
+            Assert.That(fitted.Count(m => m == "cargo:1"), Is.GreaterThan(1), "after the fight the mining fit is back");
             Assert.That(fitted, Does.Contain("laser:1"));
         }
 

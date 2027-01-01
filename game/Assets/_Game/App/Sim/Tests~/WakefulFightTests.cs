@@ -23,8 +23,8 @@ namespace GD.App.Sim.Tests
 
         static readonly Kit Micro = new Kit { Ship = "micro", Lasers = 1, Inner = new[] { ("shield", 1, 2), ("generator", 1, 1) } };
         static readonly Kit Mili = new Kit { Ship = "mili", Lasers = 2, Inner = new[] { ("shield", 1, 3), ("generator", 1, 1) } };
-        static readonly Kit MidSpeed = new Kit { Ship = "mids", Lasers = 4, LaserMark = 2, Inner = new[] { ("shield", 2, 3), ("generator", 2, 1) } };
-        static readonly Kit BigSpeed = new Kit { Ship = "bigs", Lasers = 6, Laser = "heavy", LaserMark = 2, Inner = new[] { ("shield", 2, 8), ("generator", 2, 2) } };
+        static readonly Kit MidSpeed = new Kit { Ship = "mids", Lasers = 4, LaserMark = 2, Inner = new[] { ("shield", 2, 2), ("generator", 2, 1) } };
+        static readonly Kit BigSpeed = new Kit { Ship = "bigs", Lasers = 6, LaserMark = 2, Inner = new[] { ("shield", 2, 8), ("generator", 2, 2) } };
 
         static DataSet Repo() => AppSimTests.RepoData();
 
@@ -117,6 +117,14 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void AMicroWithTheFirstLaserAndTwoShieldsBeatsAMiningCrew()
+        {
+            var (wins, average) = Play(Micro, "midt", "midt");
+            Assert.That(wins, Is.EqualTo(Seeds));
+            Assert.That(average, Is.InRange(0.1f, 0.5f), $"shields, not a better gun, win it ({average:P1} left)");
+        }
+
+        [Test]
         public void TheHunterIsBeatenNarrowlyByAMidSpeedWithLevelTwoLasersAndShieldsAndBeatsAMiliWithLevelOne()
         {
             var (wins, average) = Play(MidSpeed, "bigs", "bigs");
@@ -132,7 +140,7 @@ namespace GD.App.Sim.Tests
             var (wins, _) = Play(MidSpeed, "maxf", "maxf");
             Assert.That(wins, Is.EqualTo(0), "the Mid Speed that beat the hunter loses to the leader");
             var (bigWins, average) = Play(BigSpeed, "maxf", "maxf");
-            Assert.That(bigWins, Is.GreaterThan(Seeds / 2), "a Big Speed with six level 2 Heavy lasers and eight level 2 shields wins");
+            Assert.That(bigWins, Is.GreaterThan(Seeds / 2), "a Big Speed with six level 2 lasers and eight level 2 shields wins");
             Assert.That(average, Is.InRange(0.05f, 0.5f), $"hard ({average:P1} left)");
             Play(BigSpeed, "bigs", "bigs");
         }

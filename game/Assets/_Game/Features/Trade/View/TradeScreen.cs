@@ -18,7 +18,7 @@ namespace GD.Features.Trade.View
     }
 
     /// <summary>The inside of the Trade screen (cards #441 "Crane line", #481 "Platforms like in Buy"): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
-    /// two tabs, lode and antimatter top right. Both are the hall itself, and the camera slides from one side to the other: Buy has the station's eight modules on the crane's platforms, a press opens a pop-up with Buy (TradeShop.cs), and the key for fuel cells (TradeLists.cs); Sell has the hold on ten more, with keys at the foot (TradeSell.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
+    /// two tabs, lode and antimatter top right. Both are the hall itself, and the camera slides from one side to the other: Buy has the station's modules on the crane's platforms, a press opens a pop-up with Buy (TradeShop.cs), and the key for fuel cells (TradeLists.cs); Sell has the hold on ten more, with keys at the foot (TradeSell.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
     public sealed partial class TradeScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public static readonly string[] TabNames = { "Sell", "Buy" };

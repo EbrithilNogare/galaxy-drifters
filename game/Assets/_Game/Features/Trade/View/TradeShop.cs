@@ -8,7 +8,7 @@ using TradeCommands = GD.Features.Trade.Sim.TradeFeature;
 
 namespace GD.Features.Trade.View
 {
-    /// <summary>The Buy tab of the Trade screen: the hall itself. The station's shop (data/shops.json: eight different modules, each at the mark the station sells it) stands on the crane's platforms as the modules' real models,
+    /// <summary>The Buy tab of the Trade screen: the hall itself. The station's shop (data/shops.json: seven or eight different modules, each at the mark the station sells it) stands on the crane's platforms as the modules' real models,
     /// each freight plate with its name, mark and price (the price red when the lode is short, the name dim when it cannot be bought or is of no use on the ship now; a mark above the pilot's level is dim with "LEVEL n" in the price's place). A press on a module,
     /// its platform or its plate opens a pop-up: name, what it does, size, price, what is owned or missing, Buy (the same command the old Buy row sent; the Sim refuses and the refusal shows under the screen) and Close; a press beside it closes it. A bought module's platform goes up with it and comes back as the shop has it.</summary>
     public sealed partial class TradeScreen

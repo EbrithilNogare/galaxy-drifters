@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "fit-3d",
-  "note": "The 3D Fit screen in the web build (decisions 2026-12-14): the Nano's deck in 3D with its modules standing on their cells, its hull with the pulse laser's gun on the laser slot; then the laser and the generator come out (the hull shows no gun, the stats follow) and the Generator is carried over its empty cell as a drag does (snapped, green). npm run play -- tests/scenarios/fit-3d.json takes the pictures at a phone and a desktop size; the Sim runner checks the fitting.",
+  "note": "The 3D Fit screen in the web build (decisions 2026-12-14): the Nano's deck in 3D with its modules standing on their cells, its hull with the laser's gun on the laser slot; then the laser and the generator come out (the hull shows no gun, the stats follow) and the Generator is carried over its empty cell as a drag does (snapped, green). npm run play -- tests/scenarios/fit-3d.json takes the pictures at a phone and a desktop size; the Sim runner checks the fitting.",
   "start": {
     "seed": 1
   },

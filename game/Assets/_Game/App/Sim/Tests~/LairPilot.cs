@@ -12,7 +12,7 @@ namespace GD.App.Sim.Tests
     /// <summary>A ship and what is fitted in it: lasers on every laser slot (module, level), a thruster of that level in every engine slot, the inner modules in order (module, level, how many), put where they first fit.</summary>
     sealed class LairKit
     {
-        public string Ship, Laser = "heavy";
+        public string Ship, Laser = "laser";
         public int Mark = 2;
         public (string Module, int Count)[] Inner = Array.Empty<(string, int)>();
         public override string ToString() => $"{Ship} {Laser}{Mark} " + string.Join(" ", Inner.Select(i => $"{i.Count}x{i.Module}{Mark}"));
@@ -192,10 +192,9 @@ namespace GD.App.Sim.Tests
         /// <summary>The well fitted ships of the year plan (design/gdd-data.js → balance.path): their hour, level and kit.</summary>
         public static readonly (string When, LairKit Kit)[] Path =
         {
-            ("h3 level 3", new LairKit { Ship = "mili", Laser = "laser", Mark = 1, Inner = new[] { ("generator", 2), ("shield", 7) } }),
+            ("h3 level 3", new LairKit { Ship = "mili", Mark = 1, Inner = new[] { ("generator", 2), ("shield", 7) } }),
             ("h7 level 5", new LairKit { Ship = "mili", Mark = 2, Inner = new[] { ("generator", 2), ("shield", 2) } }),
-            ("h11 level 8, pulse", new LairKit { Ship = "mids", Laser = "laser", Mark = 2, Inner = new[] { ("generator", 2), ("shield", 8) } }),
-            ("h12-24 level 9-11", new LairKit { Ship = "mids", Mark = 2, Inner = new[] { ("generator", 3), ("shield", 7) } }),
+            ("h11-24 level 8-11", new LairKit { Ship = "mids", Mark = 2, Inner = new[] { ("generator", 3), ("shield", 7) } }),
             ("h25 level 11", new LairKit { Ship = "midt", Mark = 2, Inner = new[] { ("generator", 4), ("shield", 14) } }),
             ("h47 level 16", new LairKit { Ship = "bigs", Mark = 2, Inner = new[] { ("generator", 5), ("shield", 15) } }),
         };

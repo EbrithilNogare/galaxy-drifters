@@ -51,9 +51,9 @@ namespace GD.Features.Missions.Editor
             save.Ships.Add(new OwnedShip { Id = "bigs", Hp = 800 });
             var setup = new Core.Sim.ShipSetup { Ship = "bigs" };
             for (var e = 0; e < shape.Engines; e++) setup.Fitting.Add(new Placed("thruster", 2, shape.Inner + e));
-            for (var l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("heavy", 2, shape.Inner + shape.Engines + l));
+            for (var l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("laser", 2, shape.Inner + shape.Engines + l));
             save.Stock.Add(new Stocked("thruster", 2, shape.Engines));
-            save.Stock.Add(new Stocked("heavy", 2, shape.Outer));
+            save.Stock.Add(new Stocked("laser", 2, shape.Outer));
             save.Setups.Add(setup);
             save.Lab.Done.AddRange(new[] { "krett", "wenna" });
             save.Missions.Done.AddRange(new[] { "night-shift", "past-mars", "copper" });

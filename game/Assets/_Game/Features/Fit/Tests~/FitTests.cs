@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace GD.Features.Fit.Tests
 {
     /// <summary>Fitting: the rules ported from tools/ship-rules.js and its test (what is legal, what the stats become), then the same through commands on the real game.
-    /// The Nano's start fitting (data/start.json): Shield, Generator, Cargo in its three inner cells (0 to 2), a Thruster in engine slot 3, a Pulse laser in laser slot 4.</summary>
+    /// The Nano's start fitting (data/start.json): Shield, Generator, Cargo in its three inner cells (0 to 2), a Thruster in engine slot 3, a Laser in laser slot 4.</summary>
     public class FitTests
     {
         static Simulation Game(out int player)
@@ -122,7 +122,7 @@ namespace GD.Features.Fit.Tests
                 for (int m = 1; m <= 4; m++) { var (w, h) = rules.Size(new Placed(id, m, 0)); sizes.Add(w + "x" + h); }
                 Assert.That(sizes, Is.EqualTo(new[] { "1x1", "1x2", "2x2", "2x2" }), id);
             }
-            foreach (var id in new[] { "laser", "heavy", "thruster", "repair" })
+            foreach (var id in new[] { "laser", "shard", "thruster", "repair" })
                 for (int m = 1; m <= 4; m++) Assert.That(rules.Size(new Placed(id, m, 0)), Is.EqualTo((1, 1)), id);
         }
 

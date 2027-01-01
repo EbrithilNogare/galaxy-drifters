@@ -67,10 +67,10 @@ namespace GD.Core.Sim.Tests
         {
             var rules = Without("mili");
             var d = Save.Read(SaveSamples.RichText, rules);
-            var heavy = d.Stock.FindIndex(s => s.Module == "heavy");
-            d.Stock[heavy] = new Stocked("heavy", 4, 1);   // the Mili's fitting uses two
+            var lasers = d.Stock.FindIndex(s => s.Module == "laser" && s.Mark == 4);
+            d.Stock[lasers] = new Stocked("laser", 4, 1);   // the Mili's fitting uses two
             var back = Save.Read(Save.Write(d, rules), Full);
-            Assert.That(back.Setups.Single(s => s.Ship == "mili").Fitting.Count(p => p.Module == "heavy"), Is.EqualTo(1));
+            Assert.That(back.Setups.Single(s => s.Ship == "mili").Fitting.Count(p => p.Module == "laser"), Is.EqualTo(1));
         }
 
         [TestCase("A100", null)]

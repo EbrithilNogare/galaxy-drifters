@@ -59,7 +59,7 @@ namespace GD.Features.Trade.Sim
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new TradeSystem(data) };
 
-        /// <summary>The shop of a station (its eight items), or null when the station sells nothing.</summary>
+        /// <summary>The shop of a station, or null when the station sells nothing.</summary>
         public static Shop ShopAt(DataSet data, string station)
         {
             foreach (var s in data.Get(Shop.Topic())) if (s.Station == station) return s;
@@ -121,10 +121,10 @@ namespace GD.Features.Trade.Sim
         public ShopItem(string module, int mark) { Module = module; Mark = mark; }
     }
 
-    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and exactly <see cref="Slots"/> different modules, each at one mark (the platforms of the Trade hall, in order).</summary>
+    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and <see cref="Least"/> to <see cref="Slots"/> different modules, each at one mark (the platforms of the Trade hall, in order; one may stay free).</summary>
     public sealed class Shop : IEntry, ILinks
     {
-        public const int Slots = 8;
+        public const int Least = 7, Slots = 8;
 
         public string Id { get; }
         public string Station { get; }
@@ -134,11 +134,11 @@ namespace GD.Features.Trade.Sim
         {
             Id = f.String("id"); Station = f.String("station");
             Items = f.Records("items", r => new ShopItem(r.String("module"), r.Int("mark")));
-            if (Items.Length != Slots) throw f.Bad("items", $"has {Items.Length} items, must be {Slots}");
+            if (Items.Length < Least || Items.Length > Slots) throw f.Bad("items", $"has {Items.Length} items, must be {Least} to {Slots}");
             for (var i = 0; i < Items.Length; i++)
             {
                 if (Items[i].Mark < 1 || Items[i].Mark > 9) throw f.Bad("items", $"item {i} has mark {Items[i].Mark}, must be a mark number from 1 to 9");
-                for (var j = 0; j < i; j++) if (Items[j].Module == Items[i].Module) throw f.Bad("items", $"lists \"{Items[i].Module}\" twice: the {Slots} items must be different");
+                for (var j = 0; j < i; j++) if (Items[j].Module == Items[i].Module) throw f.Bad("items", $"lists \"{Items[i].Module}\" twice: the items must be different");
             }
         }
 

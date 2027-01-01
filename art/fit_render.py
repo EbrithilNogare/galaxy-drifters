@@ -56,7 +56,7 @@ for g in floors:
     for o in g: o.location.z -= 2000
 
 # the parts, each in a frame of whole cells (its footprint)
-for mid in [m for m in catalog.ids('all') if m.startswith('module_') or m in ('gun_laser', 'gun_heavy', 'thruster')]:
+for mid in [m for m in catalog.ids('all') if m.startswith('module_') or m in ('gun_laser', 'gun_shard', 'thruster')]:
     ob = catalog.build(mid)
     lo, hi = bounds([ob])
     c = (lo + hi) / 2

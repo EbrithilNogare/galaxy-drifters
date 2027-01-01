@@ -137,7 +137,7 @@ namespace GD.App.Sim.Tests
         public void ItSellsItsOwnTwoAndSixHumanModulesAtLeastAsGoodAsHarkAndBloom()
         {
             var shop = TradeFeature.ShopAt(Data, Folio.Name).Items.ToDictionary(i => i.Module, i => i.Mark);
-            Assert.That(shop.Keys, Is.EquivalentTo(new[] { "vault", "ledger", "thruster", "cargo", "shield", "generator", "laser", "heavy" }));
+            Assert.That(shop.Keys, Is.EquivalentTo(new[] { "vault", "ledger", "thruster", "cargo", "shield", "generator", "laser" }));
             foreach (var other in new[] { "Hark Station", "Bloom Station" })
                 foreach (var i in TradeFeature.ShopAt(Data, other).Items) if (shop.TryGetValue(i.Module, out var mark)) Assert.That(mark, Is.GreaterThanOrEqualTo(i.Mark), i.Module);
         }

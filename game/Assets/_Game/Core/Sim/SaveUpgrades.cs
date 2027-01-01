@@ -222,6 +222,42 @@ namespace GD.Core.Sim
         /// <summary>Version 21 has room for 40 achievements earned (<c>ach.got</c>) instead of 32: nothing changes in an older save, but a game that knows only 32 must not read a longer list.</summary>
         public static void V20ToV21(Json save) { }
 
+        /// <summary>Version 22: one laser for each level, the Heavy Laser (letter G) is gone. Every one of them, owned or fitted in any ship, becomes a laser (F) of the same level in the same slot, added to the lasers owned,
+        /// and the pilot gets the difference in price for each copy. Frozen: the letters and the prices of version 21 (1200 against 300 Lode, times 1, 20, 100 and 900 for the four levels) are written here.
+        /// What is no fitting, no stock or no pilot is left for the reader to refuse.</summary>
+        public static void V21ToV22(Json save)
+        {
+            if (save["setups"] is { Kind: JsonKind.Array } setups)
+                foreach (var s in setups.Items)
+                {
+                    if (s.Kind != JsonKind.Object || s["fit"] is not { Kind: JsonKind.String } fit) continue;
+                    var text = fit.AsString().ToCharArray();
+                    for (var i = 0; i < text.Length; i += 4)   // kind, mark and two digits of the cell, which may be a g as well
+                        if (text[i] == 'G') text[i] = 'F'; else if (text[i] == 'g') text[i] = 'f';
+                    s.Set("fit", Json.Of(new string(text)));
+                }
+            if (save["stock"] is not { Kind: JsonKind.String } stock) return;
+            var paid = 0L;
+            var owned = new List<string>();
+            var lasers = new long[5];
+            var seen = new HashSet<string>();
+            foreach (var entry in stock.AsString().Split(' '))
+            {
+                var heavy = entry.StartsWith("G", StringComparison.Ordinal);
+                if (!heavy && !entry.StartsWith("F", StringComparison.Ordinal)) { owned.Add(entry); continue; }
+                if (entry.Length < 3 || entry[1] < '1' || entry[1] > '4' || entry[2] == '0' || !seen.Add(entry.Substring(0, 2)) || !int.TryParse(entry.Substring(2), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) || count > 10_000_000) return;
+                var mark = entry[1] - '0';
+                lasers[mark] += count;
+                if (heavy) paid += count * (1200L - 300L) * (mark == 1 ? 1 : mark == 2 ? 20 : mark == 3 ? 100 : 900);
+            }
+            for (var mark = 1; mark < lasers.Length; mark++)
+                if (lasers[mark] > 0) owned.Add("F" + mark + Math.Min(lasers[mark], 10_000_000).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            owned.RemoveAll(e => e.Length == 0);
+            save.Set("stock", Json.Of(string.Join(" ", owned)));
+            if (paid > 0 && save["pilot"] is { Kind: JsonKind.Object } pilot && pilot["lode"] is { Kind: JsonKind.Number } lode)
+                pilot.Set("lode", Json.Of((int)Math.Min(lode.AsInt() + paid, 1_000_000_000)));
+        }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {

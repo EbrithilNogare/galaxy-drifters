@@ -24,8 +24,8 @@ namespace GD.Features.Lairs.Editor
             save.Ships.Add(new OwnedShip { Id = "max", Hp = 2400 });
             var setup = new Core.Sim.ShipSetup { Ship = "max" };
             for (int e = 0; e < shape.Engines; e++) setup.Fitting.Add(new Placed("thruster", 1, shape.Inner + e));
-            for (int l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("heavy", 1, shape.Inner + shape.Engines + l));
-            save.Stock.Add(new Stocked("heavy", 1, shape.Outer)); save.Stock.Add(new Stocked("thruster", 1, shape.Engines));
+            for (int l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("laser", 1, shape.Inner + shape.Engines + l));
+            save.Stock.Add(new Stocked("laser", 1, shape.Outer)); save.Stock.Add(new Stocked("thruster", 1, shape.Engines));
             save.Setups.Add(setup);
             typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
             var cam = root.Show();

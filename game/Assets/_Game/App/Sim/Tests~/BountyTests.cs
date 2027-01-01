@@ -45,9 +45,9 @@ namespace GD.App.Sim.Tests
             var shape = Ships.Find(Data, "bigt").Shape;
             var setup = new ShipSetup { Ship = "bigt" };
             for (var e = 0; e < shape.Engines; e++) setup.Fitting.Add(new Placed("thruster", 3, shape.Inner + e));
-            for (var l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("heavy", 3, shape.Inner + shape.Engines + l));
+            for (var l = 0; l < shape.Outer; l++) setup.Fitting.Add(new Placed("laser", 3, shape.Inner + shape.Engines + l));
             save.Stock.Add(new Stocked("thruster", 3, shape.Engines));
-            save.Stock.Add(new Stocked("heavy", 3, shape.Outer));
+            save.Stock.Add(new Stocked("laser", 3, shape.Outer));
             save.Setups.Add(setup);
             if (won.Length == 0) save.Bounties.Taken.Add(Id);
             save.Bounties.Won.AddRange(won);
