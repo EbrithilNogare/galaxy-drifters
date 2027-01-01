@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.Editor
 {
-    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps; a Tesk warship's counted shots: salvo-marks, salvo-bursts; a Krett scout's ram: ram-locks, ram-flies; an Oolm warship's cloud: cloud-lies, cloud-fills, cloud-goes.</summary>
+    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps; a Tesk warship's counted shots: salvo-marks, salvo-bursts; a Krett scout's ram: ram-locks, ram-flies; an Oolm warship's cloud: cloud-lies, cloud-fills, cloud-goes; arrows toward hunters outside the picture: threats.</summary>
     public static class LanceShot
     {
         [SnapshotShot(211)]
@@ -90,6 +90,20 @@ namespace GD.Features.Combat.Editor
                 Both(root, cam, hud, "cloud-fills");
                 for (var i = 0; i < 200 && fighters.Get(oolm).Salvo.Cloud(fighters.Get(oolm).SalvoTick) > .12f; i++) Step(root, here + new Vec2(-6f, -10f), 1);
                 Both(root, cam, hud, "cloud-goes");
+                sim.World.Destroy(oolm);
+                Step(root, here, 30);
+                var around = new[] { Foe(sim, "bigs", here + new Vec2(20f, 68f)), Foe(sim, "wenna_scout", here + new Vec2(-5f, -44.7f), "micro"), Foe(sim, "krett_scout", here + new Vec2(-118f, 40f), "micro"), Foe(sim, "krett_scout", here + new Vec2(-121f, 46f), "micro") };
+                Step(root, here, 1);
+                var me = 0;
+                for (int i = 1; i < sim.World.NextId && me == 0; i++) if (sim.World.Ships.Has(i)) me = i;
+                foreach (var hunter in around)
+                {
+                    ref var f = ref fighters.Get(hunter);
+                    f.Angry = f.Firing = true; f.Target = me;
+                    ref var n = ref sim.World.Npcs.Get(hunter); n.Follow = me; n.Keep = (sim.World.Bodies.Get(hunter).Pos - here).Length;   // it stays where it is
+                }
+                for (var i = 0; i < 600 && !fighters.Get(around[1]).LanceAiming; i++) Step(root, here, 1);
+                Both(root, cam, hud, "threats");
             });
         }
 

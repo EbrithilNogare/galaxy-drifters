@@ -23,6 +23,8 @@ namespace GD.Features.Combat.View
         public bool MarkerShown => brackets != null && brackets.Shown;
         public WorldBrackets Brackets => brackets;
         public MarkLook Look => labels.Look;
+        /// <summary>The sizes of this frame's picture, for what else combat draws in the scene (the arrows toward hunters).</summary>
+        public ShipLabels Labels => labels;
         public ShipLabel LabelOf(int id) => labels.Of(id);
         public int LabelsShown => labels.Shown;
 

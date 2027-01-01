@@ -7,6 +7,20 @@ namespace GD.Features.Combat.View.Tests
     /// <summary>The labels and the brackets live in the 3D scene: put on the ship's own spot, one size on the screen at any distance, bars only when asked for, larger words on a phone.</summary>
     public class ShipMarksTests
     {
+        [Test]
+        public void AThreatArrowStandsOnAnOvalClearOfTheCorners()
+        {
+            Assert.AreEqual(ThreatArrows.Across * 960f, ThreatArrows.Place(Vector2.right, 1920f, 1080f).x, 0.1f);
+            Assert.AreEqual(-ThreatArrows.Up * 540f, ThreatArrows.Place(Vector2.down, 1920f, 1080f).y, 0.1f);
+            for (var degrees = 0; degrees < 360; degrees += 3)
+            {
+                var way = new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
+                var at = ThreatArrows.Place(way, 2340f, 1080f);
+                Assert.Less(Vector2.Angle(way, at), 0.1f, "it points where it stands");
+                Assert.IsFalse(Mathf.Abs(at.x) > 1170f - 580f && at.y > 540f - 360f, $"{degrees} degrees: under the status panel or the keys of a phone");
+            }
+        }
+
         const int W = 1920, H = 1080;
         GameObject camGo, home;
         Camera cam;

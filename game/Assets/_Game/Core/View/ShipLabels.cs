@@ -65,6 +65,13 @@ namespace GD.Core.View
             return true;
         }
 
+        /// <summary>Whether the middle of a ship that stands there is in the picture.</summary>
+        public bool Shows(Vector3 at)
+        {
+            var vp = cam.WorldToViewportPoint(at);
+            return vp.z > 0f && vp.x > 0f && vp.x < 1f && vp.y > 0f && vp.y < 1f;
+        }
+
         /// <summary>World cells in one GUI unit where <paramref name="at"/> stands.</summary>
         public float Unit(Vector3 at) => cam.orthographic ? perUnit : perUnit * Mathf.Max(.01f, Vector3.Dot(at - cam.transform.position, cam.transform.forward));
 

@@ -13,7 +13,7 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Arrow", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
+        public static readonly string[] Ids = { "Arrow", "Threat", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
 
         static VectorLayer[] Source(string id)
         {
@@ -59,6 +59,7 @@ namespace GD.UI
                 "Sell" => new[] { S("M12 20V5M6 11l6-6 6 6") },
                 "Buy" => new[] { S("M12 4v15M6 13l6 6 6-6") },
                 "Cloak" => new[] { S("M3 12C7 6 17 6 21 12C17 18 7 18 3 12M5 19L19 5") },
+                "Threat" => new[] { F("M4 4L22 12 4 20 8.5 12z") },   // toward who hunts you from outside the picture
                 "Arrow" => new[] { S("M2.5 12h12"), F("M13 6.2L22 12 13 17.8z") },   // from one number to the next
                 "Bigger" => new[] { S("M4 20h5v-5H4zM13 20h8V8h-8zM6.5 11V4M3.5 7l3-3 3 3") },   // a small thing and a large one
                 "Skull" => new[] { S("M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.7 1.3 4.4 3 5.6V20h9v-3.9c1.7-1.2 3-2.9 3-5.6A7.5 7.5 0 0 0 12 3M9 10.5v1.6M15 10.5v1.6M10.5 20v-2.5M13.5 20v-2.5") },

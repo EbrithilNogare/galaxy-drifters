@@ -60,7 +60,7 @@ namespace GD.Features.Combat.View
         /// <summary>The player's refused presses on Fire seen so far, and the tick until which the "Weapons locked" line shows (data/beam.json lockedSeconds).</summary>
         int seenRefused;
         long lockedUntil;
-        float alertHz, lockedTicks;
+        float alertHz, lockedTicks, baseReach;
         readonly Dictionary<int, (Transform model, float reach, TapShape tap)> sizes = new Dictionary<int, (Transform, float, TapShape)>();
 
         public int Guns { get; private set; }
@@ -90,6 +90,7 @@ namespace GD.Features.Combat.View
             self.ally = Palette.Ally; ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
             ColorUtility.TryParseHtmlString(look.MarkHostile, out self.hostile); ColorUtility.TryParseHtmlString(look.MarkAttack, out self.attack);
             self.locked = LockedLine.Create(view.Hud);
+            self.baseReach = CombatTuning.Of(view.Data).Reach(1f, 1) / Ships.PixelsPerCell;
             self.alertHz = look.AlertBlinkHz; self.lockedTicks = look.LockedSeconds * Simulation.TickRate;
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
@@ -147,6 +148,7 @@ namespace GD.Features.Combat.View
             DrawBurns(now);
             circled = clouded = 0;
             marks.Begin(view.Camera.Camera);
+            (threats ??= new ThreatArrows(transform)).Begin();
             ChooseFocus(sim, fighters);
             for (int id = 1; id < world.NextId; id++)
             {
@@ -170,6 +172,7 @@ namespace GD.Features.Combat.View
             Focus(sim, fighters);
             if (view.Bodies.Of(view.Player) is { } own && own) marks.Own(own.position, Reach(view.Player, own)); else marks.Own(Vector3.zero, 0f);
             marks.End();
+            threats.End(view.Camera.Camera, marks.Labels, attack, now / Simulation.TickRate);
         }
 
         // ---- ships: guns, beams, impacts
@@ -187,6 +190,7 @@ namespace GD.Features.Combat.View
             if (InPieces(sim, id, model, ship, now)) return;
             var hidden = id != view.Player && Cloaked.Is(sim.World, id);
             Circles(id, model, f, now, hidden);   // what it laid is there, also when nobody sees the ship
+            if (!hidden) Threat(sim.World, id, model, f);
             if (hidden) { Hidden(sim, id, model, ship); return; }
             var shell = sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).Shell;
             if ((f.Silk || shell || silk.Has(id)) && silk.Draw(id, model, ship.Radius, shell ? 1f : f.Silk ? Share(f.Shield, f.ShieldMax) : 0f) is var torn && torn > 0) effects.Tear(model.position, ship.Radius, torn, now, Silk.Torn);
