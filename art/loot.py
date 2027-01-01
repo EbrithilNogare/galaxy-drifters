@@ -175,3 +175,24 @@ def build_mine(name='mine_raider'):
     return root
 
 register('mine_raider', 'mine', build_mine)
+
+def fuel_cell(b):
+    """The caged star (the user's pick of 2027-01-01): a ball of `core_glow` that the game draws with a moving shader, held by six ribs between two heavy caps."""
+    TAU = 2 * math.pi
+    def turned(prof, m, segs, c0=None, c1=None):
+        z0, L = prof[0][0], prof[-1][0] - prof[0][0]
+        b.lathe((0, 0, z0), (0, 0, prof[-1][0]), [((h - z0) / L, r) for h, r in prof], segs, m, phase=math.pi / segs, cap0=c0, cap1=c1)
+    ph = math.pi / 6
+    b.prism(hexagon(.44, 0, 0, ph), 0, .15, 'metal_mid', top='metal_dark', bevel=.05)              # the foot
+    b.ring(hexagon(.36, 0, 0, ph), hexagon(.24, 0, 0, ph), .15, .2, 'metal_black', top='light_blue')   # light runs up out of it
+    turned([(.25 + .33 * (1 - math.cos(math.pi * k / 8)), max(.02, .33 * math.sin(math.pi * k / 8))) for k in range(9)], 'core_glow', 14)
+    rib = [(.33, .12), (.43, .12), (.52, .42), (.52, .76), (.36, 1.03), (.27, 1.03), (.43, .73), (.43, .45)]                     # seen from the side: out from the star, up
+    for k in range(6):
+        a = TAU * k / 6 + math.pi / 6
+        with b.at((0, 0, 0), rz=a), b.at((0, .045, 0), rx=math.pi / 2): b.prism(rib, 0, .09, 'metal_light')
+        with b.at((.475 * math.cos(a), .475 * math.sin(a), .59), rz=a), b.allow_clip(): b.box(0, 0, -.08, .13, .14, .16, 'mod_power')   # a worn clamp on each rib
+    with b.allow_clip():                                        # the lid is an open ring: the star shows through it from above
+        b.ring(hexagon(.40, 0, 0, math.pi / 6), hexagon(.25, 0, 0, math.pi / 6), .99, 1.11, 'metal_dark', top='metal_mid')
+        b.ring(hexagon(.33, 0, 0, math.pi / 6), hexagon(.25, 0, 0, math.pi / 6), 1.11, 1.16, 'mod_power')
+
+draw('fuel_cell', 'fuel', fuel_cell)
