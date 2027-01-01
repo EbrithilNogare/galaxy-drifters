@@ -521,6 +521,24 @@ window.GDD_DATA = {
    "flickerHz": 21,
    "flickerDepth": 0.28,
    "startSeconds": 0.08,
+   "boostTimes": [
+    1.2,
+    1.5,
+    2,
+    3
+   ],
+   "boostWidths": [
+    1.5,
+    2,
+    2.5,
+    3
+   ],
+   "boostColors": [
+    "#5cdcff",
+    "#5cf2f2",
+    "#96fff0",
+    "#9a3cff"
+   ],
    "shield": "#5fd0ff",
    "shieldRefreshSeconds": 0.22,
    "shieldFlare": 1.4,
@@ -4174,6 +4192,120 @@ window.GDD_DATA = {
    "tollPaid": "Toll paid: {0}",
    "tollNone": "No Lode for the toll. They let you pass.",
    "uncharted": "No way is charted there yet: no jump arc leads to it."
+  }
+ ],
+ "keys": [
+  {
+   "id": "normal",
+   "name": "Normal Shots",
+   "text": "Your lasers as they are. They cost nothing.",
+   "kind": "shot",
+   "power": 1,
+   "command": "combat.load",
+   "event": "laser.loaded"
+  },
+  {
+   "id": "boost1",
+   "name": "Boost 1",
+   "text": "Your lasers do 120 % damage. A charge lasts for one burst of all guns.",
+   "kind": "shot",
+   "power": 1.2,
+   "most": 100,
+   "price": 10,
+   "stations": [
+    "Earth Station",
+    "Rime Station",
+    "Stile Station"
+   ],
+   "command": "combat.load",
+   "event": "laser.loaded"
+  },
+  {
+   "id": "boost2",
+   "name": "Boost 2",
+   "text": "Your lasers do 150 % damage. A charge lasts for one burst of all guns.",
+   "kind": "shot",
+   "power": 1.5,
+   "most": 100,
+   "price": 80,
+   "stations": [
+    "Flint Station",
+    "Loom Station",
+    "Splinter Station"
+   ],
+   "command": "combat.load",
+   "event": "laser.loaded"
+  },
+  {
+   "id": "boost3",
+   "name": "Boost 3",
+   "text": "Your lasers do 200 % damage. A charge lasts for one burst of all guns.",
+   "kind": "shot",
+   "power": 2,
+   "most": 100,
+   "price": 200,
+   "stations": [
+    "Hark Station",
+    "Folio Station"
+   ],
+   "command": "combat.load",
+   "event": "laser.loaded"
+  },
+  {
+   "id": "dark",
+   "name": "Dark Boost",
+   "text": "Your lasers do 300 % damage. A charge lasts for one burst of all guns.",
+   "kind": "shot",
+   "power": 3,
+   "most": 100,
+   "antimatter": 1,
+   "pack": 5,
+   "stations": [
+    "Splinter Station",
+    "Folio Station"
+   ],
+   "command": "combat.load",
+   "event": "laser.loaded"
+  },
+  {
+   "id": "leech",
+   "name": "Leech Shots",
+   "text": "For 6 seconds half of the shield your lasers take goes into yours.",
+   "kind": "use",
+   "power": 0.5,
+   "seconds": 6,
+   "rest": 20,
+   "most": 100,
+   "price": 60,
+   "stations": [
+    "Riddle Station",
+    "Skein Station",
+    "Folio Station"
+   ],
+   "command": "combat.leech",
+   "event": "laser.leeches"
+  },
+  {
+   "id": "cell",
+   "name": "Shield Cell",
+   "text": "Fills 40 % of your shield in 3 seconds, also under fire.",
+   "kind": "use",
+   "power": 0.4,
+   "seconds": 3,
+   "rest": 30,
+   "most": 100,
+   "price": 150,
+   "stations": [
+    "Stile Station",
+    "Flint Station",
+    "Loom Station",
+    "Bloom Station",
+    "Folio Station"
+   ],
+   "command": "combat.mend",
+   "event": "shield.mends",
+   "refusedEvent": "shield.whole",
+   "refused": "There is no shield to fill."
   }
  ],
  "labgases": [
@@ -13414,7 +13546,9 @@ window.GDD_DATA = {
    "on": [
     "fit.changed",
     "paint.worn",
-    "ship.boarded"
+    "ship.boarded",
+    "key.picked",
+    "key.bought"
    ],
    "mine": true,
    "volume": 1,

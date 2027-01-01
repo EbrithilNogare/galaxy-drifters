@@ -63,7 +63,8 @@ namespace GD.Features.Map.View.Tests
             Assert.IsFalse(Lines(screen).Keys.Any(k => k.StartsWith("Good ", System.StringComparison.Ordinal)), "closed");
             Key(screen, "Goods").onClick.Invoke();
             var lines = Lines(screen);
-            CollectionAssert.AreEqual(new[] { "Station", "Good Cargo", "Good Pickup Booster", "Good Thruster", "Good Shield", "Good Generator", "Good Laser", "Good Repair Bot" }, lines.Keys, "the best first");
+            CollectionAssert.AreEqual(new[] { "Station", "Good Cargo", "Good Pickup Booster", "Good Thruster", "Good Shield", "Good Generator", "Good Laser", "Good Repair Bot", "Shots" }, lines.Keys, "the best first, what has no mark last");
+            Assert.AreEqual("BOOST 1", lines["Shots"], "the charges for the fight keys");
             StringAssert.StartsWith("CARGO M2 | 3 000", lines["Good Cargo"]);
             Key(screen, "More").onClick.Invoke();
             Assert.IsTrue(Lines(screen).ContainsKey("Held by") && !Lines(screen).ContainsKey("Good Cargo"), "one of the two at a time");

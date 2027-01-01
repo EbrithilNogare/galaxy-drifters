@@ -67,7 +67,7 @@ namespace GD.Features.Combat.Sim
             if (fighters != null) throw new InvalidOperationException("this CombatSystem already belongs to a Simulation: make one per Simulation (Combat.Systems)");
             fighters = world.AddStore<Fighter>(Fighter.Hash, Fighter.State);
             wrecks = world.AddStore<Wreck>(Wreck.Hash, Wreck.State);
-            gunfire = world.AddStore<Gunfire>(Gunfire.Hash);
+            gunfire = world.AddStore<Gunfire>(Gunfire.Hash); loads = world.AddStore<GunLoad>(GunLoad.Hash);
             salvage = world.AddStore<Salvage>(Salvage.Hash, Salvage.State);
         }
 
@@ -79,7 +79,7 @@ namespace GD.Features.Combat.Sim
             for (int id = 1; id < world.NextId; id++) Ensure(world, id);
             Survey(world);
             dark = Dark(world);
-            foreach (var c in sim.Commands) Command(world, c);
+            foreach (var c in sim.Commands) { Command(world, c); Order(sim, c); }
             foreach (var e in sim.Events.Items)   // a hit that is no beam (Core's ShipEvents.Struck, the rim's asteroids): the same path, shield first, then hull
                 if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, Harm.Rock, e.Entity, 0, e.Value, e.Point);
                 else if (e.Type == ShipEvents.Alarm && world.Npcs.Has(e.Entity) && fighters.Has(e.Entity) && world.Ships.Has(e.Other)) Attack(world, e.Entity, e.Other, ref fighters.Get(e.Entity));   // one of its group hunts: so does it
@@ -207,7 +207,7 @@ namespace GD.Features.Combat.Sim
             else if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
             if (f.Hp > 0f) f.Hp = Math.Min(f.HpMax, f.Hp + Flesh.Healed(world, id));
             if (f.Hp > 0f && f.Hp < f.HpMax && (f.Quiet >= quietTicks || bud > 0f)) f.Hp = Math.Min(f.HpMax, f.Hp + f.HpMax * t.HullRepair * (f.Quiet >= quietTicks ? boost : bud) * Simulation.Dt);   // in a fight only what a Budding Bot mends
-
+            Fill(world, id, ref f);   // after the recharge: what a key ordered
             var here = world.Bodies.Get(id).Pos;
             var was = f.Beaming;
             f.Beaming = false; f.Split = f.SplitToo = 0;
@@ -231,11 +231,11 @@ namespace GD.Features.Combat.Sim
             if (to.Length > Reach(world, id)) return;   // out of reach: no beam; the cycle goes on and the beam is back with it
             if (phase < onTicks)
             {
-                f.Beaming = true;
+                f.Beaming = true; var load = Loaded(sim, id, f.Target, was, phase);
                 if (f.Hides) Reveal(world, id, ref f); else Cloaked.End(world, id);
-                if (!was) { f.Shots++; sim.Emit(new Event(Combat.Shot, id, f.Target, value: dps * beamBoost * onTicks * Simulation.Dt)); }
-                Beam(sim, id, f.Target, dps, to);
-                if (world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).Shard is > 0f and var shard) Shatter(sim, id, ref f, shard);
+                if (!was) { f.Shots++; sim.Emit(new Event(Combat.Shot, id, f.Target, value: dps * load * beamBoost * onTicks * Simulation.Dt)); }
+                Beam(sim, id, f.Target, dps * load, to);
+                if (world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).Shard is > 0f and var shard) Shatter(sim, id, ref f, shard * load);
             }
         }
 
@@ -289,7 +289,7 @@ namespace GD.Features.Combat.Sim
             var world = sim.World;
             Explain(sim, id);
             world.Ships.Get(id).Class = freeShip;
-            fighters.Set(id, PlayerFighter(world, id, freeShip));
+            fighters.Set(id, PlayerFighter(world, id, freeShip)); loads.Remove(id);
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && !world.Ships.Has(p)) Calm(world, p, ref fighters.Get(p));
             sim.Emit(new Event(ShipEvents.Lost, id, point: world.Bodies.Get(id).Pos));

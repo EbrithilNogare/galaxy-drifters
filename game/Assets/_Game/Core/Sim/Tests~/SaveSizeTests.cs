@@ -105,5 +105,16 @@ namespace GD.Core.Sim.Tests
             for (var i = 0; i < Save.MaxLairs; i++) d.Lairs.Add(new LairDeath("lair-" + i, 1_765_432_100));
             Assert.That(Encoding.UTF8.GetByteCount(Save.Write(d, SaveSamples.Rules())) - none, Is.LessThan(160));
         }
+
+        /// <summary>As many fight keys as a save may list, each full, with ids longer than the real ones.</summary>
+        [Test]
+        public void EveryFightKeyFullAddsLessThan300Bytes()
+        {
+            var d = SaveSamples.Rich();
+            var none = Encoding.UTF8.GetByteCount(Save.Write(d, SaveSamples.Rules()));
+            d.Keys.Shot = "key-10";
+            for (var i = 0; i < KeysSave.MaxKeys; i++) d.Keys.Held.Add(new SavedCount("key-" + i, 100));
+            Assert.That(Encoding.UTF8.GetByteCount(Save.Write(d, SaveSamples.Rules())) - none, Is.LessThan(300));
+        }
     }
 }

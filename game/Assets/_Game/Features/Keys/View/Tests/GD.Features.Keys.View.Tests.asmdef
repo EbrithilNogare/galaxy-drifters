@@ -1,0 +1,31 @@
+{
+    "name": "GD.Features.Keys.View.Tests",
+    "rootNamespace": "GD.Features.Keys.View.Tests",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Keys.Sim",
+        "GD.Features.Hud.View",
+        "GD.Features.Sol.View",
+        "GD.App.Sim",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Keys.View",
+        "UnityEngine.UI",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

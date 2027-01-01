@@ -19,6 +19,7 @@ namespace GD.App.View
             GD.Features.Paints.View.PaintsView.Start(view, () => Travel.Galaxy(view.Data, view.Hud.Here?.Id));
             GD.Features.Levels.View.LevelsView.Start(view);
             GD.Features.Daily.View.DailyView.Start(view);
+            GD.Features.Keys.View.KeysView.Start(view);   // after Trade (it adds to what a station sells) and Daily (its bar stands on that panel), before Jump (whose panel stands on the bar)
             GD.Features.Achievements.View.AchievementsView.Start(view);
             GD.Features.Settings.View.SettingsView.Start(view);
             GD.Features.Sound.View.SoundView.Start(view);

@@ -68,7 +68,7 @@ namespace GD.Features.Trade.View
         {
             if (tabName == null) return;
             var parts = tabName.Split('-');
-            var i = Array.IndexOf(TabNames, parts[0]);
+            var i = Array.IndexOf(Names(view.Driver.Sim), parts[0]);
             if (i < 0) return;
             tab = i; picked = -1;
             still = seconds >= 0f;
@@ -82,7 +82,7 @@ namespace GD.Features.Trade.View
             hall?.Draw(true);
         }
 
-        /// <summary>The tab that is open, by its place in <see cref="TabNames"/>.</summary>
+        /// <summary>The tab that is open, by its place in <see cref="TabNames"/>; after them the pages of other features (TradePages.cs).</summary>
         public int Tab => tab;
 
         public void Show(int index) { turning = index != tab; tab = index; picked = -1; Build(); }
@@ -99,7 +99,7 @@ namespace GD.Features.Trade.View
             var hold = holds != null && holds.Has(view.Player) ? (long)Hold.Hash(0, holds.Get(view.Player)) : 0;
             var dock = Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
             return (long)p.Lode * 1000003L ^ hold * 31 ^ (sim.World.Lockers.Has(view.Player) ? (long)Locker.Hash(7, sim.World.Lockers.Get(view.Player)) : 0) ^ p.Version * 7919L ^ (long)p.Refused << 40
-                ^ (sim.World.Spares.Has(view.Player) ? (long)Spare.Hash(11, sim.World.Spares.Get(view.Player)) : 0) ^ Held(sim) ^ (long)dock << 24 ^ Heard(sim) * 7368787L ^ (long)Antimatter(sim) * 65599L;
+                ^ Pages(sim) ^ (sim.World.Spares.Has(view.Player) ? (long)Spare.Hash(11, sim.World.Spares.Get(view.Player)) : 0) ^ Held(sim) ^ (long)dock << 24 ^ Heard(sim) * 7368787L ^ (long)Antimatter(sim) * 65599L;
         }
 
         /// <summary>What the lab keeps for Trade (Core's cells and module parts) and the player's level, folded into the key, so a press on Buy shows at once.</summary>
@@ -127,8 +127,9 @@ namespace GD.Features.Trade.View
         void Build()
         {
             for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Scrap.Kill(child.gameObject); }
-            shown = Key();
             var sim = view.Driver.Sim;
+            var names = Names(sim);
+            shown = Key();
             var purses = sim?.World.Find<Purse>();
             if (purses == null || !purses.Has(view.Player)) return;
             var purse = purses.Get(view.Player);
@@ -136,25 +137,26 @@ namespace GD.Features.Trade.View
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y; th = big ? view.Hud.TapMin : 22; top = th + 8 * z;
             var made = !pictureFrame;
             EnsureHall();
-            tab = Mathf.Clamp(tab, 0, TabNames.Length - 1);
-            var tabs = Kit.Tabs(root, 0, 0, th, TabNames, tab, Show, zf, 4 * z);
+            if (tab >= names.Length) tab = 0;   // this station has no such page
+            var tabs = Kit.Tabs(root, 0, 0, th, names, tab, Show, zf, 4 * z);
             var shop = ShopHere(sim);
             var foreign = Foreign(sim, out var here);
             if (shop == null || foreign) picked = -1;   // undocked: no pop-up stays open
             StockHall(sim, purse, shop);
             StockSell(sim);
-            hall?.Mark(tab == 1 ? picked : PlatformOf(chosen));
-            hall?.Open(tab == 1 ? TradeHall.Buying : TradeHall.Selling, !turning && !hall.Sliding);
+            hall?.Mark(tab == 0 ? PlatformOf(chosen) : tab == 1 ? picked : -1);
+            hall?.Open(tab == 0 ? TradeHall.Selling : TradeHall.Buying, !turning && !hall.Sliding);
             turning = false;
             Money(sim, purse);
             var message = purse.Message != null ? 16 * z : 0;
             CellKey = null;
             if (tab == 1) CellBar(sim, purse, tabs[tabs.Count - 1]);   // the station sells cells to anyone, whatever it speaks
-            else if (!foreign) CargoBar(sim, tabs[tabs.Count - 1]);
+            else if (tab == 0 && !foreign) CargoBar(sim, tabs[tabs.Count - 1]);
             if (foreign) NoWords(sim, here);
             else if (tab == 1) Shop(sim, purse, shop, message);
-            else Sell(sim);
-            if (purse.Message != null) Kit.Text(root, purse.Message, w / 2f, tab == 1 || foreign ? h - 10 * z : h - SellFoot, Palette.Bad, z, .5f);
+            else if (tab == 0) Sell(sim);
+            else Page();
+            if (purse.Message != null && tab < TabNames.Length) Kit.Text(root, purse.Message, w / 2f, tab == 1 || foreign ? h - 10 * z : h - SellFoot, Palette.Bad, z, .5f);
             if (made && hall != null) { hall.Set(0f); hall.Draw(true); }   // at once: until the next frame the picture would show the hall from above
         }
 
@@ -212,6 +214,7 @@ namespace GD.Features.Trade.View
         /// <summary>A press at (x, y) of the hall's picture (0..1 from the top left).</summary>
         public void PressAt(float x, float y)
         {
+            if (tab >= TabNames.Length) return;
             var slot = HitAt(x, y);
             if (tab == 1) Pick(slot);
             else if (WareAt(slot, out var ware) && !hall.Moving(slot)) { chosen = ware; Build(); }   // one on its way still shows the goods before

@@ -258,6 +258,12 @@ namespace GD.Core.Sim
                 pilot.Set("lode", Json.Of((int)Math.Min(lode.AsInt() + paid, 1_000_000_000)));
         }
 
+        /// <summary>Version 23 may hold the fight keys (<c>keys</c>): a version 22 save bought none, and none means no key, so nothing changes.</summary>
+        public static void V22ToV23(Json save)
+        {
+            if (save["keys"] != null) throw new FormatException("save: the fight keys came in version 23, but this version 22 save has them");
+        }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {

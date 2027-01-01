@@ -18,6 +18,10 @@ namespace GD.Features.Combat.Sim
         public const string Heal = "debug.heal";
         /// <summary>Double click: start firing at that ship, or stop when already firing at it.</summary>
         public const string Fire = "combat.fire";
+        /// <summary>Orders of other features to a ship's guns and shield (entity = the ship; only a system's are taken): the bursts from the next one on do point.x times their damage (1: normal again); for point.y seconds its lasers put point.x of the shield they take into its own; the shield fills by point.x of its maximum within point.y seconds, also under fire.</summary>
+        public const string Load = "combat.load", Leech = "combat.leech", Mend = "combat.mend";
+        /// <summary>The answers (entity = the ship): a burst with more than its normal damage began, once for all its guns (other = the target, value = how many times); the lasers take shield now; the shield fills now (value = the ticks); nothing to fill: it is whole, fills already, or there is none.</summary>
+        public const string Loaded = "laser.loaded", Leeches = "laser.leeches", Mends = "shield.mends", Whole = "shield.whole";
         /// <summary>A beam started (once per burst, not per tick): entity = the shooter, other = the target, value = the damage the whole burst does.</summary>
         public const string Shot = "laser.shot";
         /// <summary>That beam is over (its burst ended, or it lost its target).</summary>

@@ -102,6 +102,8 @@ namespace GD.Core.Sim
         public SkillsSave Skills = new SkillsSave();
         /// <summary>Version 17: the bounties taken and won (<see cref="BountiesSave"/>). Optional in the file (key bounties); empty: none.</summary>
         public BountiesSave Bounties = new BountiesSave();
+        /// <summary>Version 23: the fight keys' charges, order and chosen shot (<see cref="KeysSave"/>). Optional in the file (key keys); empty: none.</summary>
+        public KeysSave Keys = new KeysSave();
         /// <summary>Version 14 (numbers since 16): the volumes 0 to 100 of master, effects, engines and background, a space between. Optional in the file (key snd); empty: never changed.</summary>
         public string Sound = "";
         /// <summary>Version 15: the pieces of alien books found, by race, and the places they lay in that are empty (<see cref="SavedFind"/>). Optional in the file (keys pieces and finds); empty: none.</summary>

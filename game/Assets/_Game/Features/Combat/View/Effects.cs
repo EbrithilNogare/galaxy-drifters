@@ -11,7 +11,7 @@ namespace GD.Features.Combat.View
     /// rings, debris) and the patch of hexagons on a shield ball. A beam that lands on a shield rings it (a patch of cells and the bubble's outline, a small cyan flare, sparks; no spreading ring: drifting toward the shooter it read as a dark disc); one that lands on the hull burns it
     /// (orange sparks, a pale flash now and then, chips of debris). Which of the two is the target's own `HitShield` (the shield still had points at the last tick of the beam). Every number is data/beam.json
     /// (<see cref="BeamLook"/>). Not entities: nothing in the Sim reads them.</summary>
-    public sealed class Effects
+    public sealed partial class Effects
     {
         /// <summary>How long a patch lasts (0.75 s, docs/design/04-combat-death.md → Damage).</summary>
         public const int PatchTicks = 22;
@@ -70,15 +70,15 @@ namespace GD.Features.Combat.View
 
         // ---- a frame of beams
 
-        public void BeginFrame() => beams.Begin();
+        public void BeginFrame() { beams.Begin(); bubbled = 0; }
 
         /// <summary>One gun's beam this frame (see <see cref="Beams.Draw"/>); <paramref name="now"/> in ticks.</summary>
-        public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt, bool onTop = false, bool horn = false) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt, onTop, horn);
+        public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt, bool onTop = false, bool horn = false, float wide = 1f) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt, onTop, horn, wide);
 
         /// <summary>A line of its own width this frame (<see cref="Beams.Line"/>).</summary>
         public void Line(Vector3 from, Vector3 to, Color color, float width, float core, float light) => beams.Line(from, to, color, width, core, light);
 
-        public void EndFrame() => beams.End();
+        public void EndFrame() { beams.End(); HideBubbles(); }
 
         /// <summary>What a beam does where it lands this frame: <paramref name="at"/> is the point on the target's edge, <paramref name="outward"/> a unit vector on the plane away from the target's middle,
         /// <paramref name="onShield"/> says whether it burns the shield or the hull. <paramref name="now"/> is the Sim's tick plus the share of the frame.</summary>
@@ -265,6 +265,8 @@ namespace GD.Features.Combat.View
             explosions.Clear();
             foreach (var p in patches) Destroy(p.Piece);
             foreach (var p in freePatches) Destroy(p);
+            foreach (var p in bubbles) Destroy(p);
+            bubbles.Clear();
             patches.Clear(); freePatches.Clear(); trails.Clear();
         }
 

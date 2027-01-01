@@ -23,10 +23,10 @@ How to work here, one short line each. Delete what no longer helps.
 - Features talk through events named in `data/` or a Core component (a new `FooOf(id)` event needs its line in `tools/check/names.js` IDS). Tests of two features go in `App/Sim/Tests~`; `new SaveData()` fits no laser, so a kill test needs a fitted save.
 - Events live one tick: a system earlier in the order never sees them. A real loss of the ship in a test: beyond the rim with Hp 1 (`TeskModulesTests.Lose`); `LossFlowTests.Loser` runs before Fit, so the stats are already the Nano's.
 - New entities shift scenario ids and the random numbers: add them at the end or in tick 2 with their own seed. Prove "no change" by equal scenario hashes before and after. The game's seed hardly changes a fight: vary the moment the player comes, and measure with the whole cast (ids shift it).
-- No `Topic()` or foreach over `IReadOnlyList` in a tick: it allocates. No static readonly objects. C# files at most 300 lines.
-- A scenario cannot assert "absent": expect a counter of 0. An NPC has no `Ship` (find a foe by `Npcs.Get(id).FoeId`), some no `Body`.
+- No `Topic()` or foreach over `IReadOnlyList` in a tick or a View's `Draw`: it allocates. No static readonly objects. C# files at most 300 lines. A scenario cannot assert "absent": expect a counter of 0. An NPC has no `Ship` (find a foe by `Npcs.Get(id).FoeId`), some no `Body`.
+- A new save version: bump `"v":N` in `SaveSamples`, `SaveTests`, `SaveHostileTests` (its "unknown" case is N+1) and `ShroudThreadsTests`, and add a sample to `tests/saves/`. Test files count for the 300 lines too.
+- A test ship with guns and no generator fires at 75 % once its battery is empty: set Fit's `Battery.Charge` high every tick. Features order Combat by commands named in `data/` (`combat.load`), never by its types.
 - `balance.js`: gaps sit at limits, every lair counts as repeatable. Tune fights by a temp test editing `foes` in memory, printing to a file.
-
 - A new x/y or negative-allowed number in `data/` needs its key in `DataLimitsTests.MinusOneIsValid`; a new `gives`-like link breaks tests that mutate data to an unknown id.
 
 ## Web

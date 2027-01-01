@@ -20,7 +20,9 @@ namespace GD.Features.Combat.View
             var hit = to.position + away * radius + Vector3.up * 0.5f;
             if (!onShield && t != null && t.Hull != null && t.Hull.Cast(Flat(start, to.position.y + t.MidY), Flat(to.position, to.position.y + t.MidY), out var onHull)) hit = onHull;
             var mine = shooter == view.Player;
-            effects.Beam(start, hit, mine ? yours : theirs, now, (now - ship.Since) / Simulation.TickRate, shooter * 7 + 91 + nth * 3, mine);
+            var color = mine ? yours : theirs;
+            var wide = Boost(shooter, ref color);
+            effects.Beam(start, hit, color, now, (now - ship.Since) / Simulation.TickRate, shooter * 7 + 91 + nth * 3, mine, false, wide);
             effects.Impact(-shooter - nth * 1000000, toId, hit, away, radius, onShield, now);   // its own trail of sparks beside the first beam's
         }
 

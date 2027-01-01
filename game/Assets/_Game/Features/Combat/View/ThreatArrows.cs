@@ -82,7 +82,9 @@ namespace GD.Features.Combat.View
                 var t = threats[i];
                 var (at, head, echo) = arrows[i];
                 if (!at.gameObject.activeSelf) at.gameObject.SetActive(true);
-                at.anchoredPosition = Place(t.Way, high * cam.aspect, high);
+                var place = Place(t.Way, high * cam.aspect, high);
+                place.y = Mathf.Max(place.y, (ShipLabels.FloorAt(place.x / (high * cam.aspect) + 0.5f, 0.01f) - 0.5f) * high + Icons.Size);   // on the row of keys, not behind it
+                at.anchoredPosition = place;
                 at.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(t.Way.y, t.Way.x) * Mathf.Rad2Deg);
                 at.localScale = Vector3.one * (t.Heavy ? 1.35f + 0.15f * beat : t.Reaches ? 1f : 0.8f);
                 head.color = new Color(color.r, color.g, color.b, t.Heavy || t.Reaches ? 1f : 0.45f);

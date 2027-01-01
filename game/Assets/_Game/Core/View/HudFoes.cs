@@ -4,7 +4,7 @@ using GD.Core.Sim;
 
 namespace GD.Core.View
 {
-    /// <summary>One module a station sells: its name, its mark and its price in Lode.</summary>
+    /// <summary>One thing a station sells: a module with its name, its mark and its price in Lode, or something that has no mark (<see cref="Mark"/> 0).</summary>
     public readonly struct ShopGood
     {
         public readonly string Name;

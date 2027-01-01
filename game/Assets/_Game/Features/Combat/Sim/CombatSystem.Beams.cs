@@ -11,7 +11,7 @@ namespace GD.Features.Combat.Sim
         {
             var damage = dps * beamBoost * Simulation.Dt;
             var back = way.Length > 1e-4f ? way * (-1f / way.Length) : new Vec2(0, 1);
-            Hit(sim, target, shooter, damage, back);
+            Drink(shooter, Hit(sim, target, shooter, damage, back));
             var world = sim.World;
             if (!world.Ships.Has(target) || !world.Stats.Has(target) || !fighters.Has(shooter)) return;
             var prism = world.Stats.Get(target).Prism;
@@ -47,8 +47,8 @@ namespace GD.Features.Combat.Sim
         }
 
         /// <summary>One tick of a beam: damage to the shield first; what is left goes to HP. A shield that this tick emptied waits <see cref="CombatTuning.ShieldPause"/> before it recharges.
-        /// Being hit starts combat (no HP repair for <see cref="CombatTuning.CombatSeconds"/>). A hit ship that is an NPC gets angry at the shooter and fires back.</summary>
-        void Hit(Simulation sim, int target, int shooter, float damage, Vec2 towardShooter)
+        /// Returns what the shield took. Being hit starts combat (no HP repair for <see cref="CombatTuning.CombatSeconds"/>). A hit ship that is an NPC gets angry at the shooter and fires back.</summary>
+        float Hit(Simulation sim, int target, int shooter, float damage, Vec2 towardShooter)
         {
             var shell = sim.World.Npcs.Has(target) && (sim.World.Npcs.Get(target).Shell || sim.World.Npcs.Get(target).Shut);   // something else takes the hit: it is told, not hurt
             damage = shell ? 0f : AtWar(sim.World, target, shooter, damage);
@@ -66,6 +66,7 @@ namespace GD.Features.Combat.Sim
             if (damage > 0f && world.Ships.Has(shooter)) hurtByPlayer[target] = shooter;   // your beam, what a Shard Laser splits off, what a Prism Plate throws back
             if (world.Npcs.Has(target) && world.Ships.Has(shooter)) Attack(world, target, shooter, ref f);
             if (f.Hp <= 0) AddDead(target);
+            return soaked;
         }
 
         /// <summary>Seconds a torn silk takes to be spun again, once nobody has hit it for <see cref="CombatTuning.CombatSeconds"/>.</summary>

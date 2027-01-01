@@ -26,6 +26,25 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - **Damage shows on the hull** of every ship, yours too (`Scorch.cs`, `GD/Scorch`): under half of its hull soot and glowing cracks, under a quarter far more of both. It fades as the hull mends. A cloaked ship shows none.
 - **Every enemy stands out from its sky:** about 3 to 1 in light, in every system it lives in. A species that is as dark as its sky gets a light along its edges in its own colour (`light` and `edge` in `crews.json` and `lairs.json`, `ModelTint.Lift`). `GD_SHOTS=ContrastShot node tools/unity.js shot` measures it. For the Wenna and in the Scar, whose skies are bright themselves, about 2 to 1 is enough: more would wash out the models.
 
+### Keys in a fight
+- `Features/Keys`, `data/keys.json`: what a pilot buys at stations and uses with keys 1 to 9. The bar and the shop's page: `07-ui-controls.md` → HUD. Normal shots are free and always there. Nothing is ever needed: a fight without charges is as it was.
+- **Stronger shots:** the chosen one stays chosen. One charge lasts for one burst of all guns of the ship, and is used when the beam begins to burn, so a target out of reach costs nothing. A beam that a Shard Laser splits is as strong; what a Prism Plate throws back is the enemy's beam and stays as it is. With the last charge the guns go on with normal shots without a break.
+
+| Key | Does | Price | Sold at |
+|---|---|---|---|
+| Boost 1 | 120 % damage | 10 Lode | Earth, Rime (the Narrows), Stile (the Fence) |
+| Boost 2 | 150 % | 80 Lode | Flint and Loom (the Kilns), Splinter (Trikk) |
+| Boost 3 | 200 % | 200 Lode | Hark (Uloh), Folio (Setik) |
+| Dark Boost | 300 % | 1 Antimatter for 5 | Splinter, Folio |
+| Leech Shots | for 6 s half of the shield, silk or gel your lasers take goes into your shield; bare hull gives nothing; rests 20 s | 60 Lode | Riddle (the Sieve), Skein (Wehla), Folio |
+| Shield Cell | fills 40 % of the shield's maximum in 3 s, also under fire, in radiation and with an empty battery; rests 30 s | 150 Lode | Stile, Flint, Loom, Bloom (Lohun), Folio |
+
+- A key holds at most 100 charges, which take no room in the hold. One press at the station fills it up, or as far as the money goes; a station you cannot talk to sells none. A rest runs from the press, each key by itself. A cell that would fill nothing is kept.
+- The bar shows only the keys with charges, and normal shots only beside another shot. Its order is the player's own. Charges, order and the chosen shot are saved. A shot can be chosen at a station too; leech shots and cells do nothing there. A lost ship takes no charges with it; the next one starts with normal shots.
+- **To see** (`CombatView.Load.cs`): each stronger shot has a wider beam in its own colour, from cyan to a pale green, and Dark Boost a violet one (`data/beam.json` `boost…`). While leech shots take shield, lights run from the enemy into your shield on both sides of the beam. While a cell fills, the whole shield shows and two bands of cells run round it.
+- A boss costs 5 to 20 % of what it pays: a Mid Speed with M1 lasers and Boost 1 burns Oru down in 30 s of fire instead of 36, a Max Speed with M3 lasers and Boost 3 the Auditor in 19 instead of 38 (`KeyFightTests`).
+- A new key is an entry in `keys.json` and a small class that does what its `command` says and answers with its `event`; the charge is gone when the answer comes (`CombatSystem.Load.cs` does it for the keys above).
+
 ### The Lance
 - A foe with `lance` (`foes.json`: the hunter, the leader, Oru, the Wenna and the Krett; code: `CombatSystem.Lance.cs`, `View/CombatView.Lance.cs`) has one heavy shot that you see coming, only at a player. Every `every` seconds of a fight a thin red line follows you for `aim` seconds. Then it stands still for `lock` seconds with its guns silent: the lane that will burn shows at once, and its two edges close on the middle. When they meet, it burns whoever is within `near` cells of the line. The enemy brakes and stands behind its lane (Core's `Npc.Steered`, which every feature that flies enemies obeys). The first one shows itself a second after the attack begins; ships that attack together shoot one after another.
 - It carries exactly what the foe's beam gave up (`steady`), so a ship that stands still loses what the foe's dps says; one that steps aside loses about 60 % less (`LanceTests`: every class gets out from rest with level 1 engines and a person's reaction). One burn never takes more than `most` of what the ship has when whole.

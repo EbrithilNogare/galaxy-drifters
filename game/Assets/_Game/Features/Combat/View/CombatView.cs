@@ -147,6 +147,7 @@ namespace GD.Features.Combat.View
             if (fighters == null) return;
             var now = sim.Tick + view.Driver.Alpha;
             var wreckStore = world.Find<Wreck>();
+            loads = world.Find<GunLoad>();
             effects.BeginFrame();
             DrawBurns(now);
             circled = clouded = 0;
@@ -209,6 +210,7 @@ namespace GD.Features.Combat.View
                 Jump(id, ship, aimed, f.Target, f.Split, 0, now); Jump(id, ship, aimed, f.Target, f.SplitToo, 1, now);
             }
             else ship.Since = -1f;
+            Load(id, model, ship, aimed, f, fighters, now);
             if (ship.Scorch != null || Share(f.Hp, f.HpMax) < Scorch.Half) if (!Cloaked.Is(sim.World, id)) (ship.Scorch ??= new Scorch(model, transform, id)).Draw(Share(f.Hp, f.HpMax), now / Simulation.TickRate);
             Aim(id, model, f);
             Spin(model, f, now / Simulation.TickRate);
@@ -257,6 +259,7 @@ namespace GD.Features.Combat.View
             var spread = onShield ? 0.3f : 0.06f;   // on the hull the guns' beams meet at the burn
             var mine = shooter == view.Player;   // only your own beam is drawn over the ships (decisions 2026-12-15); theirs hide behind the hulls nearer the camera
             var color = mine ? yours : targetId == view.Player ? theirs : SideOf(shooter);   // red is at you; two sides at war burn in their own light
+            var wide = Boost(shooter, ref color);
             var horn = !mine && view.Driver.Sim.World.Find<Fighter>().Get(shooter).Hears;
             var age = (now - ship.Since) / Simulation.TickRate;
             int n = Mathf.Max(1, ship.Guns.Length);
@@ -264,7 +267,7 @@ namespace GD.Features.Combat.View
             {
                 var to = hit + across * ((i - (n - 1) * 0.5f) * spread);
                 var from = ship.Guns.Length > 0 ? ship.Muzzle(i) : origin + (to - origin).normalized + Vector3.up * 0.4f;   // from the barrel's end; a ship with no gun model burns from just off its middle
-                effects.Beam(from, to, color, now, age, shooter * 7 + i, mine, horn);
+                effects.Beam(from, to, color, now, age, shooter * 7 + i, mine, horn, wide);
             }
             effects.Impact(shooter, targetId, hit, away, radius, onShield, now);
         }

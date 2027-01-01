@@ -101,6 +101,8 @@ namespace GD.Core.View
                 var held = new Vector3(Mathf.Clamp(vp.x, EdgeX, 1f - EdgeX), Mathf.Clamp(vp.y, EdgeLow, EdgeHigh), vp.z);
                 if (held != vp) { vp = held; foot = cam.ViewportToWorldPoint(held); }
             }
+            var floor = vp.z > 0f && vp.y > 0f ? FloorAt(vp.x, EdgeX / 2f) : 0f;
+            if (floor > vp.y) { vp.y = floor + Under / 2f; foot = cam.ViewportToWorldPoint(vp); }
             var on = vp.z > 0f && vp.x > -.15f && vp.x < 1.15f && vp.y > -.2f && vp.y < 1.25f;
             if (!on) { label?.Show(false); return; }
             if (label == null) { label = labels[id] = new ShipLabel(parent, id, info.Quiet ? quiet : look); label.Stamp = frame; }

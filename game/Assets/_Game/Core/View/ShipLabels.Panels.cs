@@ -12,6 +12,12 @@ namespace GD.Core.View
 
         static readonly List<Rect> panels = new List<Rect>();
 
+        /// <summary>The row of keys at the bottom of the screen, a share of it like <see cref="Panels"/> (a zero rect: none): names and arrows stand on it, never behind it. Whoever shows the row sets it every frame.</summary>
+        public static Rect Floor { get; set; }
+
+        /// <summary>How high the floor reaches there (0: it is not there), for something <paramref name="half"/> wide to each side; all shares of the screen.</summary>
+        public static float FloorAt(float x, float half) => Floor.width > 0f && x + half > Floor.xMin && x - half < Floor.xMax ? Floor.yMax : 0f;
+
         /// <summary>The HUD says which parts of the screen its panels take: shares of the screen from its lower left corner. Read every frame.</summary>
         public static void Panels(IReadOnlyList<Rect> shares)
         {

@@ -1,0 +1,23 @@
+{
+    "name": "GD.Features.Keys.Editor",
+    "rootNamespace": "GD.Features.Keys.Editor",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Keys.Sim",
+        "GD.Features.Combat.Sim",
+        "GD.Features.Daily.Sim",
+        "GD.Features.Daily.View",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Hud.View",
+        "GD.Features.Hud.Editor",
+        "GD.Features.Keys.View"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

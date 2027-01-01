@@ -50,8 +50,8 @@ namespace GD.Features.Combat.View
 
         /// <summary>One beam this frame, from <paramref name="from"/> to <paramref name="to"/>. <paramref name="now"/> is the Sim's time in seconds (the flicker), <paramref name="age"/> the seconds since
         /// the burst began (the swell), <paramref name="salt"/> keeps two beams from flickering in step. <paramref name="onTop"/>: drawn over every ship (the player's own beam), else hidden behind the hulls nearer the camera.
-        /// <paramref name="horn"/>: no light but sound (the Umbra): arcs that run from the horn to the target and grow on the way.</summary>
-        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt, bool onTop = false, bool horn = false)
+        /// <paramref name="horn"/>: no light but sound (the Umbra): arcs that run from the horn to the target and grow on the way. <paramref name="wide"/>: how many times as wide as a plain beam (a stronger shot).</summary>
+        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt, bool onTop = false, bool horn = false, float wide = 1f)
         {
             var d = to - from;
             var length = d.magnitude;
@@ -61,7 +61,7 @@ namespace GD.Features.Combat.View
             piece.Go.SetActive(true);
             piece.Body.SetPositionAndRotation((from + to) * 0.5f, Quaternion.LookRotation(d / length, Vector3.up));
             var swell = look.StartSeconds <= 0f ? 1f : Mathf.Clamp01(age / look.StartSeconds);
-            piece.Body.localScale = new Vector3(look.GlowWidth * (0.55f + 0.45f * swell) * (horn ? HornWide : 1f), 1f, length);
+            piece.Body.localScale = new Vector3(look.GlowWidth * (0.55f + 0.45f * swell) * (horn ? HornWide : wide), 1f, length);
             var m = piece.Material;
             m.SetColor(GlowId, glow);
             m.SetColor(CoreId, Color.Lerp(glow, core, look.CoreShare));

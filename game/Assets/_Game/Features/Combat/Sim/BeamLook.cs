@@ -22,6 +22,10 @@ namespace GD.Features.Combat.Sim
         public float FlickerHz { get; }
         public float FlickerDepth { get; }
         public float StartSeconds { get; }
+        /// <summary>A beam with more than its normal damage, in steps: from how many times the damage on, how many times as wide it is and its colour.</summary>
+        public float[] BoostTimes { get; }
+        public float[] BoostWidths { get; }
+        public string[] BoostColors { get; }
         public string Shield { get; }
         public float ShieldRefreshSeconds { get; }
         public float ShieldFlare { get; }
@@ -59,6 +63,14 @@ namespace GD.Features.Combat.Sim
             Id = f.String("id");
             Yours = Colour(f, "yours"); Theirs = Colour(f, "theirs"); Core = Colour(f, "core"); Shield = Colour(f, "shield"); Hull = Colour(f, "hull"); HullFlash = Colour(f, "hullFlash"); Debris = Colour(f, "debris");
             MarkNeutral = Colour(f, "markNeutral"); MarkHostile = Colour(f, "markHostile"); MarkAttack = Colour(f, "markAttack");
+            BoostTimes = f.Floats("boostTimes"); BoostWidths = f.Floats("boostWidths"); BoostColors = f.Strings("boostColors");
+            if (BoostWidths.Length != BoostTimes.Length || BoostColors.Length != BoostTimes.Length) throw f.Bad("boostTimes", $"has {BoostTimes.Length} steps, boostWidths {BoostWidths.Length}, boostColors {BoostColors.Length}: must be as many");
+            for (var i = 0; i < BoostTimes.Length; i++)
+            {
+                if (!(BoostTimes[i] > (i == 0 ? 1f : BoostTimes[i - 1]) && BoostTimes[i] <= 10f)) throw f.Bad("boostTimes", $"step {i} is {BoostTimes[i]}, must be above 1, above the one before and at most 10");
+                if (!(BoostWidths[i] >= 1f && BoostWidths[i] <= 5f)) throw f.Bad("boostWidths", $"step {i} is {BoostWidths[i]}, must be 1 to 5");
+                Hex(f, "boostColors", BoostColors[i]);
+            }
             CoreShare = Range(f, "coreShare", 0, 1); GlowWidth = Range(f, "glowWidth", 0.1f, 20); CoreWidth = Range(f, "coreWidth", 0.05f, 10);
             FlickerHz = Range(f, "flickerHz", 0, 120); FlickerDepth = Range(f, "flickerDepth", 0, 1); StartSeconds = Range(f, "startSeconds", 0, 2);
             ShieldRefreshSeconds = Range(f, "shieldRefreshSeconds", 0.05f, 5); ShieldFlare = Range(f, "shieldFlare", 0, 30);
@@ -72,9 +84,10 @@ namespace GD.Features.Combat.Sim
         static Burst Bits(Fields f, string name) =>
             new Burst(Range(f, name + "Rate", 0, 300), Range(f, name + "Life", 0.05f, 5), Range(f, name + "Speed", 0, 60), Range(f, name + "Size", 0.05f, 5));
 
-        static string Colour(Fields f, string name)
+        static string Colour(Fields f, string name) => Hex(f, name, f.String(name));
+
+        static string Hex(Fields f, string name, string c)
         {
-            var c = f.String(name);
             if (c.Length != 7 || c[0] != '#') throw f.Bad(name, $"is \"{c}\", must be #rrggbb");
             foreach (var ch in c.Substring(1)) if (!System.Uri.IsHexDigit(ch)) throw f.Bad(name, $"is \"{c}\", must be #rrggbb");
             return c;

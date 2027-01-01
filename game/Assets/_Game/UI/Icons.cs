@@ -13,7 +13,7 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Arrow", "Threat", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Bell", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
+        public static readonly string[] Ids = { "Key normal", "Key boost1", "Key boost2", "Key boost3", "Key dark", "Key leech", "Key cell", "Unlock", "Arrow", "Threat", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Bell", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
 
         static VectorLayer[] Source(string id)
         {
@@ -39,6 +39,15 @@ namespace GD.UI
                 "Cargo" => new[] { S("M4 8l8-4 8 4v8.5l-8 4-8-4zM4 8l8 4 8-4M12 12v8.5") },
                 "Cell" => new[] { S("M7 5.5h10v15H7zM10 3h4v2.5M10 13h4M12 11v4") },
                 "Lock" => new[] { S("M6.5 11h11v9.5h-11zM8.5 11V8a3.5 3.5 0 0 1 7 0v3") },
+                "Unlock" => new[] { S("M6.5 11h11v9.5h-11zM8.5 11V7a3.5 3.5 0 0 1 6.8-1.2") },
+                // the keys of a fight, "Key " and the id in data/keys.json: one arrow more for each stronger shot, the dark one through a violet ring, light that turns round and comes back, a shield that fills
+                "Key normal" => new[] { S("M3.5 12h17M15.5 7l5 5-5 5") },
+                "Key boost1" => new[] { S("M3.5 7.5h17M16.5 3.5l4 4-4 4M3.5 16.5h17M16.5 12.5l4 4-4 4") },
+                "Key boost2" => new[] { S("M2.5 5h15.5M15 2l3 3-3 3M6 12h15.5M18.5 9l3 3-3 3M2.5 19h15.5M15 16l3 3-3 3") },
+                "Key boost3" => new[] { S("M2.5 3.5h14M14.5 1.5l2 2-2 2M7 9.2h14.5M19.5 7.2l2 2-2 2M2.5 14.8h14M14.5 12.8l2 2-2 2M7 20.5h14.5M19.5 18.5l2 2-2 2") },
+                "Key dark" => new[] { new VectorLayer("M12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15", Palette.Hex("#a95cff"), Line), new VectorLayer("M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", Palette.Hex("#6a2bd0")), new VectorLayer("M2 12h20M18 8l4 4-4 4", Palette.Hex("#f0e2ff"), Line) },
+                "Key leech" => new[] { S("M9 5h6a5 5 0 0 1 0 10H4.5M8.5 10.5L4 15l4.5 4.5"), F("M7 5a2.4 2.4 0 1 1-4.8 0a2.4 2.4 0 1 1 4.8 0") },
+                "Key cell" => new[] { S("M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6zM12 8v7.5M8.2 11.7h7.6") },
                 "Chevron" => new[] { new VectorLayer("M4 7.5l8 8 8-8", w, 4f) },   // a rank mark (the level's grade)
                 "Hp" => new[] { S("M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9z") },   // HP: a cross (round 3 bars: the icons the user picked)
                 "Shield" => new[] { S("M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6z") },
@@ -91,8 +100,8 @@ namespace GD.UI
             };
         }
 
-        /// <summary>Whether the icon keeps its own colours (the currencies) instead of taking the Image's.</summary>
-        public static bool Coloured(string id) => id == "Lode" || id == "Antimatter";
+        /// <summary>Whether the icon keeps its own colours (the currencies, the dark shot) instead of taking the Image's.</summary>
+        public static bool Coloured(string id) => id == "Lode" || id == "Antimatter" || id == "Key dark";
 
         static readonly Dictionary<string, Sprite> Cache = new();
 
