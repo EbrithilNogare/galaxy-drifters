@@ -11,7 +11,7 @@ namespace GD.Features.Trade.Editor
     {
         public const string Asset = "Assets/_Game/Features/Trade/View/Resources/TradeModels.asset";
 
-        public static List<string> Wanted() => new[] { "place_trade", "globe_terran" }.Concat(FitSetup.Wanted()).Distinct().ToList();
+        public static List<string> Wanted() => new[] { "place_trade", "globe_terran", "planet_rocky", "planet_gas", "planet_moon", "ringed_gas" }.Concat(FitSetup.Wanted()).Distinct().ToList();
 
         public static void Run()
         {

@@ -26,17 +26,6 @@ namespace GD.Core.View
         public ZoneInfo(string name, Color32 color, string rule) { Name = name; Color = color; Rule = rule; }
     }
 
-    /// <summary>A body of the system the player is in, as the Map screen charts it: its name, its kind (rocky, terran, gas, belt), whether a station is at it,
-    /// and where the chart draws it round the star on the play plane: <see cref="Orbit"/> cells from <see cref="SystemSketch.Middle"/> at <see cref="Angle"/> (radians from east toward north; NaN: a ring, the belt).</summary>
-    public readonly struct SketchBody
-    {
-        public readonly string Name, Kind;
-        public readonly float Orbit, Angle;
-        public readonly bool Station;
-
-        public SketchBody(string name, string kind, bool station, float orbit, float angle) { Name = name; Kind = kind; Station = station; Orbit = orbit; Angle = angle; }
-    }
-
     /// <summary>A system's ore field (the Map colours the rocks by its ore): its system (an id of data/starmap.json) and the ores (ids of data/resources.json).</summary>
     public readonly struct FieldSketch
     {
@@ -44,21 +33,6 @@ namespace GD.Core.View
         public readonly string[] Ores;
 
         public FieldSketch(string system, string[] ores) { System = system; Ores = ores; }
-    }
-
-    /// <summary>The system the player is in (its id is the id of data/starmap.json), its name and its bodies, and its circle on the play plane (<see cref="Middle"/>, the star, and <see cref="Radius"/> in cells).</summary>
-    public sealed class SystemSketch
-    {
-        public string Id, Name;
-        public Vec2 Middle;
-        public float Radius;
-        /// <summary>The middle is a black hole, not a star: the Map draws a dark disc with a lit rim there.</summary>
-        public bool Hole;
-        /// <summary>There is no sun and no black hole in the middle: the Map draws nothing there.</summary>
-        public bool Sunless;
-        /// <summary>The light of the system's sun: its middle and its glow (alpha 0: not said, a warm yellow star).</summary>
-        public Color32 StarCore, StarGlow;
-        public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
     }
 
     /// <summary>The pilot's rank at a level, as the level badge draws it (data/ranks.json, the Levels feature): the star class (its letter, name, colour, how big its star is, 0 to 1, and its shape, "" = the plain star)

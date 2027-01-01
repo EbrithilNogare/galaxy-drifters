@@ -93,7 +93,8 @@ namespace GD.Features.Trade.View.Tests
             var hud = Game(out var root);
             Dock(hud, root);
             var screen = Open(hud, "Sell");
-            Transform earth = Node(Hall(), "Earth"), stars = Node(Hall(), "trade_stars");
+            Assert.AreEqual("planet_terran", hud.Slots.Here.Planet.Model, "Earth Station is at the Earth, not at the largest planet of Sol");
+            Transform earth = Node(Hall(), "Planet"), stars = Node(Hall(), "trade_stars");
             Vector2 at = InPicture(earth.position), star = InPicture(stars.position);
             screen.Show(1);
             for (var i = 0; i < 20; i++)

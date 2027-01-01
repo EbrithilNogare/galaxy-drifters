@@ -58,7 +58,7 @@ namespace GD.Features.Trade.View
         TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float buyFoot, float sellFoot, float unitsWide, bool big)
         {
             this.picture = picture; this.set = set; this.unitsWide = unitsWide; this.big = big;
-            data = view.Data;
+            data = view.Data; sky = view.Hud.Here?.Planet ?? default;
             room = picture.Copy.transform;
             room.rotation = ShipPicture.RoomTurn;
             Extend();

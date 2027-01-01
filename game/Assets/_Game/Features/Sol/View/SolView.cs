@@ -146,11 +146,27 @@ namespace GD.Features.Sol.View
                     var c = chart[i];
                     bodies[i] = new SketchBody(c.Body.Name, c.Body.Type, !string.IsNullOrEmpty(c.Body.Station), c.Orbit, c.Angle);
                 }
-                var sketch = new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Hole = system.Star == "black hole", Sunless = BiggestSun() == null && system.Star != "black hole", Bodies = bodies };
+                var sketch = new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Hole = system.Star == "black hole", Sunless = BiggestSun() == null && system.Star != "black hole", Bodies = bodies, Planet = StationPlanet() };
                 var sun = BiggestSun();
                 if (sun != null && ColorUtility.TryParseHtmlString(sun.Core, out var core) && ColorUtility.TryParseHtmlString(sun.Corona, out var corona)) { sketch.StarCore = core; sketch.StarGlow = corona; }
                 hud.SystemHere(sketch);   // the Map's chart of the whole system (decisions 2026-12-15)
             }
+        }
+
+        /// <summary>The planet in the sky the station is at, else the largest.</summary>
+        SkyPlanet StationPlanet()
+        {
+            Backdrop found = null;
+            var home = false;
+            foreach (var b in system.Backdrop)
+            {
+                if (b.Body == null || b.Model == null) continue;
+                var at = System.Array.Exists(chart, c => c.Body.Name == b.Body && !string.IsNullOrEmpty(c.Body.Station));
+                if (found != null && (home && !at || home == at && b.Size <= found.Size)) continue;
+                found = b; home = at;
+            }
+            if (found == null) return default;
+            return new SkyPlanet(found.Model, found.Id, ColorUtility.TryParseHtmlString(found.Tint, out var tint) ? tint : Color.white, found.Mute);
         }
 
         /// <summary>The colour of the system's light: the glow of its first star, or a black hole's inner disc.</summary>

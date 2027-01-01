@@ -18,6 +18,14 @@ MonoBehaviour:
     model: {fileID: 1905344390096077996, guid: d8ae99033ae6a44b5953c91a4b68aa56, type: 3}
   - id: globe_terran
     model: {fileID: -8206579118711712090, guid: 12df8136bc9e51945af1466b7bcefbc5, type: 3}
+  - id: planet_rocky
+    model: {fileID: 1136586872128398739, guid: c20c799f6bcf37e4ebbe216a62d923fb, type: 3}
+  - id: planet_gas
+    model: {fileID: -450496162581571895, guid: 648839dc889a6ca47b0aaf15cb0f50c9, type: 3}
+  - id: planet_moon
+    model: {fileID: 6923111007878304762, guid: c33ce85228b736540b2ee5f47013736b, type: 3}
+  - id: ringed_gas
+    model: {fileID: 7521616740973858072, guid: 9e99373b61449dd42b634b539376feef, type: 3}
   - id: module_shield_1x1
     model: {fileID: -793106209929241015, guid: 2944d16f339261c42a9abe9145a63d46, type: 3}
   - id: module_shield_1x2
