@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Data;
 using UnityEngine;
@@ -61,22 +62,45 @@ namespace GD.Core.View
                 picture = new RenderTexture(Width, Height, 0, deep ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32) { name = "Nebula", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
             }
             if (!picture.IsCreated()) picture.Create();
-            material.SetVector("_Space", Linear(tuning.Space));
+            Fill(picture, tuning, 1f);
+            material.mainTexture = picture;
+        }
+
+        const int SmallWidth = 384, SmallHeight = 216;
+        const float SmallGain = 2.6f;   // the sky is dark so that ships stand out; on a small card nothing of it would be seen
+        static readonly Dictionary<string, RenderTexture> small = new Dictionary<string, RenderTexture>();
+
+        /// <summary>The sky of a system as a small, brighter picture for a card, 16 to 9: painted once, kept for the next time.</summary>
+        public static Texture Small(DataSet data, string system)
+        {
+            var t = NebulaTuning.Of(data, system);
+            if (small.TryGetValue(t.Id, out var made) && made && made.IsCreated()) return made;
+            if (!material) material = new Material(Resources.Load<Shader>("Nebula")) { name = "Nebula", hideFlags = HideFlags.HideAndDontSave };
+            if (!made) made = new RenderTexture(SmallWidth, SmallHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Sky of " + t.Id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+            made.Create();
+            Fill(made, t, SmallGain);
+            material.mainTexture = picture;
+            return small[t.Id] = made;
+        }
+
+        /// <summary>Paints a sky into a picture; <paramref name="gain"/>: how much brighter than in the game.</summary>
+        static void Fill(RenderTexture into, NebulaTuning tuning, float gain)
+        {
+            material.SetVector("_Space", Linear(tuning.Space) * gain);
             material.SetFloat("_Dust", tuning.Dust);
             material.SetFloat("_Seed", tuning.Seed); material.SetFloat("_Grain", tuning.Grain);
             material.SetFloat("_Aspect", (float)Width / Height);
             for (var i = 0; i < NebulaTuning.Most; i++)
             {
                 var c = i < tuning.Clouds.Length ? tuning.Clouds[i] : null;
-                material.SetVector("_Colour" + i, c == null ? Vector4.zero : Linear(c.Colour));
+                material.SetVector("_Colour" + i, c == null ? Vector4.zero : Linear(c.Colour) * gain);
                 material.SetVector("_Cloud" + i, c == null ? new Vector4(0f, 0f, 1f, 0f) : new Vector4(c.X, c.Y, c.Size, c.Strength));
                 material.SetVector("_Form" + i, c == null ? new Vector4(1f, 0f, 0f, 0f) : new Vector4(c.Stretch, c.Turn * Mathf.Deg2Rad, c.Shell, c.Threads));
             }
             material.mainTexture = null;
             var before = RenderTexture.active;
-            Graphics.Blit(null, picture, material, material.FindPass("Paint"));
+            Graphics.Blit(null, into, material, material.FindPass("Paint"));
             RenderTexture.active = before;
-            material.mainTexture = picture;
         }
 
         static Vector4 Linear(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? (Vector4)c.linear : Vector4.zero;

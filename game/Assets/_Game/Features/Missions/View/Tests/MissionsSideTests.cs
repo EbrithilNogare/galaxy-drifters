@@ -134,6 +134,21 @@ namespace GD.Features.Missions.View.Tests
             return save;
         }
 
+        /// <summary>The user's pick, 2027-01-01: the main order is a poster, twice as wide as a contract, with the sky of the place its next step is in.</summary>
+        [Test]
+        public void TheMainOrderIsAPosterWithTheSkyOfItsPlace()
+        {
+            var save = Pilot("night-shift", "past-mars", "copper");
+            save.Missions.Contracts.Add(new SavedJob("iron", 150, 0, 180, 0));
+            Open(save, 1920, 1080, false);
+            RectTransform main = (RectTransform)Named("Order m").Single().transform, other = (RectTransform)Named("Order c0").Single().transform;
+            Assert.Greater(main.rect.width, 2f * other.rect.width);
+            Assert.Greater(other.anchoredPosition.x, main.anchoredPosition.x + main.rect.width);
+            var sky = main.GetComponentsInChildren<RawImage>().Single(p => p.name == "Sky");
+            Assert.AreEqual("Sky of fence", sky.texture.name, "after the copper comes the impossible star, which is in the Fence");
+            Assert.AreEqual(0, other.GetComponentsInChildren<RawImage>().Count(p => p.name == "Sky"), "a contract has none");
+        }
+
         [Test]
         public void TheWheelTurnedDownGoesOnToTheLaterCardsAndTheRowIsNotMadeAgainWhileItIsDragged()
         {
@@ -190,7 +205,7 @@ namespace GD.Features.Missions.View.Tests
             }
             cards = hud.FrameRoot.GetComponentsInChildren<Button>().Where(b => b.name.StartsWith("Order ", System.StringComparison.Ordinal)).Select(b => (RectTransform)b.transform).ToArray();
             Assert.IsTrue(screen.TableShown);
-            CollectionAssert.AreEqual(new[] { false, true, true }, new[] { "m", "s:voice-dark", "s:missing-sun" }.Select(k => (bool)Named("Order " + k).Single().GetComponentInChildren<RawImage>()), "a side find's card shows a ship of its people, the main find the sign of a find");
+            CollectionAssert.AreEqual(new[] { false, true, true }, new[] { "m", "s:voice-dark", "s:missing-sun" }.Select(k => Named("Order " + k).Single().GetComponentsInChildren<RawImage>().Any(p => p.name == "Picture")), "a side find's card shows a ship of its people, the main find the sign of a find");
             var words = screen.WordsRoom.rect;
             foreach (var key in cards.Select(c => c.name.Substring(6)).ToArray())   // showing an order makes the cards again
             {
