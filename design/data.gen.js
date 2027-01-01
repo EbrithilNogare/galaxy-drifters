@@ -2134,7 +2134,7 @@ window.GDD_DATA = {
    "shield": 30,
    "dps": 8,
    "antimatter": 1,
-   "lode": 60,
+   "lode": 180,
    "guns": [
     "laser",
     "laser"
@@ -10828,7 +10828,7 @@ window.GDD_DATA = {
    "size": "Small",
    "role": "All-round",
    "level": 3,
-   "price": 9300,
+   "price": 11500,
    "floors": 1,
    "w": 3,
    "h": 3,

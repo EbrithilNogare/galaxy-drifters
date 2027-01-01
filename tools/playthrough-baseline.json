@@ -4,7 +4,7 @@
   "seed": 1,
   "reached": {
     "Ship: micro": "0:37:38",
-    "Ship: mili": "2:32:19",
+    "Ship: mili": "2:53:08",
     "Night shift: first Iron": "0:00:11",
     "Night shift: first sale": "0:03:47",
     "Night shift: first module": "0:03:48",
@@ -17,15 +17,15 @@
     "Past Mars": "0:10:51"
   },
   "pace": {
-    "lode": 5769,
-    "rocks": 266
+    "lode": 5749,
+    "rocks": 263
   },
   "end": {
     "level": 4,
     "ship": "mili",
     "owned": "nano micro mili",
-    "lode": 957,
-    "contracts": 29,
+    "lode": 97,
+    "contracts": 30,
     "fights": 2,
     "shipsLost": 0
   }

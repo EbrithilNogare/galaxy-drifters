@@ -1,5 +1,5 @@
 [
-  { "id": "midt",   "name": "Mining crew", "tells": "Miners of another company. They carry a lot, and they guard it.",       "color": "#e9a23b", "shield": 30,  "dps": 8, "antimatter": 1, "lode": 60,   "guns": ["laser", "laser"] },
+  { "id": "midt",   "name": "Mining crew", "tells": "Miners of another company. They carry a lot, and they guard it.",       "color": "#e9a23b", "shield": 30,  "dps": 8, "antimatter": 1, "lode": 180,   "guns": ["laser", "laser"] },
   { "id": "mili",   "name": "Wakeful raider", "tells": "It flies at you and shoots. That is the whole plan.",    "color": "#ff5a4f", "shield": 20,  "dps": 13, "antimatter": 1,  "guns": ["laser"] },
   { "id": "kiter",  "class": "mili", "name": "Wakeful kiter", "tells": "It stays at the edge of its reach. A faster ship catches it.",  "color": "#ff5a4f", "shield": 20,  "dps": 12, "antimatter": 1,  "guns": ["laser"], "keep": 0.95 },
   { "id": "bigs",   "name": "Wakeful hunter", "tells": "Its heavy shot draws a line first. Do not be on the line.",    "color": "#ff5a4f", "shield": 200, "dps": 78, "antimatter": 3,  "guns": ["heavy", "heavy", "laser", "laser"], "keep": 0.8, "lance": { "every": 8, "aim": 0.8, "lock": 1.6, "near": 3.5, "steady": 0.65, "most": 0.6 } },

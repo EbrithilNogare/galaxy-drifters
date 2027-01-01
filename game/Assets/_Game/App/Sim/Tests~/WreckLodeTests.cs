@@ -57,7 +57,9 @@ namespace GD.App.Sim.Tests
         public void HarmlessMinersHoldLessThanTheWeakestEnemy()
         {
             var foes = Data.Get(Foe.Topic());
-            Assert.That(foes.Single(f => f.Id == "midt").Lode, Is.InRange(1, 100));
+            var tuning = CombatTuning.Of(Data);
+            var raider = tuning.LodeBase + (Ships.Find(Data, "mili").Hull + foes.Single(f => f.Id == "mili").Shield) * tuning.LodePerPoint;
+            Assert.That((float)foes.Single(f => f.Id == "midt").Lode, Is.GreaterThanOrEqualTo(tuning.LodeBase).And.LessThan(raider), "worth a fight, but a raider is worth more");
             Assert.That(foes.Where(f => f.Id != "midt").All(f => f.Lode < 0), "every other enemy by what it can take");
         }
 
@@ -66,8 +68,9 @@ namespace GD.App.Sim.Tests
         public void AWrongLodeIsRefused(string lode)
         {
             var files = AppSimTests.RepoFiles();
-            Assert.That(files["foes"], Does.Contain("\"lode\": 60"));
-            files["foes"] = files["foes"].Replace("\"lode\": 60", "\"lode\": " + lode);
+            var wrong = System.Text.RegularExpressions.Regex.Replace(files["foes"], "\"lode\": [0-9]+", "\"lode\": " + lode);
+            Assert.That(wrong, Is.Not.EqualTo(files["foes"]));
+            files["foes"] = wrong;
             Assert.That(() => DataSet.Load(files, FeatureList.Topics()), Throws.Exception.Message.Contains("lode"));
         }
     }

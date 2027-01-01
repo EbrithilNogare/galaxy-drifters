@@ -24,7 +24,7 @@
     { "at": 421, "command": { "type": "garage.buy:mili", "entity": 1 } },
     { "at": 430, "expect": { "path": "entities[id=1].garageRefused", "value": "Needs level 3." } },
     { "at": 431, "command": { "type": "levels.grant", "entity": 1, "point": [840, 0] } },
-    { "at": 431, "command": { "type": "debug.lode", "entity": 1, "point": [9300, 0] } },
+    { "at": 431, "command": { "type": "debug.lode", "entity": 1, "point": [11500, 0] } },
     { "at": 440, "expect": { "path": "entities[id=1].level", "value": 3 } },
     { "at": 441, "command": { "type": "garage.buy:mili", "entity": 1 } },
     { "at": 450, "expect": { "path": "entities[id=1].ships[2]", "value": "mili" } },
