@@ -159,6 +159,10 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-guard.js\" poll"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/limit.js\" hook"
           }
         ]
       }

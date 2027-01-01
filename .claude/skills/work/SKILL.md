@@ -37,7 +37,7 @@ https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK (`db_query`, `db_write`; slug 
 
 Slow commands that do not depend on each other (Sim scenarios, tests of different features, Blender check pictures) run at the same time in one call, at most three; Unity always alone. A script you write to check or measure something ends in about a minute, unless a reliable answer needs longer. Faster never means fewer checks.
 
-Never heavy runs or loops on the user's PC. `playtester` runs once, at the end of an epic.
+Never heavy runs or loops on the user's PC: `tools/limit.js` kills any command after 20 minutes, so a job that needs longer goes into `nightly.yml`. `playtester` runs once, at the end of an epic.
 
 ## Who builds
 | Work | Agent, model, effort |

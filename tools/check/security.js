@@ -31,6 +31,13 @@ module.exports = () => {
   for (const [cmd, blocked] of Object.entries({ 'until [ -n "$id" ]; do id=$(gh run list); done': 1, 'gh run watch 1 --interval 60': 0, 'node tools/ci.js start build-web.yml': 0, 'git push': 0 }))
     if (!!verdict({ tool_input: { command: cmd } }, 'poll') !== !!blocked) bad.push(`tools/agent-guard.js poll: "${cmd}" should be ${blocked ? 'blocked' : 'allowed'}`);
   if (!/agent-guard\.js\\?" poll/.test(read(path.join(root, '.claude/settings.json')))) bad.push('.claude/settings.json lost its poll hook (PreToolUse Bash|PowerShell → tools/agent-guard.js poll)');
+  if (!/limit\.js\\?" hook/.test(read(path.join(root, '.claude/settings.json')))) bad.push('.claude/settings.json lost its time limit hook (PreToolUse Bash|PowerShell → tools/limit.js hook)');
+  const { minutes, matches, norm } = require('../limit.js');
+  for (const [input, want] of [[{ command: 'x' }, 10], [{ command: 'x', run_in_background: true }, 20], [{ command: 'x', timeout: 60000 }, 1], [{ command: 'x', timeout: 7200000 }, 20], [{ command: 'grep "node tools/ci.js wait" x' }, 10], [{ command: 'node tools/ci.js wait check.yml', run_in_background: true }, 90]])
+    if (minutes(input) !== want) bad.push(`tools/limit.js: ${JSON.stringify(input)} should get ${want} minutes`);
+  const note = { at: 100000, command: norm("cd x && node -e 'a(\"b\")'") }, quoted = `bash -c "eval 'cd x && node -e '\\''a(\\"b\\")'\\'''"`;
+  if (norm(`a "b\\\\c $?" | d`) !== norm(`eval 'a \\"b\\'$'''\\c $?\\" < /dev/null | d'`).slice(4)) bad.push('tools/limit.js must see through the quoting of Claude\'s shell');
+  if (matches(note, [{ pid: 1, start: 100500, line: quoted }, { pid: 2, start: 900000, line: quoted }, { pid: 3, start: 100500, line: 'bash -c ls' }]).join() !== '1') bad.push('tools/limit.js must find its own command in the process list, and no other');
   const { glob, parseStatus } = require('../gate.js');
   const GLOBS = [['game/**/x.cs', 'game/x.cs', 1], ['game/**/x.cs', 'game/a/b/x.cs', 1], ['game/**/x.cs', 'game/ax.cs', 0], ['tools/*.js', 'tools/check/a.js', 0],
     ['tools/*.js', 'tools/gate.js', 1], ['docs/', 'docs/design/12-save.md', 1], ['a.md', 'aXmd', 0], ['tests/saves/**', 'tests/saves/v2.json', 1]];
