@@ -23,7 +23,7 @@ namespace GD.Features.Lab.Sim
         public const string Book = "lab.book";
         /// <summary><c>lab.drop:&lt;resource id&gt;</c>: the player got one alien drop, which lets its topic start. The game itself looks at the drops lying with the salvage (LabSystem.Drops); this is for tests and tools.</summary>
         public const string Drop = "lab.drop";
-        /// <summary><c>lab.away:&lt;seconds&gt;</c>: the game was closed for that long: the lab works through it, at most <see cref="LabTuning.OfflineHours"/> hours of it.</summary>
+        /// <summary><c>lab.away:&lt;seconds&gt;</c>: a tool for tests, scenarios and pictures: the lab works through that long, at most <see cref="LabTuning.OfflineHours"/> hours of it. The game does not send it: a load runs the time since the save, and a running game follows the clock (<see cref="LabRoom.KeepUp"/>).</summary>
         public const string Away = "lab.away";
         /// <summary><c>lab.fill:gas</c>: a debug tool: every gas tank full.</summary>
         public const string Fill = "lab.fill";

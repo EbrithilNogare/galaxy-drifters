@@ -25,12 +25,17 @@ namespace GD.Core.Sim
         public static string At(long unixSecond) => Prefix + unixSecond.ToString(CultureInfo.InvariantCulture);
 
         /// <summary>The time now, in ticks since 1970.</summary>
-        public static long Ticks(Simulation sim)
+        public static long Ticks(Simulation sim) => Told(sim, out var ahead) ? ahead + sim.Tick : sim.Tick;
+
+        /// <summary>How far the time is ahead of the ticks (<see cref="WallTime.Ahead"/>); false while nobody has said the time. It grows when the game fell behind the time it was told (a hidden tab): a rule that runs in real time catches up by that.</summary>
+        public static bool Told(Simulation sim, out long ahead)
         {
             var world = sim.World;
             var store = world.Find<WallTime>();
-            for (int id = 1; store != null && store.Count > 0 && id < world.NextId; id++) if (store.Has(id)) return store.Get(id).Ahead + sim.Tick;
-            return sim.Tick;
+            for (int id = 1; store != null && store.Count > 0 && id < world.NextId; id++)
+                if (store.Has(id)) { ahead = store.Get(id).Ahead; return true; }
+            ahead = 0;
+            return false;
         }
 
         /// <summary>The time now as a unix second, a begun second counted whole.</summary>

@@ -24714,7 +24714,7 @@ window.GDD_DATA = {
   {
    "id": "sell",
    "xp": 2,
-   "event": "cargo.sold"
+   "event": "cargo.first"
   },
   {
    "id": "enemy",

@@ -26,6 +26,9 @@ namespace GD.Features.Lab.Sim
         public readonly bool[] Finished, Owned;
         /// <summary>The percent every collector gathers more, from the research that is done; the place the lab is in (a number of <see cref="LabPlan.PlaceId"/>).</summary>
         public int Place;
+        /// <summary>How far the game's clock was ahead of its ticks when the lab last worked to it (<see cref="KeepUp"/>); <see cref="NoClock"/> while no time is known. Not saved: a load starts from the save's time.</summary>
+        public long ClockAhead = NoClock;
+        public const long NoClock = long.MinValue;
         /// <summary>The rule of the system the lab is in (data/systemrules.json, "" for none): a research may bring more gas there. Told by whoever made the lab, not part of its state.</summary>
         public string Rule = "";
         /// <summary>What the pilot's skills change, in percent (Core's <see cref="Perks"/>, read before every tick): not part of the lab's state.</summary>
@@ -59,6 +62,7 @@ namespace GD.Features.Lab.Sim
             UpPart = ResTopic = -1;
             Message = Done = null;
             Place = Plan.Haven;
+            ClockAhead = NoClock;
             ForgetAway();
             Version++;
         }
@@ -113,6 +117,7 @@ namespace GD.Features.Lab.Sim
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)UpPart << 32) | (uint)UpTo), ((ulong)(uint)UpLeft << 32) | (uint)ResTopic);
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)ResLeft << 32) | (uint)SkillGas), ((ulong)(uint)Place << 32) | (uint)DoneCount);
             for (int t = 0; t < Finished.Length; t++) h = SimHash.Mix(h, (Finished[t] ? 1UL : 0UL) | (Owned[t] ? 2UL : 0UL));
+            if (ClockAhead != NoClock) h = SimHash.Mix(h, (ulong)ClockAhead);   // a game that was never told the time hashes as before
             return SimHash.Text(SimHash.Text(SimHash.Mix(h, ((ulong)(uint)Refused << 32) | (uint)Version), Message), Done);
         }
 

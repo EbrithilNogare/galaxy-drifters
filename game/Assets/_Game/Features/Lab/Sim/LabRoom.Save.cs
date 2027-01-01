@@ -24,13 +24,15 @@ namespace GD.Features.Lab.Sim
         }
 
         /// <summary>Makes this lab what a save says, made to fit the data as it is today: a level over the highest is the highest, gas over the tank is the tank, a queue longer than the slots is cut, an id the data does not know
-        /// is dropped, a time left is kept between one tick and the whole job. An empty save is a new lab. Does not run any time away: <see cref="Advance"/> does that.</summary>
+        /// is dropped, a time left is kept between one tick and the whole job. An empty save is a new lab, with its start gas. Does not run any time away: <see cref="Catch"/> does that.</summary>
         public void Load(LabSave s)
         {
             Start();
             for (int g = 0; g < Plan.Gases && g < s.Collectors.Count; g++) Level[g] = Math.Min(s.Collectors[g], Plan.CollectorLevels);
             for (int m = 0; m < LabPlan.Machines && m < s.Machines.Count; m++) Level[Plan.MachinePart(m)] = Math.Max(1, Math.Min(s.Machines[m], Plan.MachineLevels));
-            for (int g = 0; g < Plan.Gases && g < s.Gas.Count; g++) Gas[g] = Math.Min(s.Gas[g] * LabPlan.Unit, Capacity(g));
+            // The save leaves the empty tanks at the end out: every tank of a saved lab holds what is listed, else nothing. Only a new lab (no levels, no gas) keeps the start gas.
+            var saved = Math.Max(s.Collectors.Count, s.Gas.Count);
+            for (int g = 0; g < Plan.Gases && g < saved; g++) Gas[g] = g < s.Gas.Count ? Math.Min(s.Gas[g] * LabPlan.Unit, Capacity(g)) : 0;
             Cells = Math.Min(s.Cells, CellCapacity);
             Parts = Math.Min(s.Parts, Plan.PartsMax);
             foreach (var id in s.Done) { var t = Plan.TopicOf(id); if (t >= 0) Finished[t] = true; }

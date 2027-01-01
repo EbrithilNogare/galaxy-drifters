@@ -162,6 +162,26 @@ namespace GD.Features.Lab.Tests
         }
 
         [Test]
+        public void AnEmptyTankStaysEmptyThroughTheSaveAndANewLabStillHasItsStartGas()
+        {
+            var a = Game(out var ship, rank: 20, dry: true);
+            Fill(RoomOf(a, ship), "hydrogen", 50);   // the three tanks after it are empty, and the save leaves them out
+            var read = Save.Read(Save.Write(new SaveData { Lab = LabFeature.Export(a.World, ship, 1) }, Rules()), Rules());
+            var b = Game(out var shipB, rank: 20);
+            LabFeature.Import(Repo(), b, shipB, read.Lab, 0);
+            var room = RoomOf(b, shipB);
+            Assert.That(new[] { room.Units(0), room.Units(1), room.Units(2), room.Units(3) }, Is.EqualTo(new[] { 50, 0, 0, 0 }));
+            System.Array.Clear(RoomOf(a, ship).Gas, 0, room.Plan.Gases);
+            var none = Save.Read(Save.Write(new SaveData { Lab = LabFeature.Export(a.World, ship, 1) }, Rules()), Rules());
+            var jumped = NewGame.Create(1, Repo(), out var player, none, 1);   // a jump builds the next system from a save, the way any load does
+            jumped.Step(1);
+            Assert.That(RoomOf(jumped, player).Units(0), Is.EqualTo(0), "every tank empty");
+            Assert.That(RoomOf(jumped, player).Units(1), Is.EqualTo(0));
+            var fresh = NewGame.Create(1, Repo(), out var newcomer, new SaveData(), 1);
+            Assert.That(RoomOf(fresh, newcomer).Units(0), Is.EqualTo(Plan().StartGas[0]), "a lab that was never saved");
+        }
+
+        [Test]
         public void ANewGameWithTheWholeGameGivesItsPlayerTheLabInSolsZone()
         {
             var sim = NewGame.Create(1, Repo(), out var player);

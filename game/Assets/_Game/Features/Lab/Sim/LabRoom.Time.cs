@@ -32,17 +32,34 @@ namespace GD.Features.Lab.Sim
             }
         }
 
-        /// <summary>Runs the time the game was closed (<paramref name="seconds"/>, already capped) and remembers what it brought for the Lab screen's line of news: <see cref="AwaySeconds"/>, the whole units each tank gained
+        /// <summary>Runs the time the game was away (<paramref name="seconds"/>, already capped) and remembers what it brought for the Lab screen's line of news: <see cref="AwaySeconds"/>, the whole units each tank gained
         /// (<see cref="AwayGas"/>), the cells and parts made. Only for the screen: not saved, not in the hash, nothing of the rules reads it.</summary>
         public void Catch(long seconds)
         {
-            if (seconds <= 0) return;
+            if (seconds > 0) CatchTicks(seconds * Simulation.TickRate);
+        }
+
+        void CatchTicks(long ticks)
+        {
             AwayGas ??= new int[Plan.Gases];
             for (int g = 0; g < Plan.Gases; g++) AwayGas[g] = -Units(g);
             int cells = Cells, parts = Parts;
-            Advance(seconds * Simulation.TickRate);
+            Advance(ticks);
             for (int g = 0; g < Plan.Gases; g++) AwayGas[g] += Units(g);
-            AwaySeconds = seconds; AwayCells = Math.Max(0, Cells - cells); AwayParts = Math.Max(0, Parts - parts);
+            AwaySeconds = (ticks + Simulation.TickRate / 2) / Simulation.TickRate; AwayCells = Math.Max(0, Cells - cells); AwayParts = Math.Max(0, Parts - parts);
+        }
+
+        /// <summary>The game's clock is <paramref name="ahead"/> ticks ahead of its ticks (Core's <see cref="WallClock.Told"/>). The first time, that is only noted (the load has run the time before it). When it is a minute or more past what
+        /// the lab has worked to (the game got no frames: a hidden tab, a sleeping phone), the lab catches up by it, at most <see cref="OfflineHours"/> hours, as a load does. <see cref="ClockAhead"/> never goes down, so a clock that is set back
+        /// brings nothing and the same time never counts twice.</summary>
+        public void KeepUp(long ahead)
+        {
+            if (ClockAhead == NoClock) { ClockAhead = ahead; return; }
+            var behind = ahead - ClockAhead;
+            if (behind < LabPlan.MinuteTicks) return;
+            ClockAhead = ahead;
+            CatchTicks(Math.Min(behind, OfflineHours * LabPlan.Hour));
+            Version++;
         }
 
         /// <summary>The news of the time away is over: a new or loaded lab, or the player's first order since (the screen then shows the last thing finished or the refusal).</summary>
@@ -52,12 +69,12 @@ namespace GD.Features.Lab.Sim
             if (AwayGas != null) Array.Clear(AwayGas, 0, AwayGas.Length);
         }
 
-        /// <summary>True when the last time away brought at least one whole unit of gas, a cell or a part (the screen's line of news says it only then).</summary>
+        /// <summary>True when the last time away was a minute or more and brought at least one whole unit of gas, a cell or a part (the screen's line of news says it only then).</summary>
         public bool AwayNews
         {
             get
             {
-                if (AwaySeconds <= 0) return false;
+                if (AwaySeconds < 60) return false;   // a moment is no news
                 if (AwayCells > 0 || AwayParts > 0) return true;
                 if (AwayGas != null) foreach (var g in AwayGas) if (g > 0) return true;
                 return false;

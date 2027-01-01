@@ -24,6 +24,8 @@ namespace GD.Features.Trade.Sim
         /// <summary>The same sale with its resource in the type, "ore.sold:&lt;resource&gt;": entity = the ship, other = the lode, value = the pieces (Missions counts it).</summary>
         public const string OreSold = "ore.sold";
         public static string OreSoldOf(string resource) => OreSold + ":" + resource;
+        /// <summary>The first sale of a resource in a visit: over a station's dock, or (with a Ledger) away from every dock; it ends when the ship docks or leaves. Entity = the ship, other = the lode, value = the pieces. It is what pays XP for selling (data/xp.json), so selling piece by piece pays no more.</summary>
+        public const string FirstSale = "cargo.first";
         /// <summary>A module was bought: entity = the ship, other = the lode it cost.</summary>
         public const string Bought = "module.bought";
 
@@ -77,6 +79,15 @@ namespace GD.Features.Trade.Sim
         internal static ulong Hash(ulong h, in Purse p) => SimHash.Mix(SimHash.Text(SimHash.Mix(h, (ulong)(uint)p.Lode), p.Message), ((ulong)(uint)p.Refused << 32) | (uint)p.Version);
 
         internal static void State(in Purse p, Json e) => e.Add("lode", Json.Of(p.Lode)).Add("tradeRefused", Json.Of(p.Refused));
+    }
+
+    /// <summary>The resources sold in this visit (a bit for each place in the hold) and whether the ship was over a dock then; the component goes when the ship docks or leaves. Not saved: a loaded game starts with none.</summary>
+    struct SoldKinds
+    {
+        public ulong Kinds;
+        public bool Docked;
+
+        internal static ulong Hash(ulong h, in SoldKinds s) => SimHash.Mix(SimHash.Mix(h, s.Kinds), s.Docked ? 1UL : 0UL);
     }
 
     /// <summary>What a shop pays for the cargo, data/trade.json (one entry, "default"; design/gdd-data.js → shipRules): <see cref="ResourceValue"/> is the lode per piece by resource tier (index 0 is never used). A module is bought for good: nobody takes it back (the user, 2026-12-30).</summary>

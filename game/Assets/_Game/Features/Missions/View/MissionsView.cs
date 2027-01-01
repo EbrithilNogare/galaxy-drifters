@@ -30,8 +30,17 @@ namespace GD.Features.Missions.View
             SoundPlace.Start(view);
             view.Hud.Unlocks((sim, player, into) => Unlocks(view, missions, sim, player, into));
             view.Hud.Wants = (sim, player, into) => Wants(view, missions, sim, player, into);
-            view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
+            var dot = false;   // the HUD asks every frame, and the answer walks every order: it is asked anew ten times a second (edit mode has no clock: every time)
+            var due = 0f;
+            Simulation asked = null;
+            view.Hud.Badge(Screen, (sim, player) =>
+            {
+                if (sim != asked || !Application.isPlaying || Time.unscaledTime >= due) { dot = CanGiveAny(view, sim, player); asked = sim; due = Time.unscaledTime + DotSeconds; }
+                return dot;
+            });
         }
+
+        const float DotSeconds = .1f;
 
         /// <summary>The technologies that ask a level (0: none asked, not listed); one a secret mission gives is ??? until the pilot owns it, as on this screen.</summary>
         static void Unlocks(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<Unlock> into)

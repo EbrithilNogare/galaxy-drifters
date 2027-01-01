@@ -32,6 +32,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 ### Time
 - The lab runs in real time: the Sim ticks 30 times a second; an hour is 108 000 ticks. Gas is counted in whole ticks, so an hour is the same on every machine.
 - **While the game is closed** it works for up to 8 hours (`offlineHours`; 16 with the skill Long shift, `08-progress.md` → Skills): the save keeps when it closed, and the next start runs the time between in one step (from the server's clock when there is one). A test holds that 8 hours at once equal 8 hours of ticks.
+- **A hidden tab or a sleeping phone** gets no frames. When the game is then a minute or more behind the real time, the lab catches up with the same limit and the same line of news as a load, and nothing else in the world moves. A clock that is set back brings nothing, and while the game runs the same time never counts twice.
 
 ### What the player gets
 - **Fuel cells** bought at a station (`data/trade.json` `cellPrice`) or crafted. A jump spends one.

@@ -15,6 +15,7 @@ namespace GD.Features.Trade.Sim
         Store<Purse> purses;
         Store<Wallet> wallets;
         Store<Market> markets;
+        Store<SoldKinds> soldKinds;
 
         public TradeSystem(DataSet data)
         {
@@ -29,6 +30,7 @@ namespace GD.Features.Trade.Sim
             purses = world.AddStore<Purse>(Purse.Hash, Purse.State);
             wallets = world.AddStore<Wallet>(Wallet.Hash);   // what spenders such as the lab see of the lode (Core's Wallet): Trade keeps it in step with the purse
             markets = world.AddStore<Market>(Market.Hash);   // what a piece of cargo is worth, for features that price it (contracts)
+            soldKinds = world.AddStore<SoldKinds>(SoldKinds.Hash);
         }
 
         public void Tick(Simulation sim)
@@ -38,6 +40,7 @@ namespace GD.Features.Trade.Sim
             {
                 if (world.Ships.Has(id) && !purses.Has(id)) purses.Set(id, new Purse { Lode = startLode });
                 if (!purses.Has(id)) continue;
+                if (soldKinds.Has(id) && Dock.At(world, world.Bodies.Get(id).Pos, out _) != soldKinds.Get(id).Docked) soldKinds.Remove(id);   // the ship docked or left: the visit is over
                 if (!wallets.Has(id)) wallets.Set(id, new Wallet { Lode = purses.Get(id).Lode });
                 if (!markets.Has(id)) markets.Set(id, new Market { ValueByTier = tuning.ResourceValue });
                 ref var wallet = ref wallets.Get(id);
@@ -146,9 +149,21 @@ namespace GD.Features.Trade.Sim
                 purse.Lode += lode;
                 sim.Emit(new Event(TradeFeature.Sold, c.Entity, lode, value: n));
                 sim.Emit(new Event(TradeFeature.OreSoldOf(items.IdAt(i)), c.Entity, lode, value: n));
+                if (FirstOfVisit(sim.World, c.Entity, i)) sim.Emit(new Event(TradeFeature.FirstSale, c.Entity, lode, value: n));
                 sold = true;
             }
             return sold ? null : "You have nothing to sell.";
+        }
+
+        /// <summary>Notes that the resource at <paramref name="place"/> of the hold was sold in this visit; true when it was not yet.</summary>
+        bool FirstOfVisit(World world, int ship, int place)
+        {
+            if (!soldKinds.Has(ship)) soldKinds.Set(ship, new SoldKinds { Docked = Dock.At(world, world.Bodies.Get(ship).Pos, out _) });
+            ref var s = ref soldKinds.Get(ship);
+            var bit = 1UL << place;
+            if ((s.Kinds & bit) != 0) return false;
+            s.Kinds |= bit;
+            return true;
         }
 
         string Buy(Simulation sim, in Command c, in Dock dock, ref Purse purse)

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace GD.Data
 {
@@ -8,15 +10,19 @@ namespace GD.Data
     public sealed class DataSet
     {
         readonly Dictionary<string, IReadOnlyList<IEntry>> topics;
+        /// <summary>The typed list of each topic asked for, made once (concurrent: tests share one set).</summary>
+        readonly ConcurrentDictionary<string, object> typed = new ConcurrentDictionary<string, object>();
 
         DataSet(Dictionary<string, IReadOnlyList<IEntry>> topics) { this.topics = topics; }
 
-        /// <summary>The entries of a topic, in file order.</summary>
+        /// <summary>The entries of a topic, in file order: the same read-only list on every call, so asking copies nothing.</summary>
         public IReadOnlyList<T> Get<T>(Topic<T> topic) where T : IEntry
         {
-            var list = new List<T>();
-            foreach (var e in topics[topic.Name]) list.Add((T)e);
-            return list;
+            if (typed.TryGetValue(topic.Name, out var kept) && kept is IReadOnlyList<T> same) return same;
+            var entries = topics[topic.Name];
+            var list = new T[entries.Count];
+            for (int i = 0; i < list.Length; i++) list[i] = (T)entries[i];
+            return (IReadOnlyList<T>)typed.GetOrAdd(topic.Name, new ReadOnlyCollection<T>(list));
         }
 
         /// <summary>The ids of a topic's entries, in file order (<see cref="RemoteData"/> compares them).</summary>

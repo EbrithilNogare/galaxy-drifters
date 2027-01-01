@@ -21,7 +21,16 @@ namespace GD.Features.Lab.Sim
         /// <summary>The save's lab is this ship's, saved at <paramref name="unixNow"/>.</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow)
         {
-            if (labs.Has(player)) into.Lab = LabFeature.Export(sim.World, player, unixNow);
+            if (labs.Has(player)) into.Lab = LabFeature.Export(sim.World, player, WorkedTo(sim, labs.Get(player).Room, unixNow));
+        }
+
+        /// <summary>The second the saved lab is true for: the time it has worked to. Behind now by more than a moment (a tab that just came back, a slow machine), the next start runs the rest, so a jump loses nothing;
+        /// ahead by a minute or more (the clock was set back), it does not run the same time again. In between it is simply now, so that a game that stands still writes the same save.</summary>
+        static long WorkedTo(Simulation sim, LabRoom room, long unixNow)
+        {
+            if (room.ClockAhead == LabRoom.NoClock) return unixNow;
+            var worked = (room.ClockAhead + sim.Tick) / Simulation.TickRate;
+            return worked < unixNow - 2 || worked >= unixNow + LabPlan.MinuteTicks / Simulation.TickRate ? worked : unixNow;
         }
 
         /// <summary>The saved lab, then the time since it was saved (none when it never was, or the clock says earlier) run through it: at most the data's offline hours (<see cref="LabFeature.Import"/>).</summary>
@@ -29,6 +38,7 @@ namespace GD.Features.Lab.Sim
         {
             var away = from.Lab.Saved > 0 && unixNow > from.Lab.Saved ? unixNow - from.Lab.Saved : 0;
             LabFeature.Import(data, sim, player, from.Lab, away, rule);
+            if (labs.Has(player) && WallClock.Told(sim, out var ahead)) labs.Get(player).Room.KeepUp(ahead);   // from here on the lab follows the clock
         }
 
         public void AddStores(World world)
@@ -48,6 +58,7 @@ namespace GD.Features.Lab.Sim
             var places = world.Find<Place>();
             var wallets = world.Find<Wallet>();
             var antimatter = world.Find<Antimatter>();   // Core's Treasury keeps it
+            var told = WallClock.Told(sim, out var ahead);
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Ships.Has(id)) continue;
@@ -58,6 +69,7 @@ namespace GD.Features.Lab.Sim
                 var level = Rank.LevelOf(ranks, id);
                 room.Place = plan.PlaceOf(places != null && places.Has(id) ? places.Get(id).Zone : null);
                 var finished = room.DoneCount;
+                if (told) room.KeepUp(ahead);   // the game got no frames for a while: only the lab catches up
                 room.Open(level);
                 var fighting = sim.Tick < world.Ships.Get(id).CombatUntil;   // Core's: Combat sets it when the ship is hit
                 Wallet none = default;

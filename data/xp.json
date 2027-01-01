@@ -1,6 +1,6 @@
 [
   {"id": "ore", "xp": 1, "event": "ore.taken"},
-  {"id": "sell", "xp": 2, "event": "cargo.sold"},
+  {"id": "sell", "xp": 2, "event": "cargo.first"},
   {"id": "enemy", "xp": 4, "perPoint": 0.02, "event": "enemy.killed"},
   {"id": "boss", "xp": 50, "perPoint": 0.04, "event": "boss.killed"},
   {"id": "contract", "xp": 40, "event": "contract.done"},
