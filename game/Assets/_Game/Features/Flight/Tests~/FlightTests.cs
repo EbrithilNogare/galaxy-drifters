@@ -16,7 +16,7 @@ namespace GD.Features.Flight.Tests
             "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"mass\":2,\"length\":6.6}]";
         const string FlightJson = "[{\"id\":\"default\",\"steer\":2.2,\"approach\":0.55,\"drag\":1.6,\"arrive\":6,\"turn\":5,\"turnFrom\":8,\"keysReach\":300,\"noticeSeconds\":3}]";
 
-        const string ModulesJson = "[{\"id\":\"thruster\",\"name\":\"Thruster\",\"model\":\"thruster\",\"cat\":\"engine\",\"slot\":\"engine\",\"price\":300,\"use\":2,\"out\":{\"thrust\":400},\"needs\":{},\"note\":\"Speed.\"}]";
+        const string ModulesJson = "[{\"id\":\"thruster\",\"letter\":\"H\",\"name\":\"Thruster\",\"model\":\"thruster\",\"cat\":\"engine\",\"slot\":\"engine\",\"price\":300,\"use\":2,\"out\":{\"thrust\":400},\"needs\":{},\"note\":\"Speed.\"}]";
         const string MarksJson = "[{\"id\":1,\"name\":\"M1\",\"level\":1,\"size\":[1,1],\"grow\":1,\"mult\":1,\"price\":1,\"color\":\"#a9b3c4\"}]";
 
         static Dictionary<string, string> Files(string flight) => new Dictionary<string, string> { ["ships"] = ShipsJson, ["flight"] = flight, ["modules"] = ModulesJson, ["marks"] = MarksJson };

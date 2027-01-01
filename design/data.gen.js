@@ -7331,6 +7331,7 @@ window.GDD_DATA = {
  "modules": [
   {
    "id": "shield",
+   "letter": "A",
    "name": "Shield",
    "model": "module_shield",
    "cat": "defense",
@@ -7355,6 +7356,7 @@ window.GDD_DATA = {
   },
   {
    "id": "generator",
+   "letter": "B",
    "name": "Generator",
    "model": "module_generator",
    "cat": "power",
@@ -7379,6 +7381,7 @@ window.GDD_DATA = {
   },
   {
    "id": "cargo",
+   "letter": "C",
    "name": "Cargo",
    "model": "module_cargo",
    "cat": "cargo",
@@ -7403,6 +7406,7 @@ window.GDD_DATA = {
   },
   {
    "id": "repair",
+   "letter": "D",
    "name": "Repair Bot",
    "model": "module_repair_1x1",
    "cat": "boost",
@@ -7425,6 +7429,7 @@ window.GDD_DATA = {
   },
   {
    "id": "pickup",
+   "letter": "E",
    "name": "Pickup Booster",
    "model": "module_pickup_1x1",
    "cat": "boost",
@@ -7447,6 +7452,7 @@ window.GDD_DATA = {
   },
   {
    "id": "laser",
+   "letter": "F",
    "name": "Pulse Laser",
    "model": "gun_laser",
    "cat": "laser",
@@ -7469,6 +7475,7 @@ window.GDD_DATA = {
   },
   {
    "id": "heavy",
+   "letter": "G",
    "name": "Heavy Laser",
    "model": "gun_heavy",
    "cat": "laser",
@@ -7491,6 +7498,7 @@ window.GDD_DATA = {
   },
   {
    "id": "thruster",
+   "letter": "H",
    "name": "Thruster",
    "model": "thruster",
    "markModels": true,
@@ -7520,6 +7528,7 @@ window.GDD_DATA = {
   },
   {
    "id": "cloak",
+   "letter": "I",
    "name": "Cloak",
    "model": "module_cloak_1x1",
    "cat": "boost",
@@ -7534,6 +7543,7 @@ window.GDD_DATA = {
   },
   {
    "id": "robot",
+   "letter": "J",
    "name": "Mining Robot",
    "model": "module_robot_1x1",
    "cat": "boost",
@@ -7548,6 +7558,7 @@ window.GDD_DATA = {
   },
   {
    "id": "shard",
+   "letter": "K",
    "name": "Shard Laser",
    "model": "gun_shard",
    "cat": "laser",
@@ -7577,6 +7588,7 @@ window.GDD_DATA = {
   },
   {
    "id": "prism",
+   "letter": "L",
    "name": "Prism Plate",
    "model": "module_prism_2x2",
    "cat": "defense",
@@ -7624,6 +7636,7 @@ window.GDD_DATA = {
   },
   {
    "id": "spinner",
+   "letter": "M",
    "name": "Web Spinner",
    "model": "module_spinner_3x1",
    "cat": "boost",
@@ -7671,6 +7684,7 @@ window.GDD_DATA = {
   },
   {
    "id": "silkcargo",
+   "letter": "N",
    "name": "Silk Cargo",
    "model": "module_silkcargo_3x2",
    "cat": "cargo",
@@ -7723,6 +7737,7 @@ window.GDD_DATA = {
   },
   {
    "id": "lightless",
+   "letter": "O",
    "name": "Lightless Drive",
    "model": "module_lightless_3x2",
    "cat": "boost",
@@ -7775,6 +7790,7 @@ window.GDD_DATA = {
   },
   {
    "id": "budding",
+   "letter": "P",
    "name": "Budding Bot",
    "model": "module_budding_2x3",
    "cat": "boost",
@@ -7826,6 +7842,7 @@ window.GDD_DATA = {
   },
   {
    "id": "vault",
+   "letter": "Q",
    "name": "Vault Cargo",
    "model": "module_vault_3x3",
    "cat": "cargo",
@@ -7882,6 +7899,7 @@ window.GDD_DATA = {
   },
   {
    "id": "ledger",
+   "letter": "R",
    "name": "Ledger",
    "model": "module_ledger_3x2",
    "cat": "boost",

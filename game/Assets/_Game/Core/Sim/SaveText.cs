@@ -57,7 +57,7 @@ namespace GD.Core.Sim
 
         // ---- A fitting: 4 characters per module
 
-        public static string Fitting(IReadOnlyList<Placed> placed)
+        public static string Fitting(IReadOnlyList<Placed> placed, ModuleLetters letters)
         {
             var list = new List<Placed>(placed);
             list.Sort((a, b) => a.Cell.CompareTo(b.Cell));
@@ -65,8 +65,8 @@ namespace GD.Core.Sim
             for (int i = 0; i < list.Count; i++)
             {
                 var p = list[i];
-                char letter = ModuleKinds.LetterOf(p.Module);
-                if (letter == '\0') throw new FormatException($"save: module \"{p.Module}\" has no letter in ModuleKinds");
+                char letter = letters.Of(p.Module);
+                if (letter == '\0') throw new FormatException($"save: module \"{p.Module}\" has no letter in modules.json");
                 Number(p.Mark, 1, MaxMark, "mark");
                 Number(p.Cell, 0, 36 * 36 - 1, "cell");
                 if (i > 0 && list[i - 1].Cell == p.Cell) throw new FormatException($"save: two modules in cell {p.Cell}");
@@ -75,7 +75,7 @@ namespace GD.Core.Sim
             return text.ToString();
         }
 
-        public static List<Placed> ReadFitting(string text, ShipShape ship, string where)
+        public static List<Placed> ReadFitting(string text, ShipShape ship, ModuleLetters letters, string where)
         {
             if (text.Length % 4 != 0) throw new FormatException($"save: {where}: a fitting has 4 characters per module, this one has {text.Length}");
             var placed = new List<Placed>(text.Length / 4);
@@ -83,7 +83,7 @@ namespace GD.Core.Sim
             for (int i = 0; i < text.Length; i += 4)
             {
                 bool turned = text[i] >= 'a' && text[i] <= 'z';
-                if (!ModuleKinds.Find(turned ? (char)(text[i] - 32) : text[i], out var module, out var slot))
+                if (!letters.Find(turned ? (char)(text[i] - 32) : text[i], out var module, out var slot))
                     throw new FormatException($"save: {where}: '{text[i]}' at character {i + 1} is not a module letter");
                 int mark = text[i + 1] - '0', high = Base36.IndexOf(text[i + 2]), low = Base36.IndexOf(text[i + 3]);
                 if (mark < 1 || mark > MaxMark) throw new FormatException($"save: {where}: '{text[i + 1]}' at character {i + 2} is not a mark from 1 to {MaxMark}");
@@ -98,13 +98,13 @@ namespace GD.Core.Sim
 
         // ---- Stock: "A15 B23" = kind letter, mark digit, count
 
-        public static string Stock(IReadOnlyList<Stocked> stock)
+        public static string Stock(IReadOnlyList<Stocked> stock, ModuleLetters letters)
         {
             var list = new List<(char Letter, Stocked Entry)>();
             foreach (var s in stock)
             {
-                char letter = ModuleKinds.LetterOf(s.Module);
-                if (letter == '\0') throw new FormatException($"save: module \"{s.Module}\" has no letter in ModuleKinds");
+                char letter = letters.Of(s.Module);
+                if (letter == '\0') throw new FormatException($"save: module \"{s.Module}\" has no letter in modules.json");
                 Number(s.Mark, 1, MaxMark, "mark");
                 Number(s.Count, 1, MaxCount, "stock count");
                 list.Add((letter, s));
@@ -121,14 +121,14 @@ namespace GD.Core.Sim
             return text.ToString();
         }
 
-        public static List<Stocked> ReadStock(string text)
+        public static List<Stocked> ReadStock(string text, ModuleLetters letters)
         {
             var stock = new List<Stocked>();
             if (text.Length == 0) return stock;
             var seen = new HashSet<string>();
             foreach (var token in text.Split(' '))
             {
-                if (token.Length < 3 || !ModuleKinds.Find(token[0], out var module, out _))
+                if (token.Length < 3 || !letters.Find(token[0], out var module, out _))
                     throw new FormatException($"save: stock: \"{Shorten(token)}\" needs a module letter, a mark digit and a count");
                 int mark = token[1] - '0', i = 2;
                 if (mark < 1 || mark > MaxMark) throw new FormatException($"save: stock: \"{token}\" has no mark from 1 to {MaxMark}");

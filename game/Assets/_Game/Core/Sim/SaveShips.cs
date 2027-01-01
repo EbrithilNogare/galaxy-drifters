@@ -42,13 +42,13 @@ namespace GD.Core.Sim
 
         /// <summary>A kept fitting as it is written: without the modules whose copies are no longer owned (sold while the ship was kept aside), because the version that knows the ship
         /// refuses a save that uses more copies than it owns. A module letter this version does not know stays.</summary>
-        public static string StillOwned(string fit, List<Stocked> stock)
+        public static string StillOwned(string fit, List<Stocked> stock, ModuleLetters letters)
         {
             var text = new StringBuilder(fit.Length);
             var used = new Dictionary<string, int>();
             for (int i = 0; i + 4 <= fit.Length; i += 4)
             {
-                if (ModuleKinds.Find(char.ToUpperInvariant(fit[i]), out var module, out _))
+                if (letters.Find(char.ToUpperInvariant(fit[i]), out var module, out _))
                 {
                     var mark = fit[i + 1] - '0';
                     used.TryGetValue(module + mark, out var n);
@@ -64,24 +64,24 @@ namespace GD.Core.Sim
         public static void FlyAnother(SaveData d, SaveRules rules)
         {
             var gone = d.Flying;
-            var ship = d.Ships.FindLast(s => s.Hp > 0 && HasEngine(d, s.Id)) ?? d.Ships.FindLast(s => s.Hp > 0) ?? d.Ships.Find(s => s.Id == rules.StartShip);
+            var ship = d.Ships.FindLast(s => s.Hp > 0 && HasEngine(d, s.Id, rules.Letters)) ?? d.Ships.FindLast(s => s.Hp > 0) ?? d.Ships.Find(s => s.Id == rules.StartShip);
             if (ship == null) d.Ships.Add(ship = new OwnedShip { Id = rules.StartShip });
             d.Flying = ship.Id;
-            FitEngine(d, ship.Id, rules.Ship(ship.Id).Value);
+            FitEngine(d, ship.Id, rules.Ship(ship.Id).Value, rules.Letters);
             d.Notes.Add($"the ship flown, \"{gone}\", is unknown: flying \"{ship.Id}\"");
         }
 
-        static bool IsEngine(string module) => ModuleKinds.Find(ModuleKinds.LetterOf(module), out _, out var slot) && slot == SlotKind.Engine;
+        static bool IsEngine(string module, ModuleLetters letters) => letters.Find(letters.Of(module), out _, out var slot) && slot == SlotKind.Engine;
 
-        static bool HasEngine(SaveData d, string ship) => d.Setups.Find(s => s.Ship == ship)?.Fitting.Exists(p => IsEngine(p.Module)) == true;
+        static bool HasEngine(SaveData d, string ship, ModuleLetters letters) => d.Setups.Find(s => s.Ship == ship)?.Fitting.Exists(p => IsEngine(p.Module, letters)) == true;
 
         /// <summary>A ship with no engine cannot move: only then the lowest mark owned goes into its first engine slot (none owned: the fitting feature gives one, the player fits it).</summary>
-        static void FitEngine(SaveData d, string ship, in ShipShape shape)
+        static void FitEngine(SaveData d, string ship, in ShipShape shape, ModuleLetters letters)
         {
-            if (shape.Engines == 0 || HasEngine(d, ship)) return;
+            if (shape.Engines == 0 || HasEngine(d, ship, letters)) return;
             var best = default(Stocked);
             foreach (var s in d.Stock)
-                if (IsEngine(s.Module) && (best.Module == null || s.Mark < best.Mark)) best = s;
+                if (IsEngine(s.Module, letters) && (best.Module == null || s.Mark < best.Mark)) best = s;
             if (best.Module == null) return;
             var setup = d.Setups.Find(s => s.Ship == ship);
             if (setup == null) d.Setups.Add(setup = new ShipSetup { Ship = ship });

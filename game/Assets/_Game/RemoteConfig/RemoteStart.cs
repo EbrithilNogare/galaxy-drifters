@@ -89,9 +89,25 @@ namespace GD.RemoteConfig
         public static RemoteChoice AtStart(IReadOnlyDictionary<string, string> bundled, string build, string stored, string saveText, Func<IReadOnlyDictionary<string, string>, string, bool> starts = null)
         {
             var c = RemoteData.Choose(bundled, build, null, stored, FeatureList.Topics(), Fixed);
+            if (c.Applied != null && !SameLetters(bundled, c.Files))
+            {
+                Debug.LogWarning("remote config: the kept copy changes a module's save letter: dropped");
+                return new RemoteChoice(bundled, null, null, true, c.Notes);
+            }
             if (c.Applied == null || RemoteData.Safe(bundled, c.Files, saveText, starts ?? Starts)) return c;
             Debug.LogWarning("remote config: the kept copy does not start the game: dropped");
             return new RemoteChoice(bundled, null, null, true, c.Notes);
+        }
+
+        /// <summary>The save letters of the modules are this build's: another letter would read a player's modules as other ones, and keep them so in the next save.</summary>
+        static bool SameLetters(IReadOnlyDictionary<string, string> bundled, IReadOnlyDictionary<string, string> files)
+        {
+            var name = ModuleKind.Topic().Name;
+            if (!files.TryGetValue(name, out var now) || !bundled.TryGetValue(name, out var own) || now == own) return true;
+            var letters = new Dictionary<string, string>();
+            foreach (var m in Json.Parse(own).Items) letters[m.Need("id").AsString()] = m.Need("letter").AsString();
+            foreach (var m in Json.Parse(now).Items) if (!letters.TryGetValue(m.Need("id").AsString(), out var letter) || m.Need("letter").AsString() != letter) return false;
+            return true;
         }
 
         /// <summary>What to do with an answer of the server: <c>Keep</c> is the text to put on the device (null: nothing new), <c>DropStored</c> says the old copy is no use. Files are not for use in this run.</summary>

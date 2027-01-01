@@ -8,21 +8,35 @@ namespace GD.Core.Sim.Tests
     /// <summary>The worst case of docs/design/12-save.md against the 16 KB cap, and the module letters against data/modules.json.</summary>
     public class SaveSizeTests
     {
+        /// <summary>Every letter ever given out, A first. Saves hold them: add the next one at the end, never change, swap or reuse one. A module that is gone keeps its line.</summary>
+        static readonly string[] Given = { "shield", "generator", "cargo", "repair", "pickup", "laser", "heavy", "thruster", "cloak", "robot", "shard", "prism", "spinner", "silkcargo", "lightless", "budding", "vault", "ledger" };
+
         [Test]
-        public void TheLettersAreTheModulesOfTheDataInTheirOrderWithTheirSlots()
+        public void NoModuleEverChangesItsLetter()
         {
-            var modules = SaveSamples.Modules();
-            Assert.That(modules, Has.Count.EqualTo(ModuleKinds.Count), "a new module kind needs the next letter in ModuleKinds (never reuse one)");
-            for (int i = 0; i < modules.Count; i++)
+            var letters = SaveSamples.Letters();
+            foreach (var (id, kind) in SaveSamples.Modules())
             {
-                char letter = (char)('A' + i);
-                Assert.That(ModuleKinds.Find(letter, out var id, out var slot), Is.True);
-                Assert.That((id, slot.ToString().ToLowerInvariant()), Is.EqualTo(modules[i]), "letter " + letter);
-                Assert.That(ModuleKinds.LetterOf(id), Is.EqualTo(letter));
+                Assert.That(Given, Does.Contain(id), "a new module takes the next letter in data/modules.json, and a line at the end of Given");
+                var letter = (char)('A' + System.Array.IndexOf(Given, id));
+                Assert.That(letters.Of(id), Is.EqualTo(letter), id);
+                Assert.That((letters.Find(letter, out var found, out var slot), found, slot.ToString().ToLowerInvariant()), Is.EqualTo((true, id, kind)));
             }
-            Assert.That(ModuleKinds.Find((char)('A' + modules.Count), out _, out _), Is.False);
-            Assert.That(ModuleKinds.Find('a', out _, out _), Is.False, "lower case means turned, never a kind");
-            Assert.That(ModuleKinds.LetterOf("ghost"), Is.EqualTo('\0'));
+            Assert.That(letters.Find('a', out _, out _), Is.False, "lower case means turned, never a kind");
+            Assert.That(letters.Of("ghost"), Is.EqualTo('\0'));
+        }
+
+        [TestCase("\"letter\":\"A\",", "", "letter")]
+        [TestCase("\"letter\":\"A\"", "\"letter\":\"a\"", "must be one letter from A to Z")]
+        [TestCase("\"letter\":\"A\"", "\"letter\":\"AB\"", "must be one letter from A to Z")]
+        public void AModuleWithoutACapitalLetterIsRefused(string from, string to, string says) =>
+            Assert.That(() => SaveSamples.Kinds(t => t.Replace(from, to)), Throws.TypeOf<GD.Data.DataException>().With.Message.Contains(says));
+
+        [Test]
+        public void TwoModulesWithOneLetterAreRefused()
+        {
+            var modules = SaveSamples.Kinds();
+            Assert.That(() => new ModuleLetters(new[] { modules[0], modules[1], modules[0] }), Throws.TypeOf<GD.Data.DataException>().With.Message.Contains("same letter 'A'"));
         }
 
         [Test]
@@ -62,9 +76,8 @@ namespace GD.Core.Sim.Tests
             }
             Assert.That(d.Ships, Has.Count.EqualTo(11));
             Assert.That(placed, Is.EqualTo(606), "the spec's worst case: 499 inner cells, 41 engines, 66 lasers");
-            for (char letter = 'A'; letter < 'A' + ModuleKinds.Count; letter++)
+            foreach (var (id, _) in SaveSamples.Modules())
             {
-                ModuleKinds.Find(letter, out var id, out _);
                 for (int mark = 1; mark <= 4; mark++) d.Stock.Add(new Stocked(id, mark, 10_000_000));
             }
             d.Cargo.AddRange(Enumerable.Repeat(10_000_000, SaveSamples.Resources()));

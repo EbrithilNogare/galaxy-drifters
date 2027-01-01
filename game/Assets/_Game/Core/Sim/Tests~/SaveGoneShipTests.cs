@@ -12,7 +12,7 @@ namespace GD.Core.Sim.Tests
         static readonly SaveRules Full = SaveSamples.Rules();
 
         /// <summary>The sample ships without <paramref name="gone"/>, the free ship the Nano.</summary>
-        static SaveRules Without(string gone) => new SaveRules(id => id == gone ? (ShipShape?)null : Full.Ship(id), () => "sol", () => "nano");
+        static SaveRules Without(string gone) => new SaveRules(id => id == gone ? (ShipShape?)null : Full.Ship(id), Full.Letters, () => "sol", () => "nano");
 
         static string Ships(SaveData d) => string.Join(" ", d.Ships.OrderBy(s => s.Id, StringComparer.Ordinal).Select(s => $"{s.Id},{s.Paint},{s.Hp}"));
 

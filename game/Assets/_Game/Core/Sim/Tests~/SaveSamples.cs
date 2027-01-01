@@ -56,10 +56,22 @@ namespace GD.Core.Sim.Tests
 
         public static int Resources() => Topic(Resource.Topic()).Count;
 
+        public static IReadOnlyList<ModuleKind> Kinds() => Topic(ModuleKind.Topic(), Resource.Topic());
+
+        /// <summary>The modules with the text of their file changed first.</summary>
+        public static IReadOnlyList<ModuleKind> Kinds(System.Func<string, string> change)
+        {
+            string Read(string topic) => File.ReadAllText(Path.Combine(Root(), "data", topic + ".json"));
+            var files = new Dictionary<string, string> { ["modules"] = change(Read("modules")), ["resources"] = Read("resources") };
+            return DataSet.Load(files, new Topic[] { ModuleKind.Topic(), Resource.Topic() }).Get(ModuleKind.Topic());
+        }
+
+        public static ModuleLetters Letters() => new ModuleLetters(Kinds());
+
         public static SaveRules Rules()
         {
             var ships = Ships();
-            return new SaveRules(id => ships.TryGetValue(id, out var shape) ? shape : (ShipShape?)null, () => "sol");
+            return new SaveRules(id => ships.TryGetValue(id, out var shape) ? shape : (ShipShape?)null, Letters(), () => "sol");
         }
 
         /// <summary>A Nano and a Mili owned, a Micro's setup kept, a shared shield: something in every field. Every module is a valid one for

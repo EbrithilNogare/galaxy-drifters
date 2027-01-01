@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using GD.Data;
 
 namespace GD.Core.Sim
 {
@@ -37,9 +39,12 @@ namespace GD.Core.Sim
         readonly Func<string, ShipShape?> ships;
         readonly Func<string> startSystem, startShip;
 
+        /// <summary>The letter of every module kind.</summary>
+        public ModuleLetters Letters { get; }
+
         /// <param name="startSystem">The id of the system a new game starts in (the start kit's), written for a <see cref="SaveData.System"/> that was never set; none: such a save cannot be written.</param>
         /// <param name="startShip">The class of the start kit's ship, flown when the data no longer has the ship a save flies and no other is owned; none: such a save is refused.</param>
-        public SaveRules(Func<string, ShipShape?> ships, Func<string> startSystem = null, Func<string> startShip = null) { this.ships = ships; this.startSystem = startSystem; this.startShip = startShip; }
+        public SaveRules(Func<string, ShipShape?> ships, ModuleLetters letters, Func<string> startSystem = null, Func<string> startShip = null) { this.ships = ships; Letters = letters; this.startSystem = startSystem; this.startShip = startShip; }
 
         /// <summary>The system a save without one is in: the start kit's, or "" when the rules know none.</summary>
         public string StartSystem => startSystem?.Invoke() ?? "";
@@ -50,46 +55,34 @@ namespace GD.Core.Sim
         public ShipShape? Ship(string id) => ships(id);
     }
 
-    /// <summary>The module kinds and the letter each has in a save (docs/design/12-save.md): A, B, C... in the order of design/gdd-data.js →
-    /// modules. A letter is never reused: a new kind gets the next one, and a renamed kind keeps its letter, so old saves keep their meaning.
-    /// TODO(modules-data): this table is a copy of ids and slots until modules move to data/; then the letter becomes a field there.</summary>
-    public static class ModuleKinds
+    /// <summary>The letter each module kind has in a save (docs/design/12-save.md), from data/modules.json: A to Z, so at most 26 kinds, because lower case means turned. A letter is never changed and never given to another kind, also
+    /// not after its kind is gone: old saves keep their meaning.</summary>
+    public sealed class ModuleLetters
     {
-        public const int Count = 18;
+        readonly Dictionary<char, (string Id, SlotKind Slot)> kinds = new Dictionary<char, (string, SlotKind)>();
+        readonly Dictionary<string, char> letters = new Dictionary<string, char>();
 
-        public static bool Find(char letter, out string id, out SlotKind slot)
+        public ModuleLetters(IEnumerable<ModuleKind> modules)
         {
-            slot = SlotKind.Inner;
-            switch (letter)
+            foreach (var m in modules)
             {
-                case 'A': id = "shield"; return true;
-                case 'B': id = "generator"; return true;
-                case 'C': id = "cargo"; return true;
-                case 'D': id = "repair"; return true;
-                case 'E': id = "pickup"; return true;
-                case 'F': id = "laser"; slot = SlotKind.Outer; return true;
-                case 'G': id = "heavy"; slot = SlotKind.Outer; return true;
-                case 'H': id = "thruster"; slot = SlotKind.Engine; return true;
-                case 'I': id = "cloak"; return true;
-                case 'J': id = "robot"; return true;
-                case 'K': id = "shard"; slot = SlotKind.Outer; return true;
-                case 'L': id = "prism"; return true;
-                case 'M': id = "spinner"; return true;
-                case 'N': id = "silkcargo"; return true;
-                case 'O': id = "lightless"; return true;
-                case 'P': id = "budding"; return true;
-                case 'Q': id = "vault"; return true;
-                case 'R': id = "ledger"; return true;
-                default: id = null; return false;
+                if (kinds.TryGetValue(m.Letter, out var other)) throw new DataException(new[] { $"modules.json: {m.Id} and {other.Id} have the same letter '{m.Letter}'" });
+                kinds.Add(m.Letter, (m.Id, m.Kind));
+                letters.Add(m.Id, m.Letter);
             }
         }
 
-        /// <summary>The upper case letter of a module id, or '\0' when there is no such kind.</summary>
-        public static char LetterOf(string id)
+        public int Count => kinds.Count;
+
+        /// <summary>The kind of an upper case letter.</summary>
+        public bool Find(char letter, out string id, out SlotKind slot)
         {
-            for (char c = 'A'; c < 'A' + Count; c++)
-                if (Find(c, out var known, out _) && known == id) return c;
-            return '\0';
+            var known = kinds.TryGetValue(letter, out var kind);
+            (id, slot) = kind;
+            return known;
         }
+
+        /// <summary>The upper case letter of a module id, or '\0' when there is no such kind.</summary>
+        public char Of(string id) => id != null && letters.TryGetValue(id, out var c) ? c : '\0';
     }
 }

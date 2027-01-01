@@ -67,6 +67,8 @@ namespace GD.Core.Sim
         public string Tech { get; }
         /// <summary>Where it can be fitted.</summary>
         public SlotKind Kind => Slot == "inner" ? SlotKind.Inner : Slot == "engine" ? SlotKind.Engine : SlotKind.Outer;
+        /// <summary>Its letter in a save (<see cref="ModuleLetters"/>): once given, never changed.</summary>
+        public char Letter { get; }
         public IReadOnlyDictionary<string, float> Out { get; }
         /// <summary>Optional: what the output is multiplied by at each mark, one number per mark (mark 1 first, always 1, never falling), instead of the general factor of data/marks.json
         /// (<see cref="Mark.FactorFor"/>). The Thruster has one: its thrust must not grow like a shield, since thrust is the whole speed. null: the general factor.</summary>
@@ -76,6 +78,9 @@ namespace GD.Core.Sim
         public ModuleKind(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); Cat = f.String("cat"); Slot = f.String("slot"); Price = f.Int("price"); Use = f.Float("use");
+            var letter = f.String("letter");
+            if (letter.Length != 1 || letter[0] < 'A' || letter[0] > 'Z') throw f.Bad("letter", $"is \"{letter}\", must be one letter from A to Z");
+            Letter = letter[0];
             Out = f.Numbers("out");
             Factors = f.Has("factors") ? f.Floats("factors") : null;
             Grows = f.Has("grows") && f.Bool("grows");

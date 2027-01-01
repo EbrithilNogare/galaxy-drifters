@@ -56,7 +56,7 @@ namespace GD.Features.CloudSave.Tests
         public void TheCloudCopyKeepsAShipAnOlderGameDoesNotKnow()
         {
             var full = Rules();
-            var older = new SaveRules(id => id == "mili" ? (ShipShape?)null : full.Ship(id), () => "sol", () => "nano");
+            var older = new SaveRules(id => id == "mili" ? (ShipShape?)null : full.Ship(id), full.Letters, () => "sol", () => "nano");
             var newer = new SaveData();
             var engine = new Placed("thruster", 1, full.Ship("mili").Value.Inner);
             newer.Ships.Add(new OwnedShip { Id = "mili", Hp = 50 });

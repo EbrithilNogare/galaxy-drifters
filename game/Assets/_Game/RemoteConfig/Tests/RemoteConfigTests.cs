@@ -100,6 +100,23 @@ namespace GD.RemoteConfig.Tests
             Assert.IsNotNull(real.Applied, "the real trial: this save starts with a changed pickup value too");
         }
 
+        [TestCase("B", "A", Description = "the shield's and the generator's swapped")]
+        [TestCase("B", "B", Description = "both the same")]
+        public void ACopyThatChangesAModulesSaveLetterIsNeverRun(string shield, string generator)
+        {
+            var bundled = Bundled();
+            var changed = bundled["modules"].Replace("\"id\":\"shield\",\"letter\":\"A\"", $"\"id\":\"shield\",\"letter\":\"{shield}\"").Replace("\"id\":\"generator\",\"letter\":\"B\"", $"\"id\":\"generator\",\"letter\":\"{generator}\"");
+            Assert.AreNotEqual(bundled["modules"], changed, "data/modules.json is written in another way: update this test");
+            var answer = RemoteData.Write(new ServerConfig("0123456789abcdef", "0.1.210", new Dictionary<string, string> { ["modules"] = changed }));
+            foreach (var save in new[] { null, SaveOf(bundled) })
+            {
+                var run = RemoteStart.AtStart(bundled, "0.1.200", answer, save, (files, text) => true);
+                Assert.IsNull(run.Applied);
+                Assert.IsTrue(run.DropStored);
+                Assert.AreSame(bundled, run.Files);
+            }
+        }
+
         [Test]
         public void GameDataLoadsWhatTheOverlayHandsOver()
         {

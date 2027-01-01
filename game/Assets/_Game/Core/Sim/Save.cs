@@ -42,8 +42,8 @@ namespace GD.Core.Sim
             foreach (var s in d.KeptShips) Ship(SaveText.Id(s.Id, "ship id"), s);
             var setups = Json.Arr();
             var sorted = new List<KeptSetup>();
-            foreach (var s in d.Setups) sorted.Add(new KeptSetup(Known(SaveText.Id(s.Ship, "ship id")), SaveText.Fitting(s.Fitting)));
-            foreach (var s in d.KeptSetups) sorted.Add(new KeptSetup(SaveText.Id(s.Ship, "ship id"), SaveShips.StillOwned(s.Fit, d.Stock)));
+            foreach (var s in d.Setups) sorted.Add(new KeptSetup(Known(SaveText.Id(s.Ship, "ship id")), SaveText.Fitting(s.Fitting, rules.Letters)));
+            foreach (var s in d.KeptSetups) sorted.Add(new KeptSetup(SaveText.Id(s.Ship, "ship id"), SaveShips.StillOwned(s.Fit, d.Stock, rules.Letters)));
             sorted.Sort((a, b) => string.CompareOrdinal(a.Ship, b.Ship));
             foreach (var s in sorted) setups.Add(Json.Obj().Add("id", Json.Of(s.Ship)).Add("fit", Json.Of(s.Fit)));
             var at = Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System.Length > 0 ? d.System : rules.StartSystem, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
@@ -60,7 +60,7 @@ namespace GD.Core.Sim
                 .Add("ships", ships)
                 .Add("paints", Json.Of(SavePaints.Write(d.Paints)))
                 .Add("setups", setups)
-                .Add("stock", Json.Of(SaveText.Stock(d.Stock)))
+                .Add("stock", Json.Of(SaveText.Stock(d.Stock, rules.Letters)))
                 .Add("cargo", Json.Of(SaveText.Cargo(d.Cargo)))
                 .Add("lab", SaveLab.Write(d.Lab))
                 .Add("miss", SaveMissions.Write(d.Missions ?? new MissionsSave()))
@@ -141,7 +141,7 @@ namespace GD.Core.Sim
             var gone = d.KeptShips.Exists(s => s.Id == d.Flying) && rules.Ship(rules.StartShip) != null;
             if (!gone && (!owned.Contains(d.Flying) || rules.Ship(d.Flying) == null)) throw new FormatException($"save: at.fly \"{d.Flying}\" is not a ship owned");
 
-            d.Stock = SaveText.ReadStock(save.Need("stock").AsString());
+            d.Stock = SaveText.ReadStock(save.Need("stock").AsString(), rules.Letters);
             var copies = new Dictionary<string, int>();
             foreach (var s in d.Stock) copies[s.Module + s.Mark] = s.Count;
             var classes = new HashSet<string>();
@@ -152,7 +152,7 @@ namespace GD.Core.Sim
                 var known = rules.Ship(setup.Ship);
                 if (known == null) { SaveShips.Keep(d, setup.Ship, s.Need("fit").AsString(), s.Path + ".fit"); continue; }
                 var shape = known.Value;
-                setup.Fitting = SaveText.ReadFitting(s.Need("fit").AsString(), shape, s.Path + ".fit");
+                setup.Fitting = SaveText.ReadFitting(s.Need("fit").AsString(), shape, rules.Letters, s.Path + ".fit");
                 var used = new Dictionary<string, int>();
                 foreach (var p in setup.Fitting)
                 {

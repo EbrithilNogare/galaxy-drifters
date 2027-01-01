@@ -14,7 +14,7 @@ namespace GD.Features.Lab.Tests
         static SaveRules Rules()
         {
             var data = Repo();
-            return new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; }, () => "sol");
+            return new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; }, new ModuleLetters(data.Get(ModuleKind.Topic())), () => "sol");
         }
 
         static string Sample(string name, [System.Runtime.CompilerServices.CallerFilePath] string here = "")

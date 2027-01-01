@@ -21,7 +21,7 @@ namespace GD.EditorTools.Tests
         {
             // The ship grids the samples use (data/ships.json: floors, w, h, engines, outer).
             var rules = new SaveRules(id => id == "nano" ? new ShipShape(1, 1, 3, 1, 1) : id == "micro" ? new ShipShape(1, 2, 3, 1, 1)
-                : id == "mili" ? new ShipShape(1, 3, 3, 1, 2) : (ShipShape?)null);
+                : id == "mili" ? new ShipShape(1, 3, 3, 1, 2) : (ShipShape?)null, new ModuleLetters(GD.App.View.GameData.Load().Get(ModuleKind.Topic())));
             var files = Directory.GetFiles(SavesFolder, "*.json");
             Assert.That(files, Is.Not.Empty);
             foreach (var file in files)
