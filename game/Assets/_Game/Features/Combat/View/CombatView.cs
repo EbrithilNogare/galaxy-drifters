@@ -203,7 +203,7 @@ namespace GD.Features.Combat.View
             {
                 if (ship.Since < 0f) ship.Since = now;
                 Burn(id, ship, aimed, f.Target, fighters.Get(f.Target).HitShield, now);
-                if (f.Split != 0 && fighters.Has(f.Split) && view.Bodies.Of(f.Split) is { } second && second) Jump(id, ship, aimed, f.Target, second, f.Split, fighters.Get(f.Split).HitShield, now);
+                Jump(id, ship, aimed, f.Target, f.Split, 0, now); Jump(id, ship, aimed, f.Target, f.SplitToo, 1, now);
             }
             else ship.Since = -1f;
             Aim(id, model, f);

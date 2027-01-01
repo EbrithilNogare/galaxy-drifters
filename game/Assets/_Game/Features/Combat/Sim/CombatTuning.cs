@@ -61,7 +61,7 @@ namespace GD.Features.Combat.Sim
         /// <summary>A <see cref="Fighter.Surge"/> at which the flare begins, and the last one before the dash.</summary>
         public int SurgeFrom => Simulation.Ticks(SurgeAfter);
         public int SurgeGo => SurgeFrom + Simulation.Ticks(SurgeFlare);
-        /// <summary>How far from the enemy it hits (px) the beam of a Shard Laser jumps to a second one.</summary>
+        /// <summary>How far from the enemy it hits (px) the beam of a Shard Laser jumps to two more.</summary>
         public float ShardReach { get; }
         public float PackPatience { get; }
         /// <summary>The wreck of a ship is as wide as the longest side of its class in cells times <see cref="WreckPerCell"/>; one with no class (nothing known of it) is <see cref="WreckSize"/> cells wide.</summary>

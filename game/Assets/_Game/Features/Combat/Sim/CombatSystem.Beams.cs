@@ -3,7 +3,7 @@ using GD.Core.Sim;
 
 namespace GD.Features.Combat.Sim
 {
-    /// <summary>What the Krett modules do to a beam (docs/design/04-combat-death.md → Weapons): a Shard Laser's jumps on to a second enemy, a Prism Plate sends a part of it back.</summary>
+    /// <summary>What the Krett modules do to a beam (docs/design/04-combat-death.md → Weapons): a Shard Laser's jumps on to two more enemies, a Prism Plate sends a part of it back.</summary>
     public sealed partial class CombatSystem
     {
         /// <summary>One tick of a beam of <paramref name="dps"/> along <paramref name="way"/>. A plate on the ship it hits throws its share back at the shooter: only beams, never what is thrown back, so two plates end it.</summary>
@@ -20,15 +20,26 @@ namespace GD.Features.Combat.Sim
             sim.Emit(new Event(Combat.Thrown, shooter, target));
         }
 
-        /// <summary>The enemy a split beam jumps to: the nearest to <paramref name="target"/> within <see cref="CombatTuning.ShardReach"/> that already fights this ship (a bystander is never hit), or 0.</summary>
-        int Second(World world, int ship, int target)
+        /// <summary>One tick of the two beams that go on from the enemy a Shard Laser hits, <paramref name="dps"/> each.</summary>
+        void Shatter(Simulation sim, int id, ref Fighter f, float dps)
+        {
+            var world = sim.World;
+            var from = world.Bodies.Get(f.Target).Pos;
+            f.Split = Next(world, id, f.Target, 0);
+            f.SplitToo = f.Split == 0 ? 0 : Next(world, id, f.Target, f.Split);
+            if (f.Split != 0) Beam(sim, id, f.Split, dps, world.Bodies.Get(f.Split).Pos - from);
+            if (f.SplitToo != 0) Beam(sim, id, f.SplitToo, dps, world.Bodies.Get(f.SplitToo).Pos - from);
+        }
+
+        /// <summary>The enemy a split beam jumps to: the nearest to <paramref name="target"/> but <paramref name="not"/>, within <see cref="CombatTuning.ShardReach"/>, that already fights this ship (a bystander is never hit), or 0.</summary>
+        int Next(World world, int ship, int target, int not)
         {
             var at = world.Bodies.Get(target).Pos;
             var best = 0;
             var near = t.ShardReach / Ships.PixelsPerCell;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (id == target || !Fightable(world, id) || !fighters.Get(id).Angry || fighters.Get(id).Target != ship || !world.Bodies.Has(id)) continue;
+                if (id == target || id == not || !Fightable(world, id) || !fighters.Get(id).Angry || fighters.Get(id).Target != ship || !world.Bodies.Has(id)) continue;
                 var d = (world.Bodies.Get(id).Pos - at).Length;
                 if (d <= near) { near = d; best = id; }
             }
@@ -51,7 +62,7 @@ namespace GD.Features.Combat.Sim
             Flesh.Cut(sim.World, target, damage - soaked);
             if (soaked > 0 && f.Shield <= 0) f.ShieldDown = pauseTicks;
             var world = sim.World;
-            if (damage > 0f && world.Ships.Has(shooter)) hurtByPlayer[target] = shooter;   // your beam, a Shard Laser's second one, what a Prism Plate throws back
+            if (damage > 0f && world.Ships.Has(shooter)) hurtByPlayer[target] = shooter;   // your beam, what a Shard Laser splits off, what a Prism Plate throws back
             if (world.Npcs.Has(target) && world.Ships.Has(shooter)) Attack(world, target, shooter, ref f);
             if (f.Hp <= 0) AddDead(target);
         }

@@ -7851,7 +7851,7 @@ window.GDD_DATA = {
    "use": 3,
    "out": {
     "dps": 20,
-    "shard": 10
+    "shard": 14
    },
    "tech": "shard-laser",
    "needs": {
@@ -7868,7 +7868,7 @@ window.GDD_DATA = {
      "teeth": 40
     }
    },
-   "note": "Its beam splits: half of it jumps to a second enemy near the first."
+   "note": "Its beam splits: most of it jumps on to two more enemies near the first."
   },
   {
    "id": "prism",

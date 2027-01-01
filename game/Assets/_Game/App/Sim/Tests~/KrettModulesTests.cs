@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GD.Core.Sim;
 using GD.Data;
@@ -8,7 +9,7 @@ using NUnit.Framework;
 
 namespace GD.App.Sim.Tests
 {
-    /// <summary>The two Krett modules on the real game (docs/design/04-combat-death.md → Weapons): the Shard Laser's beam splits to a second enemy that fights you, the Prism Plate sends a fifth back; both are bought with Krett Teeth.</summary>
+    /// <summary>The two Krett modules on the real game (docs/design/04-combat-death.md → Weapons): the Shard Laser's beam splits to two more enemies that fight you, the Prism Plate sends a fifth back; both are bought with Krett Teeth.</summary>
     public class KrettModulesTests
     {
         static readonly DataSet Data = AppSimTests.RepoData();
@@ -50,14 +51,38 @@ namespace GD.App.Sim.Tests
         static Placed Out(string id, int slot) => new Placed(id, 3, Ships.Find(Data, "mili").Shape.Inner + Ships.Find(Data, "mili").Shape.Engines + slot);
 
         [Test]
-        public void ASplitBeamDoesHalfItsDamageToASecondEnemyNearby()
+        public void ASplitBeamDoesMostOfItsDamageToASecondEnemyNearby()
         {
             Game(Out("shard", 0));
-            Assert.That((sim.World.Stats.Get(player).Dps, sim.World.Stats.Get(player).Shard), Is.EqualTo((44f, 22f)));
+            Assert.That((sim.World.Stats.Get(player).Dps, sim.World.Stats.Get(player).Shard), Is.EqualTo((44f, 30.8f)).Within(1e-3));
             var hit = Second(8f);
             Assert.That(hit.a, Is.GreaterThan(30f));
-            Assert.That(hit.b, Is.EqualTo(hit.a / 2f).Within(1.5f));
+            Assert.That(hit.b, Is.EqualTo(hit.a * .7f).Within(1.5f));
             Assert.That(fighters.Get(player).Split, Is.EqualTo(b).Or.EqualTo(0));
+        }
+
+        /// <summary>The Shard Laser's job (docs/design/04-combat-death.md → Weapons): against three it does more in all than a Heavy Laser, against one alone less. A fourth is left out.</summary>
+        [TestCase("shard", 1, 44f), TestCase("heavy", 1, 79.2f), TestCase("shard", 3, 105.6f), TestCase("heavy", 3, 79.2f), TestCase("shard", 4, 105.6f)]
+        public void TheShardLaserIsTheGunAgainstGroups(string gun, int enemies, float dps)
+        {
+            Game(Out(gun, 0));
+            var all = new List<int> { a };
+            while (all.Count < enemies) { var id = sim.World.Create(); sim.World.Bodies.Set(id, Body.At(new Vec2(70, 0))); sim.World.Npcs.Set(id, sim.World.Npcs.Get(a)); all.Add(id); }
+            sim.World.Bodies.Get(b) = Body.At(new Vec2(400, 400));
+            sim.Step();
+            sim.Send(new Command(Combat.Fire, a));
+            var lost = new float[enemies];
+            var ticks = 72;   // two whole cycles of 1.0 s of beam and 0.2 s of rest
+            for (int i = 0; i < ticks; i++)
+            {
+                sim.World.Bodies.Get(player) = Body.At(new Vec2(70, 0));
+                fighters.Get(player).Hp = fighters.Get(player).HpMax;
+                for (int k = 0; k < enemies; k++) { sim.World.Bodies.Get(all[k]) = Body.At(new Vec2(82, 5 * k)); ref var f = ref fighters.Get(all[k]); f.Hp = f.HpMax; f.Shield = 0f; f.Angry = f.Firing = true; f.Target = player; }
+                sim.Step();
+                for (int k = 0; k < enemies; k++) lost[k] += fighters.Get(all[k]).HpMax - fighters.Get(all[k]).Hp;
+            }
+            Assert.That(lost.Sum() / (ticks / (float)Simulation.TickRate), Is.EqualTo(dps).Within(dps * .06f));
+            Assert.That(lost.Count(l => l > 0f), Is.EqualTo(gun == "shard" ? System.Math.Min(3, enemies) : 1));
         }
 
         [Test]

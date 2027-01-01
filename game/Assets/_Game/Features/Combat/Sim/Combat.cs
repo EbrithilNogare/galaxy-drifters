@@ -125,8 +125,8 @@ namespace GD.Features.Combat.Sim
         public int Chain;
         /// <summary>Unit vector from this ship toward whoever hit it last, and whether its shield still had points then.</summary>
         public Vec2 HitDir;
-        /// <summary>The second enemy this ship's beam splits to this tick (a Shard Laser), 0: none. Not hashed: it follows from the rest.</summary>
-        public int Split;
+        /// <summary>The enemies this ship's beam splits to this tick (a Shard Laser), the nearest first, 0: none. Not hashed: they follow from the rest.</summary>
+        public int Split, SplitToo;
         public bool HitShield;
         /// <summary>Its heavy shot (null: none; not hashed: it follows the foe), where in its cycle it is, and the line it aims along (a unit vector, standing still once it is locked).</summary>
         public Lance Lance;

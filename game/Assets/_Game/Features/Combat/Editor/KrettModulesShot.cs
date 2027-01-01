@@ -31,8 +31,8 @@ namespace GD.Features.Combat.Editor
             var hud = Object.FindAnyObjectByType<HudView>();
             var sim = root.Driver.Sim;
             var scouts = new List<int>();
-            for (int id = 2; id < sim.World.NextId && scouts.Count < 2; id++) if (sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId == "krett_scout") scouts.Add(id);
-            if (!hud || scouts.Count < 2) { Debug.LogError("Snapshot: no HUD or no scouts in Trikk"); return; }
+            for (int id = 2; id < sim.World.NextId && scouts.Count < 3; id++) if (sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId == "krett_scout") scouts.Add(id);
+            if (!hud || scouts.Count < 3) { Debug.LogError("Snapshot: no HUD or no scouts in Trikk"); return; }
             HudShot.Crisp(() =>
             {
                 Snapshot.DrawAll(root);
@@ -48,7 +48,7 @@ namespace GD.Features.Combat.Editor
             });
         }
 
-        /// <summary>Steps with the ship and both scouts held in their places, all whole.</summary>
+        /// <summary>Steps with the ship and the scouts held in their places, all whole.</summary>
         static void Hold(GameRoot root, List<int> scouts, int ticks)
         {
             var world = root.Driver.Sim.World;
@@ -57,7 +57,10 @@ namespace GD.Features.Combat.Editor
                 world.Bodies.Set(1, Body.At(new Vec2(-150f, 180f)));
                 world.Bodies.Set(scouts[0], Body.At(new Vec2(-133f, 184f)));
                 world.Bodies.Set(scouts[1], Body.At(new Vec2(-127f, 173f)));
-                foreach (var id in new[] { 1, scouts[0], scouts[1] }) if (world.Find<Fighter>().Has(id)) { ref var f = ref world.Find<Fighter>().Get(id); f.Hp = f.HpMax; }
+                world.Bodies.Set(scouts[2], Body.At(new Vec2(-124f, 190f)));
+                world.Npcs.Get(scouts[2]).Foe = world.Npcs.Get(scouts[0]).Foe;
+                foreach (var id in scouts) if (world.Find<Fighter>().Has(id)) { ref var f = ref world.Find<Fighter>().Get(id); f.Angry = true; f.Target = 1; }
+                foreach (var id in new[] { 1, scouts[0], scouts[1], scouts[2] }) if (world.Find<Fighter>().Has(id)) { ref var f = ref world.Find<Fighter>().Get(id); f.Hp = f.HpMax; }
                 root.Driver.Step(1);
             }
             for (int i = 0; i < ticks; i++) One();

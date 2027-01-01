@@ -17,7 +17,7 @@ namespace GD.Core.Sim
         public float Cloak;
         /// <summary>Above 0: a mining robot is fitted.</summary>
         public float Robot;
-        /// <summary>The damage a second its split beams (Shard Laser) do to a second enemy, and the share of laser damage taken that goes back to who shot (Prism Plate, 0.2 = a fifth); 0 with none.</summary>
+        /// <summary>The damage a second its split beams (Shard Laser) do to each of two more enemies, and the share of laser damage taken that goes back to who shot (Prism Plate, 0.2 = a fifth); 0 with none.</summary>
         public float Shard, Prism;
         /// <summary>How far round the ship the web of a Web Spinner reaches, cells: enemy ships in it fly at half their speed; 0 with none.</summary>
         public float Web;
