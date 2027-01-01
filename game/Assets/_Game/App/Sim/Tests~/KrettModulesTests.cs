@@ -3,6 +3,7 @@ using System.Linq;
 using GD.Core.Sim;
 using GD.Data;
 using GD.Features.Combat.Sim;
+using GD.Features.Fit.Sim;
 using GD.Features.Sol.Sim;
 using GD.Features.Trade.Sim;
 using NUnit.Framework;
@@ -106,6 +107,35 @@ namespace GD.App.Sim.Tests
             Assert.That(laser.b, Is.LessThanOrEqualTo(laser.me * .2f + .01f));
             Game(Out("laser", 0));
             Assert.That(Second(8f).b, Is.Zero, "no plate, nothing back");
+        }
+
+        /// <summary>A hand-edited save of today: two plates in the ship flown and two in one in the garage, and an M4 plate. It loads; each ship keeps one, the M4 one is not fitted.</summary>
+        [Test]
+        public void AShipCarriesOnePlateFromAStoredFittingByHandAndAfterBoarding()
+        {
+            var at = StarSystem.Find(Data, "sol").Stations[0].At;
+            var save = new SaveData { System = "sol", X = at.X, Y = at.Y, Level = 40, Xp = 220000, Flying = "mili" };
+            save.Ships.Add(new OwnedShip { Id = "mili", Paint = "steel", Hp = 300 });
+            save.Ships.Add(new OwnedShip { Id = "mids", Paint = "steel", Hp = 300 });
+            save.Stock.Add(new Stocked("prism", 3, 2)); save.Stock.Add(new Stocked("prism", 4, 1)); save.Stock.Add(new Stocked("thruster", 1, 1));
+            var engine = Ships.Find(Data, "mili").Shape.Inner;
+            save.Setups.Add(new ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed("prism", 3, 0), new Placed("prism", 3, 3), new Placed("thruster", 1, engine) } });
+            save.Setups.Add(new ShipSetup { Ship = "mids", Fitting = new List<Placed> { new Placed("prism", 4, 0), new Placed("prism", 3, 2), new Placed("prism", 3, 5) } });
+            var rules = GameSave.Rules(Data);
+            sim = NewGame.Create(1, Data, out player, Save.Read(Save.Write(save, rules), rules), 0);
+            sim.Step(3);
+            string Plates(string ship) => string.Join(" ", FitFeature.Of(sim.World.Find<Fitted>().Get(player), ship).Where(p => p.Module == "prism").Select(p => p.Mark + "@" + p.Cell));
+            Assert.That((Plates("mili"), Plates("mids")), Is.EqualTo(("3@0", "3@2")));
+            Assert.That(sim.World.Stats.Get(player).Prism, Is.EqualTo(.2f).Within(1e-5));
+            sim.Send(new Command(FitFeature.PlaceOf("prism", 3), player, new Vec2(1, 1)));   // turned on the cells 1 2 5, all free
+            sim.Step(2);
+            Assert.That((sim.World.Find<Fitted>().Get(player).Message, Plates("mili")), Is.EqualTo(("A ship carries only one Prism Plate.", "3@0")));
+            var again = Save.Read(Save.Write(GameSave.Capture(sim, player, null, 0), rules), rules);
+            Assert.That(again.Setups.Sum(s => s.Fitting.Count(p => p.Module == "prism")), Is.EqualTo(2), "one for each ship");
+            again.Flying = "mids";
+            sim = NewGame.Create(1, Data, out player, again, 0);
+            sim.Step(3);
+            Assert.That((Plates("mids"), sim.World.Stats.Get(player).Prism), Is.EqualTo(("3@2", .2f)));
         }
 
         [Test]

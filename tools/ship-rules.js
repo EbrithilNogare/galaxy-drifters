@@ -18,8 +18,11 @@
 
   /** [w, h] in cells. Only growing modules get bigger. */
   const sizeOf = (id, m) => { const c = MODULE[id].cells; return MODULE[id].grows ? MARK[m].size : c ? [Math.max(...c.map(p => p[0])) + 1, Math.max(...c.map(p => p[1])) + 1] : [1, 1]; };
-  /** What a module's output is multiplied by at a mark: the module's own `factors` (one number per mark; the Thruster has them, since thrust is the whole speed), else the mark's grow or mult. */
-  const outputFactor = (id, m) => { const own = MODULE[id].factors; return own ? own[Math.min(m, own.length) - 1] : MODULE[id].grows ? MARK[m].grow : MARK[m].mult; };
+  /** Does the module come at that mark? One with `onlyMark` has no levels: the shop, the fitting and its name know it at that one. */
+  const comes = (id, m) => !MODULE[id].onlyMark || MODULE[id].onlyMark === m;
+  const nameAt = (id, m) => MODULE[id].onlyMark ? MODULE[id].name : MODULE[id].name + ' ' + MARK[m].name;
+  /** What a module's output is multiplied by at a mark: 1 for one with `onlyMark`, else the module's own `factors` (one number per mark; the Thruster has them, since thrust is the whole speed), else the mark's grow or mult. */
+  const outputFactor = (id, m) => { if (MODULE[id].onlyMark) return 1; const own = MODULE[id].factors; return own ? own[Math.min(m, own.length) - 1] : MODULE[id].grows ? MARK[m].grow : MARK[m].mult; };
   const outOf = (id, m) => Object.fromEntries(Object.entries(MODULE[id].out).map(([k, v]) => [k, v * outputFactor(id, m)]));
   const useOf = (id, m) => { const [w, h] = sizeOf(id, m); return MODULE[id].use * (MODULE[id].grows ? w * h : 1); };
   const needsOf = (id, m) => MODULE[id].needs[m] || {};
@@ -108,10 +111,12 @@
     const no = canFit(st, shipId); if (no) return no;
     const d = MODULE[part.id], setup = setupOf(st, shipId);
     if (d.slot !== slot.kind) return { inner: 'This goes inside the ship.', outer: 'Lasers go outside.', engine: 'This goes in an engine slot.' }[d.slot];
-    if (!st.stock[key(part)]) return 'You do not own a ' + d.name + ' ' + MARK[part.m].name + ' yet.';
+    if (!comes(part.id, part.m)) return 'There is no such level.';
+    if (!st.stock[key(part)]) return 'You do not own a ' + nameAt(part.id, part.m) + ' yet.';
     const next = JSON.parse(JSON.stringify(setup));
     if (slot.kind !== 'inner') next[slot.kind][slot.i] = null;
-    if ((st.stock[key(part)] || 0) - usedIn(next, key(part)) < 1) return 'Every ' + d.name + ' ' + MARK[part.m].name + ' you own is already on this ship. Buy another one.';
+    if (d.perShip && partsOf(next).filter(p => p.id === part.id).length >= d.perShip) return 'A ship carries only ' + (d.perShip === 1 ? 'one ' + d.name : d.perShip + ' of ' + d.name) + '.';
+    if ((st.stock[key(part)] || 0) - usedIn(next, key(part)) < 1) return 'Every ' + nameAt(part.id, part.m) + ' you own is already on this ship. Buy another one.';
     if (slot.kind === 'inner') {
       const p = { id: part.id, m: part.m, f: slot.f, x: slot.x, y: slot.y, rot: !!slot.rot };
       if (!fits(next, shipId, p)) return 'Not enough space there.';
@@ -163,6 +168,7 @@
   }
   function buyModule(st, id, m) {
     const no = atStation(st) || tooLow(st, MARK[m]); if (no) return no;
+    if (!comes(id, m)) return 'This is not sold here.';
     if (st.coins < modulePrice(id, m)) return 'Not enough coins.';
     const needs = st.sandbox ? {} : needsOf(id, m); // sandbox = the playable space view, where coins are enough
     const bag = r => RES[r].src === 'salvage' ? (st.parts ||= {}) : st.cargo; // salvage is kept apart from cargo

@@ -62,7 +62,7 @@ namespace GD.App.Sim.Tests
             var got = GameSave.Capture(sim, player, start, 0);
             foreach (var m in data.Get(ModuleKind.Topic()))
                 foreach (var mark in data.Get(Mark.Topic()))
-                    Assert.That(sim.World.Lockers.Get(player).Items.Count(m.Id, mark.Number), Is.GreaterThanOrEqualTo(1), m.Id + " M" + mark.Number);
+                    Assert.That(sim.World.Lockers.Get(player).Items.Count(m.Id, mark.Number), m.Comes(mark.Number) ? Is.GreaterThanOrEqualTo(1) : Is.Zero, m.Id + " M" + mark.Number);
             Assert.That(got.Ships.Count, Is.EqualTo(data.Get(Ships.Topic()).Count), "every ship");
             Assert.That(got.Paints.Count, Is.EqualTo(data.Get(GD.Features.Paints.Sim.Paint.Topic()).Count), "every paint");
             var hold = sim.World.Find<Hold>().Get(player).Items;

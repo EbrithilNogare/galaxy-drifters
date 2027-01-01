@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.Editor
 {
-    /// <summary>The two Krett modules in pictures (out/unity/krett-*.png), at Splinter Station in Trikk: two Prism Plates (one turned) and two Shard Lasers in a Mili on the Fit screen, both in the shop, and the beam that splits between two scouts.</summary>
+    /// <summary>The two Krett modules in pictures (out/unity/krett-*.png), at Splinter Station in Trikk: a turned Prism Plate and two Shard Lasers in a Mili on the Fit screen, both in the shop, and the beam that splits between two scouts.</summary>
     public static class KrettModulesShot
     {
         [SnapshotShot(214)]
@@ -22,8 +22,8 @@ namespace GD.Features.Combat.Editor
             var save = new SaveData { System = "trikk", X = 75, Y = 305, Xp = 220000, Level = 40, Lode = 400000, Flying = "mili" };
             save.Lab.Done.Add("krett");
             save.Ships.Add(new OwnedShip { Id = "mili", Paint = "steel", Hp = 300 });
-            foreach (var (id, mark, n) in new[] { ("prism", 3, 2), ("shard", 3, 2), ("thruster", 1, 1), ("cargo", 1, 2) }) save.Stock.Add(new Stocked(id, mark, n));
-            save.Setups.Add(new Core.Sim.ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed("prism", 3, 0), new Placed("prism", 3, 1, true), new Placed("cargo", 1, 6), new Placed("thruster", 1, 9), new Placed("shard", 3, 10), new Placed("shard", 3, 11) } });
+            foreach (var (id, mark, n) in new[] { ("prism", 3, 1), ("shard", 3, 2), ("thruster", 1, 1), ("cargo", 1, 2) }) save.Stock.Add(new Stocked(id, mark, n));
+            save.Setups.Add(new Core.Sim.ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed("prism", 3, 1, true), new Placed("cargo", 1, 6), new Placed("thruster", 1, 9), new Placed("shard", 3, 10), new Placed("shard", 3, 11) } });
             typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
             var cam = root.Show();
             root.Driver.Freeze();

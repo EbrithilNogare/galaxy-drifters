@@ -274,8 +274,8 @@ namespace GD.Features.Fit.View
             {
                 var (mw, mh) = mark.SizeFor(kind);
                 var power = kind.Use * (kind.Grows ? mw * mh : 1);
-                text = dragFrom >= 0 ? kind.Name + " M" + heldMark + ": drop on a lit place to move it, off the ship to take it out."
-                    : kind.Name + " M" + heldMark + ": " + kind.Note + " Power " + power.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ". Put it on a lit place.";
+                text = dragFrom >= 0 ? kind.NameAt(heldMark) + ": drop on a lit place to move it, off the ship to take it out."
+                    : kind.NameAt(heldMark) + ": " + kind.Note + " Power " + power.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ". Put it on a lit place.";
                 colour = Palette.ChosenText;
             }
             else if (noEngine) { text = ShipSpeeds.NoEngine; colour = Palette.Bad; }

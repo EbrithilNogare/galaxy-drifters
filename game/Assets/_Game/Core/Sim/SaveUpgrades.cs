@@ -40,7 +40,7 @@ namespace GD.Core.Sim
     }
 
     /// <summary>The upgrade steps of the game itself.</summary>
-    static class SaveSteps
+    static partial class SaveSteps
     {
         /// <summary>Version 1 saved the Sim's world (tick, random state, every entity's body: only the drift test world ever wrote it).
         /// Version 2 saves the player's things only. What a version 1 save becomes: a new pilot (500 coins, a Nano, no modules) at the position

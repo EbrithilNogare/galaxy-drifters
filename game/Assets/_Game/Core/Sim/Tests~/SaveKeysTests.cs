@@ -19,7 +19,7 @@ namespace GD.Core.Sim.Tests
             Assert.That(Save.Write(Save.Read(text, Rules), Rules), Is.EqualTo(text));
             Assert.That(Save.Write(GameSave.Copy(Save.Read(text, Rules)), Rules), Is.EqualTo(text), "a copy has them too");
             Assert.That(Save.Read(SaveSamples.RichText, Rules).Keys.IsEmpty, Is.True, "no key: none");
-            Assert.That(Assert.Throws<FormatException>(() => Save.Read(text.Replace("{\"v\":23,", "{\"v\":22,"), Rules)).Message, Does.Contain("came in version 23"));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(text.Replace("{\"v\":24,", "{\"v\":22,"), Rules)).Message, Does.Contain("came in version 23"));
             foreach (var bad in new[] { "", "boost1", "boost1,", "boost1,cell", "boost1,cell -1", "boost1,cell 1.5", "boost1,cell 10000001", "boost1,cell 1,cell 2", "boost1,Cell 1", ",cell 1", "boost1" + string.Concat(Enumerable.Range(0, 25).Select(i => ",k" + i + " 1")) })
                 Assert.Throws<FormatException>(() => Save.Read(text.Replace("boost1,cell 3,normal 0,boost1 57", bad), Rules), bad);
         }

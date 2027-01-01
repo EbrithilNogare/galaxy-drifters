@@ -88,7 +88,8 @@ namespace GD.Features.Trade.View
                 var can = useful && terms.Refusal(purse.Lode) == null;
                 var price = !terms.Reached ? "LEVEL " + m.Level : !terms.Known ? "LOCKED" : UiWords.Spaced(terms.Price) + UiWords.LD;
                 var priceInk = !open ? PlateInk.Dim : purse.Lode >= terms.Price ? PlateInk.Text : PlateInk.Bad;
-                hall.Restock(slot, hall.Has(slot, model, m.Number), () => { hall.Stock(at, model, m.Number); hall.Plate(at, module.Name + " M" + m.Number, price, can || at == picked ? PlateInk.Text : PlateInk.Dim, priceInk, !useful, at == picked); });
+                var lamps = module.Level(m.Number);
+                hall.Restock(slot, hall.Has(slot, model, lamps), () => { hall.Stock(at, model, lamps); hall.Plate(at, module.NameAt(m.Number), price, can || at == picked ? PlateInk.Text : PlateInk.Dim, priceInk, !useful, at == picked); });
             }
         }
 
@@ -171,7 +172,7 @@ namespace GD.Features.Trade.View
             void Wrap()
             {
                 tw = pw - 2 * pad;
-                title = UiWords.Wrap(module.Name + " M" + m.Number, tw, 1.4f * zf);
+                title = UiWords.Wrap(module.NameAt(m.Number), tw, 1.4f * zf);
                 note = UiWords.Wrap(module.Note ?? "", tw, zf);
                 facts = new List<(string, Color32)>();
                 facts.Add(terms.Reached ? ("Own " + locker.Count(id, m.Number), Palette.Dim) : ("Needs level " + m.Level, Palette.Bad));

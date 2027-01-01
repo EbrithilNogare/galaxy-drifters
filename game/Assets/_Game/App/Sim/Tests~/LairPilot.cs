@@ -32,11 +32,13 @@ namespace GD.App.Sim.Tests
             var taken = new bool[shape.Floors, shape.W, shape.H];
             foreach (var (module, count) in Inner)
             {
-                save.Stock.Add(new Stocked(module, Mark, count));
-                var (wide, high) = GD.Core.Sim.Mark.Find(data, Mark).SizeFor(ModuleKind.Find(data, module));
+                var kind = ModuleKind.Find(data, module);
+                var mark = kind.Comes(Mark) ? Mark : kind.OnlyMark;
+                save.Stock.Add(new Stocked(module, mark, count));
+                var (wide, high) = GD.Core.Sim.Mark.Find(data, mark).SizeFor(kind);
                 for (var n = 0; n < count; n++)
                     if (!Place(shape, taken, wide, high, out var cell) && !Place(shape, taken, high, wide, out cell)) throw new InvalidOperationException($"{this}: no room for {module}");
-                    else Put(module, Mark, cell.at, cell.turned && wide != high);
+                    else Put(module, mark, cell.at, cell.turned && wide != high);
             }
             save.Setups.Add(setup);
             also?.Invoke(save);

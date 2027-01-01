@@ -47,7 +47,7 @@ namespace GD.Features.Trade.View
 
         /// <summary>What a station sells, for the Map.</summary>
         static ShopGood[] Goods(DataSet data, Simulation sim, int player, string station) => TradeFeature.ShopAt(data, station) is { } shop
-            ? System.Array.ConvertAll(shop.Items, i => { var module = ModuleKind.Find(data, i.Module); return new ShopGood(module.Name, i.Mark, ModuleCosts.Terms(data, sim.World, player, module, i.Mark).Price); }) : null;
+            ? System.Array.ConvertAll(shop.Items, i => { var module = ModuleKind.Find(data, i.Module); return new ShopGood(module.Name, i.Mark, ModuleCosts.Terms(data, sim.World, player, module, i.Mark).Price, module.NameAt(i.Mark)); }) : null;
 
         static long? Lode(Simulation sim, int player)
         {

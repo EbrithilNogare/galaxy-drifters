@@ -60,7 +60,7 @@ namespace GD.Features.Trade.View
             }
             Face(side);
             float widest = 1f, name = big ? PhoneName : DeskName, most = big ? PhonePrice : DeskPrice, dear = UiFont.Width(WidePrice + UiWords.LD, 1f), edge = 2f * (Side + Pad);
-            foreach (var m in data.Get(ModuleKind.Topic())) foreach (var l in Lines(m.Name + " M4", 1f, 0f)) widest = Mathf.Max(widest, UiFont.Width(l, 1f));
+            foreach (var m in data.Get(ModuleKind.Topic())) foreach (var l in Lines(m.NameAt(4), 1f, 0f)) widest = Mathf.Max(widest, UiFont.Width(l, 1f));
             wide = Mathf.Max(wide, widest * name + edge);
             for (var at = 0; at < 2; at++)
             {

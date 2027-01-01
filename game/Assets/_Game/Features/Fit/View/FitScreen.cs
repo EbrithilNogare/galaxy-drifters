@@ -102,14 +102,14 @@ namespace GD.Features.Fit.View
             return kind != null && colours.TryGetValue(kind.Cat, out var c) ? c : Palette.Dim;
         }
 
-        /// <summary>The model a placed module shows (its size by its mark) with its mark, for the level lamps (<see cref="LevelLamps.Key"/>).</summary>
+        /// <summary>The model a placed module shows (its size by its mark) with its level, for the level lamps (<see cref="LevelLamps.Key"/>; none lit for a module without levels).</summary>
         string ModelOf(string module, int mark)
         {
             var kind = rules.Module(module);
             var m = rules.MarkOf(mark);
             if (kind == null || m == null) return null;
             var (w, h) = m.SizeFor(kind);
-            return LevelLamps.Key(kind.ModelOf(w, h, mark), mark);
+            return LevelLamps.Key(kind.ModelOf(w, h, mark), kind.Level(mark));
         }
 
         // ---- what the player does (the pointer's side is FitInput, the only place that sends a fit command)

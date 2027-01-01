@@ -38,7 +38,7 @@ namespace GD.Features.Map.View
                     if (good.Mark != mark) continue;
                     var at = stations.Length > 1 ? station.Split(' ')[0] : "";   // which of the two sells it
                     var price = at.Length > 0 && big ? "" : (at.Length > 0 ? "  " : "") + UiWords.Spaced(good.Price) + UiWords.LD;   // a phone has room for one of the two
-                    into.Add(new Line { Name = "Good " + good.Name, Text = good.Name + " M" + mark, Right = at + price, Ink = mark > 1 ? Palette.White : Palette.Label, Group = !big && into.Count == 1, Flush = big, Spare = mark > 1 ? 1 : 2 });
+                    into.Add(new Line { Name = "Good " + good.Name, Text = good.Title, Right = at + price, Ink = mark > 1 ? Palette.White : Palette.Label, Group = !big && into.Count == 1, Flush = big, Spare = mark > 1 ? 1 : 2 });
                 }
             var shots = goods.FindAll(g => g.good.Mark == 0).ConvertAll(g => g.good.Name);   // what has no mark: the charges for the fight keys
             if (shots.Count > 0) into.Add(new Line { Name = "Shots", Icon = big ? null : "Laser", Text = string.Join(", ", shots), Ink = Palette.Label, Group = !big, Flush = big, Spare = 3 });

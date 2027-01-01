@@ -55,6 +55,17 @@ test('shield, generator and cargo grow from 1×1 to 2×2; lasers and engines sta
   for (const id of ['laser', 'shard', 'thruster']) for (const m of [1, 2, 3, 4]) assert.deepEqual(S.sizeOf(id, m), [1, 1]);
   for (const id of ['shield', 'generator', 'cargo']) for (const m of [2, 3, 4]) { const per = n => { const [w, h] = S.sizeOf(id, n); return Object.values(S.outOf(id, n))[0] / w / h; }; assert.ok(per(m) > per(m - 1)); }
 });
+test('the Prism Plate has one level, sends a fifth back and a ship carries only one (the shop sells it for each ship)', () => {
+  const st = rich(); st.cargo = { teeth: 60 };
+  assert.deepEqual(S.outOf('prism', 3), { prism: 0.2 }); assert.equal(S.useOf('prism', 3), 3); assert.equal(S.modulePrice('prism', 3), 250000);
+  assert.equal(S.buyModule(st, 'prism', 4), 'This is not sold here.');
+  assert.equal(S.buyModule(st, 'prism', 3), null); assert.equal(S.buyModule(st, 'prism', 3), null);
+  S.buyShip(st, 'mids');
+  assert.equal(S.place(st, 'mids', { id: 'prism', m: 3 }, inner(0, 0, 0)), null);
+  assert.equal(S.place(st, 'mids', { id: 'prism', m: 3 }, inner(1, 0, 0)), 'A ship carries only one Prism Plate.');
+  st.stock['prism:4'] = 1; assert.equal(S.place(st, 'mids', { id: 'prism', m: 4 }, inner(1, 0, 0)), 'There is no such level.');
+  S.buyShip(st, 'mili'); assert.equal(S.place(st, 'mili', { id: 'prism', m: 3 }, inner(0, 0, 0)), null, 'the other ship has its own');
+});
 test('an M3 module does not fit in the 1-wide Nano', () => {
   const st = S.newGame(); st.stock['shield:3'] = 1; st.setups.nano.inner = [];
   assert.match(S.place(st, 'nano', { id: 'shield', m: 3 }, inner(0, 0, 0)), /space/);

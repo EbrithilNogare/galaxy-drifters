@@ -32,7 +32,10 @@ namespace GD.Features.Fit.Sim
             if (tuning == null) throw new DataException(new[] { "fit.json: no entry \"default\"" });
             var problems = new List<string>();
             foreach (var m in modules.Values)
+            {
                 if (m.Factors != null && m.Factors.Count != marks.Count) problems.Add($"modules.json: {m.Id} has {m.Factors.Count} factors, but there are {marks.Count} marks");
+                if (m.OnlyMark != 0 && !marks.ContainsKey(m.OnlyMark)) problems.Add($"modules.json: {m.Id} comes only at M{m.OnlyMark}, but there is no such mark");
+            }
             if (problems.Count > 0) throw new DataException(problems);
         }
 
@@ -127,23 +130,24 @@ namespace GD.Features.Fit.Sim
         public string Put(in ShipShape shape, ModuleStock stock, List<Placed> next, in Placed p)
         {
             if (!modules.ContainsKey(p.Module)) return "There is no such module.";
-            if (!marks.ContainsKey(p.Mark)) return "There is no such level.";
+            if (!marks.ContainsKey(p.Mark) || !modules[p.Module].Comes(p.Mark)) return "There is no such level.";
             var no = Geometry(shape, p);
             if (no != null) return no;
             var under = Overlapping(shape, next, p);
             if (under.Count > 1) return "Not enough space there.";
             if (under.Count == 1) next.RemoveAt(under[0]);
-            var name = modules[p.Module].Name + " " + marks[p.Mark].Name;
+            var name = modules[p.Module].NameAt(p.Mark);
             if (stock.Count(p.Module, p.Mark) <= 0) return "You do not own a " + name + " yet.";
+            if (Full(next, modules[p.Module])) return Limit(modules[p.Module]);
             if (Free(stock, next, p.Module, p.Mark) < 1) return "Every " + name + " you own is already on this ship. Buy another one.";
             next.Add(p);
             return null;
         }
 
-        /// <summary>A saved module, when it still fits as it was placed (a module and level the data knows, the right slot, nothing under it, a copy owned and free): added to <paramref name="next"/>, true. No swap.</summary>
+        /// <summary>A saved module, when it still fits as it was placed (a module and level the data knows, the right slot, nothing under it, a copy owned and free, no more of it than a ship carries): added to <paramref name="next"/>, true. No swap.</summary>
         public bool Keep(in ShipShape shape, ModuleStock stock, List<Placed> next, in Placed p) =>
-            modules.ContainsKey(p.Module) && marks.ContainsKey(p.Mark) && Geometry(shape, p) == null && Overlapping(shape, next, p).Count == 0
-            && Free(stock, next, p.Module, p.Mark) >= 1 && Add(next, p);
+            modules.ContainsKey(p.Module) && marks.ContainsKey(p.Mark) && modules[p.Module].Comes(p.Mark) && Geometry(shape, p) == null && Overlapping(shape, next, p).Count == 0
+            && Free(stock, next, p.Module, p.Mark) >= 1 && !Full(next, modules[p.Module]) && Add(next, p);
 
         static bool Add(List<Placed> next, in Placed p) { next.Add(p); return true; }
 
@@ -167,7 +171,9 @@ namespace GD.Features.Fit.Sim
                         int x = cx - u, y = cy - v;
                         if (x < 0 || y < 0 || x + tw > shape.W || y + th > shape.H || (u == ax && v == ay && turned == 0) || !kind.Fills(u, v, turned == 1)) continue;
                         copy = new List<Placed>(next);
-                        if (Put(shape, stock, copy, new Placed(p.Module, p.Mark, shape.W * shape.H * f + (y + ay) * shape.W + x + ax, turned == 1)) != null || copy.Count != next.Count + 1) continue;   // only free places: a swap is the plain try above
+                        var no = Put(shape, stock, copy, new Placed(p.Module, p.Mark, shape.W * shape.H * f + (y + ay) * shape.W + x + ax, turned == 1));
+                        if (no != null && kind.PerShip > 0 && no == Limit(kind)) return no;   // the tapped cell alone would say it has no space
+                        if (no != null || copy.Count != next.Count + 1) continue;   // only free places: a swap is the plain try above
                         next.Clear(); next.AddRange(copy);
                         return null;
                     }
@@ -253,7 +259,7 @@ namespace GD.Features.Fit.Sim
                 gunLevels += kind.Of("dps") * factor * p.Mark;
                 cargo += kind.Of("cargo") * factor; repair += kind.Of("repair") * factor; power += kind.Of("power") * factor; energy += kind.Of("energy") * factor; pickup += kind.Of("pickup") * factor;
                 cloak = Math.Max(cloak, kind.Of("cloak") * factor);   // two hide no longer than one
-                shard += kind.Of("shard") * factor; prism = Math.Max(prism, kind.Of("prism") * factor);   // two plates send no more back than one
+                shard += kind.Of("shard") * factor; prism = Math.Max(prism, kind.Of("prism") * factor);   // plates never add up
                 web = Math.Max(web, kind.Of("web") * factor);   // two webs reach no farther than one
                 dim = Math.Max(dim, kind.Of("dim") * factor); bud = Math.Max(bud, kind.Of("bud") * factor);   // and two of these do no more than one
                 safe += kind.Of("cargo") * factor * kind.Of("safe"); remote = Math.Max(remote, kind.Of("remote") * factor);   // every vault keeps its own room; two ledgers sell for no more than one

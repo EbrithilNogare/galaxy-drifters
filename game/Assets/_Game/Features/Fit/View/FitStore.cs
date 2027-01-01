@@ -169,7 +169,7 @@ namespace GD.Features.Fit.View
             if (pic != null && free == 0) pic.color = new Color(1, 1, 1, .35f);
             var foot = Kit.Rect("Kind", card.transform, 3, tile - 4, tile - 6, Mathf.Max(1, Mathf.RoundToInt(2 * zt))).gameObject.AddComponent<Image>();
             foot.color = free > 0 ? colour : Palette.A(colour, .35f); foot.raycastTarget = false;
-            Kit.Text(card.transform, "M" + item.Mark, 4, 4, Palette.Dim, .75f * zt);
+            if (kind.Level(item.Mark) > 0) Kit.Text(card.transform, "M" + item.Mark, 4, 4, Palette.Dim, .75f * zt);
             Kit.Text(card.transform, free + "/" + item.Count, tile - 4, tile - 8 - UiFont.Cap * .75f * zt, free > 0 ? Palette.Good : Palette.Dim, .75f * zt, 1, TextLook.Rim);
             var name = kind.Name;
             var size = .75f * zt;

@@ -8115,32 +8115,19 @@ window.GDD_DATA = {
      1
     ]
    ],
+   "onlyMark": 3,
+   "perShip": 1,
    "price": 2500,
    "use": 3,
    "out": {
-    "prism": 0.1
+    "prism": 0.2
    },
-   "factors": [
-    1,
-    1.5,
-    2,
-    2.5
-   ],
    "needs": {
-    "1": {
-     "teeth": 10
-    },
-    "2": {
-     "teeth": 20
-    },
     "3": {
      "teeth": 30
-    },
-    "4": {
-     "teeth": 60
     }
    },
-   "note": "Sends a fifth of the laser damage you take back to who shot."
+   "note": "Sends a fifth of the laser damage you take back to who shot. One to a ship."
   },
   {
    "id": "spinner",

@@ -7,9 +7,10 @@ namespace GD.Core.View
     /// <summary>One thing a station sells: a module with its name, its mark and its price in Lode, or something that has no mark (<see cref="Mark"/> 0).</summary>
     public readonly struct ShopGood
     {
-        public readonly string Name;
+        /// <summary><see cref="Title"/>: the name as it is written, with the level when the module has one.</summary>
+        public readonly string Name, Title;
         public readonly int Mark, Price;
-        public ShopGood(string name, int mark, int price) { Name = name; Mark = mark; Price = price; }
+        public ShopGood(string name, int mark, int price, string title = null) { Name = name; Mark = mark; Price = price; Title = title ?? name; }
     }
 
     /// <summary>The enemies and the stations of each star system (the feature that casts the systems tells the GUI once): the Map's card says who and what is there.</summary>

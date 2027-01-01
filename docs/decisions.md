@@ -87,6 +87,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-03 — Power: reactors inside, no solar panels. The Generator is power plus battery; short power slows modules down and never stops them. Shield is the only defense module and recharges itself. One Cargo module. Only lasers outside. — User
 - 2027-01-01 — Enemies are seen in time (User): they see you only from inside the picture at the widest zoom and warn for 3 seconds. They hunt faster, so a slow ship is caught and one that is fast for its region gets away. — User; the numbers AI
 - 2027-01-01 — One laser per level, the Heavy Laser is gone. — User
+- 2027-01-01 — The Prism Plate has a single level, and a ship can carry at most one. — User
 - 2026-12-11 — Module levels M1–M4; better is bigger: Shield, Generator, Cargo 1x1, 1x2, 2x2, 2x2; lasers and engines always 1x1. M3 modules need 2 module parts from the lab, M4 need 5 (2026-12-07), and a mark needs the player's level for it (M3: level 18; 2026-12-11). — User
 - 2026-12-16 — Module models: a bigger mark is one bigger, more complete machine, never copies of the 1x1 unit; M4 has its own 2x2 model per growing kind (`module_<kind>_2x2_m4`), M3 keeps `_2x2`. — User
 - 2026-12-16 — One hull shape per ship class: no hull variants; the two model-test drafts (`max_fable_medium`, `max_fighter_fable_high`) stay in `art/` and the Debug model viewer as references, never used in play. What fills the long gaps between two ships: paints, alien modules from each home system, lab upgrades, skill keystones, achievement rewards. — User

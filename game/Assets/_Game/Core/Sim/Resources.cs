@@ -65,6 +65,15 @@ namespace GD.Core.Sim
         public string Note { get; }
         /// <summary>Optional: the technology (an id of data/technologies.json) the pilot must own before a shop sells it (<see cref="Techs"/>); null: none.</summary>
         public string Tech { get; }
+        /// <summary>Optional: the one mark this module comes at; 0: every mark. Such a module shows no level, and its <see cref="Out"/> is what it gives (no factor).</summary>
+        public int OnlyMark { get; }
+        /// <summary>Optional: how many of it one ship carries at most; 0: as many as fit.</summary>
+        public int PerShip { get; }
+        public bool Comes(int mark) => OnlyMark == 0 || mark == OnlyMark;
+        /// <summary>The level the player is shown of it at a mark: the mark, or 0 for none (no "M3" in its name, no level lamp lit).</summary>
+        public int Level(int mark) => OnlyMark == 0 ? mark : 0;
+        /// <summary>Its name as the game writes it at a mark: "Shield M2", or just the name when it has no level.</summary>
+        public string NameAt(int mark) => Level(mark) > 0 ? Name + " M" + mark : Name;
         /// <summary>Where it can be fitted.</summary>
         public SlotKind Kind => Slot == "inner" ? SlotKind.Inner : Slot == "engine" ? SlotKind.Engine : SlotKind.Outer;
         /// <summary>Its letter in a save (<see cref="ModuleLetters"/>): once given, never changed.</summary>
@@ -84,6 +93,11 @@ namespace GD.Core.Sim
             Out = f.Numbers("out");
             Factors = f.Has("factors") ? f.Floats("factors") : null;
             Grows = f.Has("grows") && f.Bool("grows");
+            OnlyMark = f.Has("onlyMark") ? f.Int("onlyMark") : 0;
+            if (f.Has("onlyMark") && (OnlyMark < 1 || OnlyMark > 9)) throw f.Bad("onlyMark", $"is {OnlyMark}, must be a mark number from 1 to 9");
+            PerShip = f.Has("perShip") ? f.Int("perShip") : 0;
+            if (f.Has("perShip") && (PerShip < 1 || PerShip > 99)) throw f.Bad("perShip", $"is {PerShip}, must be 1 to 99");
+            if (OnlyMark != 0 && Factors != null) throw f.Bad("factors", $"are for a module with levels: this one comes only at M{OnlyMark}");
             Model = f.String("model");
             MarkModels = f.Has("markModels") && f.Bool("markModels");
             if (f.Has("cells"))
@@ -111,6 +125,7 @@ namespace GD.Core.Sim
             foreach (var mark in needs)
             {
                 if (!int.TryParse(mark.Key, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) || number < 1 || number > 9) throw f.Bad("needs", $"\"{mark.Key}\" must be a mark number from 1 to 9");
+                if (!Comes(number)) throw f.Bad("needs", $"M{number}: this module comes only at M{OnlyMark}");
                 foreach (var pair in mark.Value)
                     if (!(pair.Value >= 1 && pair.Value <= 1000000) || pair.Value != System.Math.Floor(pair.Value)) throw f.Bad("needs", $"M{number} {pair.Key}: {pair.Value} must be a whole number from 1 to 1000000");
             }

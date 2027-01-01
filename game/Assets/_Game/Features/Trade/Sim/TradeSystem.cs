@@ -22,6 +22,9 @@ namespace GD.Features.Trade.Sim
             this.data = data;
             tuning = TradeTuning.Of(data);
             startLode = StartKit.Of(data).Lode;
+            foreach (var shop in data.Get(Shop.Topic()))
+                foreach (var i in shop.Items)
+                    if (ModuleKind.Find(data, i.Module) is { } m && !m.Comes(i.Mark)) throw new DataException(new[] { $"shops.json: {shop.Id} sells {m.Id} at M{i.Mark}, it comes only at M{m.OnlyMark}" });
         }
 
         public void AddStores(World world)
@@ -93,11 +96,11 @@ namespace GD.Features.Trade.Sim
             wallets.Set(player, new Wallet { Lode = from.Lode });
         }
 
-        /// <summary>The Debug tool <see cref="OneOfAll"/>: one more of every module at every mark, a fuel cell and a module part.</summary>
+        /// <summary>The Debug tool <see cref="OneOfAll"/>: one more of every module at every mark it comes at, a fuel cell and a module part.</summary>
         void Everything(World world, int ship)
         {
             var owned = Locker.Of(world, ship).Items;
-            foreach (var m in data.Get(ModuleKind.Topic())) foreach (var mark in data.Get(Mark.Topic())) owned.Add(m.Id, mark.Number, 1);
+            foreach (var m in data.Get(ModuleKind.Topic())) foreach (var mark in data.Get(Mark.Topic())) if (m.Comes(mark.Number)) owned.Add(m.Id, mark.Number, 1);
             if (world.Find<Cells>() is { } cells && cells.Has(ship) && cells.Get(ship).HasRoom) cells.Get(ship).Count++;
             if (world.Find<ModuleParts>() is { } parts && parts.Has(ship) && parts.Get(ship).HasRoom) parts.Get(ship).Count++;
         }
