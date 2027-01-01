@@ -27,6 +27,11 @@ namespace GD.Features.Sound.View
         int[] last;   // per sound: its newest play, and in from whose beam it is
         readonly System.Collections.Generic.List<(int tick, Cue cue, float volume)> due = new System.Collections.Generic.List<(int, Cue, float)>();   // the sounds that say a collecting is over, and when
         int[] cues;   // which sound each loop of the player is
+        MoodReader reader;
+        float[] turned;   // per loop: how loud its mood lets it be now
+
+        /// <summary>What goes on, as the music hears it (the tests read it).</summary>
+        public Mood Mood { get; private set; }
 
         public SoundPlayer Player => player;
 
@@ -48,6 +53,9 @@ namespace GD.Features.Sound.View
                 foreach (var off in list[i].Off) Add(self.ends, off, i);
             }
             self.cues = new int[self.player.Loops.Count];
+            self.reader = new MoodReader(self.tuning);
+            self.turned = new float[self.cues.Length];
+            for (var k = 0; k < self.turned.Length; k++) self.turned[k] = 1f;
             for (var k = 0; k < self.cues.Length; k++) for (var i = 0; i < list.Count; i++) if (list[i].Id == self.player.Loops[k].Sound.Id) self.cues[k] = i;
             view.Driver.Ticked += self.Tick;
             view.Hud.Screen(Section, (content, big) => SoundPane.Build(content, big, view, self.tuning, self));
@@ -167,13 +175,15 @@ namespace GD.Features.Sound.View
             dt = Mathf.Min(dt, .1f);
             player.Fade(dt);
             var push = Thrust();
+            if (view.Driver.Sim is { } sim) Mood = reader.Read(sim.World, view.Player, sim.Tick);
             for (var k = 0; k < cues.Length; k++)
             {
                 var loop = player.Loops[k];
                 var i = cues[k];
                 var s = loop.Sound;
                 var volume = Volume(view.Driver.Sim?.World, s.Group);
-                var wanted = s.Loop == Cue.Always ? 1f : s.Loop == Cue.Thrust ? push : s.Ready < 1f && view.Rushing ? 1f : Time.unscaledTime < until[i] ? heard[i] * s.Ready : 0f;
+                if (s.Moods != null) turned[k] = Mathf.MoveTowards(turned[k], s.Moods[(int)Mood], dt / s.Turns);
+                var wanted = s.Loop == Cue.Always ? turned[k] : s.Loop == Cue.Thrust ? push : s.Ready < 1f && view.Rushing ? 1f : Time.unscaledTime < until[i] ? heard[i] * s.Ready : 0f;
                 loop.Move(wanted, Mathf.SmoothStep(s.Low, s.High, loop.Level), volume, dt);
             }
         }

@@ -28,6 +28,48 @@ namespace GD.Features.Sound.Tests
             foreach (var s in Data.Get(Cue.Topic())) foreach (var on in s.On.Concat(s.Off)) Assert.IsTrue(known.Contains(on), s.Id + ": no event \"" + on + "\"");
         }
 
+        /// <summary>The music follows what goes on: noticed, shot at, many at once, and after the last shot it takes a moment to calm down.</summary>
+        [Test]
+        public void TheMoodFollowsTheFightAndCalmsDownAMomentLater()
+        {
+            var tuning = SoundTuning.Of(Data);
+            var sim = NewGame.Create(1, Data, out var player);
+            sim.Step(3);
+            var world = sim.World;
+            var reader = new MoodReader(tuning);
+            var far = new Vec2(0f, 420f);
+            void At(Vec2 at) => world.Bodies.Get(player) = Body.At(at);
+            At(far);
+            Assert.That(reader.Read(world, player, 0), Is.EqualTo(Mood.Calm));
+            var hunters = Enumerable.Range(0, tuning.HardFrom).Select(_ => { var id = world.Create(); world.Bodies.Set(id, Body.At(far + new Vec2(20f, 0f))); world.Npcs.Set(id, new Npc { Class = "mili" }); return id; }).ToArray();
+            world.Npcs.Get(hunters[0]).Follow = player;
+            Assert.That(reader.Read(world, player, 10), Is.EqualTo(Mood.Seen));
+            world.Ships.Get(player).CombatUntil = 100;
+            Assert.That(reader.Read(world, player, 20), Is.EqualTo(Mood.Fight));
+            foreach (var h in hunters) world.Npcs.Get(h).Follow = player;
+            Assert.That(reader.Read(world, player, 30), Is.EqualTo(Mood.Hard));
+            foreach (var h in hunters) world.Npcs.Remove(h);
+            var hold = Simulation.Ticks(tuning.FightHolds);
+            Assert.That(reader.Read(world, player, 30 + hold - 1), Is.EqualTo(Mood.Hard), "not at once");
+            Assert.That(reader.Read(world, player, 30 + hold), Is.EqualTo(Mood.Calm), "nobody is left, though the ship still counts as in a fight");
+            world.Ships.Get(player).CombatUntil = 0;
+            var dock = Enumerable.Range(1, world.NextId - 1).First(id => world.Docks.Has(id) && world.Bodies.Has(id));
+            At(world.Bodies.Get(dock).Pos);
+            Assert.That(reader.Read(world, player, 400), Is.EqualTo(Mood.Station));
+            At(far);
+            world.Conditions.Set(player, new Conditions { View = 500f });
+            Assert.That(reader.Read(world, player, 410), Is.EqualTo(Mood.Dark));
+            Assert.That(reader.Read(world, player, 1), Is.EqualTo(Mood.Dark), "another game, its clock began again");
+        }
+
+        [TestCase("dark"), TestCase("dusk 0.5"), TestCase("dark 2"), TestCase("dark -1")]
+        public void AWrongMoodIsRefused(string mood)
+        {
+            var files = AppSimTests.RepoFiles();
+            files["sounds"] = files["sounds"].Replace("\"dark 0.35\"", "\"" + mood + "\"");
+            Assert.That(() => DataSet.Load(files, FeatureList.Topics()), Throws.Exception.Message.Contains("moods"));
+        }
+
         [Test]
         public void ASoundNeverComesTwiceWithinItsGapAndGetsQuieterUntilItRests()
         {

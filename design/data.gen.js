@@ -13156,7 +13156,11 @@ window.GDD_DATA = {
    "loop": "always",
    "volume": 1,
    "rise": 4,
-   "fall": 2
+   "fall": 2,
+   "moods": [
+    "dark 0.35"
+   ],
+   "turns": 12
   },
   {
    "id": "engine",
@@ -13377,6 +13381,8 @@ window.GDD_DATA = {
    "tireStep": 0.2,
    "tireMost": 0.5,
    "tireSeconds": 10,
+   "fightHolds": 4,
+   "hardFrom": 4,
    "start": 60
   }
  ],

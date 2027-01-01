@@ -62,6 +62,9 @@ namespace GD.Features.Sound.Sim
         public float Fall { get; }
         /// <summary>A loop of events goes on at most this long after the last one.</summary>
         public float Hold { get; }
+        /// <summary>A loop that is always on: how loud it is in each <see cref="Mood"/> (key "moods", "dark 0.3"; a mood that is left out: 1), and the seconds the whole way from silent to loud takes when the mood changes (key "turns").</summary>
+        public float[] Moods { get; }
+        public float Turns { get; }
         /// <summary>A loop of events that waits for the flight between two systems (Core's ViewContext.Rushing): how loud it is until then; 1 = it does not wait.</summary>
         public float Ready { get; } = 1f;
         /// <summary>A loop's pitch when it begins to swell and at its loudest (the engines: idle and flat out).</summary>
@@ -79,6 +82,7 @@ namespace GD.Features.Sound.Sim
                 if (Loop != Always && Loop != Thrust && Loop != Event) throw f.Bad("loop", $"\"{Loop}\" is not always, thrust or event");
                 Rise = Within(f, "rise", 0.01f, 30f); Fall = Within(f, "fall", 0.01f, 30f);
                 if (Loop == Thrust || f.Has("low")) { Low = Within(f, "low", 0.5f, 2f); High = Within(f, "high", 0.5f, 2f); }
+                if (Loop == Always && f.Has("moods")) { Moods = ReadMoods(f); Turns = Within(f, "turns", 0.1f, 60f); }
                 if (Loop == Event) Hold = Within(f, "hold", 0f, 30f);
                 if (Loop == Event && f.Has("ready")) Ready = Within(f, "ready", 0f, 1f);
             }
@@ -92,6 +96,20 @@ namespace GD.Features.Sound.Sim
             if (f.Has("lead")) Lead = Within(f, "lead", 0.01f, 5f);
             if ((Loop == "" || Loop == Event) && f.Has("off")) { Off = f.Strings("off"); if (Loop == "") Fall = Within(f, "fall", 0.01f, 30f); }
             if (f.Has("mine")) Mine = f.Bool("mine");
+        }
+
+        static float[] ReadMoods(Fields f)
+        {
+            var names = new[] { "calm", "seen", "fight", "hard", "station", "dark" };   // in the order of Mood
+            var loud = new[] { 1f, 1f, 1f, 1f, 1f, 1f };
+            foreach (var text in f.Strings("moods"))
+            {
+                var at = text.IndexOf(' ');
+                var mood = at < 0 ? -1 : Array.IndexOf(names, text.Substring(0, at));
+                if (mood < 0 || !float.TryParse(text.Substring(at + 1), System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var v) || v > 1f) throw f.Bad("moods", $"\"{text}\" is not a mood and how loud it is, like \"dark 0.3\"");
+                loud[mood] = v;
+            }
+            return loud;
         }
 
         internal static float Within(Fields f, string name, float from, float to)
@@ -120,6 +138,9 @@ namespace GD.Features.Sound.Sim
         public float TireStep { get; }
         public float TireMost { get; }
         public float TireSeconds { get; }
+        /// <summary>For the music (<see cref="MoodReader"/>): the seconds a fight goes on after its last shot, and from how many hunters on it is a hard one.</summary>
+        public float FightHolds { get; }
+        public int HardFrom { get; }
         /// <summary>The volume of effects, engines and background for a player who chose none, 0 to 100.</summary>
         public int Start { get; }
 
@@ -127,6 +148,8 @@ namespace GD.Features.Sound.Sim
         {
             Id = f.String("id"); Hear = Cue.Within(f, "hear", 1f, 100000f); Others = Cue.Within(f, "others", 0f, 1f); Side = Cue.Within(f, "side", 0f, 1f); Seam = Cue.Within(f, "seam", 0.05f, 5f);
             TireStep = Cue.Within(f, "tireStep", 0f, 1f); TireMost = Cue.Within(f, "tireMost", 0f, 1f); TireSeconds = Cue.Within(f, "tireSeconds", 0.1f, 600f);
+            FightHolds = Cue.Within(f, "fightHolds", 0f, 60f); HardFrom = f.Int("hardFrom");
+            if (HardFrom < 1 || HardFrom > 100) throw f.Bad("hardFrom", $"is {HardFrom}, must be 1 to 100");
             Start = f.Int("start");
             if (Start < 0 || Start > SoundFeature.Loudest) throw f.Bad("start", $"is {Start}, must be 0 to {SoundFeature.Loudest}");
         }

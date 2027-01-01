@@ -1,5 +1,5 @@
 [
-  { "id": "music",  "group": "background", "files": ["music"],  "loop": "always", "volume": 1.0, "rise": 4, "fall": 2 },
+  { "id": "music",  "group": "background", "files": ["music"],  "loop": "always", "volume": 1.0, "rise": 4, "fall": 2, "moods": ["dark 0.35"], "turns": 12 },
   { "id": "engine", "group": "engines", "files": ["engine"], "loop": "thrust", "volume": 0.4, "rise": 0.8, "fall": 1.2, "low": 0.92, "high": 1.06 },
   { "id": "beam",   "group": "effects", "files": ["beam"],   "loop": "event",  "on": ["laser.shot"], "off": ["laser.rest"], "volume": 0.9, "rise": 0.05, "fall": 0.07, "hold": 1.1 },
   { "id": "collect", "group": "effects", "files": ["collect"], "lead": 0.4, "on": ["ore.taken", "wreck.looted"], "mine": true, "volume": 1.0, "gap": 0.1, "pitch": 0 },

@@ -7,6 +7,7 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 **The second rule:** a sound for something that lasts is exactly as long as it: it begins and ends with it, also when that is cut short. One exception, the user's pick: the pick-up sound comes only at the end.
 
 - **Music:** "Breathing hall": the air of a very big empty hall whose own tones swell in a slow circle. No struck notes, no melody; its end is blended into its start after 2 minutes 24.
+- **The music follows what goes on** (`MoodReader.cs`): calm, noticed by a hunter, a fight, a hard fight (`hardFrom` hunters), at a station, in a dark system. A fight goes on for `fightHolds` seconds after its last shot. An endless sound says how loud it is in each (`moods`) and how slowly it changes (`turns`). Today only this: in dark systems the music is much quieter.
 - **Engines:** a low, airy push, as loud as the engines work.
 - **Lasers:** a soft hum exactly while a beam burns, with the gap between two bursts; other ships' lasers too, quieter with distance.
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam, then it dies away.
