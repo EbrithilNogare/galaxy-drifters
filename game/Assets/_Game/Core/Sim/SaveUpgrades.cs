@@ -210,6 +210,15 @@ namespace GD.Core.Sim
             }
         }
 
+        /// <summary>Version 20 says when a lost ship is whole again (<c>ships[].back</c>). A lost ship of a version 19 save has no such time: the game gives it its whole wait when it loads.</summary>
+        public static void V19ToV20(Json save)
+        {
+            var ships = save["ships"];
+            if (ships == null || ships.Kind != JsonKind.Array) return;
+            foreach (var s in ships.Items)
+                if (s.Kind == JsonKind.Object && s["back"] != null) throw new FormatException("save: ships.back came in version 20, but this version 19 save has it");
+        }
+
         /// <summary>The text of <c>snd</c>, checked on the way in and out: four numbers 0 to 100 with a space between, written the shortest way.</summary>
         public static string Sound(string text)
         {

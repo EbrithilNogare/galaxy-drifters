@@ -34,6 +34,8 @@ namespace GD.Core.Sim
     {
         public string Id = "nano", Paint = "steel";
         public int Hp;
+        /// <summary>The unix second a lost ship (HP 0, not flown) is whole again (version 20, key <c>back</c>, no key when there is none); 0: none.</summary>
+        public long Back;
     }
 
     /// <summary>What a ship class carries (docs/design/01-ship.md → Garage): one per class, kept while the class is not owned.</summary>

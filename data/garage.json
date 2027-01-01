@@ -1,3 +1,3 @@
 [
-  { "id": "default", "lostShare": 0.1, "repairSeconds": 5.0 }
+  { "id": "default", "lostShare": 0.1, "slowShare": 0.05, "slowMinutes": 5, "freeMinutes": 60, "repairSeconds": 5.0 }
 ]

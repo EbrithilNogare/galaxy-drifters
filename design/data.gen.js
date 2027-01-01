@@ -2887,6 +2887,9 @@ window.GDD_DATA = {
   {
    "id": "default",
    "lostShare": 0.1,
+   "slowShare": 0.05,
+   "slowMinutes": 5,
+   "freeMinutes": 60,
    "repairSeconds": 5
   }
  ],

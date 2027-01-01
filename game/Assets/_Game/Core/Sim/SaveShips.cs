@@ -87,5 +87,13 @@ namespace GD.Core.Sim
             if (setup == null) d.Setups.Add(setup = new ShipSetup { Ship = ship });
             setup.Fitting.Add(new Placed(best.Module, best.Mark, shape.Inner));
         }
+
+        /// <summary>The second a lost ship is whole again, checked on the way in and out: a unix second, on a ship with HP 0.</summary>
+        internal static long Back(long second, int hp) =>
+            second > 0 && second <= 99_999_999_999 && hp == 0 ? second : throw new FormatException("save: ships.back must be a unix second, on a ship with hp 0");
+
+        internal static long Back(string text, int hp) =>
+            long.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var second) && text == second.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                ? Back(second, hp) : throw new FormatException("save: ships.back must be a unix second, on a ship with hp 0");
     }
 }

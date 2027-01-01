@@ -5,11 +5,11 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ## Built
 **What for:** carry the player from one session (and device) to the next. Only what the player owns and has done is saved, never the world: rocks, wrecks and enemies are made fresh from the seed when a system loads.
 
-### What is in it (version 19)
+### What is in it (version 20)
 - `v`: the format version. Upgrade steps bring an old save to today (`docs/architecture.md` → Save).
 - `at`: system id, position (x, y), the class flown (`fly`) and which way it points (`head`, optional); `back`: where the jump to Earth of the skill Earth and back began (optional).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown, `jump` 1 when the pilot owns the jump drive (version 10, `05-energy-flight.md`). HP is saved only in `ships`.
-- `ships`: one per owned class (`id`, `paint`, `hp`); a ship with HP 0 that is not flown was lost. `paint` is the paint it wears.
+- `ships`: one per owned class (`id`, `paint`, `hp`); a ship with HP 0 that is not flown was lost, and `back` (version 20, only on a lost one) is the unix second it is whole again. `paint` is the paint it wears.
 - `paints` (version 8, `01-ship.md` → Paints): the ids of the paints owned, space-separated (at most 20); a paint works on every ship.
 - `setups`: one per ship class, kept even while the class is not owned. A setup is a **fitting**.
 - `stock`: copies owned of each module kind and mark, placed or not. One copy may sit in the setups of many ships; the reader only checks that no setup uses more copies than owned.
@@ -30,7 +30,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - **Stock** is `A1n A2n …` (kind, mark, count). **Cargo** is a comma list in `resources[]` order, trailing zeros left out. Counts at most 10 000 000; Lode, Antimatter, XP, HP and shield at most 1 000 000 000. Ids are 1–32 characters of a-z, 0-9, `_`, `-`.
 - **The lab** is short strings too (`lv`, `mv` one character per level, 0–9 then `a` for 10; `gas` a comma list; `q`, `done`, `books`, `drops` space-separated words; `up` = `part level ticks`; `rs` = `topic ticks`; `z` zone id; `t` unix seconds as text). A new lab is every text empty and `t` "0".
 - `Save.Write` reads its own text back before it returns; the reader throws `FormatException` and nothing else.
-- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes), 11→12 (no boss is away; nothing changes), 12→13 (no skills; nothing changes), 13→14 (no sound settings), 14→15 (no book pieces), 15→16 (the volumes become numbers), 16→17 (no bounties; nothing changes), 17→18 (the HUD may track a side mission, `miss.tr` "s:id"; nothing changes), 18→19 (six missions of Shroud run beside the story: when `miss.p` belonged to one of them, its pieces move to `miss.parts` and a tracked "m" follows it). Old saves in `tests/saves/` prove each.
+- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes), 11→12 (no boss is away; nothing changes), 12→13 (no skills; nothing changes), 13→14 (no sound settings), 14→15 (no book pieces), 15→16 (the volumes become numbers), 16→17 (no bounties; nothing changes), 17→18 (the HUD may track a side mission, `miss.tr` "s:id"; nothing changes), 18→19 (six missions of Shroud run beside the story: when `miss.p` belonged to one of them, its pieces move to `miss.parts` and a tracked "m" follows it), 19→20 (`ships[].back`; nothing else changes). Old saves in `tests/saves/` prove each.
 
 ### Loading
 A game starts from a save before its first tick. What does not fit today's data or rules is made to fit, never refused:
@@ -42,6 +42,7 @@ A game starts from a save before its first tick. What does not fit today's data 
 - a paint, an achievement, a counted number or a finished mission that this version does not know is not in the game, but it is written back as long as the save has room, so a newer version finds it again (the free paint, `steel`, is always owned); a ship wearing a paint not owned wears the free one;
 - a position outside the system's circle starts on the rim; an unknown system starts at the system's start point;
 - the lab runs the time since `t`;
+- a lost ship is whole again when its second is over; one without a second (an older save), or with one more than an hour ahead (the clock was set back), waits an hour from the load;
 - a boss stays away for what is left of its time since it died (the second is noted once, when it dies); a death in the future counts as one just now, an unknown lair is dropped. Every system carries the deaths along until their time is over.
 Writing brings every count back inside the limits: a save at a limit that earns more loses what is over, never the save.
 

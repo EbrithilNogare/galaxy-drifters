@@ -181,35 +181,6 @@ namespace GD.Features.Garage.View.Tests
             hud.Close();
         }
 
-        [Test]
-        public void ALostShipReadsRepairAndTheRobotsRepairItWithoutHoldingAnythingUp()
-        {
-            var hud = Game(out var root);
-            Dock(hud, root);
-            var sim = root.Driver.Sim;
-            sim.Send(new Command(GarageFeature.BuyOf("micro"), 1));
-            root.Driver.Step(2);
-            ref var g = ref sim.World.Find<Hangar>().Get(1);
-            g.Owned.Remove("micro");
-            (g.Lost ??= new List<string>()).Add("micro");
-            g.Version++;
-            var screen = Open(hud, "micro");
-            Assert.AreEqual("REPAIR", screen.Action.Label, "a lost ship is repaired");
-            Assert.IsNotNull(screen.Docked, "the lost ship stands in the dock, dark");
-            Assert.IsFalse(screen.RobotsWorking);
-            Do(root, hud, screen.Action);
-            Assert.IsTrue(sim.World.Find<Hangar>().Get(1).Owns("micro"), "the Sim repaired at once");
-            Assert.GreaterOrEqual(GarageView.RepairStart("micro"), 0f, "the repair began");
-            screen.Pose(2.5f, "micro");
-            Assert.IsTrue(screen.RobotsWorking, "half way: the robots at work");
-            Assert.AreEqual("BOARD", screen.Action.Label, "nothing waits for them");
-            CollectionAssert.Contains(Words(Node(Room(), "Monitor right")), "ROBOTS AT WORK");
-            screen.Pose(6f, "micro");
-            Assert.IsFalse(screen.RobotsWorking, "after five seconds they rest");
-            Assert.AreEqual(-1f, GarageView.RepairStart("micro"));
-            hud.Close();
-        }
-
         /// <summary>The Micro lost and then repaired from the screen opened on it: the repair has just begun.</summary>
         static GarageScreen Repairing(HudView hud, GameRoot root)
         {
@@ -219,6 +190,7 @@ namespace GD.Features.Garage.View.Tests
             ref var g = ref sim.World.Find<Hangar>().Get(1);
             g.Owned.Remove("micro");
             (g.Lost ??= new List<string>()).Add("micro");
+            (g.Back ??= new Dictionary<string, long>())["micro"] = WallClock.Second(sim) + 54 * 60;
             g.Version++;
             var screen = Open(hud, "micro");
             Do(root, hud, screen.Action);

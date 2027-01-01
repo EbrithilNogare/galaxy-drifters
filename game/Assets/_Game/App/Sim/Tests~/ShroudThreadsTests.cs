@@ -248,7 +248,7 @@ namespace GD.App.Sim.Tests
                 var pieces = at != null && at.Kind == MainMission.Collect ? 7 : 0;
                 var old = Save("sol", new Vec2(0f, -40f), done);
                 old.Missions.Progress = pieces; old.Lode = 777;
-                var text = GD.Core.Sim.Save.Write(old, rules).Replace("{\"v\":19,", "{\"v\":18,");
+                var text = GD.Core.Sim.Save.Write(old, rules).Replace("{\"v\":20,", "{\"v\":18,");
                 Load(GD.Core.Sim.Save.Read(text, rules));
                 var why = "next of the old list: " + (at?.Id ?? "nothing");
                 Assert.That(Now.MainDone.Concat(Now.SideDone), Is.EquivalentTo(done), why);

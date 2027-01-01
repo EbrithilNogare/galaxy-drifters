@@ -27,7 +27,7 @@ namespace GD.Core.Sim
         public const int MaxLairs = 8;
 
         /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join), version 5 becomes version 6 (coins are called lode, antimatter joins), version 6 becomes version 7 (the missions keep the step of the teaching chain), version 7 becomes version 8 (the paints owned), version 8 becomes version 9 (the daily reward), version 9 becomes version 10 (the jump drive), version 10 becomes version 11 (lab levels up to 10), version 11 becomes version 12 (the bosses that are away), and so on: each step says what it adds.</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7, SaveSteps.V7ToV8, SaveSteps.V8ToV9, SaveSteps.V9ToV10, SaveSteps.V10ToV11, SaveSteps.V11ToV12, SaveSteps.V12ToV13, SaveSteps.V13ToV14, SaveSteps.V14ToV15, SaveSteps.V15ToV16, SaveSteps.V16ToV17, SaveSteps.V17ToV18, SaveSteps.V18ToV19);
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7, SaveSteps.V7ToV8, SaveSteps.V8ToV9, SaveSteps.V9ToV10, SaveSteps.V10ToV11, SaveSteps.V11ToV12, SaveSteps.V12ToV13, SaveSteps.V13ToV14, SaveSteps.V14ToV15, SaveSteps.V15ToV16, SaveSteps.V16ToV17, SaveSteps.V17ToV18, SaveSteps.V18ToV19, SaveSteps.V19ToV20);
 
         /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
         /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
@@ -37,7 +37,12 @@ namespace GD.Core.Sim
             // A class this version does not know is written only from the kept lists (they go back as they were read).
             string Known(string id) => rules.Ship(id) != null ? id : throw new FormatException($"save: there is no ship class \"{id}\"");
             var ships = Json.Arr();
-            void Ship(string id, OwnedShip s) => ships.Add(Json.Obj().Add("id", Json.Of(id)).Add("paint", Json.Of(SaveText.Id(s.Paint, "paint id"))).Add("hp", Count(s.Hp, "ship hp")));
+            void Ship(string id, OwnedShip s)
+            {
+                var entry = Json.Obj().Add("id", Json.Of(id)).Add("paint", Json.Of(SaveText.Id(s.Paint, "paint id"))).Add("hp", Count(s.Hp, "ship hp"));
+                if (s.Back != 0) entry.Add("back", Json.Of(SaveShips.Back(s.Back, s.Hp).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                ships.Add(entry);
+            }
             foreach (var s in d.Ships) Ship(Known(SaveText.Id(s.Id, "ship id")), s);
             foreach (var s in d.KeptShips) Ship(SaveText.Id(s.Id, "ship id"), s);
             var setups = Json.Arr();
@@ -132,6 +137,7 @@ namespace GD.Core.Sim
             foreach (var s in save.Need("ships").Items)
             {
                 var ship = new OwnedShip { Id = SaveText.Id(s.Need("id").AsString(), "ship id"), Paint = SaveText.Id(s.Need("paint").AsString(), "paint id"), Hp = Single(s.Need("hp"), "ship hp") };
+                if (s["back"] is { } back) ship.Back = SaveShips.Back(back.AsString(), ship.Hp);
                 if (!owned.Add(ship.Id)) throw new FormatException($"save: {s.Path}: the ship class \"{ship.Id}\" is owned twice");
                 if (rules.Ship(ship.Id) == null) SaveShips.Keep(d, ship, s.Path);
                 else d.Ships.Add(ship);

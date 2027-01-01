@@ -8,7 +8,7 @@ namespace GD.Features.Garage.Tests
 {
     /// <summary>The garage: at the station the player buys a ship class for its price (data/ships.json) once its level is reached, boards any ship owned, and repairs a lost one for 10%;
     /// the save's list of ships is the hangar. The Nano starts at the station's edge with 500 lode.</summary>
-    public class GarageTests
+    public partial class GarageTests
     {
         static Simulation Game(out int player)
         {

@@ -45,7 +45,11 @@ namespace GD.Features.Garage.Editor
                 sim.Send(new Command(GarageFeature.BoardOf("nano"), 1));   // back in the Nano: the pictures after these expect it
                 root.Driver.Step(2);
                 Lose(sim, "micro");
-                Both(root, cam, hud, "garage-lost", "micro");   // the dock dark round the lost Micro, the key reads Repair
+                Both(root, cam, hud, "garage-lost", "micro");   // the dock dark round the lost Micro, two keys and the wait
+                Tight(root, cam, hud, "garage-lost-tight", "micro");
+                sim.Send(new Command(GarageFeature.MendOf("micro"), 1));
+                root.Driver.Step(2);
+                Both(root, cam, hud, "garage-mending", "micro");
                 sim.Send(new Command(GarageFeature.BuyOf("micro"), 1));
                 root.Driver.Step(2);
                 Both(root, cam, hud, "garage-repair", "micro", 2.5f);   // half of the five seconds: the robots at work
@@ -62,6 +66,7 @@ namespace GD.Features.Garage.Editor
             ref var g = ref sim.World.Find<Hangar>().Get(1);
             g.Owned?.Remove(ship);
             (g.Lost ??= new List<string>()).Add(ship);
+            (g.Back ??= new Dictionary<string, long>())[ship] = WallClock.Second(sim) + 54 * 60 - 20;
             g.Version++;
         }
 

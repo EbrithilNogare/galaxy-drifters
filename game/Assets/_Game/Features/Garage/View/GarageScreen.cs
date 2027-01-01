@@ -11,7 +11,7 @@ namespace GD.Features.Garage.View
     /// <summary>The inside of the Garage screen (card garage-3d, the user's pick "Dry dock"): the dock as the game's 3D model over the whole screen (<see cref="GarageDock"/>) with the chosen class standing in it,
     /// the three monitors on its back wall (GarageScreen.Monitors.cs: the class against the ship you fly, what it is, your hangar) and the paint wall at its right (GarageScreen.Rack.cs); along the bottom the GUI: a
     /// strip of every class (each its model: GarageScreen.Pictures.cs), and the deal card: name, state, price and Board (one of yours), Sign and pay (for sale) or
-    /// Repair (a lost one: 10 % of its price, played by the dock's robots, <see cref="GarageRobots"/>, that never hold anything up). Presses become <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/>
+    /// Repair (a lost one: two prices or a wait, <see cref="LostDeal"/>; played by the dock's robots, <see cref="GarageRobots"/>, that never hold anything up). Presses become <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/>
     /// commands; it is rebuilt when the hangar, the lode, the level or the rack change. What it keeps across its own rebuilds (a repair under way, the line about the loss that opened it) is <see cref="GarageLoss"/>.</summary>
     public sealed partial class GarageScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
@@ -29,6 +29,7 @@ namespace GD.Features.Garage.View
         GarageDock dock;
         Transform pictureFrame;
         float repairSeconds, posed = -1f;
+        GarageTuning tuning;
 
         public string Chosen => chosen;
         public static string Last => chosen;
@@ -44,7 +45,8 @@ namespace GD.Features.Garage.View
         {
             this.view = view; this.big = big;
             GarageLoss.Opened();
-            repairSeconds = GarageTuning.Of(view.Data).RepairSeconds;
+            tuning = GarageTuning.Of(view.Data);
+            repairSeconds = tuning.RepairSeconds;
             root = (RectTransform)transform;
             Backdrop.Show(root, MenuPattern.Blueprint);
             classes = new List<ShipClass>(view.Data.Get(Ships.Topic()));
@@ -81,7 +83,7 @@ namespace GD.Features.Garage.View
         int Key()
         {
             var g = Hangar;
-            return System.HashCode.Combine(chosen, Flying, g.Version, g.Owned == null ? 0 : g.Owned.Count, Lode, Level, Rack?.Key(view.Driver.Sim, view.Player, chosen) ?? 0L);
+            return System.HashCode.Combine(chosen, Flying, g.Version, g.Owned == null ? 0 : g.Owned.Count, Lode, Level, System.HashCode.Combine(WaitMinutes(chosen), GarageFeature.CanMend(view.Driver.Sim, g, chosen, tuning), Rack?.Key(view.Driver.Sim, view.Player, chosen) ?? 0L));
         }
 
         void Choose(string id) { chosen = id; Rack?.Pick(id, null, root); Build(); }
@@ -91,7 +93,7 @@ namespace GD.Features.Garage.View
         void Build()
         {
             for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Scrap.Kill(child.gameObject); }
-            Action = BackKey = null;
+            Action = BackKey = SlowAction = null;
             if (view.Driver.Sim == null || !view.Driver.Sim.World.Ships.Has(view.Player)) return;
             if (Find(chosen) == null) chosen = Flying;
             GarageLoss.Track(Hangar, classes, Now(), repairSeconds);
@@ -171,6 +173,7 @@ namespace GD.Features.Garage.View
             ty += UiFont.Cap * 1.2f * zf + 5f * zf;
             var by = ah - pad - KeyH;
             var lost = g.HasLost(ship.Id);
+            if (lost) { LostDeal(card, ship, ty, tw, by); return; }
             if (compact) { Compact(card, ship, ty, tw, ah); return; }
             if (ship.Id == Flying || g.Owns(ship.Id))
             {
@@ -180,14 +183,14 @@ namespace GD.Features.Garage.View
                 Action.SetOn(ship.Id != Flying);
                 return;
             }
-            var price = GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, lost, GarageTuning.Of(view.Data));
-            var label = lost ? "Repair" : "Price";
+            var price = GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, false, tuning);
+            const string label = "Price";
             var money = UiWords.Spaced(price) + UiWords.LD;
             var size = Mathf.Min(1.6f * zf, (tw - UiFont.Width(label, .9f * zf) - 8f * zf) / Mathf.Max(1f, UiFont.Width(money, 1f)));
             Kit.Text(card, label, pad, ty + UiFont.Cap * (size - .9f * zf), Palette.Dim, .9f * zf);
             Kit.Text(card, money, aw - pad, ty, Lode >= price ? Palette.LodeText : Palette.Bad, size, 1f);
-            var can = Lode >= price && GarageFeature.Meets(ship, lost, Level);
-            Action = Kit.Button(card, pad, by, Mathf.RoundToInt(tw), KeyH, lost ? "Repair" : "Sign and pay", () => Send(GarageFeature.BuyOf(ship.Id)), 1.2f * zf);
+            var can = Lode >= price && GarageFeature.Meets(ship, false, Level);
+            Action = Kit.Button(card, pad, by, Mathf.RoundToInt(tw), KeyH, "Sign and pay", () => Send(GarageFeature.BuyOf(ship.Id)), 1.2f * zf);
             Action.Interactable = can;
             Action.SetOn(can);
         }
@@ -195,18 +198,17 @@ namespace GD.Features.Garage.View
         void Compact(RectTransform card, ShipClass ship, float ty, float tw, float ah)
         {
             var g = Hangar;
-            var lost = g.HasLost(ship.Id);
             float lw = Mathf.Round(tw * .55f), rx = pad + lw + 6f * zf, rw = tw - lw - 6f * zf, step = (ah - pad - ty) / 3f;
             Bars(card, Stats(ship), Stats(Find(Flying) ?? ship), Best(), 3, pad, ty, lw, step, Mathf.Min(.8f * zf, step * .4f / UiFont.Cap), zf);
             var mine = ship.Id == Flying || g.Owns(ship.Id);
-            var price = mine ? 0 : GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, lost, GarageTuning.Of(view.Data));
-            var label = ship.Id == Flying ? "Flying" : mine ? "Board" : lost ? "Repair" : "Sign and pay";
+            var price = mine ? 0 : GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, false, tuning);
+            var label = ship.Id == Flying ? "Flying" : mine ? "Board" : "Sign and pay";
             if (!mine)
             {
                 var money = UiWords.Spaced(price) + UiWords.LD;
                 Kit.Text(card, money, rx + rw, ty, Lode >= price ? Palette.LodeText : Palette.Bad, Mathf.Min(1.4f * zf, rw / Mathf.Max(1f, UiFont.Width(money, 1f))), 1f);
             }
-            var can = mine ? ship.Id != Flying : Lode >= price && GarageFeature.Meets(ship, lost, Level);
+            var can = mine ? ship.Id != Flying : Lode >= price && GarageFeature.Meets(ship, false, Level);
             Action = Kit.Button(card, rx, ah - pad - KeyH, Mathf.RoundToInt(rw), KeyH, label, () => Send(mine ? GarageFeature.BoardOf(ship.Id) : GarageFeature.BuyOf(ship.Id)), Mathf.Min(1.2f * zf, (rw - 10f * zf) / Mathf.Max(1f, UiFont.Width(label, 1f))));
             Action.Interactable = can;
             Action.SetOn(can);
