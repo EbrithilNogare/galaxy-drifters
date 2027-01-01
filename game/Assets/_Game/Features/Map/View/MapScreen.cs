@@ -36,7 +36,7 @@ namespace GD.Features.Map.View
         {
             this.view = view; this.plan = plan; st = state; this.big = big;
             tune = MapTuning.Of(view.Data);
-            if (view.Hud.Opening) { st.Level = MapState.System; st.SystemPicked = -1; st.PanX = float.NaN; st.More = false; }   // opened, not merely made again: your system
+            if (view.Hud.Opening) { st.Level = MapState.System; st.SystemPicked = -1; st.PanX = float.NaN; st.More = st.Goods = false; }   // opened, not merely made again: your system
             root = (RectTransform)transform;
             Backdrop.Show(root, MenuPattern.StarChart);
             tapMin = view.Hud.TapMin;

@@ -54,6 +54,46 @@ namespace GD.Features.Map.View.Tests
             CollectionAssert.IsEmpty(Lines(screen), "no card until a star is pressed");
         }
 
+        /// <summary>User, 2027-01-01: what a station sells, a short list that is closed until it is asked for.</summary>
+        [Test]
+        public void GoodsListsWhatTheStationsSellAndIsClosedAtFirst()
+        {
+            var screen = Open(Desk());
+            screen.Pose(5f, "Universe-narrows");
+            Assert.IsFalse(Lines(screen).Keys.Any(k => k.StartsWith("Good ", System.StringComparison.Ordinal)), "closed");
+            Key(screen, "Goods").onClick.Invoke();
+            var lines = Lines(screen);
+            CollectionAssert.AreEqual(new[] { "Station", "Good Cargo", "Good Pickup Booster", "Good Thruster", "Good Shield", "Good Generator", "Good Laser", "Good Repair Bot" }, lines.Keys, "the best first");
+            StringAssert.StartsWith("CARGO M2 | 3 000", lines["Good Cargo"]);
+            Key(screen, "More").onClick.Invoke();
+            Assert.IsTrue(Lines(screen).ContainsKey("Held by") && !Lines(screen).ContainsKey("Good Cargo"), "one of the two at a time");
+            Key(screen, "Goods").onClick.Invoke();
+            Key(screen, "Goods").onClick.Invoke();
+            Assert.IsTrue(Lines(screen).ContainsKey("Jumps"), "shut again");
+            screen.Pose(5f, "Universe-breakers");
+            Assert.IsNull(Key(screen, "Goods"), "no station, nothing to sell");
+            screen.Pose(5f, "Universe-kilns");
+            screen.SeeAll = true;
+            screen.Pose(5f, "Universe-kilns");
+            Key(screen, "Goods").onClick.Invoke();
+            StringAssert.Contains("FLINT", Lines(screen)["Good Thruster"], "two stations: where to get the best one");
+        }
+
+        /// <summary>On the smallest phone the whole list fits, each module with its price, or with its station where two sell.</summary>
+        [TestCase("narrows")] [TestCase("kilns")]
+        public void OnThePhoneEveryGoodSaysWhatItCostsOrWhereItIsSold(string system)
+        {
+            var hud = Game();
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 667, 375, true);
+            var screen = Open(hud);
+            screen.SeeAll = true;
+            screen.Pose(5f, "Universe-" + system);
+            Key(screen, "Goods").onClick.Invoke();
+            var goods = Lines(screen).Where(l => l.Key.StartsWith("Good ", System.StringComparison.Ordinal)).ToArray();
+            Assert.AreEqual(7, goods.Length, string.Join(" ", goods.Select(g => g.Key)));
+            foreach (var g in goods) Assert.IsTrue(g.Value.Contains(" | "), g.Value + ": no room for it");
+        }
+
         [Test]
         public void MoreOpensTheRestAndLessShutsIt()
         {
@@ -113,7 +153,7 @@ namespace GD.Features.Map.View.Tests
                 var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of ", System.StringComparison.Ordinal));
                 foreach (var g in plate.GetComponentsInChildren<Graphic>(true))
                     Assert.IsTrue(!g.raycastTarget || g.GetComponentInParent<Button>(true), tab + ": " + g.name + " must let a tap through to the star beneath");
-                Assert.AreEqual(2, plate.GetComponentsInChildren<Button>(true).Count(b => b.GetComponent<Image>().raycastTarget), tab + ": both keys take a tap");
+                Assert.AreEqual(Key(screen, "Goods") ? 3 : 2, plate.GetComponentsInChildren<Button>(true).Count(b => b.GetComponent<Image>().raycastTarget), tab + ": all keys take a tap");
                 var hits = screen.GetComponentsInChildren<Image>(true).Where(i => i.name.StartsWith("Hit ", System.StringComparison.Ordinal) && i.raycastTarget).ToArray();
                 Assert.GreaterOrEqual(hits.Length, 31, tab + ": every star keeps its press");
             }

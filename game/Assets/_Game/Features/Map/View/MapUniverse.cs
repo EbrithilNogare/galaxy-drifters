@@ -100,7 +100,7 @@ namespace GD.Features.Map.View
         public void ZoomBy(Vector2 screen, float factor) { pan.ZoomAt(screen, factor); LayOut(); }
 
         /// <summary>A press on a star or its flag: its plate opens, at the zoom seen now.</summary>
-        void Pick(int system) { LayOut(); st.SystemPicked = system; Build(); }
+        void Pick(int system) { LayOut(); st.SystemPicked = system; st.Goods = false; Build(); }
 
         void TickStretch()
         {

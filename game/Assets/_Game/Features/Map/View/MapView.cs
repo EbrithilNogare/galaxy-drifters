@@ -40,6 +40,8 @@ namespace GD.Features.Map.View
         public int SystemPicked = -1;
         /// <summary>Whether the card of a system shows what waits behind its More key.</summary>
         public bool More;
+        /// <summary>Whether it shows what the stations there sell; closed again with every other system.</summary>
+        public bool Goods;
         /// <summary>Where the Universe canvas was dragged to (its top-left corner on the stage); NaN: the next look puts your system in the middle.</summary>
         public float PanX = float.NaN, PanY;
         /// <summary>The Universe's zoom, kept while the Map lies where it was dragged to.</summary>

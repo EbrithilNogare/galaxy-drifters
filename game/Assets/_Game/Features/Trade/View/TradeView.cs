@@ -1,5 +1,6 @@
 using GD.Core.Sim;
 using GD.Core.View;
+using GD.Data;
 using GD.Features.Trade.Sim;
 
 namespace GD.Features.Trade.View
@@ -15,6 +16,7 @@ namespace GD.Features.Trade.View
             view.Hud.Stat(HudSlots.Lode, Lode);
             view.Hud.Unlocks((sim, player, into) => { foreach (var mark in view.Data.Get(Mark.Topic())) into.Add(new Unlock(mark.Level, "Fit", mark.Name + " modules")); });
             view.Hud.Sale = new Ledger(view);
+            view.Hud.GoodsOf = (sim, player, station) => Goods(view.Data, sim, player, station);
             view.Hud.Half(Screen);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<TradeScreen>().Init(view, big));
         }
@@ -42,6 +44,10 @@ namespace GD.Features.Trade.View
 
             public void Sell(string ore) => view.Driver.Sim?.Send(new Command(TradeFeature.SellOf(ore), view.Player));
         }
+
+        /// <summary>What a station sells, for the Map.</summary>
+        static ShopGood[] Goods(DataSet data, Simulation sim, int player, string station) => TradeFeature.ShopAt(data, station) is { } shop
+            ? System.Array.ConvertAll(shop.Items, i => { var module = ModuleKind.Find(data, i.Module); return new ShopGood(module.Name, i.Mark, ModuleCosts.Terms(data, sim.World, player, module, i.Mark).Price); }) : null;
 
         static (float, float)? Lode(Simulation sim, int player)
         {

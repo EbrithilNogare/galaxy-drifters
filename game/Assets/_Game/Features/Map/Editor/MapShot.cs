@@ -57,6 +57,9 @@ namespace GD.Features.Map.Editor
                 }
                 foreach (var phone in new[] { false, true })
                     HudShot.Take(root, cam, hud, phone ? 844 : 1920, phone ? 390 : 1080, phone, "map-more" + (phone ? "-phone" : ""), h => { Show(h, "Universe-narrows", true); Key(h, "More"); });   // the state lives as long as the game: Show shuts it
+                foreach (var (w, h, phone) in new[] { (1920, 1080, false), (844, 390, true), (667, 375, true) })   // what the stations sell
+                    foreach (var id in new[] { "narrows", "kilns" })
+                        HudShot.Take(root, cam, hud, w, h, phone, "map-goods-" + id + (phone ? "-phone-" + w : ""), s => { Show(s, "Universe-" + id, true); Key(s, "Goods"); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-uncharted", h => Show(h, "Universe-ember"));
                 foreach (var t in new[] { 20, 50, 80 })
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "map-zoom-" + t, h => { Show(h, "Universe"); Screen(h).ShowAt(MapState.System, t / 100f); });

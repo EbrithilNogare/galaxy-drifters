@@ -45,6 +45,8 @@ namespace GD.Features.Map.View
             public Color32 Ink = Palette.White, RightInk = Palette.Dim, IconInk = Palette.Label;
             /// <summary>The first line of a group: a thin rule stands over it.</summary>
             public bool Group;
+            /// <summary>It begins at the card's edge, with no room for an icon.</summary>
+            public bool Flush;
             /// <summary>What goes first when the card is too tall for the stage (0: never).</summary>
             public int Spare;
         }
@@ -73,6 +75,7 @@ namespace GD.Features.Map.View
             var next = route != null && route.Length > 1 ? plan.Systems[route[1]].Id : null;   // the neighbour the way there begins with
             var lines = new List<Line>();
             if (!charted) lines.Add(new Line { Name = "Uncharted", Text = tune.UnchartedNote, Ink = Palette.Dim });
+            else if (st.Goods && Goods(lines, node)) { }
             else
             {
                 Answers(lines, s, node, next, route);
@@ -83,7 +86,7 @@ namespace GD.Features.Map.View
             float room = H - 16f - list[0].H - (keys == null ? 0f : keys.H) - 8f;
             var over = new List<Line>();
             Fit(lines, room, over);
-            if (big && charted && st.More)   // a phone has no room for both: More turns the card over, first to what the front had no room for
+            if (big && charted && st.More && !st.Goods)   // a phone has no room for both: More turns the card over, first to what the front had no room for
             {
                 lines = over;
                 foreach (var l in lines) l.Group = false;
@@ -213,7 +216,7 @@ namespace GD.Features.Map.View
         Piece LinesCard(List<Line> lines, float atLeast)
         {
             float fs = Fs, gap = 8f * fs, inner = atLeast - 2f * CardPad, most = PlateMaxWidth - 2f * CardPad;
-            float Start(Line l) => l.Label.Length > 0 ? LabelRoom : IconRoom;
+            float Start(Line l) => l.Flush ? 0f : l.Label.Length > 0 ? LabelRoom : IconRoom;
             foreach (var l in lines)
             {
                 float text = Start(l) + UiFont.WidthUnits(l.Text, fs), all = text + (l.Right.Length > 0 ? gap + UiFont.WidthUnits(l.Right, fs) : 0f);
@@ -244,7 +247,7 @@ namespace GD.Features.Map.View
             }, true);
         }
 
-        /// <summary>The keys under the card: Look closer in the system you are in, Jump there where the skill Earth and back leads, else Set course (dimmed while no jump arc leads that way), and More; null when there is nothing to press.</summary>
+        /// <summary>The keys under the card: Look closer in the system you are in, Jump there where the skill Earth and back leads, else Set course (dimmed while no jump arc leads that way), Goods where a station sells something (MapGoods.cs), and More; null when there is nothing to press.</summary>
         Piece Actions(int s, bool charted, string next)
         {
             int bh = big ? tapMin : 28;
@@ -252,10 +255,11 @@ namespace GD.Features.Map.View
             var far = sim != null && s != here && view.Hud.FarJump?.Invoke(sim, view.Player) == plan.Systems[s].Id;   // the skill Earth and back leads there
             var go = s == here ? "Look closer" : far ? "Jump there" : next != null && view.Hud.JumpCourse != null ? "Set course" : null;
             var more = charted ? st.More ? "Less" : "More" : null;
+            var sells = charted && Sells(plan.Systems[s]) ? "Goods" : null;
             if (go == null && more == null) return null;
             var course = next != null && sim != null ? view.Hud.JumpCourse?.Invoke(sim, view.Player, next) : null;   // no jump feature: no key
-            float gw = go == null ? 0f : Kit.KeyWidth(go, Fs, bh * 2), mw = more == null ? 0f : Mathf.Max(Kit.KeyWidth("More", Fs, bh), Kit.KeyWidth("Less", Fs, bh)), gap = go != null && more != null ? 6f : 0f;
-            return new Piece(gw + gap + mw, bh, (parent, at) =>
+            float gw = go == null ? 0f : Kit.KeyWidth(go, Fs, bh * 2), mw = more == null ? 0f : Mathf.Max(Kit.KeyWidth("More", Fs, bh), Kit.KeyWidth("Less", Fs, bh)), sw = sells == null ? 0f : Kit.KeyWidth(sells, Fs, bh) + 6f, gap = go != null && more != null ? 6f : 0f;
+            return new Piece(gw + gap + sw + mw, bh, (parent, at) =>
             {
                 if (go != null)
                 {
@@ -263,7 +267,8 @@ namespace GD.Features.Map.View
                     key.Interactable = s == here || far || course.HasValue;
                     key.SetOn(key.Interactable);
                 }
-                if (more != null) Kit.Button(parent, at.X + gw + gap, at.Y, (int)mw, bh, more, () => { st.More = !st.More; Build(); }, Fs);
+                if (sells != null) Kit.Button(parent, at.X + gw + gap, at.Y, (int)(sw - 6f), bh, sells, () => { st.Goods = !st.Goods; st.More = false; Build(); }, Fs).SetOn(st.Goods);
+                if (more != null) Kit.Button(parent, at.X + gw + gap + sw, at.Y, (int)mw, bh, more, () => { st.More = !st.More; st.Goods = false; Build(); }, Fs);
             }, true);
         }
 
