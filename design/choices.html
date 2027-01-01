@@ -47,16 +47,19 @@ details{margin:8px 0}details li{margin:5px 0}summary{cursor:pointer}details a{co
 textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:8px;font:inherit;font-size:13px;resize:vertical}
 .sum{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}
 .sum b{color:var(--ok)}
+#undo{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;max-width:min(420px,calc(100vw - 32px));background:var(--am);color:#1a1002;border:0;border-radius:4px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;box-shadow:0 4px 18px #000a}
+#undo[hidden]{display:none}
 .tab{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;font-size:14px;min-width:820px;width:100%}th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--cy);font-weight:600}td:first-child{font-weight:600}
 </style>
 </head>
 <body>
 <header>
 <h1>Design choices</h1>
-<p class="muted">Variants as pictures, clips or short texts. Press a pick button on the variant you want; a note below each topic is for mixes and changes. Click a picture to enlarge it.</p>
+<p class="muted">Variants as pictures, clips or short texts. Press a pick button on the variant you want; a note below each topic is for mixes and changes. A wrong press? The Undo button takes your changes back one by one. Click a picture to enlarge it.</p>
 <div id="say"></div>
 </header>
 <main id="topics"></main>
+<button type="button" id="undo" hidden></button>
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], video (a silent clip that loops while it is on the screen, its poster the same name .webp), audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. most: this many variants may be picked (kept as a list, numbered instead of lettered). study: what was learned for it, [sentence, link, name of the source]. verb: the words on its buttons instead of [Pick, Picked]. small: small cards. table: rows of a table above the cards, the first one its head. swatch: [colour, colour]. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
@@ -104,7 +107,7 @@ function build(){
   }
   sec.append(el('div','slot','Notes for this topic (mixes, changes, a look to try)'));
   const ta=el('textarea');ta.rows=3;ta.id='note-'+t.id;ta.placeholder='e.g. A, but with the tiles of C';let tm;
-  ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(t.id+'-note',{note:ta.value}),700);});sec.append(ta);
+  ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>change(t.id+'-note',{note:ta.value},'note on '+t.name),700);});sec.append(ta);
   $('topics').append(sec);
  }
 }
@@ -113,9 +116,10 @@ const verb=t=>t.verb||['Pick','Picked'];
 const chosen=(t,s)=>{const p=picks[t.id+'-'+s.id]||{};return t.most?p.variants||[]:p.variant?[p.variant]:[];};
 function toggle(t,s,v){
  const id=t.id+'-'+s.id,now=chosen(t,s),on=now.includes(v.id);
- if(!t.most)return save(id,{variant:on?'':v.id});
+ const label=(on?'took back ':'picked ')+v.name;
+ if(!t.most)return change(id,{variant:on?'':v.id},label);
  if(!on&&now.length>=t.most)return say('You have '+t.most+' already: take one back first.');
- save(id,{variants:on?now.filter(x=>x!==v.id):[...now,v.id].sort()});
+ change(id,{variants:on?now.filter(x=>x!==v.id):[...now,v.id].sort()},label);
 }
 function paint(){
  for(const t of TOPICS){
@@ -131,9 +135,23 @@ function paint(){
  }
 }
 async function save(id,patch){
- if(!db)return;const old=picks[id]||{},next={...old,...patch,at:new Date().toISOString()};picks[id]=next;paint();
- try{await db.doc('picks/'+id).set(next);say('');}catch(e){picks[id]=old;paint();say('Not saved: '+(e&&e.message||'try again'));}
+ if(!db)return false;const old=picks[id]||{},next={...old,...patch,at:new Date().toISOString()};picks[id]=next;paint();
+ try{await db.doc('picks/'+id).set(next);say('');return true;}catch(e){picks[id]=old;paint();say('Not saved: '+(e&&e.message||'try again'));return false;}
 }
+/* undo: what each change replaced, newest last, as long as the page stays open */
+const done=[];
+function change(id,patch,label){
+ const key=Object.keys(patch)[0],was=(picks[id]||{})[key]??(key==='variants'?[]:'');
+ /* typing in one note is one step, however often it saves */
+ const top=done[done.length-1];if(!(key==='note'&&top&&top.id===id))done.push({id,patch:{[key]:was},label});
+ showUndo();save(id,patch);
+}
+function showUndo(){const b=$('undo'),last=done[done.length-1];b.hidden=!last;if(last)b.textContent='Undo: '+last.label;}
+$('undo').addEventListener('click',async()=>{
+ const last=done.pop();if(!last)return;showUndo();
+ if('note' in last.patch)document.activeElement.blur();
+ if(!await save(last.id,last.patch)){done.push(last);showUndo();}
+});
 build();if(!TOPICS.length)$('topics').append(el('p','muted','Nothing to choose right now.'));paint();say('Connecting…');
 (async()=>{
  db=window.claude?await claude.use('db'):null;
