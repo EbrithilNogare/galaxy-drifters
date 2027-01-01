@@ -2322,7 +2322,16 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.95,
    "pack": "tesk",
-   "fights": "oolm"
+   "fights": "oolm",
+   "salvo": {
+    "every": 8,
+    "count": 3,
+    "gap": 0.7,
+    "fuse": 1.8,
+    "near": 3.2,
+    "steady": 0.5,
+    "most": 0.6
+   }
   },
   {
    "id": "tesk_warship",
@@ -2343,7 +2352,16 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.95,
    "pack": "tesk",
-   "fights": "oolm"
+   "fights": "oolm",
+   "salvo": {
+    "every": 8,
+    "count": 3,
+    "gap": 0.7,
+    "fuse": 1.8,
+    "near": 3.2,
+    "steady": 0.5,
+    "most": 0.6
+   }
   },
   {
    "id": "oru",

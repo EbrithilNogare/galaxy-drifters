@@ -1,6 +1,6 @@
-// The warning round an armed mine (Features/Lairs/View/LairMines.cs): light laid on the plane, added to what is behind it. uv runs over the square in blast radii, so the hard line at 1 is where the blast ends.
-// _Left is what is left of the fuse (1 to 0): a second line closes in from the edge to the mine and the red inside it deepens. _Lit is the lamp's blink (0 or 1): a hard flare round the mine, small, never the whole circle.
-Shader "GD/LairMark"
+// The warning round what is about to burst (Core/View/DangerCircle.cs: an armed mine, a circle of the Tesk): light laid on the plane, added to what is behind it. uv runs over the square in blast radii, so the hard line at 1 is where the blast ends.
+// _Left is what is left of the fuse (1 to 0): a second line closes in from the edge to the middle and the red inside it deepens. _Lit is the lamp's blink (0 or 1): a hard flare round the mine, small, never the whole circle.
+Shader "GD/DangerCircle"
 {
     Properties
     {
@@ -13,7 +13,7 @@ Shader "GD/LairMark"
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent-10" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
         Pass
         {
-            Name "LairMark"
+            Name "DangerCircle"
             Blend One One
             ZWrite Off
             ZTest LEqual

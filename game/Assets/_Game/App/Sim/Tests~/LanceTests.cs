@@ -12,11 +12,11 @@ namespace GD.App.Sim.Tests
     public class LanceTests
     {
         /// <summary>Seconds a person needs to see that the line stands still and to press.</summary>
-        const float Reaction = 0.35f;
+        internal const float Reaction = 0.35f;
         static readonly DataSet Data = AppSimTests.RepoData();
 
         /// <summary>A game without anybody, the player in that class with a level 1 engine in every slot and nothing else, and one enemy that already hunts it.</summary>
-        static Simulation Game(string ship, string foe, int seed, out int player, out int enemy)
+        internal static Simulation Game(string ship, string foe, int seed, out int player, out int enemy)
         {
             var sim = NewGame.Bare((ulong)seed, Data, out player);
             sim.World.Ships.Get(player).Class = ship;

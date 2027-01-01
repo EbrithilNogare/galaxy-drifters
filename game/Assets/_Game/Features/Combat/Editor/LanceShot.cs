@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.Editor
 {
-    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps.</summary>
+    /// <summary>The Lance of a Wakeful hunter in pictures (docs/design/04-combat-death.md → The Lance): out/unity/lance-aims, lance-locks, lance-closes, lance-burns (.png, and -phone); a Wenna warship's on its thread: thread-aims, thread-locks, thread-snaps; a Tesk warship's counted shots: salvo-marks, salvo-bursts.</summary>
     public static class LanceShot
     {
         [SnapshotShot(211)]
@@ -56,6 +56,18 @@ namespace GD.Features.Combat.Editor
                 fighters.Get(wenna).Shield = 0f;
                 Step(root, here, 4);
                 Both(root, cam, hud, "thread-snaps");
+                sim.World.Destroy(wenna);
+                var tesk = Foe(sim, "tesk_warship", here + new Vec2(24f, 9f));
+                Step(root, here, 2);
+                sim.Send(new Command(Sim.Combat.Fire, tesk));
+                Step(root, here, 5);
+                var at = here;
+                bool Third() => fighters.Get(tesk).SalvoTick > 0 && fighters.Get(tesk).Salvo.Left(2, fighters.Get(tesk).SalvoTick) is > 0f and < .93f;
+                for (var i = 0; i < 600 && !Third(); i++) { if (fighters.Get(tesk).SalvoTick > 0 && fighters.Get(tesk).Salvo.Left(0, fighters.Get(tesk).SalvoTick) >= 0f) at += new Vec2(-.12f, -.2f); Step(root, at, 1, new Vec2(-2.4f, -4f)); }
+                Both(root, cam, hud, "salvo-marks");
+                for (var i = 0; i < 100 && fighters.Get(tesk).Salvo.Left(1, fighters.Get(tesk).SalvoTick) >= 0f; i++) { at += new Vec2(.2f, -.05f); Step(root, at, 1, new Vec2(4f, -1f)); }
+                Step(root, at, 2);
+                Both(root, cam, hud, "salvo-bursts");
             });
         }
 
@@ -77,12 +89,12 @@ namespace GD.Features.Combat.Editor
         }
 
         /// <summary>The player's ship stands there, whole.</summary>
-        static void Step(GameRoot root, Vec2 here, int ticks)
+        static void Step(GameRoot root, Vec2 here, int ticks, Vec2 flying = default)
         {
             var sim = root.Driver.Sim;
             for (var i = 0; i < ticks; i++)
             {
-                for (int id = 1; id < sim.World.NextId; id++) if (sim.World.Ships.Has(id)) { sim.World.Bodies.Get(id) = Body.At(here); sim.Send(new Command(Sim.Combat.Heal, id)); }
+                for (int id = 1; id < sim.World.NextId; id++) if (sim.World.Ships.Has(id)) { sim.World.Bodies.Get(id) = Body.At(here); sim.World.Bodies.Get(id).Vel = flying; sim.Send(new Command(Sim.Combat.Heal, id)); }
                 root.Driver.Step(1);
             }
         }

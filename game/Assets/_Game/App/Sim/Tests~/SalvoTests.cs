@@ -1,0 +1,79 @@
+using System.Linq;
+using GD.Core.Sim;
+using GD.Data;
+using GD.Features.Combat.Sim;
+using NUnit.Framework;
+using CombatApi = GD.Features.Combat.Sim.Combat;
+
+namespace GD.App.Sim.Tests
+{
+    /// <summary>The counted shots of the Tesk (data/foes.json "salvo", 04-combat-death.md → The Count): who stands is hit by all three circles, who flies straight on by the two laid ahead, who turns at each by none, in every ship.</summary>
+    public class SalvoTests
+    {
+        enum Pilot { Stands, FliesOn, Turns }
+
+        static readonly DataSet Data = AppSimTests.RepoData();
+
+        /// <summary>That many cycles of one enemy on a ship in the hands of that pilot: what it lost (healed after every tick), and the circles laid and hit.</summary>
+        static (float lost, int laid, int hit) Fight(string ship, string foe, int seed, Pilot pilot, int cycles = 4)
+        {
+            var sim = LanceTests.Game(ship, foe, seed, out var player, out var enemy);
+            var fighters = sim.World.Find<Fighter>();
+            var every = Data.Get(Foe.Topic()).Single(x => x.Id == foe).Salvo.Every;
+            float lost = 0f; int laid = 0, hit = 0, react = -1;
+            var side = 1f;
+            for (var i = 0; i < every * cycles * Simulation.TickRate; i++)
+            {
+                var me = sim.World.Bodies.Get(player);
+                if (pilot == Pilot.FliesOn) sim.Send(new Command(Commands.MoveTo, player, me.Pos + new Vec2(40f, 0f)));
+                if (react >= 0 && react-- == 0)
+                {
+                    var v = me.Vel; var l = v.Length;
+                    sim.Send(new Command(Commands.MoveTo, player, me.Pos + (l > 1f ? new Vec2(-v.Y, v.X) * (side / l) : new Vec2(0f, side)) * 30f));
+                }
+                sim.World.Bodies.Get(enemy).Pos = me.Pos + new Vec2(0f, 22f);   // it keeps up, whatever the ship does
+                sim.Send(new Command(CombatApi.Heal, player));
+                sim.Step();
+                lost += fighters.Get(player).HpMax + fighters.Get(player).ShieldMax - fighters.Get(player).Hp - fighters.Get(player).Shield;
+                foreach (var e in sim.Events.Items)
+                {
+                    if (e.Entity != enemy) continue;
+                    if (e.Type == CombatApi.SalvoMarks) { laid++; if (pilot == Pilot.Turns) react = Simulation.Ticks(LanceTests.Reaction); }
+                    if (e.Type == CombatApi.SalvoBursts && e.Other == player) hit++;
+                }
+            }
+            return (lost, laid, hit);
+        }
+
+        [Test]
+        public void StandingIsWorstFlyingStraightIsBadAndTurningIsBest([Values("tesk_scout", "tesk_warship")] string foe, [Values("nano", "micro", "mili", "mids", "midt", "bigs", "bigt", "max", "maxs", "maxf", "maxt")] string ship)
+        {
+            var stands = Fight(ship, foe, 1, Pilot.Stands); var on = Fight(ship, foe, 1, Pilot.FliesOn); var turns = Fight(ship, foe, 1, Pilot.Turns);
+            TestContext.Out.WriteLine($"SALVO {foe} {ship}: stands {stands}, flies on {on}, turns {turns}");
+            Assert.That((stands.laid, stands.hit), Is.EqualTo((12, 12)));
+            Assert.That(on.hit, Is.InRange(4, 9), "the circles ahead catch who never turns");
+            Assert.That(turns.hit, Is.LessThanOrEqualTo(1), "a turn at each circle, a person's reaction late");
+            Assert.That(turns.lost, Is.LessThan(stands.lost));
+            if (ship == "max") Assert.That(turns.lost, Is.LessThan(0.6f * stands.lost), "in a ship big enough that no circle is held back by its most");
+        }
+
+        [Test]
+        public void TheCirclesCarryWhatTheBeamGaveUp()
+        {
+            foreach (var f in Data.Get(Foe.Topic()).Where(x => x.Salvo != null))
+                Assert.That(f.Dps * f.Salvo.Steady + f.Salvo.Damage(f.Dps) * f.Salvo.Count / f.Salvo.Every, Is.EqualTo(f.Dps).Within(0.01f), f.Id);
+        }
+
+        [Test]
+        public void ItsDeathTakesItsCirclesAway()
+        {
+            var sim = LanceTests.Game("max", "tesk_scout", 1, out var player, out var enemy);
+            var fighters = sim.World.Find<Fighter>();
+            while (fighters.Get(enemy).SalvoTick < 1 || fighters.Get(enemy).Salvo.Left(0, fighters.Get(enemy).SalvoTick) < 0f) sim.Step();
+            var n = 0;
+            sim.World.Destroy(enemy);
+            for (var i = 0; i < 4 * Simulation.TickRate; i++) { sim.Step(); foreach (var e in sim.Events.Items) if (e.Type == CombatApi.SalvoBursts) n++; }
+            Assert.That(n, Is.Zero);
+        }
+    }
+}

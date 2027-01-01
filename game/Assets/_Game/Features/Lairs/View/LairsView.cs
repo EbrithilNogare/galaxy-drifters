@@ -23,7 +23,7 @@ namespace GD.Features.Lairs.View
         HeightTuning heights;
         float taken;   // how near its boss a drone is taken in (data/lairtuning.json escortGap)
         LairLine line;
-        Shader markShader, stormShader;
+        Shader stormShader;
         Simulation drawn;
         bool inStorm;
         readonly Dictionary<string, LairPlan> plans = new Dictionary<string, LairPlan>();
@@ -41,9 +41,8 @@ namespace GD.Features.Lairs.View
             var self = new GameObject("Lairs").AddComponent<LairsView>();
             self.view = view;
             self.set = Resources.Load<ModelSet>(Models);
-            self.markShader = Resources.Load<Shader>("LairMark");
             self.stormShader = Resources.Load<Shader>("LairStorm");
-            if (!self.set || !self.markShader || !self.stormShader) Debug.LogError($"Lairs: Resources/{Models}.asset (run LairsSetup, Features/Lairs/Editor) or a shader is missing");
+            if (!self.set || !self.stormShader) Debug.LogError($"Lairs: Resources/{Models}.asset (run LairsSetup, Features/Lairs/Editor) or a shader is missing");
             var tuning = LairTuning.Of(view.Data);
             self.look = tuning.Look; self.taken = tuning.EscortGap;
             self.speeds = new ShipSpeeds(view.Data);
@@ -98,7 +97,7 @@ namespace GD.Features.Lairs.View
                 if (!near) return;   // made only once the camera is near
                 places[id] = place = new Place();
                 var mine = plan.Mines == null ? null : set.Find(LairMines.Model);
-                if (mine) place.Mines = new LairMines(transform, mine, markShader, look, plan.Mines, heights.Player);
+                if (mine) place.Mines = new LairMines(transform, mine, look, plan.Mines, heights.Player);
                 if (plan.Storm > 0f) place.Storm = new LairStorm(transform, stormShader, look, heights.Player);
             }
             if (!near) { place.Mines?.Hide(); place.Storm?.Hide(); return; }

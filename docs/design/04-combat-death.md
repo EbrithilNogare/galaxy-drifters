@@ -28,6 +28,10 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - It carries exactly what the foe's beam gave up (`steady`), so a ship that stands still loses what the foe's dps says; one that steps aside loses about 60 % less (`LanceTests`: every class gets out from rest with level 1 engines and a person's reaction). One burn never takes more than `most` of what the ship has when whole.
 - **The thread** (`onSilk`, the Wenna): their Lance comes from 45 cells along a lilac thread of their silk. Tear the silk and the thread snaps, also while the lane is already red; that ship then has only its weaker beam until it spins new silk.
 
+### The Count
+- A foe with `salvo` (`foes.json`: the Tesk scout and warship; code: `CombatSystem.Salvo.cs`, `View/CombatView.Salvo.cs`) counts to three, only at a player: every `every` seconds red circles lie down `gap` seconds apart, the first where you are, the next two where you will be if you fly on as you do. Each bursts after `fuse` seconds and hits who is within `near` cells of its middle. A thin line from the ship shows whose circle it is; its death takes its circles away.
+- Like the Lance it carries what the steady beam gave up, and all three together never take more than `most` of a whole ship. Who stands is hit by all three, who flies straight on by two, who turns at each circle by none, in every class (`SalvoTests`).
+
 ### Two sides
 - A foe with `fights` (`foes.json`: the Krett and the Wenna in the Burn, the Oolm and the Tesk in the Scar) attacks the other side on sight like a player, with its pack, while a player's ship is within `warReach` (120 cells). They hurt each other with a quarter of their damage (`warDamage`), so a battle lasts, and call no other pack for it.
 - Their beams at each other burn in their own light; red is at you. Who you shoot turns on you. A ship that falls to the other side leaves half of its loot and pays nothing, but it is your kill, with all its loot, XP and Antimatter, when your ship hurt it in the same instant.

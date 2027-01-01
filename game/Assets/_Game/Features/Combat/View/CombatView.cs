@@ -99,6 +99,7 @@ namespace GD.Features.Combat.View
             view.Driver.Ticked += self.Looted;
             view.Driver.Ticked += self.PackCalled;
             view.Driver.Ticked += self.LanceBurnt;
+            view.Driver.Ticked += self.Burst;
             self.Draw();
             return self;
         }
@@ -144,6 +145,7 @@ namespace GD.Features.Combat.View
             var wreckStore = world.Find<Wreck>();
             effects.BeginFrame();
             DrawBurns(now);
+            circled = 0;
             marks.Begin(view.Camera.Camera);
             ChooseFocus(sim, fighters);
             for (int id = 1; id < world.NextId; id++)
@@ -152,6 +154,7 @@ namespace GD.Features.Combat.View
                 else if (wreckStore != null && wreckStore.Has(id)) DrawWreck(sim, id, ref wreckStore.Get(id), now);
             }
             effects.EndFrame();
+            for (int i = circled; i < circles.Count; i++) circles[i].Hide();
             silk.EndFrame();
             gel.EndFrame(now / Simulation.TickRate);
             apart.EndFrame();
@@ -195,6 +198,7 @@ namespace GD.Features.Combat.View
             }
             else ship.Since = -1f;
             Aim(model, ship, f);
+            Circles(id, model, f);
             Label(sim, id, model, ship, ref f, fighters, f.Alert > 0 ? Blink(now) : 0f);   // an Alert ship has seen you and is about to attack: its label blinks a mark
         }
 

@@ -13,7 +13,6 @@ namespace GD.Features.Lairs.View
         public const string Model = "mine_raider";
         const string Lamp = "lamp_r";
         const int Marks = 6;   // more armed at once than the spacing of any field lets a ship reach
-        static readonly int LeftId = Shader.PropertyToID("_Left"), LitId = Shader.PropertyToID("_Lit"), ColorId = Shader.PropertyToID("_Color");
 
         sealed class Mine { public Transform Body; public Renderer[] Parts; public Material[][] Dim, Lit; public bool On; public float Dead = -1f; }
 
@@ -23,9 +22,7 @@ namespace GD.Features.Lairs.View
         readonly MineField field;
         readonly float ship;
         readonly Material dim, lit;
-        readonly Mesh square;
-        readonly MeshRenderer[] marks = new MeshRenderer[Marks];
-        readonly Material[] markMaterials = new Material[Marks];
+        readonly DangerCircle[] marks = new DangerCircle[Marks];
         Mine[] mines = System.Array.Empty<Mine>();
         Vec2[] laid;
 
@@ -34,7 +31,7 @@ namespace GD.Features.Lairs.View
         public int LampsLit { get; private set; }
         public int Warnings { get; private set; }
 
-        public LairMines(Transform parent, GameObject model, Shader mark, LairLook look, MineField field, float ship)
+        public LairMines(Transform parent, GameObject model, LairLook look, MineField field, float ship)
         {
             this.model = model; this.look = look; this.field = field; this.ship = ship;
             root = new GameObject("Mines").transform;
@@ -43,15 +40,7 @@ namespace GD.Features.Lairs.View
                 foreach (var m in r.sharedMaterials)
                     if (m && m.name == Lamp && !dim) { dim = Glow(m, look.LampDim); ModelTint.Surface(dim, LairPlace.Hex(look.Warn) * 0.45f); lit = Glow(m, look.LampLit); }
             if (!dim) Debug.LogError($"Lairs: the model {Model} has no material {Lamp}: its lamp cannot blink");
-            square = LairPlace.Square("Mine warning", 1.12f);
-            for (int i = 0; i < Marks; i++)
-            {
-                markMaterials[i] = new Material(mark) { name = "Mine warning" };
-                markMaterials[i].SetColor(ColorId, LairPlace.Hex(look.Warn));
-                marks[i] = LairPlace.Sheet("Mine warning", root, square, markMaterials[i]);
-                marks[i].transform.localScale = Vector3.one * field.Blast;
-                marks[i].gameObject.SetActive(false);
-            }
+            for (int i = 0; i < Marks; i++) marks[i] = new DangerCircle("Mine warning", root, LairPlace.Hex(look.Warn));
         }
 
         Material Glow(Material m, float share)
@@ -133,9 +122,9 @@ namespace GD.Features.Lairs.View
                 var blink = fuse > 0 && Blink(Mathf.Clamp(field.ArmTicks - fuse + alpha, 0f, field.ArmTicks) / field.ArmTicks);
                 Light(m, blink);
                 if (blink) LampsLit++;
-                if (fuse > 0 && Warnings < Marks) Warn(Warnings++, m.Body.position, Mathf.Clamp01((fuse - alpha) / field.ArmTicks), blink);
+                if (fuse > 0 && Warnings < Marks) marks[Warnings++].Draw(m.Body.position, field.Blast, Mathf.Clamp01((fuse - alpha) / field.ArmTicks), blink ? 1f : 0f);
             }
-            for (int k = Warnings; k < Marks; k++) if (marks[k].gameObject.activeSelf) marks[k].gameObject.SetActive(false);
+            for (int k = Warnings; k < Marks; k++) marks[k].Hide();
         }
 
         /// <summary>Whether the lamp is lit a share <paramref name="u"/> of the way through the fuse: on at once, then ever faster.</summary>
@@ -143,14 +132,6 @@ namespace GD.Features.Lairs.View
         {
             var seconds = u * field.ArmTicks / Simulation.TickRate;
             return Mathf.Repeat(seconds * (look.BlinkHz + (look.BlinkEndHz - look.BlinkHz) * u * 0.5f), 1f) < 0.55f;
-        }
-
-        void Warn(int k, Vector3 at, float left, bool blink)
-        {
-            if (!marks[k].gameObject.activeSelf) marks[k].gameObject.SetActive(true);
-            marks[k].transform.position = at;
-            markMaterials[k].SetFloat(LeftId, left);
-            markMaterials[k].SetFloat(LitId, blink ? 1f : 0f);
         }
 
         /// <summary>Nothing of the field is drawn (it is far away).</summary>
@@ -162,9 +143,9 @@ namespace GD.Features.Lairs.View
 
         public void Destroy()
         {
+            foreach (var m in marks) m.Destroy();
             if (root) ModelTint.Remove(root.gameObject);
-            foreach (var m in markMaterials) ModelTint.Remove(m);
-            ModelTint.Remove(square); ModelTint.Remove(dim); ModelTint.Remove(lit);
+            ModelTint.Remove(dim); ModelTint.Remove(lit);
         }
     }
 }

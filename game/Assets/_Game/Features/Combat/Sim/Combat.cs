@@ -28,6 +28,8 @@ namespace GD.Features.Combat.Sim
         public const string LanceAims = "lance.aims", LanceLocks = "lance.locks", LanceBurns = "lance.burns";
         /// <summary>The line of a thread is gone because the silk was torn (<see cref="Lance.OnSilk"/>): entity = the enemy, other = the ship it aimed at, point = the line's way.</summary>
         public const string LanceSnaps = "lance.snaps";
+        /// <summary>The counted shots of an enemy (<see cref="Salvo"/>; entity = the enemy, point = the middle of the circle): a circle lies down (other = the ship it is for, value = which one, from 0) and bursts (other = the ship it hit, 0: it missed; value = the damage).</summary>
+        public const string SalvoMarks = "salvo.marks", SalvoBursts = "salvo.bursts";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
         /// <summary>A plate threw a share of the shooter's (<see cref="Event.Entity"/>) own beam back into it this tick: a hit like any other (the jump drive stops charging).</summary>
@@ -119,6 +121,13 @@ namespace GD.Features.Combat.Sim
         /// <summary>How far the locked line is on its way to the burn, 0 to 1.</summary>
         public readonly float LanceCharge => LanceLocked ? (LanceTick - Lance.Locks) / (float)(Lance.Burns - Lance.Locks) : 0f;
 
+        /// <summary>Its counted shots (null: none; not hashed: it follows the foe), where in their cycle it is, and the places of its circles (<see cref="Circle"/>).</summary>
+        public Salvo Salvo;
+        public int SalvoTick;
+        Vec2 circle0, circle1, circle2;
+        public readonly Vec2 Circle(int i) => i == 0 ? circle0 : i == 1 ? circle1 : circle2;
+        internal void Lay(int i, Vec2 at) { if (i == 0) circle0 = at; else if (i == 1) circle1 = at; else circle2 = at; }
+
         internal static ulong Hash(ulong h, in Fighter f)
         {
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(f.Hp) << 32) | SimHash.Bits(f.HpMax)), (SimHash.Bits(f.Shield) << 32) | SimHash.Bits(f.ShieldMax));
@@ -128,6 +137,7 @@ namespace GD.Features.Combat.Sim
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
             if (f.Shown != 0) h = SimHash.Mix(h, 0x5E0000000000UL | (uint)f.Shown);
             if (f.LanceTick != 0) h = SimHash.Mix(SimHash.Mix(h, 0x1A4CE00000000UL | (uint)f.LanceTick), SimHash.Bits(f.LanceWay));
+            if (f.SalvoTick != 0) h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(h, 0x5A140000000000UL | (uint)f.SalvoTick), SimHash.Bits(f.circle0)), SimHash.Bits(f.circle1)), SimHash.Bits(f.circle2));
             if (f.Call != 0) h = SimHash.Mix(h, 0xCA1100000000UL | (uint)f.Call);
             return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
         }

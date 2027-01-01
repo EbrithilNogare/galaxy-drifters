@@ -158,10 +158,14 @@ namespace GD.Features.Combat.Sim
         public string Fights { get; }
         /// <summary>Its heavy shot that one sees coming (the key "lance"); null: none.</summary>
         public Lance Lance { get; }
+        /// <summary>Its counted shots (the key "salvo"); null: none. A foe has one kind of heavy shot.</summary>
+        public Salvo Salvo { get; }
 
         public Foe(Fields f)
         {
             if (f.Has("lance")) Lance = f.Object("lance", l => new Lance(l));
+            if (f.Has("salvo")) Salvo = f.Object("salvo", s => new Salvo(s));
+            if (Lance != null && Salvo != null) throw f.Bad("salvo", $"is set beside a lance: a foe has one kind of heavy shot");
             if (f.Has("antimatter")) Antimatter = f.Int("antimatter");
             if (Antimatter < 0 || Antimatter > 100) throw f.Bad("antimatter", $"is {Antimatter}, must be 0 to 100");
             if (f.Has("boss")) Boss = f.Bool("boss");
