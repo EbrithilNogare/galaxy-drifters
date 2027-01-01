@@ -70,6 +70,7 @@ namespace GD.Features.Combat.View.Tests
             var wreck = Enumerable.Range(2, sim.World.NextId - 2).Last(id => wrecks.Has(id));
             wrecks.Get(wreck).Loot = new[] { "boards", "lens" };
             wrecks.Get(wreck).Pieces = new[] { 8, 5 };
+            wrecks.Get(wreck).Lode = 450;
             sim.Send(new Command(Pickups.Take, wreck));
             root.Driver.Step(1);
             for (var i = 0; i < 300 && sim.World.Find<Errand>().Get(1).Count > 0; i++) root.Driver.Step(1);
@@ -77,9 +78,10 @@ namespace GD.Features.Combat.View.Tests
             var notes = Object.FindAnyObjectByType<PickupNotes>();
             notes.Use(1920, 1080, false);
             notes.Draw();
-            Assert.AreEqual(2, notes.Shown);
-            Assert.That(notes.TextAt(0), Is.EqualTo("+8 Circuit Boards").IgnoreCase);
-            Assert.That(notes.TextAt(1), Is.EqualTo("+5 Pulse Lens").IgnoreCase);
+            Assert.AreEqual(3, notes.Shown);
+            Assert.That(notes.TextAt(0), Is.EqualTo("+450 Lode").IgnoreCase);
+            Assert.That(notes.TextAt(1), Is.EqualTo("+8 Circuit Boards").IgnoreCase);
+            Assert.That(notes.TextAt(2), Is.EqualTo("+5 Pulse Lens").IgnoreCase);
         }
 
         [Test]

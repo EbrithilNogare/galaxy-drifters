@@ -97,7 +97,7 @@ namespace GD.Features.Missions.Tests
             Bad("\"counts\": [3, 5, 8]", "\"counts\": [0]");
             Bad("\"way\": 1700, \"foes\"", "\"way\": -1, \"foes\"");
             Bad("\"jumps\": 1, \"way\"", "\"jumps\": 0, \"way\"");
-            Bad("\"Wakeful kiters\", \"pay\": 500", "\"Wakeful kiters\", \"pay\": 0");
+            Bad("\"Wakeful kiters\", \"pay\": 220", "\"Wakeful kiters\", \"pay\": 0");
             Bad("{ \"system\": \"trikk\", \"jumps\"", "{ \"system\": \"nowhere\", \"jumps\"");
         }
     }

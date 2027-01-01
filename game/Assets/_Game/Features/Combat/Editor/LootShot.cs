@@ -20,6 +20,7 @@ namespace GD.Features.Combat.Editor
             var fighters = sim.World.Find<Fighter>();
             var wrecks = sim.World.Find<Wreck>();
             int foe = 0;
+            for (int tries = 0; tries < 120 && fighters != null && foe == 0; tries++, root.Driver.Step(30))   // the first pilots come a while after the start
             for (int id = 1; fighters != null && id < sim.World.NextId && foe == 0; id++)
                 if (fighters.Has(id) && !sim.World.Ships.Has(id) && sim.World.Bodies.Has(id)) foe = id;
             if (!hud || foe == 0) { Debug.LogError("Snapshot: no HUD, or no pilot to destroy"); return; }
@@ -35,13 +36,13 @@ namespace GD.Features.Combat.Editor
                 if (wrecks.Has(id) && sim.World.Pickups.Get(id).Taken == 0) wreck = id;
             if (wreck == 0) { Debug.LogError("Snapshot: the pilot left no wreck"); return; }
             ref var loot = ref wrecks.Get(wreck);
-            loot.Loot = new[] { "boards", "lens" }; loot.Pieces = new[] { 8, 5 };
+            loot.Loot = new[] { "boards", "lens" }; loot.Pieces = new[] { 8, 5 }; loot.Lode = 450;
             sim.Send(new Command(Pickups.Take, wreck));
             root.Driver.Step(1);
             for (int i = 0; i < 300 && sim.World.Find<Errand>().Get(1).Count > 0; i++) root.Driver.Step(1);
             root.Driver.Step(26);
             var notes = Object.FindAnyObjectByType<PickupNotes>();
-            if (!notes || notes.Shown != 2) { Debug.LogError("Snapshot: the wreck gave no two pickup lines"); return; }
+            if (!notes || notes.Shown != 3) { Debug.LogError("Snapshot: the wreck gave no three pickup lines"); return; }
             HudShot.Crisp(() =>
             {
                 Object.FindAnyObjectByType<GameCamera>().LookAt(root.Bodies.Of(1).position);

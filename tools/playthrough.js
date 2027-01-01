@@ -106,8 +106,8 @@ function encounters(doc) {
 function headline(o, doc, reached) {
   const all = { ...reached };
   for (const m of doc.milestones) if (/^(jump|research):|^module:[^:]+:2$/.test(m.key)) all[m.key] = hms(m.tick / TICKS_PER_HOUR);
-  const e = doc.end;
-  return { hours: o.hours, skill: o.skill, seed: o.seed, reached: all,
+  const e = doc.end, hours = doc.ticks / TICKS_PER_HOUR;
+  return { hours: o.hours, skill: o.skill, seed: o.seed, reached: all, pace: { lode: Math.round(paidIn(e.time) / hours), rocks: Math.round(e.time.rocks / hours) },   // an hour; tools/balance.js --jobs compares with it
     end: { level: e.level, ship: e.ship, owned: e.owned.join(' '), lode: e.lode, contracts: e.contractsDone, fights: e.fights, shipsLost: e.shipsLost } };
 }
 
@@ -126,15 +126,16 @@ function diff(base, now) {
   return lines.length ? lines : [`The same as the baseline over the first ${limit / 3600} game hours.`];
 }
 
+const paidIn = t => t.market + t.contracts + t.missions + t.wrecks;
 /* Where the hours went, and the numbers the plan only guesses (tools/balance.js → jobs): seconds a rock, pieces and Lode an hour. */
 function timeSpent(doc) {
   const t = doc.end.time;
   if (!t) return [];
-  const hours = doc.ticks / TICKS_PER_HOUR, all = Object.values(t.ticks).reduce((a, b) => a + b, 0) || 1, paid = t.market + t.contracts + t.missions;
+  const hours = doc.ticks / TICKS_PER_HOUR, all = Object.values(t.ticks).reduce((a, b) => a + b, 0) || 1, paid = paidIn(t);
   const share = Object.entries(t.ticks).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${Math.round(n / all * 100)} %`).join(', ');
   return ['## Where the time went', '', `${share}.`, '',
     `Ore: ${t.rocks} rocks, ${t.pieces} pieces, ${Math.round(t.pieces / hours)} pieces an hour, ${(t.ticks.mining / 30 / Math.max(1, t.rocks)).toFixed(1)} s of mining a rock, ${t.gap.toFixed(0)} cells to the next one.`,
-    `Lode: ${Math.round(paid / hours)} an hour (market ${Math.round(t.market)}, contracts ${Math.round(t.contracts)}, missions ${Math.round(t.missions)}).`, ''];
+    `Lode: ${Math.round(paid / hours)} an hour (market ${Math.round(t.market)}, contracts ${Math.round(t.contracts)}, missions ${Math.round(t.missions)}, wrecks ${Math.round(t.wrecks)}).`, ''];
 }
 
 function report(o, doc, tableText) {

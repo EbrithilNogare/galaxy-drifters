@@ -1,6 +1,7 @@
 /* Plays the whole game with numbers only and checks the pace. Explained in docs/design/08-progress.md.
  *   node tools/balance.js            the year step by step, then pass or fail
  *   node tools/balance.js --enemies  also who wins against whom
+ *   node tools/balance.js --jobs     also what an hour of each kind of work gives at every step, and the Micro in Sol against the AI player
  *   node tools/balance.js --hunt     also what every Hunt contract pays an hour
  *   node tools/balance.js --suggest  also ship prices that would hit the goals
  * Goals and guesses: design/gdd-data.js → balance. */
@@ -22,16 +23,34 @@ function fill(id, mark, kinds = ['cargo', 'shield', 'generator'], share = 1) {
   return set;
 }
 
-function enemiesIn(place) {
-  return D.factions.filter(f => f.stance !== 'pilot' && place.zones.includes(f.zone)).flatMap(f => f.ships.map(e => {
-    const id = e.like || e.id, t = S.stats(id, fill(id, 1, ['shield', 'generator'], e.boss ? A.bossFill : A.enemyFill));
-    return { name: f.name + ' ' + e.id, boss: !!e.boss, hostile: f.stance === 'hostile', hp: (t.hull + t.shield) * place.enemies, dps: t.dps * t.low * A.enemyAim * place.enemies,
-      loot: sum(Object.entries(e.loot), ([r, [from, to]]) => (from + to) / 2 * value(S.RES[r].tier)) };
+/** The bosses of the plan's factions, each a ship of its class filled by a guess (the built ones are checked with their real numbers further down). */
+function bossesIn(place) {
+  return D.factions.filter(f => f.stance !== 'pilot' && place.zones.includes(f.zone)).flatMap(f => f.ships.filter(e => e.boss).map(e => {
+    const id = e.like || e.id, t = S.stats(id, fill(id, 1, ['shield', 'generator'], A.bossFill));
+    return { name: f.name + ' ' + e.id, boss: true, hp: (t.hull + t.shield) * place.enemies, dps: t.dps * t.low * A.enemyAim * place.enemies, worth: 0 };
   }));
+}
+const points = f => (f.hull || S.SHIP[f.class || f.id].hull) + (f.shield || 0) + (f.silk || 0) + (f.gel || 0);
+/** What an enemy really does to an ordinary pilot, who steps out of a share (guess.dodge) of its heavy shots (data/foes.json lance, salvo). */
+const hurts = f => { const heavy = f.lance || f.salvo; return f.dps * (heavy ? 1 - (1 - heavy.steady) * A.dodge : 1); };
+/** The Lode in the wreck of an enemy (data/combat.json lodePerPoint, or the foe's own number). */
+const lodeIn = f => f.lode ?? points(f) * D.combat[0].lodePerPoint;
+/** What a kill's salvage is worth: it cannot be sold, it saves the same pieces when modules are bought. */
+const worthOf = id => sum(D.loot.find(l => l.id === id)?.drops || [], d => (d.min + d.max) / 2 * value(S.RES[d.resource].tier));
+/** The star systems of a galaxy a pilot has reached by an hour of the year plan (its steps of kind "system"); the first one is there from the start. */
+const reachedAt = Object.fromEntries(B.year.steps.filter(s => s.kind === 'system').map(s => [s.at, s.h]));
+const systemsOf = (place, hour) => { const all = D.universe.systems.filter(q => q.galaxy === place && !q.hole), open = all.filter(q => (reachedAt[q.id] ?? 0) <= hour);
+  return open.length ? open : [all.reduce((a, b) => (reachedAt[b.id] ?? 0) < (reachedAt[a.id] ?? 0) ? b : a)]; };
+/** The ordinary enemies that live in those systems (data/systems.json cast, data/foes.json), each kind once. A galaxy that is not built yet has those of the one before it. */
+function foesIn(place, hour) {
+  const ids = new Set(systemsOf(place, hour).flatMap(q => (D.systems.find(s => s.id === q.id)?.cast || []).filter(c => c.kind === 'crew').map(c => c.foe || c.class)));
+  const found = D.foes.filter(f => ids.has(f.id) && !f.boss).map(f => ({ name: f.name, id: f.id, hp: points(f), dps: hurts(f), worth: worthOf(f.id), lode: lodeIn(f) }));
+  const before = D.universe.galaxies[D.universe.galaxies.findIndex(g => g.id === place) - 1];
+  return found.length || !before ? found : foesIn(before.id, Infinity);
 }
 function fight(me, foe) {
   const time = foe.hp / (me.dps * (me.lasts > 30 ? 1 : me.low)), hurt = Math.max(0, (foe.dps - me.regen) * time);
-  return { ...foe, time, win: hurt < (me.hull + me.shield) * 0.8, seconds: A.findEnemy + time + Math.max(0, hurt - me.shield) / me.repair };
+  return { ...foe, time, win: hurt < (me.hull + me.shield) * 0.8, narrowly: hurt < me.hull + me.shield, seconds: A.findEnemy + time + Math.max(0, hurt - me.shield) / me.repair };
 }
 
 /** Deliver contracts (data/contracts.json "deliver"): a full hold carried k jumps for pieces x k x rate, then back empty. A jump is one system across at the slowest class's speed (data/systems.json crossSeconds) plus the jump charge
@@ -43,7 +62,7 @@ const deliverPay = (me, pace, hour) => Math.max(...D.contracts[0].deliver.routes
 /** Hauls (contracts.json "deliver" → "hauls"): one big job at a time for a ship whose whole grid is Cargo, from a level on; each is offered once per table, so no more of one size an hour than there are tables. Coins per hour of the best one the ship can take. */
 const haulPay = (ship, mark, level, speed, hour) => { const room = S.stats(ship, fill(ship, mark, ['cargo'])).cargo * skill('cargo', level), pace = speed * A.straight;
   return Math.max(0, ...D.contracts[0].deliver.hauls.filter(q => level >= q.level && level <= (q.until || Infinity) && room >= q.n).flatMap(q => D.contracts[0].deliver.routes.map(r =>
-    Math.min(60 / EXCHANGE.refreshMinutes * hour / 3600, hour / (2 * (r.jumps * (SLOWEST * CROSS / pace + D.jump[0].chargeSeconds) + A.dock))) * q.n * r.jumps * D.contracts[0].deliver.rate))); };
+    Math.min(60 / EXCHANGE.refreshMinutes * hour / 3600, hour / (2 * (r.jumps * (SLOWEST * CROSS / pace + D.jump[0].chargeSeconds) + A.dock))) * q.n * r.jumps * (q.rate ?? D.contracts[0].deliver.rate)))); };
 
 /** What the Collect contracts can take in an hour, in pieces: every table of offers (data/contracts.json, new every refreshMinutes) brought in whole, each offer the mean of `loads` holds of the ship as it is fitted. */
 const EXCHANGE = D.contracts[0], collectMost = hold => 60 / EXCHANGE.refreshMinutes * EXCHANGE.offers * sum(EXCHANGE.loads, l => l) / EXCHANGE.loads.length * hold;
@@ -54,29 +73,36 @@ const skill = (stat, level) => 1 + STEPS[stat] / 100 * Math.min(1, (level - 1) /
 /** What an ordinary enemy of each galaxy can take on average (hull and what covers it), from the real ones that live there (data/systems.json cast, data/foes.json): a kill's XP goes by it. A galaxy without systems yet counts as the one before it. */
 const POINTS = {}; { let last = 0; for (const g of D.universe.galaxies) {
   const own = D.systems.filter(s => D.universe.systems.some(u => u.id === s.id && u.galaxy === g.id)).flatMap(s => s.cast || []).filter(c => c.kind === 'crew' && (c.foe || c.class) !== 'midt')
-    .map(c => D.foes.find(f => f.id === (c.foe || c.class))).filter(Boolean).map(f => (f.hull || S.SHIP[f.class || f.id].hull) + (f.shield || 0) + (f.silk || 0) + (f.gel || 0));
+    .map(c => D.foes.find(f => f.id === (c.foe || c.class))).filter(Boolean).map(points);
   POINTS[g.id] = last = own.length ? sum(own, p => p) / own.length : last; } }
-/** Coins per hour for every job one ship can do in one place. */
-function jobs(ship, mark, place, level = 1) {
+/** Pixels from one rock to the next a miner flies in each system (data/orefield.json): the rocks lie thickest in the belt round the station, the rest all over the system; guess.rockGap is the measured way in Sol, in cells (20 px),
+ *  and sets the scale for the others. A system without a field yet has the middle one. */
+const GAP = {}; { const raw = f => { const size = D.systems.find(s => s.id === f.system).crossSeconds * SLOWEST / 20 / 2 - f.rimGap;
+  return Math.sqrt(Math.min(size ** 2 / f.count, f.beltRadius ** 2 / (f.count * f.beltShare))); };
+  const sol = raw(D.orefield.find(f => f.system === 'sol')); for (const f of D.orefield) GAP[f.system] = raw(f) / sol * A.rockGap * 20;
+  const all = Object.values(GAP).sort((a, b) => a - b); GAP.middle = all[all.length >> 1]; }
+const RICH = Object.fromEntries(D.orefield.map(f => [f.system, (f.richMin + f.richMax) / 2]));
+/** Coins per hour for every job one ship can do in one place, in the systems open by that hour. */
+function jobs(ship, mark, place, level = 1, when = Infinity) {
   const me = S.stats(ship, fill(ship, mark)), k = stat => skill(stat, level), where = PLACE[place], pace = me.speed * k('speed') * A.straight, hour = 3600 * A.busy, C = R.contracts;
   me.cargo *= k('cargo'); me.pickup /= k('pickup-time'); me.dps *= k('damage'); me.shield *= k('shield'); me.hull *= k('hull'); me.regen *= k('recharge');
   // mining: the galaxy's systems with rocks (not its black hole); rich = bigger rocks, so fewer rocks fill the cargo
-  const field = D.universe.systems.filter(q => q.galaxy === place && !q.hole).map(q => {
-    const rocks = me.cargo / (R.loot.asteroid * q.rich * k('ore')), trips = hour / (rocks * (A.rockGap / pace + A.look + A.pickup / me.pickup) + 2 * where.stationAway / pace + A.dock);
+  const field = systemsOf(place, when).map(q => { const rich = RICH[q.id] ?? q.rich, gap = GAP[q.id] ?? GAP.middle, top = me.speed * k('speed');   // between rocks a pilot flies flat out
+    const rocks = me.cargo / (R.loot.asteroid * rich * k('ore')), trips = hour / (rocks * (gap / top + A.look + A.pickup / me.pickup) + 2 * where.stationAway / pace + A.dock);
     const mean = sum(q.ores, r => value(S.RES[r].tier)) / q.ores.length, dear = Math.max(...q.ores.map(r => value(S.RES[r].tier))), asked = collectMost(me.cargo) / (trips * me.cargo);   // what the contracts take of an hour's ore, 1 = all of it
     return { rocks: trips * rocks, asked, mine: k('sell') * trips * me.cargo * mean, best: k('sell') * trips * me.cargo * dear };
   });
   const mine = sum(field, f => f.mine) / field.length, best = Math.max(...field.map(f => f.best)), asked = Math.min(...field.map(f => f.asked)), rocks = sum(field, f => f.rocks) / field.length;
   const deliver = k('pay') * Math.max(deliverPay(me, pace, hour), haulPay(ship, mark, level, me.speed * k('speed'), hour));
-  const foes = enemiesIn(where).map(e => fight(me, e)), prey = foes.filter(e => e.win && !e.boss), most = f => Math.max(0, ...prey.map(f));
-  const loot = most(e => k('sell') * k('salvage') * e.loot * hour / e.seconds), hunt = most(e => (k('sell') * k('salvage') * e.loot + k('pay') * e.hp * C.hunt) * hour / e.seconds);
-  return { ship, foes, mine, best, loot, deliver, hunt, asked, collect: mine * Math.min(1, asked) * C.collect * k('pay'), rocks, kills: most(e => hour / e.seconds), killXp: most(e => hour / e.seconds) * (R.xp.enemy + POINTS[place] * R.xp.enemyPerPoint) };
+  const foes = foesIn(place, when).map(e => fight(me, e)), prey = foes.filter(e => e.win), most = f => Math.max(0, ...prey.map(f));
+  const salvage = most(e => k('salvage') * e.worth * hour / e.seconds), wrecks = most(e => e.lode * hour / e.seconds), hunt = most(e => (e.lode + k('pay') * e.hp * C.hunt) * hour / e.seconds);
+  return { ship, foes, mine, best, salvage, wrecks, deliver, hunt, asked, collect: mine * Math.min(1, asked) * C.collect * k('pay'), rocks, kills: most(e => hour / e.seconds), killXp: most(e => hour / e.seconds) * (R.xp.enemy + POINTS[place] * R.xp.enemyPerPoint) };
 }
 /** What the player earns with the best of their ships. fast = a player who only does the best-paid thing. */
-function income({ owned, mark, place, level }, fast) {
+function income({ owned, mark, place, level, when }, fast) {
   return owned.map(ship => {
-    const j = jobs(ship, mark, place, level), contract = Math.max(j.deliver, j.hunt, fast ? j.best * Math.min(1, j.asked) * R.contracts.collect * skill('pay', level) : j.mine * Math.min(1, j.asked / B.day.contract) * R.contracts.collect * skill('pay', level)), day = fast ? { mine: 0, contract: 1, hunt: 0 } : B.day, X = R.xp;
-    return { ...j, coins: day.mine * j.mine + day.contract * contract + day.hunt * j.loot,
+    const j = jobs(ship, mark, place, level, when), contract = Math.max(j.deliver, j.hunt, fast ? j.best * Math.min(1, j.asked) * R.contracts.collect * skill('pay', level) : j.mine * Math.min(1, j.asked / B.day.contract) * R.contracts.collect * skill('pay', level)), plan = fast ? { mine: 0, contract: 1, hunt: 0 } : B.day, day = j.wrecks ? plan : { ...plan, mine: plan.mine + plan.hunt, hunt: 0 }, X = R.xp;   // who beats nobody yet mines instead
+    return { ...j, contract, saved: day.hunt * j.salvage, coins: day.mine * j.mine + day.contract * contract + day.hunt * j.wrecks,
       xp: (day.mine + day.contract / 3) * j.rocks * X.ore + day.contract * 60 * A.busy / A.contractMinutes * X.contract + day.hunt * j.killXp };
   }).reduce((a, b) => b.coins > a.coins ? b : a);
 }
@@ -86,27 +112,37 @@ const LAB = [...D.labgases.map(g => ({ opens: g.opens, levels: D.labtuning[0].co
   .flatMap(m => D.labtuning[0].upgrade.lode.slice(0, m.levels - 1).map((lode, i) => ({ lode, level: Math.max(m.opens, D.labtuning[0].upgrade.level[i]) })));
 const LAB_ALL = sum(LAB, u => u.lode), labOpen = level => sum(LAB.filter(u => u.level <= level), u => u.lode);
 
+/** What Earth pays for the missions (data/missions.json), each at its hour of the year plan, and the Lode a new pilot starts with. */
+const GIFTS = [{ h: 0, lode: D.start?.[0]?.lode ?? 0 }, ...D.missions.map(m => ({ h: B.year.steps.find(s => s.name === m.name)?.h, lode: m.lode || 0 })).filter(g => g.h !== undefined)];
 /** trick = somebody found a way to earn this many times more Lode. */
 function play(fast, trick = 1) {
-  const have = { ...R.start.modules }; let hour = 0, xp = 0, lab = 0, now = { ...B.path[0], owned: [R.start.ship], level: 1 };
+  const have = { ...R.start.modules }; let hour = 0, xp = 0, lab = 0, stock = 0, now = { ...B.path[0], owned: [R.start.ship], level: 1, when: 0 };
+  const gifts = [...GIFTS];
   const earn = (coins, level = 1) => { // works until the Lode and the level are there
+    while (gifts.some(g => g.h <= now.when) && coins > 0) { const g = gifts.splice(gifts.findIndex(x => x.h <= now.when), 1)[0], took = Math.min(coins, g.lode); coins -= took; if (g.lode > took) gifts.push({ h: g.h, lode: g.lode - took }); }
     const g = income(now, fast); let h = coins / g.coins / trick; const early = h;
     const put = Math.min(coins * A.labShare / (1 - A.labShare), Math.max(0, labOpen(now.level) - lab)); lab += put; h += put / g.coins / trick;
     while (S.levelOf(xp + g.xp * h).level < level) h += 0.1;
-    hour += h; xp += g.xp * h; now.level = S.levelOf(xp).level; return h - early;
+    hour += h; xp += g.xp * h; stock += g.saved * h; now.level = S.levelOf(xp).level; return h - early;
+  };
+  const salvage = worth => { // the pieces of destroyed ships the modules ask for: what ordinary hours did not bring is hunted on purpose, with the ship that is best at it
+    const g = income(now, fast), most = Math.max(...now.owned.map(s => jobs(s, now.mark, now.place, now.level, now.when).salvage)), short = Math.max(0, worth - stock), h = short && short / most;
+    hour += h; xp += g.killXp * h; stock = Math.max(0, stock - worth); return h;
   };
   return B.path.map(step => {
+    now.when = step.by;
     const isNew = !now.owned.includes(step.ship), ship = S.SHIP[step.ship], from = hour, rate = income({ ...now, place: step.place }, fast).coins;
     now.place = step.place; let waited = isNew ? earn(ship.price, ship.level) : 0; const bought = hour;
     if (isNew) now.owned = [...now.owned, step.ship];
     const want = { ...step.also }; for (const p of S.partsOf(fill(step.ship, step.mark))) want[S.key(p)] = (want[S.key(p)] || 0) + (step.also?.[S.key(p)] ? 0 : 1);
-    let modules = 0;
+    let modules = 0, pieces = 0;
     for (const [key, n] of Object.entries(want)) {
       const [id, m] = key.split(':'), more = Math.max(0, n - (have[key] || 0)); have[key] = (have[key] || 0) + more;
-      modules += more * (S.modulePrice(id, +m) + sum(Object.entries(S.needsOf(id, +m)), ([r, k]) => k * value(S.RES[r].tier)));
+      const needs = Object.entries(S.needsOf(id, +m)).map(([r, k]) => ({ ore: S.RES[r].src === 'asteroid', worth: k * value(S.RES[r].tier) }));
+      modules += more * (S.modulePrice(id, +m) + sum(needs.filter(x => x.ore), x => x.worth)); pieces += more * sum(needs.filter(x => !x.ore), x => x.worth);
     }
-    waited += earn(modules * skill('buy', now.level), S.MARK[step.mark].level); now.mark = step.mark;
-    return { ...step, isNew, from, rate, bought, hour, waited, price: isNew ? ship.price : 0, modules, lab, level: S.levelOf(xp).level, xp, ...income(now, fast), ship: step.ship, earner: income(now, fast).ship, foes: jobs(step.ship, step.mark, step.place).foes };
+    waited += earn(modules * skill('buy', now.level), S.MARK[step.mark].level); const hunted = salvage(pieces); now.mark = step.mark;
+    return { ...step, isNew, from, rate, bought, hour, waited, price: isNew ? ship.price : 0, modules, hunted, lab, level: S.levelOf(xp).level, xp, ...income(now, fast), ship: step.ship, earner: income(now, fast).ship, foes: foesIn(step.place, step.by).map(e => fight(S.stats(step.ship, fill(step.ship, step.mark, ['shield', 'generator'])), e)) };   // fitted to fight
   });
 }
 
@@ -117,8 +153,14 @@ normal.forEach((r, i) => {
   console.log((r.ship + ' M' + r.mark).padEnd(11), r.place.padEnd(7), h(reached(r)), h(r.by), String(r.level).padStart(5), c(r.price), c(r.modules), c(r.lab), c(r.coins), r.earner.padStart(10), h(reached(fast[i])));
   if (process.argv.includes('--enemies')) console.log('   ' + r.foes.map(e => `${e.name}${e.boss ? ' (boss)' : ''}: ${e.win ? 'win' : 'LOSE'} in ${Math.round(e.time)} s`).join(', '));
   if (Math.abs(reached(r) - r.by) > Math.max(0.3, r.by * B.tolerance)) bad.push(`${r.ship} M${r.mark} comes after ${reached(r).toFixed(1)} h, the goal is ${r.by} h`);
-  const common = r.foes.filter(e => !e.boss); if (!common.some(e => e.win)) bad.push(`${r.ship} M${r.mark} cannot beat any normal enemy in ${r.place}`);
+  if (!r.foes.some(e => e.narrowly)) bad.push(`${r.ship} M${r.mark} cannot beat any normal enemy in ${r.place}`);
 });
+if (process.argv.includes('--jobs')) {
+  console.log('\nLode an hour of each kind of work (Salvage: what its pieces are worth in modules, they cannot be sold; XP of an hour of kills)\nstep            Mine     Collect     Deliver      Wrecks  +contracts     Salvage   kills   kill XP   hunted for modules');
+  for (const r of normal) { const j = jobs(r.ship, r.mark, r.place, r.level, r.by); console.log((r.ship + ' M' + r.mark).padEnd(9), c(j.mine), c(j.collect), c(j.deliver), c(j.wrecks), c(j.hunt), c(j.salvage), j.kills.toFixed(0).padStart(7), c(j.killXp).slice(3), (r.hunted.toFixed(1) + ' h').padStart(12)); }
+  const P = require('./playthrough-baseline.json').pace, sol = income({ owned: ['micro'], mark: 1, place: 'milky', level: 4, when: 0 }, false);   // the AI player in Sol
+  if (P) console.log(`\nThe Micro in Sol, mining for Collect contracts as the AI player does: ${c(sol.collect).trim()} Lode and ${Math.round(sol.rocks)} rocks an hour; the AI player: ${c(P.lode).trim()} and ${P.rocks}`);
+}
 /** Hunt contracts (data/contracts.json "hunt"): Lode an hour of jobs of the middle size, flown from home and back, one alone and all the slots on one trip: the jumps (a system across at the slowest class's speed plus the charge), then finding and shooting each one. */
 const HUNTER = { milky: 'mids', ember: 'bigs', shroud: 'maxf' };   // who hunts there: the plan's ship of the time, in Shroud the Fighter
 const hunts = D.contracts[0].hunt.prey.flatMap(p => { const place = D.starmap.find(s => s.id === p.system).galaxy, ship = HUNTER[place], step = B.path.find(x => x.ship === ship), me = S.stats(ship, fill(ship, step.mark)), counts = D.contracts[0].hunt.counts, n = sum(counts, x => x) / counts.length;
@@ -137,7 +179,7 @@ for (const s of D.ships.filter(s => s.role === 'Fighter')) { // fighting must be
   const step = B.path.find(p => p.ship === s.id), j = jobs(s.id, step.mark, step.place);
   for (const k of ['mine', 'collect', 'deliver']) if (j[k] >= j.hunt) bad.push(`${s.name} earns more with ${k} than with hunt contracts`);
 }
-for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).filter(e => e.boss)) { // hard, but possible
+for (const place of D.universe.galaxies) for (const boss of bossesIn(place)) { // hard, but possible
   const beats = (id, m) => fight(S.stats(id, fill(id, m, ['shield', 'generator'])), boss).win, first = B.path.find(p => p.place === place.id);
   if (beats(first.ship, first.mark)) bad.push(`${boss.name} (boss) in ${place.name} is too easy for a ${first.ship} M${first.mark}`);
   if (!D.ships.some(s => beats(s.id, 4))) bad.push(`${boss.name} (boss) in ${place.name} cannot be beaten by any ship`);
@@ -145,7 +187,7 @@ for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).fil
 // The built lairs (data/lairs.json, foes.json): boss, escort (half its damage: it dies first), drones or spinners, or nobody (the Listener). Fought standing, the ships before M2 must lose and some ship must win; how a pilot really fares: LairFightTests.
 for (const lair of D.lairs) {
   const foe = id => D.foes.find(f => f.id === id), points = f => (f.hull || S.SHIP[f.class || f.id].hull) + f.shield, boss = foe(lair.boss.foe), ring = lair.spires?.openSeconds ? lair.spires : null, helper = foe(lair.escort?.foe ?? lair.drones?.ship.foe ?? ring?.ship.foe), many = lair.escort?.count ?? lair.drones?.alive ?? ring?.count ?? 0;
-  const all = { hp: points(boss) + (many && points(helper) * many), dps: boss.dps + (many && helper.dps * many / 2), loot: 0 };
+  const all = { hp: points(boss) + (many && points(helper) * many), dps: boss.dps + (many && helper.dps * many / 2), worth: 0 };
   const against = (id, m) => { const me = S.stats(id, fill(id, m, ['shield', 'generator'])); return fight(lair.storm ? { ...me, regen: 0 } : me, all); };
   if (process.argv.includes('--enemies')) console.log(`${boss.name}: ` + B.path.map(p => [p, against(p.ship, p.mark)]).map(([p, f]) => `${p.ship} M${p.mark} ${f.win ? 'wins' : 'loses'} (${Math.round(f.time)} s)`).join(', '));
   for (const p of B.path) if (p.mark === 1 && against(p.ship, 1).win) bad.push(`${boss.name} is too easy for a ${p.ship} M1`);
@@ -156,7 +198,7 @@ for (const lair of D.lairs) {
 for (const boss of D.bosses.filter(b => b.fight)) {
   const F = boss.fight, helpers = F.helpers || [], hour = B.year.steps.find(s => s.kind === 'boss' && s.name === 'Boss: ' + boss.name)?.h;
   if (hour === undefined) { bad.push(`${boss.name} has no step in the year plan`); continue; }
-  const all = { hp: F.hull + (F.own || 0) + (F.heal || 0) + sum(helpers, x => x.count * x.hull), dps: F.dps + sum(helpers, x => (x.atOnce || x.count) * x.dps) / 2, loot: 0 };
+  const all = { hp: F.hull + (F.own || 0) + (F.heal || 0) + sum(helpers, x => x.count * x.hull), dps: F.dps + sum(helpers, x => (x.atOnce || x.count) * x.dps) / 2, worth: 0 };
   const stand = p => { const me = S.stats(p.ship, fill(p.ship, p.mark, ['shield', 'generator'])), f = fight(me, all); return { ...f, p, lost: Math.max(0, all.dps - me.regen) * f.time / ((me.hull + me.shield) * 0.8) }; };
   const owned = B.path.filter(p => p.by <= hour).map(stand), best = owned.reduce((a, b) => b.lost < a.lost ? b : a), later = B.path.filter(p => p.by > hour).map(stand).find(f => f.win);
   if (process.argv.includes('--enemies')) console.log(`${boss.name} at hour ${hour}: best with ${best.p.ship} M${best.p.mark}, ${Math.round(best.time)} s, takes ${best.lost.toFixed(1)} times what the ship holds; first wins standing: ${later ? `${later.p.ship} M${later.p.mark} (hour ${later.p.by})` : 'nobody'}`);

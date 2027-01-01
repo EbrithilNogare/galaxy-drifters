@@ -25,7 +25,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Languages:** 100 pieces of a race's books start its topic; it takes 10 minutes (`09-world.md` → Languages). The desk shows the count, `37/100`.
 - **Alien drops** lie with the salvage; the first one lets its topic start, and the one studied is used up.
 - **Dark xenon** opens when the xenon collector reaches level 9 (`data/labresearch.json`): 3 hours at a level 1 desk, then the lab gathers twice the xenon in dark systems, also while the game is closed there. The cloak runs on it.
-- **Upgrades** cost gas and Lode, need a player level and take time. A collector pays in its own gas, a machine in helium. Collectors (with their tanks) go to level 10; levels 9 and 10 also cost Antimatter (50, then 150) and level 10 needs player level 34. Machines go to level 5: crafter (×0.85 time per level), research desk (×0.8), queue rack (+1 slot), cell store (more cells).
+- **Upgrades** cost gas and Lode, need a player level and take time. A collector pays in its own gas, a machine in helium. Collectors (with their tanks) go to level 10; levels 9 and 10 also cost Antimatter (75, then 200) and level 10 needs player level 34. Machines go to level 5: crafter (×0.85 time per level), research desk (×0.8), queue rack (+1 slot), cell store (more cells).
 - **Three things at once, each one at a time:** one upgrade, one craft and one research run together and never block each other; upgrading the crafter or desk does not stop it. Collectors always gather.
 - **Not during a fight:** while the ship was hit in the last 10 s or its guns fire, orders (upgrade, craft, take out, study) are refused ("Not during a fight."); what runs goes on.
 

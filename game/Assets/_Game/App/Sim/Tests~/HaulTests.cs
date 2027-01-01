@@ -96,7 +96,7 @@ namespace GD.App.Sim.Tests
             Assert.That(offers.Count, Is.EqualTo(6 + sizes.Length), "four collect, two deliver, then the big ones");
             foreach (var j in big)
             {
-                Assert.That(j.Pay, Is.EqualTo(MissionsFeature.DeliverPay(Tuning.Deliver, j.N, Tuning.Deliver.Route(j.To).Jumps)), "paid like every delivery");
+                Assert.That(j.Pay, Is.EqualTo(MissionsFeature.HaulPay(Tuning.Deliver, Tuning.Deliver.Hauls.Single(h => h.N == j.N), Tuning.Deliver.Route(j.To).Jumps)), "paid by its own rate, else like every delivery");
                 Assert.That(MissionsFeature.Line(Data, Tuning, j), Does.Not.Contain("{"));
                 Assert.That(Readiness.Chip(Readiness.Rows(Data, Readiness.Of(Tuning, j), Loadout.Read(Data, sim.World, player), 0, null), out _), Is.EqualTo(Readiness.CannotChip), "never with a Nano");
             }

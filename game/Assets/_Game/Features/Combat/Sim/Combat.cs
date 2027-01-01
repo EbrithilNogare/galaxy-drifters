@@ -51,6 +51,8 @@ namespace GD.Features.Combat.Sim
         public static int SizesOver(ShipClass own, ShipClass other) => Rank(other.Size) - Rank(own.Size);
         /// <summary>A wreck was looted: entity = the player, other = the wreck, value = the pieces.</summary>
         public const string Looted = "wreck.looted";
+        /// <summary>Event: the lode in that wreck was paid: Value = how much.</summary>
+        public const string Paid = "wreck.lode";
 
         /// <summary>What a wreck still holds did not fit into the hold: entity = the player, other = the wreck.</summary>
         public const string NoRoom = "wreck.full";
@@ -167,6 +169,8 @@ namespace GD.Features.Combat.Sim
         public string Foe;
         public string[] Loot;
         public int[] Pieces;
+        /// <summary>The lode in it, paid to who loots it (<see cref="CombatTuning.LodePerPoint"/>, or the foe's own <see cref="Foe.Lode"/>). In the hash only when there is some.</summary>
+        public int Lode;
         public float Size;
         /// <summary>Only what fell off a ship that knits itself together again: there is no hull, only its loot lies here. In the hash only when set.</summary>
         public bool Shed;
@@ -180,7 +184,7 @@ namespace GD.Features.Combat.Sim
         }
 
         /// <summary>Half of every kind is lost (one piece: all of it).</summary>
-        public readonly void Halve() { for (int i = 0; i < Pieces.Length; i++) Pieces[i] /= 2; }
+        public readonly void Halve() { for (int i = 0; i < Pieces.Length; i++) Pieces[i] /= 2; }   // its lode: whoever makes the wreck halves it too
 
         /// <summary>All the pieces, of every kind.</summary>
         public readonly int Total { get { var t = 0; if (Pieces != null) foreach (var p in Pieces) t += p; return t; } }
@@ -191,6 +195,7 @@ namespace GD.Features.Combat.Sim
             if (w.Loot != null) foreach (var l in w.Loot) h = SimHash.Text(h, l);
             if (w.Pieces != null) foreach (var p in w.Pieces) h = SimHash.Mix(h, (ulong)(uint)p);
             h = SimHash.Mix(h, SimHash.Bits(w.Size));
+            if (w.Lode != 0) h = SimHash.Mix(h, 0x10DE00000000UL | (uint)w.Lode);
             if (w.Shed) h = SimHash.Mix(h, 0x54EDUL);
             return w.Foe != null ? SimHash.Text(h, w.Foe) : h;
         }

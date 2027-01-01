@@ -35,7 +35,7 @@ namespace GD.Features.Missions.Sim
             {
                 if (!haul.At(level)) continue;
                 var route = routes[rng.Next(routes.Count)];
-                o.Offers.Add(new Job { Resource = d.Resources[rng.Next(d.Resources.Length)], N = haul.N, Pay = Perks.Whole(sim.World, id, Perk.Pay, MissionsFeature.DeliverPay(d, haul.N, route.Jumps)), Line = rng.Next(d.HaulLines.Length), To = route.System });
+                o.Offers.Add(new Job { Resource = d.Resources[rng.Next(d.Resources.Length)], N = haul.N, Pay = Perks.Whole(sim.World, id, Perk.Pay, MissionsFeature.HaulPay(d, haul, route.Jumps)), Line = rng.Next(d.HaulLines.Length), To = route.System });
             }
             o.Offers.Sort(first, o.Offers.Count - first, Comparer<Job>.Create((a, b) => a.Pay.CompareTo(b.Pay)));
         }

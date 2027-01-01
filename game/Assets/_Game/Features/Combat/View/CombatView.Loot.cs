@@ -1,5 +1,6 @@
 using GD.Core.Sim;
 using GD.Features.Combat.Sim;
+using GD.UI;
 
 namespace GD.Features.Combat.View
 {
@@ -18,6 +19,7 @@ namespace GD.Features.Combat.View
                 if (e.Type != Sim.Combat.Looted || e.Entity != view.Player || !(sim.World.Find<Wreck>() is { } store) || !store.Has(e.Other)) continue;
                 ref var wreck = ref store.Get(e.Other);
                 var ticks = sim.World.Pickups.Get(e.Other).Ticks(pickup);
+                if (wreck.Lode > 0) view.Notes.Add("lode", "Lode", Palette.LodeText, "Lode", wreck.Lode, ticks, e.Other, false);
                 for (int i = 0; wreck.Loot != null && i < wreck.Loot.Length; i++)
                 {
                     var thing = Resource.Find(view.Data, wreck.Loot[i]);

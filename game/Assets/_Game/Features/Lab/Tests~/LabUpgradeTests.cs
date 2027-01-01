@@ -78,7 +78,7 @@ namespace GD.Features.Lab.Tests
             var room = Room();
             var plan = room.Plan;
             var wallet = new Wallet { Lode = 100_000_000 };
-            var premium = new Antimatter { Amount = 1000 };
+            var premium = new Antimatter { Amount = 2000 };
             for (var g = 0; g < plan.Gases; g++)
             {
                 room.Level[g] = 1;
@@ -94,7 +94,7 @@ namespace GD.Features.Lab.Tests
                 Assert.That(room.Message, Is.EqualTo("It is at its top level."));
                 Assert.That(room.Capacity(g), Is.EqualTo((long)plan.Tank[g][9] * LabPlan.Unit), "the tank grows with the collector");
             }
-            Assert.That(premium.Amount, Is.EqualTo(1000 - 4 * (50 + 150)));
+            Assert.That(premium.Amount, Is.EqualTo(2000 - 4 * (75 + 200)));
             Fill(room, "helium", 1800);
             room.Level[plan.PartOf("crafter")] = 5;
             room.Run("lab.upgrade:crafter", 40, ref wallet, ref premium);
@@ -111,7 +111,7 @@ namespace GD.Features.Lab.Tests
             var premium = new Antimatter { Amount = 49 };
             room.Run("lab.upgrade:hydrogen", 36, ref wallet, ref premium);
             Assert.That((room.Message, wallet.Spent, premium.Amount, Units(room, "hydrogen"), room.UpPart), Is.EqualTo((LabRoom.NoAntimatter, 0, 49, 6900, -1)), "nothing is paid");
-            premium.Amount = 60;
+            premium.Amount = 85;
             room.Run("lab.upgrade:hydrogen", 36, ref wallet, ref premium);
             Assert.That((room.Message, wallet.Spent, premium.Amount, Units(room, "hydrogen")), Is.EqualTo(((string)null, 87500, 10, 4400)));
         }
@@ -131,7 +131,7 @@ namespace GD.Features.Lab.Tests
             sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), ship));
             sim.Step();
             Assert.That(room.Message, Is.EqualTo(LabRoom.NoAntimatter), "none given yet");
-            sim.Send(new Command(Treasury.Grant, ship, new Vec2(200, 0)));
+            sim.Send(new Command(Treasury.Grant, ship, new Vec2(250, 0)));
             sim.Step();
             sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), ship));
             sim.Step();

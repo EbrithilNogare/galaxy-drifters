@@ -47,6 +47,8 @@ namespace GD.Features.Combat.Sim
         /// <summary>Two sides at war (docs/design/04-combat-death.md → Two sides) fight only while a player's ship is within <see cref="WarReach"/> (pixels); they hurt each other with <see cref="WarDamage"/> of their damage, so a battle lasts.</summary>
         public float WarReach { get; }
         public float WarDamage { get; }
+        /// <summary>The lode a wreck holds for each point of hull and cover the ship had.</summary>
+        public float LodePerPoint { get; }
         /// <summary>How far from the enemy it hits (px) the beam of a Shard Laser jumps to a second one.</summary>
         public float ShardReach { get; }
         public float PackPatience { get; }
@@ -66,6 +68,7 @@ namespace GD.Features.Combat.Sim
             SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); WarnTimes = Min(f, "warnTimes", 1, 10); SafeMargin = Min(f, "safeMargin", 0, 10000);
             KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
             WarReach = Min(f, "warReach", 1, 100000); WarDamage = Min(f, "warDamage", 0.01f, 1);
+            LodePerPoint = Min(f, "lodePerPoint", 0, 100);
             ShardReach = Min(f, "shardReach", 1, 100000); PackReach = Min(f, "packReach", 1, 100000); PackPatience = Min(f, "packPatience", 0, 600);
             var scale = f.Floats("rangeScale");
             if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
@@ -156,6 +159,8 @@ namespace GD.Features.Combat.Sim
         public string Warns { get; }
         /// <summary>The kind of pack it is at war with (the key "fights", a "pack" of other foes; null: nobody): it attacks those it sees, while a player is near enough to watch (<see cref="CombatTuning.WarReach"/>).</summary>
         public string Fights { get; }
+        /// <summary>The lode its wreck holds (the key "lode"); -1: by what it could take (<see cref="CombatTuning.LodePerPoint"/>).</summary>
+        public int Lode { get; } = -1;
         /// <summary>Its heavy shot that one sees coming (the key "lance"); null: none.</summary>
         public Lance Lance { get; }
         /// <summary>Its counted shots (the key "salvo"); null: none. A foe has one kind of heavy shot.</summary>
@@ -163,6 +168,7 @@ namespace GD.Features.Combat.Sim
 
         public Foe(Fields f)
         {
+            if (f.Has("lode")) { Lode = f.Int("lode"); if (Lode < 0 || Lode > 100000) throw f.Bad("lode", $"is {Lode}, must be 0 to 100000"); }
             if (f.Has("lance")) Lance = f.Object("lance", l => new Lance(l));
             if (f.Has("salvo")) Salvo = f.Object("salvo", s => new Salvo(s));
             if (Lance != null && Salvo != null) throw f.Bad("salvo", $"is set beside a lance: a foe has one kind of heavy shot");

@@ -52,7 +52,7 @@ namespace GD.Features.Lab.Tests
         [TestCase("labtuning", "\"collectorLevels\": 10", "\"collectorLevels\": 12", "collectorLevels")]
         [TestCase("labtuning", "\"machineLevels\": 5", "\"machineLevels\": 0", "machineLevels")]
         [TestCase("labtuning", "\"antimatter\": [0,", "\"antimatter\": [-1,", "must be 0 to 1000000")]
-        [TestCase("labtuning", "50, 150]", "50]", "same number of entries")]
+        [TestCase("labtuning", "75, 200]", "75]", "same number of entries")]
         [TestCase("labtuning", "\"lode\": [1250,", "\"coin\": [1250,", "lode is missing")]
         [TestCase("labtuning", "\"lode\": [1250,", "\"cost\": 1, \"lode\": [1250,", "unknown field")]
         [TestCase("labtuning", "29, 34]", "29]", "same number of entries")]
@@ -96,7 +96,7 @@ namespace GD.Features.Lab.Tests
                 Assert.That(list, Is.Unique);
             }
             Assert.That(table.Level, Is.EqualTo(new[] { 1, 5, 10, 20, 22, 24, 26, 29, 34 }), "the year plan reaches lab level 9 at player level 29 and level 10 at 34");
-            Assert.That(table.Antimatter, Is.EqualTo(new[] { 0, 0, 0, 0, 0, 0, 0, 50, 150 }), "levels 9 and 10 cost Antimatter too");
+            Assert.That(table.Antimatter, Is.EqualTo(new[] { 0, 0, 0, 0, 0, 0, 0, 75, 200 }), "levels 9 and 10 cost Antimatter too");
         }
 
         /// <summary>An upgrade is paid out of a tank, so a step's gas must fit the tank of the level you pay at: otherwise a collector or a machine stops short of its top level for good (found by the first pace check).</summary>

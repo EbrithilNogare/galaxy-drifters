@@ -12,7 +12,7 @@ namespace GD.DevTools.Bot
         int restUntil, waitUntil;   // the pause after an action (what makes the bot a human); the wait for rocks to grow back
         int rocksTaken, piecesTaken, clicked;
         double gaps;   // cells from the ship to each rock it clicked
-        long fromMarket, fromContracts, fromMissions;
+        long fromMarket, fromContracts, fromMissions, fromWrecks;
 
         /// <summary>Counts one tick for the report's "Where the time went": what the plan's formula (tools/balance.js) guesses, measured.</summary>
         void CountTick()
@@ -26,7 +26,7 @@ namespace GD.DevTools.Bot
             var ticks = Json.Obj();
             for (int i = 0; i < spent.Length; i++) ticks.Add(NameOf((Doing)i), Json.Of(spent[i]));
             return Json.Obj().Add("ticks", ticks).Add("rocks", Json.Of(rocksTaken)).Add("pieces", Json.Of(piecesTaken)).Add("gap", Json.Of(clicked == 0 ? 0f : (float)(gaps / clicked)))
-                .Add("market", Json.Of((float)fromMarket)).Add("contracts", Json.Of((float)fromContracts)).Add("missions", Json.Of((float)fromMissions));
+                .Add("market", Json.Of((float)fromMarket)).Add("contracts", Json.Of((float)fromContracts)).Add("missions", Json.Of((float)fromMissions)).Add("wrecks", Json.Of((float)fromWrecks));
         }
     }
 }

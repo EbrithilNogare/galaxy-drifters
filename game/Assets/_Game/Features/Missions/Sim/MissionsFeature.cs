@@ -173,6 +173,8 @@ namespace GD.Features.Missions.Sim
 
         /// <summary>The lode a Deliver contract of <paramref name="n"/> pieces over <paramref name="jumps"/> jumps pays: pieces x jumps x <see cref="DeliverTuning.Rate"/>.</summary>
         public static int DeliverPay(DeliverTuning d, int n, int jumps) => (int)System.Math.Round((double)n * jumps * d.Rate);
+        /// <summary>What a big job pays: as any other, or by its own rate.</summary>
+        public static int HaulPay(DeliverTuning d, Haul haul, int jumps) => haul.Rate > 0f ? (int)System.Math.Round((double)haul.N * jumps * haul.Rate) : DeliverPay(d, haul.N, jumps);
 
         /// <summary>A count as the player reads it, with a space between thousands: "60 000".</summary>
         public static string Num(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', ' ');

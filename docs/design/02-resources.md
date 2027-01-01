@@ -28,6 +28,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 - The View draws only rocks within 150 cells of the ship or in its queue.
 
 ### Salvage
+- **Lode lies in the wreck** (`combat.json` `lodePerPoint`, 0.45 for each point of hull and cover the ship had): a raider holds 144, a hunter 450, the big alien warships up to 860. Who loots the wreck gets it, not who shot; a wreck nobody of yours made holds half. The Mining crew holds 60 (`foes.json` `lode`), a boss none (its lair pays). Hunting is the main income; ores stay needed for modules of mark 3 and 4.
 - A destroyed ship leaves a wreck; click it to loot. Wrecks of the Mining crew, the Wakeful raider and kiter give Scrap, the Wakeful hunter Boards and Lenses, the leader Cores and Relics.
 - **Tiers:** Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). Every enemy ship has its own loot table in `data/loot.json` (an entry per foe id of `foes.json` or other enemy ship, `drops`: resource, least, most); a wreck always pays everything on it. Small and mid ships 1–3 pieces, big ones and bosses 10–15, tier 5 only from bosses. Tables exist for the Wakeful and the Hush too; only ships of `data/foes.json` can be fought so far. The Hush also lose Voidglass, which goes into the hold.
 - Salvage is kept apart from the cargo: takes no space, never lost with the ship, never sold. M3 and M4 modules spend it (and cargo ore) on top of Lode, level and parts (`modules[].needs`; `01-ship.md` → Buying).

@@ -31,6 +31,8 @@ namespace GD.Features.Missions.Sim
         /// <summary>The last level it is offered at (data "until"; left out: for good).</summary>
         public int Until { get; }
         public string Ship { get; }
+        /// <summary>The lode it pays per piece and jump, when it is not <see cref="DeliverTuning.Rate"/> (0): the biggest would pay far more than anything else.</summary>
+        public float Rate { get; }
 
         internal Haul(Fields f)
         {
@@ -39,6 +41,7 @@ namespace GD.Features.Missions.Sim
             if (Level < 1 || Level > 500) throw f.Bad("level", $"is {Level}, must be 1 to 500");
             if (f.Has("until") && Until > 500) throw f.Bad("until", $"is {Until}, must be at most 500");
             if (Until < Level) throw f.Bad("until", $"is {Until}, must not be below the level {Level}");
+            if (f.Has("rate")) { Rate = f.Float("rate"); if (Rate <= 0f || Rate > 100f) throw f.Bad("rate", $"is {Rate}, must be above 0 and at most 100"); }
         }
 
         public bool At(int level) => level >= Level && level <= Until;

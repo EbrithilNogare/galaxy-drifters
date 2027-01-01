@@ -91,7 +91,8 @@ namespace GD.DevTools.Bot
             switch (mode)
             {
                 case Mode.Mining:
-                    if (v.QueueLength > 0 && v.Free01 >= 0.1f) { readyAt = sim.Tick + 12; return; }
+                    if (v.QueueLength > 0 && (looting || v.Free01 >= 0.1f)) { readyAt = sim.Tick + 12; return; }   // a wreck needs no room in the hold
+                    looting = false;
                     if (v.QueueLength > 0) Send(Pickups.Cancel, v.Id);
                     if (Complete()) return;
                     break;
@@ -200,6 +201,7 @@ namespace GD.DevTools.Bot
             {
                 case "jump.done": jumped = true; break;
                 case "ore.taken": rocksTaken++; piecesTaken += (int)e.Value; Ms.Add("ore:first", t, (int)e.Value + " pieces taken"); break;
+                case "wreck.lode": fromWrecks += (int)e.Value; break;
                 case "cargo.sold": fromMarket += e.Other; if (pendingSell != null) Ms.Add("sold:" + pendingSell, t, (int)e.Value + " for " + e.Other + " lode"); break;
                 case "module.bought": Ms.Add("module:any", t, "for " + e.Other); if (pendingModule != null) Ms.Add("module:" + pendingModule, t, "for " + e.Other); break;
                 case "ship.bought": if (pendingShip != null) Ms.Add("ship:" + pendingShip, t, "for " + e.Other); break;

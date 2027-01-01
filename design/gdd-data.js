@@ -77,7 +77,7 @@ window.GDD = {
     lostShare: 0.1,                          // a destroyed ship comes back for 10% of its price
     // Contracts. Each kind suits one ship role: collect = speed ships, deliver = transporters, hunt = fighters.
     contracts: { collect: 1.2,               // × the normal selling price (deliver: data/contracts.json "deliver" → rate, Lode per piece and jump; tools/balance.js --deliver)
-      hunt: 0.5 },                           // Lode per HP and shield point of the plan's (stronger) enemies; the game's own rates: data/contracts.json "hunt"
+      hunt: 0.7 },                           // Lode a Hunt contract pays per point of hull and cover of an enemy, on top of what its wreck holds (data/contracts.json "hunt")
   },
 
   // Module kinds and their colours: data/categories.json (GDD.categories).
@@ -335,12 +335,12 @@ window.GDD = {
   balance: {
     tolerance: 0.1,   // a step may be this much too early or late
     fastest: 0.6,     // a player who always does the best-paid thing still needs at least this share of the time
-    day: { mine: 0.4, contract: 0.4, hunt: 0.2 }, // how a normal player spends the time
+    day: { mine: 0.25, contract: 0.25, hunt: 0.5 }, // how a normal player spends the time
     // by = hour when this ship is bought (or, for a step without a new ship, when its modules are all bought).
     // Then it is filled with modules of this level. 1 hour = 1 day for a normal player.
     path: [
       { ship: "nano",  mark: 1, place: "milky", by: 0 },
-      { ship: "micro", mark: 1, place: "milky", by: 0.5 },
+      { ship: "micro", mark: 1, place: "milky", by: 0.7 },
       { ship: "mili",  mark: 1, place: "milky", by: 3 },
       { ship: "mids",  mark: 2, place: "milky", by: 11 },
       { ship: "midt",  mark: 2, place: "ember",  by: 25 },
@@ -356,14 +356,15 @@ window.GDD = {
     guess: {
       labShare: 0.05,       // share of the income a normal player puts into the Lab's upgrades
       busy: 0.8,            // share of the time really spent working (2026-12-17: the playthrough bot at skill 0.8, humans' stand-in)
-      rockGap: 150,         // px between two rocks, fitted so the model earns what the playthrough bot earns in Sol
-      straight: 0.6,        // average speed compared to top speed
+      rockGap: 88,          // cells (20 px) from one rock to the next in Sol, measured with the AI player (2027-01-01); tools/balance.js works out the other systems from data/orefield.json
+      straight: 0.6,        // average speed on a long way compared to top speed
       look: 0.5,            // seconds to see and click the next rock (the bot's click)
-      pickup: 1.35,         // seconds to pick it up
+      pickup: 0.75,         // seconds to pick it up (a part of it while still flying)
       dock: 20,             // seconds to sell and leave
       contractMinutes: 3,   // the bot finishes about 19 an hour while mining
       findEnemy: 45,        // seconds between two fights
-      enemyFill: 0.4, bossFill: 0.6, enemyAim: 0.7, // how much of its slots an enemy uses, how often it hits
+      dodge: 0.5,           // the share of an enemy's heavy shots an ordinary pilot steps out of
+      bossFill: 0.6, enemyAim: 0.7, // how much of its slots a planned boss uses, how often it hits
     },
     // The year of play (docs/design/08-progress.md → The year of play): what the player does, hour by hour (day n = hour n for 1 hour a day).
     // Ships are balance.path (their hours are its `by`); the first M2/M3/M4 modules come from the simulation. tools/balance.js checks that no

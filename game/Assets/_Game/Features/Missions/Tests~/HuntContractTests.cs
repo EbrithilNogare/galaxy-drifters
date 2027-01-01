@@ -107,7 +107,7 @@ namespace GD.Features.Missions.Tests
                 Assert.That(j.Hunts, Is.True, "after the collect and Deliver offers");
                 Assert.That((j.Foe, j.FoeSystem, j.Resource, j.To, j.Done), Is.EqualTo(("kiter", "narrows", (string)null, (string)null, 0)));
                 Assert.That(Hunt.Counts, Does.Contain(j.N));
-                Assert.That(j.Pay, Is.EqualTo(1700 + j.N * 500), "the way to the Narrows and back, and each kiter");
+                Assert.That(j.Pay, Is.EqualTo(1700 + j.N * 220), "the way to the Narrows and back, and each kiter");
                 Assert.That(MissionsFeature.JobName(Data, j), Is.EqualTo("Destroy " + j.N + " Wakeful kiters"));
                 var line = MissionsFeature.Line(Data, Tuning, j);
                 Assert.That(line, Does.Contain("Wakeful kiters").And.Contain("The Narrows").And.Not.Contain("{"));
@@ -123,7 +123,7 @@ namespace GD.Features.Missions.Tests
             var sim = Game("leaving", out var p);
             var j = Orders(sim, p).Offers.Single(x => x.Hunts);
             Assert.That((j.Foe, j.FoeSystem), Is.EqualTo(("oolm_scout", "leaving")));
-            Assert.That(j.Pay, Is.EqualTo(45000 + j.N * 2100));
+            Assert.That(j.Pay, Is.EqualTo(45000 + j.N * 310));
         }
 
         /// <summary>A load or a jump makes the Sim anew and its first table at the same tick: without the pilot's own numbers in the seed it was the same job every time.</summary>
@@ -162,7 +162,7 @@ namespace GD.Features.Missions.Tests
             Orders(sim, p).OffersAt = 0;
             sim.Step();
             var j = Orders(sim, p).Offers.Single(x => x.Hunts);
-            Assert.That(j.Pay, Is.EqualTo(Perks.Whole(sim.World, p, Perk.Pay, 16200 + j.N * 900)).And.GreaterThan(16200 + j.N * 900));
+            Assert.That(j.Pay, Is.EqualTo(Perks.Whole(sim.World, p, Perk.Pay, 16200 + j.N * 140)).And.GreaterThan(16200 + j.N * 140));
         }
 
         [Test]

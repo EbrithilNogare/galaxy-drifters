@@ -32,14 +32,14 @@
       "{n} {ore}. Earth is building something. Earth is always building something."
     ],
     "deliver": {
-      "rate": 1.36, "offers": 2, "technology": "jump-drive",
+      "rate": 0.8, "offers": 2, "technology": "jump-drive",
       "amounts": [150, 300, 500, 1000, 2500, 5000, 10000],
       "hauls": [
         { "n": 20000,  "level": 10, "until": 13, "ship": "Mid Transporter" },
         { "n": 45000,  "level": 14, "until": 24, "ship": "Big Transporter" },
-        { "n": 95000,  "level": 40, "until": 41, "ship": "Max Transporter" },
-        { "n": 105000, "level": 42, "ship": "Max Transporter" },
-        { "n": 140000, "level": 42, "ship": "Max Transporter" }
+        { "n": 95000,  "level": 40, "until": 41, "ship": "Max Transporter", "rate": 0.35 },
+        { "n": 105000, "level": 42, "ship": "Max Transporter", "rate": 0.32 },
+        { "n": 140000, "level": 42, "ship": "Max Transporter", "rate": 0.25 }
       ],
       "resources": ["iron", "cobalt", "copper"],
       "routes": [
@@ -68,27 +68,27 @@
         "{n} {ship} near {place} have not replied to our letters. Close their file."
       ],
       "prey": [
-        { "system": "narrows", "jumps": 1, "way": 1700, "foes": [{ "foe": "kiter", "name": "Wakeful kiters", "pay": 500 }] },
-        { "system": "sieve", "jumps": 4, "way": 6800, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 500 }] },
-        { "system": "fence", "jumps": 2, "way": 3400, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 500 }] },
-        { "system": "drain", "jumps": 3, "way": 5100, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 500 }] },
-        { "system": "breakers", "jumps": 6, "way": 10200, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 500 }, { "foe": "kiter", "name": "Wakeful kiters", "pay": 500 }] },
-        { "system": "lastlight", "jumps": 7, "way": 11900, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 500 }, { "foe": "kiter", "name": "Wakeful kiters", "pay": 500 }] },
-        { "system": "swallow", "jumps": 4, "way": 10800, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 900 }] },
-        { "system": "kilns", "jumps": 5, "way": 13500, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 900 }] },
-        { "system": "trikk", "jumps": 6, "way": 16200, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 900 }] },
-        { "system": "burn", "jumps": 5, "way": 13500, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 900 }, { "foe": "wenna_scout", "name": "Wenna snipers", "pay": 900 }] },
-        { "system": "wehla", "jumps": 6, "way": 16200, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 900 }, { "foe": "wenna_warship", "name": "Wenna warships", "pay": 2200 }] },
-        { "system": "kett", "jumps": 7, "way": 18900, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 900 }] },
-        { "system": "skarr", "jumps": 8, "way": 21600, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 900 }] },
-        { "system": "ulwen", "jumps": 7, "way": 18900, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 900 }] },
-        { "system": "senn", "jumps": 8, "way": 21600, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 900 }] },
-        { "system": "leaving", "jumps": 5, "way": 45000, "foes": [{ "foe": "oolm_scout", "name": "Oolm drifters", "pay": 2100 }] },
-        { "system": "lohun", "jumps": 6, "way": 54000, "foes": [{ "foe": "oolm_scout", "name": "Oolm drifters", "pay": 2100 }, { "foe": "oolm_warship", "name": "Oolm warships", "pay": 5000 }] },
-        { "system": "uloh", "jumps": 6, "way": 54000, "foes": [{ "foe": "umbra_scout", "name": "Umbra listeners", "pay": 2100 }, { "foe": "oolm_scout", "name": "Oolm drifters", "pay": 2100 }] },
-        { "system": "tessar", "jumps": 6, "way": 54000, "foes": [{ "foe": "tesk_scout", "name": "Tesk scouts", "pay": 2100 }, { "foe": "tesk_warship", "name": "Tesk warships", "pay": 5000 }] },
-        { "system": "scar", "jumps": 6, "way": 54000, "foes": [{ "foe": "oolm_scout", "name": "Oolm drifters", "pay": 2100 }, { "foe": "tesk_scout", "name": "Tesk scouts", "pay": 2100 }, { "foe": "tesk_warship", "name": "Tesk warships", "pay": 5000 }] },
-        { "system": "setik", "jumps": 6, "way": 54000, "foes": [{ "foe": "tesk_scout", "name": "Tesk scouts", "pay": 2100 }, { "foe": "tesk_warship", "name": "Tesk warships", "pay": 5000 }] }
+        { "system": "narrows", "jumps": 1, "way": 1700, "foes": [{ "foe": "kiter", "name": "Wakeful kiters", "pay": 220 }] },
+        { "system": "sieve", "jumps": 4, "way": 6800, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 220 }] },
+        { "system": "fence", "jumps": 2, "way": 3400, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 220 }] },
+        { "system": "drain", "jumps": 3, "way": 5100, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 220 }] },
+        { "system": "breakers", "jumps": 6, "way": 10200, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 220 }, { "foe": "kiter", "name": "Wakeful kiters", "pay": 220 }] },
+        { "system": "lastlight", "jumps": 7, "way": 11900, "foes": [{ "foe": "mili", "name": "Wakeful raiders", "pay": 220 }, { "foe": "kiter", "name": "Wakeful kiters", "pay": 220 }] },
+        { "system": "swallow", "jumps": 4, "way": 10800, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 140 }] },
+        { "system": "kilns", "jumps": 5, "way": 13500, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 210 }] },
+        { "system": "trikk", "jumps": 6, "way": 16200, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 140 }] },
+        { "system": "burn", "jumps": 5, "way": 13500, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 140 }, { "foe": "wenna_scout", "name": "Wenna snipers", "pay": 210 }] },
+        { "system": "wehla", "jumps": 6, "way": 16200, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 210 }, { "foe": "wenna_warship", "name": "Wenna warships", "pay": 840 }] },
+        { "system": "kett", "jumps": 7, "way": 18900, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 140 }] },
+        { "system": "skarr", "jumps": 8, "way": 21600, "foes": [{ "foe": "krett_scout", "name": "Krett scouts", "pay": 140 }] },
+        { "system": "ulwen", "jumps": 7, "way": 18900, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 210 }] },
+        { "system": "senn", "jumps": 8, "way": 21600, "foes": [{ "foe": "wenna_scout", "name": "Wenna snipers", "pay": 210 }] },
+        { "system": "leaving", "jumps": 5, "way": 45000, "foes": [{ "foe": "oolm_scout", "name": "Oolm drifters", "pay": 310 }] },
+        { "system": "lohun", "jumps": 6, "way": 54000, "foes": [{ "foe": "oolm_scout", "name": "Oolm drifters", "pay": 310 }, { "foe": "oolm_warship", "name": "Oolm warships", "pay": 1260 }] },
+        { "system": "uloh", "jumps": 6, "way": 54000, "foes": [{ "foe": "umbra_scout", "name": "Umbra listeners", "pay": 310 }, { "foe": "oolm_scout", "name": "Oolm drifters", "pay": 310 }] },
+        { "system": "tessar", "jumps": 6, "way": 54000, "foes": [{ "foe": "tesk_scout", "name": "Tesk scouts", "pay": 300 }, { "foe": "tesk_warship", "name": "Tesk warships", "pay": 1260 }] },
+        { "system": "scar", "jumps": 6, "way": 54000, "foes": [{ "foe": "oolm_scout", "name": "Oolm drifters", "pay": 310 }, { "foe": "tesk_scout", "name": "Tesk scouts", "pay": 300 }, { "foe": "tesk_warship", "name": "Tesk warships", "pay": 1260 }] },
+        { "system": "setik", "jumps": 6, "way": 54000, "foes": [{ "foe": "tesk_scout", "name": "Tesk scouts", "pay": 300 }, { "foe": "tesk_warship", "name": "Tesk warships", "pay": 1260 }] }
       ]
     } }
 ]

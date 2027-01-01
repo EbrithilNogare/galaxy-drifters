@@ -9,7 +9,7 @@ namespace GD.DevTools.Bot
     /// and when what it must buy costs at most <see cref="KitBudget"/> of the next ship the plan wants: a detour, never a delay of the plan.</summary>
     public sealed partial class AiPlayer
     {
-        const float KitBudget = 0.12f;
+        const float KitBudget = 0.18f;
         const int KitGiveUp = 6 * 60 * Simulation.TickRate, KitPause = 20 * 60 * Simulation.TickRate;
         readonly Dictionary<int, string> kit = new Dictionary<int, string>(), saved = new Dictionary<int, string>();   // cell -> module the fight wants, cell -> module it held before
         int kitFights, kitSince, kitNextTry;

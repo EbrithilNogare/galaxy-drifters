@@ -1054,6 +1054,7 @@ window.GDD_DATA = {
    "shardReach": 400,
    "warReach": 2400,
    "warDamage": 0.25,
+   "lodePerPoint": 0.45,
    "packPatience": 60,
    "wreckPerCell": 2,
    "wreckSize": 6,
@@ -1338,7 +1339,7 @@ window.GDD_DATA = {
     "{n} {ore}. Earth is building something. Earth is always building something."
    ],
    "deliver": {
-    "rate": 1.36,
+    "rate": 0.8,
     "offers": 2,
     "technology": "jump-drive",
     "amounts": [
@@ -1367,17 +1368,20 @@ window.GDD_DATA = {
       "n": 95000,
       "level": 40,
       "until": 41,
-      "ship": "Max Transporter"
+      "ship": "Max Transporter",
+      "rate": 0.35
      },
      {
       "n": 105000,
       "level": 42,
-      "ship": "Max Transporter"
+      "ship": "Max Transporter",
+      "rate": 0.32
      },
      {
       "n": 140000,
       "level": 42,
-      "ship": "Max Transporter"
+      "ship": "Max Transporter",
+      "rate": 0.25
      }
     ],
     "resources": [
@@ -1444,7 +1448,7 @@ window.GDD_DATA = {
        {
         "foe": "kiter",
         "name": "Wakeful kiters",
-        "pay": 500
+        "pay": 220
        }
       ]
      },
@@ -1456,7 +1460,7 @@ window.GDD_DATA = {
        {
         "foe": "mili",
         "name": "Wakeful raiders",
-        "pay": 500
+        "pay": 220
        }
       ]
      },
@@ -1468,7 +1472,7 @@ window.GDD_DATA = {
        {
         "foe": "mili",
         "name": "Wakeful raiders",
-        "pay": 500
+        "pay": 220
        }
       ]
      },
@@ -1480,7 +1484,7 @@ window.GDD_DATA = {
        {
         "foe": "mili",
         "name": "Wakeful raiders",
-        "pay": 500
+        "pay": 220
        }
       ]
      },
@@ -1492,12 +1496,12 @@ window.GDD_DATA = {
        {
         "foe": "mili",
         "name": "Wakeful raiders",
-        "pay": 500
+        "pay": 220
        },
        {
         "foe": "kiter",
         "name": "Wakeful kiters",
-        "pay": 500
+        "pay": 220
        }
       ]
      },
@@ -1509,12 +1513,12 @@ window.GDD_DATA = {
        {
         "foe": "mili",
         "name": "Wakeful raiders",
-        "pay": 500
+        "pay": 220
        },
        {
         "foe": "kiter",
         "name": "Wakeful kiters",
-        "pay": 500
+        "pay": 220
        }
       ]
      },
@@ -1526,7 +1530,7 @@ window.GDD_DATA = {
        {
         "foe": "krett_scout",
         "name": "Krett scouts",
-        "pay": 900
+        "pay": 140
        }
       ]
      },
@@ -1538,7 +1542,7 @@ window.GDD_DATA = {
        {
         "foe": "wenna_scout",
         "name": "Wenna snipers",
-        "pay": 900
+        "pay": 210
        }
       ]
      },
@@ -1550,7 +1554,7 @@ window.GDD_DATA = {
        {
         "foe": "krett_scout",
         "name": "Krett scouts",
-        "pay": 900
+        "pay": 140
        }
       ]
      },
@@ -1562,12 +1566,12 @@ window.GDD_DATA = {
        {
         "foe": "krett_scout",
         "name": "Krett scouts",
-        "pay": 900
+        "pay": 140
        },
        {
         "foe": "wenna_scout",
         "name": "Wenna snipers",
-        "pay": 900
+        "pay": 210
        }
       ]
      },
@@ -1579,12 +1583,12 @@ window.GDD_DATA = {
        {
         "foe": "wenna_scout",
         "name": "Wenna snipers",
-        "pay": 900
+        "pay": 210
        },
        {
         "foe": "wenna_warship",
         "name": "Wenna warships",
-        "pay": 2200
+        "pay": 840
        }
       ]
      },
@@ -1596,7 +1600,7 @@ window.GDD_DATA = {
        {
         "foe": "krett_scout",
         "name": "Krett scouts",
-        "pay": 900
+        "pay": 140
        }
       ]
      },
@@ -1608,7 +1612,7 @@ window.GDD_DATA = {
        {
         "foe": "krett_scout",
         "name": "Krett scouts",
-        "pay": 900
+        "pay": 140
        }
       ]
      },
@@ -1620,7 +1624,7 @@ window.GDD_DATA = {
        {
         "foe": "wenna_scout",
         "name": "Wenna snipers",
-        "pay": 900
+        "pay": 210
        }
       ]
      },
@@ -1632,7 +1636,7 @@ window.GDD_DATA = {
        {
         "foe": "wenna_scout",
         "name": "Wenna snipers",
-        "pay": 900
+        "pay": 210
        }
       ]
      },
@@ -1644,7 +1648,7 @@ window.GDD_DATA = {
        {
         "foe": "oolm_scout",
         "name": "Oolm drifters",
-        "pay": 2100
+        "pay": 310
        }
       ]
      },
@@ -1656,12 +1660,12 @@ window.GDD_DATA = {
        {
         "foe": "oolm_scout",
         "name": "Oolm drifters",
-        "pay": 2100
+        "pay": 310
        },
        {
         "foe": "oolm_warship",
         "name": "Oolm warships",
-        "pay": 5000
+        "pay": 1260
        }
       ]
      },
@@ -1673,12 +1677,12 @@ window.GDD_DATA = {
        {
         "foe": "umbra_scout",
         "name": "Umbra listeners",
-        "pay": 2100
+        "pay": 310
        },
        {
         "foe": "oolm_scout",
         "name": "Oolm drifters",
-        "pay": 2100
+        "pay": 310
        }
       ]
      },
@@ -1690,12 +1694,12 @@ window.GDD_DATA = {
        {
         "foe": "tesk_scout",
         "name": "Tesk scouts",
-        "pay": 2100
+        "pay": 300
        },
        {
         "foe": "tesk_warship",
         "name": "Tesk warships",
-        "pay": 5000
+        "pay": 1260
        }
       ]
      },
@@ -1707,17 +1711,17 @@ window.GDD_DATA = {
        {
         "foe": "oolm_scout",
         "name": "Oolm drifters",
-        "pay": 2100
+        "pay": 310
        },
        {
         "foe": "tesk_scout",
         "name": "Tesk scouts",
-        "pay": 2100
+        "pay": 300
        },
        {
         "foe": "tesk_warship",
         "name": "Tesk warships",
-        "pay": 5000
+        "pay": 1260
        }
       ]
      },
@@ -1729,12 +1733,12 @@ window.GDD_DATA = {
        {
         "foe": "tesk_scout",
         "name": "Tesk scouts",
-        "pay": 2100
+        "pay": 300
        },
        {
         "foe": "tesk_warship",
         "name": "Tesk warships",
-        "pay": 5000
+        "pay": 1260
        }
       ]
      }
@@ -2042,6 +2046,7 @@ window.GDD_DATA = {
    "shield": 30,
    "dps": 8,
    "antimatter": 1,
+   "lode": 60,
    "guns": [
     "laser",
     "laser"
@@ -2820,7 +2825,7 @@ window.GDD_DATA = {
     "badlands"
    ],
    "enemies": 0.5,
-   "stationAway": 6000,
+   "stationAway": 2500,
    "note": "Ours. Start, Earth",
    "charted": true,
    "holeTo": "ember",
@@ -4279,8 +4284,8 @@ window.GDD_DATA = {
      0,
      0,
      0,
-     50,
-     150
+     75,
+     200
     ]
    },
    "places": {
@@ -6567,7 +6572,7 @@ window.GDD_DATA = {
    ],
    "grow": 10,
    "mult": 3.2,
-   "price": 1200,
+   "price": 700,
    "parts": 5,
    "color": "#ffb03a"
   }
@@ -10306,7 +10311,7 @@ window.GDD_DATA = {
    "size": "Small",
    "role": "All-round",
    "level": 3,
-   "price": 31000,
+   "price": 17500,
    "floors": 1,
    "w": 3,
    "h": 3,
@@ -10323,7 +10328,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Speed",
    "level": 6,
-   "price": 124000,
+   "price": 98000,
    "floors": 2,
    "w": 2,
    "h": 5,
@@ -10339,7 +10344,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Transporter",
    "level": 10,
-   "price": 390000,
+   "price": 320000,
    "floors": 2,
    "w": 3,
    "h": 6,
@@ -10356,7 +10361,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Speed",
    "level": 14,
-   "price": 1150000,
+   "price": 900000,
    "floors": 2,
    "w": 3,
    "h": 7,
@@ -10372,7 +10377,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Transporter",
    "level": 20,
-   "price": 1700000,
+   "price": 1300000,
    "floors": 2,
    "w": 4,
    "h": 8,
@@ -10389,7 +10394,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "All-round",
    "level": 25,
-   "price": 3800000,
+   "price": 2100000,
    "floors": 2,
    "w": 5,
    "h": 8,
@@ -10406,7 +10411,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Speed",
    "level": 30,
-   "price": 4700000,
+   "price": 3100000,
    "floors": 2,
    "w": 4,
    "h": 6,
@@ -10422,7 +10427,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Fighter",
    "level": 35,
-   "price": 5400000,
+   "price": 3700000,
    "floors": 2,
    "w": 4,
    "h": 7,
@@ -10439,7 +10444,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Transporter",
    "level": 40,
-   "price": 7000000,
+   "price": 4200000,
    "floors": 3,
    "w": 5,
    "h": 9,

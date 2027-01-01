@@ -265,6 +265,7 @@ namespace GD.Features.Combat.Sim
             wrecks.Set(wreck, Wreck.Made(cls, foe != null && loots.TryGetValue(foe, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
             if (foe != cls) wrecks.Get(wreck).Foe = foe;
             var yours = hurtByPlayer.TryGetValue(id, out var killer);
+            wrecks.Get(wreck).Lode = LodeIn(id, foe) / (yours ? 1 : 2);
             if (!yours) wrecks.Get(wreck).Halve();   // fallen to the other side in a battle: half of it burnt
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f, IsWreck = true });
             Unaim(world, id);
@@ -284,15 +285,6 @@ namespace GD.Features.Combat.Sim
             sim.Emit(new Event(ShipEvents.Lost, id, point: world.Bodies.Get(id).Pos));
             sim.Emit(new Event(Combat.Destroyed, id, 0, world.Bodies.Get(id).Pos));
             sim.Send(new Command(Pickups.Cancel, id));
-        }
-
-        void Loot(Simulation sim, in Event e)
-        {
-            ref var w = ref wrecks.Get(e.Other);
-            if (w.Shed) { LootShed(sim, e, ref w); return; }
-            for (int i = 0; i < w.Loot.Length; i++) { w.Pieces[i] = Perks.Pieces(sim.World, e.Entity, Perk.Salvage, w.Pieces[i], sim.Rng); salvage.Get(e.Entity).Items.Add(w.Loot[i], w.Pieces[i]); }
-            sim.World.Pickups.Get(e.Other).Taken = sim.Tick;
-            sim.Emit(new Event(Combat.Looted, e.Entity, e.Other, sim.World.Bodies.Get(e.Other).Pos, w.Total));
         }
     }
 }

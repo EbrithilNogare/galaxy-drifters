@@ -8,6 +8,8 @@ namespace GD.DevTools.Bot
     {
         const int FightGiveUp = 4 * 60 * Simulation.TickRate;
         int fights, fightTarget;
+        /// <summary>On the way to a wreck.</summary>
+        bool looting;
         readonly Dictionary<string, int> tries = new Dictionary<string, int>();   // fights begun, by kind of foe
 
         /// <summary>The bot has beaten this kind of foe, or tried twice: it leaves the kind alone.</summary>
@@ -96,7 +98,7 @@ namespace GD.DevTools.Bot
             {
                 Thing best = null;
                 foreach (var w in v.Wrecks) if ((w.Pos - v.Pos).Length < 60f && (best == null || (w.Pos - v.Pos).Length < (best.Pos - v.Pos).Length)) best = w;
-                if (best != null) { Send(Pickups.Take, best.Id); Begin(Mode.Mining); Ui(1); }
+                if (best != null) { Send(Pickups.Take, best.Id); looting = true; Begin(Mode.Mining); Ui(1); }
                 else Begin(Mode.Idle);
                 return;
             }
