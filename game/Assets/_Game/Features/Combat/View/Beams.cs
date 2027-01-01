@@ -12,6 +12,7 @@ namespace GD.Features.Combat.View
     public sealed class Beams
     {
         static readonly int GlowId = Shader.PropertyToID("_Color"), CoreId = Shader.PropertyToID("_Core"), CoreWId = Shader.PropertyToID("_CoreW"), FlickerId = Shader.PropertyToID("_Flicker"), GrowId = Shader.PropertyToID("_Grow"), ZTestId = Shader.PropertyToID("_ZTest"), HornId = Shader.PropertyToID("_Horn"), ClockId = Shader.PropertyToID("_Clock");
+        static readonly int ShapeId = Shader.PropertyToID("_Shape"), SizeId = Shader.PropertyToID("_Size");
         /// <summary>How much wider than a beam the sound of a horn is.</summary>
         const float HornWide = 3.4f;
 
@@ -50,8 +51,8 @@ namespace GD.Features.Combat.View
 
         /// <summary>One beam this frame, from <paramref name="from"/> to <paramref name="to"/>. <paramref name="now"/> is the Sim's time in seconds (the flicker), <paramref name="age"/> the seconds since
         /// the burst began (the swell), <paramref name="salt"/> keeps two beams from flickering in step. <paramref name="onTop"/>: drawn over every ship (the player's own beam), else hidden behind the hulls nearer the camera.
-        /// <paramref name="horn"/>: no light but sound (the Umbra): arcs that run from the horn to the target and grow on the way. <paramref name="wide"/>: how many times as wide as a plain beam (a stronger shot).</summary>
-        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt, bool onTop = false, bool horn = false, float wide = 1f)
+        /// <paramref name="horn"/>: no light but sound (the Umbra): arcs that run from the horn to the target and grow on the way. <paramref name="wide"/>: how many times as wide as a plain beam (a stronger shot). <paramref name="shape"/>: what it is drawn as.</summary>
+        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt, bool onTop = false, bool horn = false, float wide = 1f, BeamShape shape = BeamShape.Line)
         {
             var d = to - from;
             var length = d.magnitude;
@@ -69,6 +70,8 @@ namespace GD.Features.Combat.View
             m.SetFloat(FlickerId, Flicker(now, salt));
             m.SetFloat(GrowId, Mathf.Max(0.02f, swell));
             m.SetFloat(HornId, horn ? length : 0f);
+            m.SetFloat(ShapeId, (float)shape);
+            m.SetVector(SizeId, new Vector4(piece.Body.localScale.x * .5f, length));
             m.SetFloat(ClockId, now);
             m.SetFloat(ZTestId, (float)(onTop ? CompareFunction.Always : CompareFunction.LessEqual));
         }
@@ -91,6 +94,7 @@ namespace GD.Features.Combat.View
             m.SetFloat(FlickerId, light);
             m.SetFloat(GrowId, 2f);
             m.SetFloat(HornId, 0f);
+            m.SetFloat(ShapeId, 0f);
             m.SetFloat(ZTestId, (float)CompareFunction.Always);
         }
 

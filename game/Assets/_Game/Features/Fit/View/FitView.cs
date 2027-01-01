@@ -28,6 +28,7 @@ namespace GD.Features.Fit.View
             view.Hud.About(Screen, "modules");
             view.Hud.Stat(HudSlots.Energy, Charge);
             view.Gear.Guns(self.Guns);
+            view.Gear.Levels((sim, id) => self.Guns(sim, id) != null ? self.levels : null);
             self.Draw();
             return self;
         }
@@ -35,6 +36,7 @@ namespace GD.Features.Fit.View
         int gunsOf = -1;
         string gunsClass;
         string[] guns;
+        int[] levels;
 
         /// <summary>The module on each laser slot of the player's ship (null where none is fitted), for whoever draws the guns (Core.View's <see cref="ShipGear"/>); null for any other ship.
         /// Worked out again only when the fitting changes.</summary>
@@ -48,7 +50,11 @@ namespace GD.Features.Fit.View
             var ship = rules.Ship(cls);
             if (ship == null) return null;
             gunsOf = f.Version; gunsClass = cls;
-            guns = GunsOf(rules, ship.Shape, FitFeature.Of(f, cls));
+            var fitting = FitFeature.Of(f, cls);
+            guns = GunsOf(rules, ship.Shape, fitting);
+            levels = new int[guns.Length];
+            for (var i = 0; i < levels.Length; i++)
+                if (guns[i] != null) levels[i] = fitting[rules.At(ship.Shape, fitting, ship.Shape.Inner + ship.Shape.Engines + i)].Mark;
             return guns;
         }
 

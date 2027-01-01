@@ -14,6 +14,19 @@ namespace GD.Core.View
         /// Asked every frame: return the same list while nothing changed.</summary>
         public void Guns(Func<Simulation, int, IReadOnlyList<string>> source) => guns.Add(source);
 
+        readonly List<Func<Simulation, int, IReadOnlyList<int>>> levels = new List<Func<Simulation, int, IReadOnlyList<int>>>();
+
+        /// <summary>Adds a source of the guns' levels, slot by slot as in <see cref="Guns"/> (0: an empty slot); null for a ship it does not know.</summary>
+        public void Levels(Func<Simulation, int, IReadOnlyList<int>> source) => levels.Add(source);
+
+        /// <summary>The levels of a ship's guns by the first source that knows it, or null when none does.</summary>
+        public IReadOnlyList<int> LevelsOf(Simulation sim, int id)
+        {
+            foreach (var l in levels)
+                if (l(sim, id) is { } list) return list;
+            return null;
+        }
+
         /// <summary>The guns of a ship by the first source that knows it, or null when none does.</summary>
         public IReadOnlyList<string> GunsOf(Simulation sim, int id)
         {

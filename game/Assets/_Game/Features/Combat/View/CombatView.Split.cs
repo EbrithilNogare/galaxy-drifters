@@ -22,7 +22,7 @@ namespace GD.Features.Combat.View
             var mine = shooter == view.Player;
             var color = mine ? yours : theirs;
             var wide = Boost(shooter, ref color);
-            effects.Beam(start, hit, color, now, (now - ship.Since) / Simulation.TickRate, shooter * 7 + 91 + nth * 3, mine, false, wide);
+            effects.Beam(start, hit, color, now, (now - ship.Since) / Simulation.TickRate, shooter * 7 + 91 + nth * 3, mine, false, wide, ShapeOf(shooter, ship, 0));
             effects.Impact(-shooter - nth * 1000000, toId, hit, away, radius, onShield, now);   // its own trail of sparks beside the first beam's
         }
 

@@ -521,6 +521,13 @@ window.GDD_DATA = {
    "flickerHz": 21,
    "flickerDepth": 0.28,
    "startSeconds": 0.08,
+   "shapes": [
+    "line",
+    "needles",
+    "lines",
+    "string"
+   ],
+   "leechShape": "rings",
    "boostTimes": [
     1.2,
     1.5,

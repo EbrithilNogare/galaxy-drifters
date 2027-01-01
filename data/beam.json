@@ -3,6 +3,7 @@
     "id": "default",
     "yours": "#4cc8ff", "theirs": "#ff5a2a", "core": "#ffffff", "coreShare": 0.7,
     "glowWidth": 0.95, "coreWidth": 0.17, "flickerHz": 21, "flickerDepth": 0.28, "startSeconds": 0.08,
+    "shapes": ["line", "needles", "lines", "string"], "leechShape": "rings",
     "boostTimes": [1.2, 1.5, 2, 3], "boostWidths": [1.5, 2, 2.5, 3], "boostColors": ["#5cdcff", "#5cf2f2", "#96fff0", "#9a3cff"],
     "shield": "#5fd0ff", "shieldRefreshSeconds": 0.22, "shieldFlare": 1.4, "shieldSparkRate": 40, "shieldSparkLife": 0.28, "shieldSparkSpeed": 8, "shieldSparkSize": 0.2,
     "shieldCap": 0.15, "shieldPatch": 0.8, "shieldFill": 0.3, "shieldRim": 0.55,

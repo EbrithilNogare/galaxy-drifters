@@ -73,7 +73,7 @@ namespace GD.Features.Combat.View
         public void BeginFrame() { beams.Begin(); bubbled = 0; }
 
         /// <summary>One gun's beam this frame (see <see cref="Beams.Draw"/>); <paramref name="now"/> in ticks.</summary>
-        public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt, bool onTop = false, bool horn = false, float wide = 1f) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt, onTop, horn, wide);
+        public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt, bool onTop = false, bool horn = false, float wide = 1f, BeamShape shape = BeamShape.Line) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt, onTop, horn, wide, shape);
 
         /// <summary>A line of its own width this frame (<see cref="Beams.Line"/>).</summary>
         public void Line(Vector3 from, Vector3 to, Color color, float width, float core, float light) => beams.Line(from, to, color, width, core, light);

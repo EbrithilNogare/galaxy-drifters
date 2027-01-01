@@ -3,6 +3,9 @@ using GD.Data;
 
 namespace GD.Features.Combat.Sim
 {
+    /// <summary>What a beam is drawn as (shader GD/BeamLine _Shape): one line, short darts in three lanes, three lines side by side, a string that swings between still points, rings that run back to the gun.</summary>
+    public enum BeamShape { Line, Needles, Lines, String, Rings }
+
     /// <summary>How a laser beam and its impact look, data/beam.json (one entry, "default"; docs/design/04-combat-death.md → Weapons). Only the View reads it (the Sim's own numbers for a beam are in
     /// <see cref="CombatTuning"/>). Colours are #rrggbb; lengths are cells, times seconds, rates per second per beam. A beam is a thin bright <c>core</c> (the beam's colour mixed
     /// <c>coreShare</c> of the way to white) inside a soft glow, both flickering a little; it swells in over <c>startSeconds</c>.
@@ -26,6 +29,9 @@ namespace GD.Features.Combat.Sim
         public float[] BoostTimes { get; }
         public float[] BoostWidths { get; }
         public string[] BoostColors { get; }
+        /// <summary>The shape of a beam by the level of its gun (the first is level 1; <see cref="BeamShape"/>), and the one of leech shots. The colour says how strong the shot is, never the shape (the user, 2027-01-01).</summary>
+        public BeamShape[] Shapes { get; }
+        public BeamShape LeechShape { get; }
         public string Shield { get; }
         public float ShieldRefreshSeconds { get; }
         public float ShieldFlare { get; }
@@ -71,6 +77,8 @@ namespace GD.Features.Combat.Sim
                 if (!(BoostWidths[i] >= 1f && BoostWidths[i] <= 5f)) throw f.Bad("boostWidths", $"step {i} is {BoostWidths[i]}, must be 1 to 5");
                 Hex(f, "boostColors", BoostColors[i]);
             }
+            Shapes = System.Array.ConvertAll(f.Strings("shapes"), s => Shape(f, "shapes", s)); LeechShape = Shape(f, "leechShape", f.String("leechShape"));
+            if (Shapes.Length == 0) throw f.Bad("shapes", $"is empty");
             CoreShare = Range(f, "coreShare", 0, 1); GlowWidth = Range(f, "glowWidth", 0.1f, 20); CoreWidth = Range(f, "coreWidth", 0.05f, 10);
             FlickerHz = Range(f, "flickerHz", 0, 120); FlickerDepth = Range(f, "flickerDepth", 0, 1); StartSeconds = Range(f, "startSeconds", 0, 2);
             ShieldRefreshSeconds = Range(f, "shieldRefreshSeconds", 0.05f, 5); ShieldFlare = Range(f, "shieldFlare", 0, 30);
@@ -83,6 +91,12 @@ namespace GD.Features.Combat.Sim
 
         static Burst Bits(Fields f, string name) =>
             new Burst(Range(f, name + "Rate", 0, 300), Range(f, name + "Life", 0.05f, 5), Range(f, name + "Speed", 0, 60), Range(f, name + "Size", 0.05f, 5));
+
+        static BeamShape Shape(Fields f, string name, string s) =>
+            System.Enum.TryParse<BeamShape>(s, true, out var shape) && !char.IsDigit(s[0]) ? shape : throw f.Bad(name, $"is \"{s}\", must be line, needles, lines, string or rings");
+
+        /// <summary>The shape of a gun's beam at a level (above the last one of the data: the last).</summary>
+        public BeamShape ShapeOf(int level) => Shapes[System.Math.Clamp(level, 1, Shapes.Length) - 1];
 
         static string Colour(Fields f, string name) => Hex(f, name, f.String(name));
 

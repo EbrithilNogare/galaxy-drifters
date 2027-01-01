@@ -20,6 +20,8 @@ namespace GD.Features.Combat.View
         sealed class Ship
         {
             public Transform[] Guns = new Transform[0];
+            /// <summary>The laser slot of each gun.</summary>
+            public int[] Slots = new int[0];
             /// <summary>The soot and cracks on it, made when its hull first falls under a half.</summary>
             public Scorch Scorch;
             /// <summary>Where each gun's barrel ends, in that gun's own frame (<see cref="Muzzle"/>); a beam starts there.</summary>
@@ -267,7 +269,7 @@ namespace GD.Features.Combat.View
             {
                 var to = hit + across * ((i - (n - 1) * 0.5f) * spread);
                 var from = ship.Guns.Length > 0 ? ship.Muzzle(i) : origin + (to - origin).normalized + Vector3.up * 0.4f;   // from the barrel's end; a ship with no gun model burns from just off its middle
-                effects.Beam(from, to, color, now, age, shooter * 7 + i, mine, horn, wide);
+                effects.Beam(from, to, color, now, age, shooter * 7 + i, mine, horn, wide, ShapeOf(shooter, ship, i));
             }
             effects.Impact(shooter, targetId, hit, away, radius, onShield, now);
         }

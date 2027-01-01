@@ -38,6 +38,7 @@ namespace GD.Features.Combat.View
             var anchors = LaserAnchors(ship.Model);
             var made = new List<Transform>();
             var ends = new List<Vector3>();
+            var slots = new List<int>();
             ship.Mounted = new string[guns.Count];
             for (var i = 0; i < guns.Count; i++)
             {
@@ -47,10 +48,12 @@ namespace GD.Features.Combat.View
                 var gun = hullGuns ? Bare(anchor) : Gun(guns[i], anchor);
                 if (!gun) continue;
                 made.Add(gun);
+                slots.Add(i);
                 ends.Add(hullGuns ? Vector3.zero : Muzzle.Of(gun));
             }
             ship.Guns = made.ToArray();
             ship.Muzzles = ends.ToArray();
+            ship.Slots = slots.ToArray();
             Guns += ship.Guns.Length;
         }
 

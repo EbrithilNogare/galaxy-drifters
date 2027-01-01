@@ -8,8 +8,7 @@ namespace GD.Features.Combat.View
     /// enemy's shield into the ship's, a shield cell lets two bands of cells run round the shield while it fills.</summary>
     public sealed partial class CombatView
     {
-        const int Pulses = 4;
-        const float TripsPerSecond = 1.4f, GlintSize = .85f, TurnsPerSecond = .7f;
+        const float TurnsPerSecond = .7f;
 
         Store<GunLoad> loads;
         float[] boostTimes, boostWidths;
@@ -48,21 +47,18 @@ namespace GD.Features.Combat.View
             var far = toward.magnitude;
             if (far < .5f) return;
             toward /= far;
-            var aside = new Vector3(-toward.z, 0f, toward.x);
-            Vector3 from = target.position - toward * (ships.TryGetValue(f.Target, out var t) ? t.Radius * .8f : 2f), to = model.position + toward * ship.Radius * .7f;
             effects.Bubble(model.position, toward, ship.Radius, .3f, .45f);
-            for (var side = -1; side <= 1; side += 2)
-                for (var i = 0; i < Pulses; i++)
-                {
-                    var at = Mathf.Repeat(clock * TripsPerSecond + (i + (side > 0 ? .5f : 0f)) / Pulses, 1f);
-                    var head = Bow(at);
-                    effects.Glint(head, (Bow(at + .02f) - head) * (TripsPerSecond / .02f), GlintSize, Silver * (.3f + .45f * Mathf.Sin(at * Mathf.PI)), clock);
-
-                    Vector3 Bow(float s) { s = Mathf.Clamp01(s); return Vector3.Lerp(from, to, s) + aside * (side * Mathf.Min(3f, far * .16f) * Mathf.Sin(s * Mathf.PI)) + Vector3.up * .6f; }
-                }
         }
 
-        /// <summary>The light of a leeched shield: the shield's own blue, paler and a little green, so it stands out from the beam it runs along.</summary>
-        static readonly Color Silver = new Color(.55f, 1f, .82f);
+        BeamLook beamLook;
+
+        /// <summary>What the beam of gun <paramref name="i"/> is drawn as: by the level of the gun (an enemy's is a plain line), while leech shots are on the rings that run back to the ship.</summary>
+        BeamShape ShapeOf(int shooter, Ship ship, int i)
+        {
+            beamLook ??= BeamLook.Of(view.Data);
+            if (loads != null && loads.Has(shooter) && loads.Get(shooter).Leech > 0) return beamLook.LeechShape;
+            var levels = view.Gear.LevelsOf(view.Driver.Sim, shooter);
+            return levels != null && i < ship.Slots.Length && ship.Slots[i] < levels.Count ? beamLook.ShapeOf(levels[ship.Slots[i]]) : BeamShape.Line;
+        }
     }
 }
