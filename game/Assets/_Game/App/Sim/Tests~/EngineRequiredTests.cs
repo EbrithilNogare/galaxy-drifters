@@ -83,7 +83,7 @@ namespace GD.App.Sim.Tests
             Assert.That(sim.World.Bodies.Get(player).Vel.Length, Is.EqualTo(0f), "it does not move");
             var micro = Repo().Get(Ships.Topic()).First(s => s.Id == "micro");
             Do(sim, FitFeature.Place + ":thruster:1", player, micro.Shape.Inner);
-            Assert.That(Speed(sim, player), Is.EqualTo(640f / 4.6f).Within(1e-3));
+            Assert.That(Speed(sim, player), Is.EqualTo(640f / 3.76f).Within(1e-3));
             Do(sim, Commands.MoveTo, player, 50, 0);
             Assert.That(flying.Get(player).Going, Is.True);
         }

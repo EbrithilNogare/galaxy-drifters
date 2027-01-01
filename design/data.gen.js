@@ -1338,7 +1338,7 @@ window.GDD_DATA = {
     "{n} {ore}. Earth is building something. Earth is always building something."
    ],
    "deliver": {
-    "rate": 1.7,
+    "rate": 1.36,
     "offers": 2,
     "technology": "jump-drive",
     "amounts": [
@@ -2507,7 +2507,7 @@ window.GDD_DATA = {
    "boss": true,
    "hull": 19000,
    "shield": 5000,
-   "dps": 210,
+   "dps": 213,
    "reach": 940,
    "guns": [
     "heavy",
@@ -10195,7 +10195,8 @@ window.GDD_DATA = {
    "engines": 1,
    "outer": 1,
    "hull": 160,
-   "mass": 4.6,
+   "mass": 3.76,
+   "npcMass": 4.6,
    "length": 6.6
   },
   {
@@ -10204,14 +10205,15 @@ window.GDD_DATA = {
    "size": "Small",
    "role": "All-round",
    "level": 3,
-   "price": 27000,
+   "price": 31000,
    "floors": 1,
    "w": 3,
    "h": 3,
    "engines": 1,
    "outer": 2,
    "hull": 300,
-   "mass": 5.2,
+   "mass": 3.56,
+   "npcMass": 5.2,
    "length": 7.9
   },
   {
@@ -10220,7 +10222,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Speed",
    "level": 6,
-   "price": 96000,
+   "price": 124000,
    "floors": 2,
    "w": 2,
    "h": 5,
@@ -10243,7 +10245,8 @@ window.GDD_DATA = {
    "engines": 2,
    "outer": 4,
    "hull": 700,
-   "mass": 12.2,
+   "mass": 9.85,
+   "npcMass": 12.2,
    "length": 10.5
   },
   {
@@ -10268,14 +10271,15 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Transporter",
    "level": 20,
-   "price": 2000000,
+   "price": 1750000,
    "floors": 2,
    "w": 4,
    "h": 8,
    "engines": 4,
    "outer": 6,
    "hull": 1500,
-   "mass": 27,
+   "mass": 22.5,
+   "npcMass": 27,
    "length": 12.6
   },
   {
@@ -10284,14 +10288,15 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "All-round",
    "level": 25,
-   "price": 3900000,
+   "price": 3750000,
    "floors": 2,
    "w": 5,
    "h": 8,
    "engines": 4,
    "outer": 10,
    "hull": 2400,
-   "mass": 23.5,
+   "mass": 13.5,
+   "npcMass": 23.5,
    "length": 13
   },
   {
@@ -10300,7 +10305,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Speed",
    "level": 30,
-   "price": 4000000,
+   "price": 4600000,
    "floors": 2,
    "w": 4,
    "h": 6,
@@ -10316,14 +10321,15 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Fighter",
    "level": 35,
-   "price": 5550000,
+   "price": 5250000,
    "floors": 2,
    "w": 4,
    "h": 7,
    "engines": 4,
    "outer": 16,
    "hull": 3000,
-   "mass": 17.7,
+   "mass": 11.6,
+   "npcMass": 17.7,
    "length": 13.8
   },
   {
@@ -10332,14 +10338,15 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Transporter",
    "level": 40,
-   "price": 7450000,
+   "price": 7000000,
    "floors": 3,
    "w": 5,
    "h": 9,
    "engines": 6,
    "outer": 8,
    "hull": 3500,
-   "mass": 48,
+   "mass": 38.4,
+   "npcMass": 48,
    "length": 14.4
   }
  ],

@@ -282,7 +282,7 @@ namespace GD.Features.Missions.Tests
                 files["contracts"] = files["contracts"].Replace(from, to);
                 Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()), to);
             }
-            Bad("\"rate\": 1.7", "\"rate\": -1");
+            Bad("\"rate\": 1.36", "\"rate\": -1");
             Bad("\"offers\": 2,", "\"offers\": 0,");
             Bad("\"jumps\": 5", "\"jumps\": 0");
             Bad("\"system\": \"sieve\"", "\"system\": \"narrows\"");   // twice

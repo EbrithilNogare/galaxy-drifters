@@ -34,7 +34,7 @@ namespace GD.App.Sim.Tests
             Assert.That((clears.Count(r => r.Won), ignores.Count(r => r.Won)), Is.EqualTo((Seeds, Seeds)));
             Assert.That(clears.Average(r => r.Shooting), Is.InRange(45f, 65f), "the plan's seconds of shooting");
             Assert.That(clears.Max(r => r.Passes), Is.LessThanOrEqualTo(3));
-            Assert.That(ignores.Average(r => r.Shooting), Is.InRange(1.2f * clears.Average(r => r.Shooting), 2f * clears.Average(r => r.Shooting)));
+            Assert.That(ignores.Average(r => r.Seconds), Is.InRange(1.2f * clears.Average(r => r.Seconds), 2f * clears.Average(r => r.Seconds)), "the whole fight, rests counted: a fast Max shoots about as long either way, but must leave more often");
         }
 
         [Test]

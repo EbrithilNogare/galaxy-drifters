@@ -25,8 +25,8 @@ test('thrust grows by its own factors per mark, 1 / 1.2 / 1.4 / 1.7, not by the 
 });
 test('speed of the 11 classes with an engine in every slot (the table FitTests in C# holds too)', () => {
   const top = (id, m) => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m })); return S.stats(id, u).speed; };
-  const want = { nano: [160, 272], micro: [139.1, 236.5], mili: [123, 209.2], mids: [213.3, 362.7], midt: [104.9, 178.3], bigs: [240, 408], bigt: [94.8, 161.1], max: [108.9, 185.1], maxs: [281.3, 478.2], maxf: [144.6, 245.8], maxt: [80, 136] };
-  for (const [id, [m1, m4]] of Object.entries(want)) { assert.ok(Math.abs(top(id, 1) - m1) < 0.1, id + ' M1 ' + top(id, 1)); assert.ok(Math.abs(top(id, 4) - m4) < 0.1, id + ' M4 ' + top(id, 4)); assert.ok(Math.abs(S.standardSpeed(id) - m1) < 0.1, id); }
+  const want = { nano: [160, 272], micro: [170.2, 289.4], mili: [179.8, 305.6], mids: [213.3, 362.7], midt: [129.9, 220.9], bigs: [240, 408], bigt: [113.8, 193.4], max: [189.6, 322.4], maxs: [281.3, 478.2], maxf: [220.7, 375.2], maxt: [100, 170] };
+  for (const [id, [m1, m4]] of Object.entries(want)) { assert.ok(Math.abs(top(id, 1) - m1) < 0.1, id + ' M1 ' + top(id, 1)); assert.ok(Math.abs(top(id, 4) - m4) < 0.1, id + ' M4 ' + top(id, 4)); }
 });
 test('the world keeps its size: the slowest class at M1 crosses it in systems.crossSeconds (487.5 s for 975 cells of radius)', () => {
   const slowest = Math.min(...D.ships.map(s => S.standardSpeed(s.id))); assert.equal(slowest, 80);
@@ -36,6 +36,12 @@ test('speed ships are the fastest of their size, bigger ones faster still', () =
   const top = id => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m: 1 })); return S.stats(id, u).speed; };
   assert.ok(top('mids') > top('midt') && top('bigs') > top('bigt') && top('maxs') > top('maxf') && top('maxf') > top('max') && top('max') > top('maxt'));
   assert.ok(top('maxs') > top('bigs') && top('bigs') > top('mids') && top('mids') > top('nano'));
+});
+test('a ship you buy is no punishment: only the Transporters are slower than the free Nano, and each role gets faster with its size (user, 2027-01-01)', () => {
+  const v = id => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m: 1 })); return S.stats(id, u).speed; };
+  for (const s of D.ships) if (s.role !== 'Transporter') assert.ok(v(s.id) >= v('nano'), s.id);
+  assert.ok(v('nano') < v('micro') && v('micro') < v('mili') && v('mili') < v('max') && v('max') < v('maxf'));
+  assert.ok(v('maxs') / v('maxt') < 3, 'the fastest is less than three times as fast as the slowest');
 });
 test('a ship full of shields works, even with no generator', () => {
   const st = rich(); S.buyShip(st, 'midt');

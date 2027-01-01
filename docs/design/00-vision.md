@@ -25,6 +25,7 @@ What the game is, its pillars, the loop and the modes. Numbers live in `data/*.j
 - Single player. The data model must not block multiplayer later; no multiplayer work now.
 
 ## Planned
+- **Fighting is the main thing** (decided 2027-01-01): every family of enemies has an attack you see coming, modules give you keys for the fight, groups patrol the systems, and dead ships are the main income. Mining, deliveries and missions each give something a fight does not.
 - Core loop in full: Explore, Collect, Sell, Buy modules and ships, Fit, Fight, Explore further. A bigger ship reaches further (cargo, survives hostile zones).
 - Risk in full: Haven, Frontier, Badlands and Deep Void with their rules; better loot lives in worse places (`03-universe-zones.md`).
 - The universe richer and more dangerous the further you go: 4 galaxies, jumps, black holes, species, bosses (`03-universe-zones.md`, `09-world.md`).

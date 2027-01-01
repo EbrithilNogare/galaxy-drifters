@@ -6,7 +6,7 @@ namespace GD.Core.Sim
     /// <summary>The one rule of speed (decisions 2026-12-19, docs/design/01-ship.md): a ship's top speed is the thrust of its fitted engines over its class's mass, in Full HD pixels a second;
     /// no engine, no speed. The fitting feature works that out for a ship with a fitting (<see cref="Of"/>). Whoever needs the speed of a class that has no fitting (the pilots of Sol, the
     /// system's size, the exhaust of a pilot, flight when no feature fits ships, the garage's list) asks this: the class's speed with the standard engine (the first module for an engine slot that gives thrust,
-    /// at mark 1) in every engine slot, worked out from the data, never a number of its own. Made once from the data (it keeps the answers).</summary>
+    /// at mark 1) in every engine slot and the mass an NPC flies (<see cref="ShipClass.NpcMass"/>), worked out from the data, never a number of its own. Made once from the data (it keeps the answers).</summary>
     public sealed class ShipSpeeds
     {
         /// <summary>What the game says when a ship has no engine: the Fit screen's warning and the line after a refused move order.</summary>
@@ -19,7 +19,7 @@ namespace GD.Core.Sim
             var engine = Engine(data);
             var mark = Mark.Find(data, 1);
             var thrust = engine == null || mark == null ? 0f : engine.Of("thrust") * mark.FactorFor(engine);
-            foreach (var s in data.Get(Ships.Topic())) pixels[s.Id] = Of(thrust * s.Shape.Engines, s.Mass);
+            foreach (var s in data.Get(Ships.Topic())) pixels[s.Id] = Of(thrust * s.Shape.Engines, s.NpcMass);
         }
 
         /// <summary>The speed in pixels a second of thrust moved by a mass: 0 for a mass that is not above 0 (no division by 0, no NaN).</summary>

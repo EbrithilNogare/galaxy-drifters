@@ -22,10 +22,10 @@ namespace GD.App.Sim.Tests
         public void ABigSpeedLosesToHim() => Assert.That(Play(Kit("bigs", 1, 3), true, false).wins, Is.Zero);
 
         [Test]
-        public void AMaxLosesStandingAndMostlyWinsWithFewShieldsWhenItLetsThemComeBack()
+        public void AMaxLosesStandingAndWinsWithEightShieldsWhenItLetsThemComeBack()
         {
             Assert.That(Play(Kit("max", 3, 9), false, false).wins, Is.Zero);
-            Assert.That(Play(Kit("max", 2, 6), true, false).wins, Is.GreaterThanOrEqualTo(2));
+            Assert.That(Play(Kit("max", 2, 8), true, false).wins, Is.EqualTo(Seeds));
         }
 
         [Test]

@@ -76,8 +76,8 @@ namespace GD.App.Sim.Tests
         public void TheRateStaysInTheRangeWhereATransportersHourOnDeliverRunsMatchesTheYearsPlan()
         {
             var t = ContractTuning.Of(AppSimTests.RepoData());
-            // tools/balance.js --deliver models the hour (jump charge, a system across at the slowest speed, the slots full): 1.7 pays a Transporter about what the old per-pixel model gave (0.95 to 1.0 times), 2.2 is 1.2 times that
-            Assert.That(t.Deliver.Rate, Is.InRange(1.4f, 2.2f));
+            // tools/balance.js --deliver models the hour (jump charge, a system across at the slowest speed, the slots full): 1.36 pays a Transporter of today about what 1.7 paid the slower ones before 2027-01-01; hauling is a side income (user, 2027-01-01), so the range moved down with their speed
+            Assert.That(t.Deliver.Rate, Is.InRange(1.1f, 1.8f));
         }
     }
 }

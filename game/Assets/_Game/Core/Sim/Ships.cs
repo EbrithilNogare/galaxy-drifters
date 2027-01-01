@@ -17,6 +17,8 @@ namespace GD.Core.Sim
         public int Hull { get; }
         /// <summary>What the engines have to move: the speed of a ship is its fitted thrust over this.</summary>
         public float Mass { get; }
+        /// <summary>The same when nobody has fitted the ship: what a pilot or an enemy of this class flies at, and the size of the systems, come from it (<see cref="ShipSpeeds"/>), so the player's speeds can change without them. Not in the data: <see cref="Mass"/>.</summary>
+        public float NpcMass { get; }
         /// <summary>How long the ship is, nose to tail, in cells (measured from its model; a test keeps it true): pickups are taken from a ship length away.</summary>
         public float Length { get; }
 
@@ -25,7 +27,7 @@ namespace GD.Core.Sim
             Id = f.String("id"); Name = f.String("name"); Size = f.String("size"); Role = f.String("role");
             Level = AtLeastOne(f, "level", MostLevel); Price = Whole(f, "price", MostPrice);
             Shape = new ShipShape(AtLeastOne(f, "floors", MostFloors), AtLeastOne(f, "w", MostSide), AtLeastOne(f, "h", MostSide), Whole(f, "engines", MostEngines), Whole(f, "outer", MostOuter));
-            Hull = Whole(f, "hull", MostHull); Mass = Positive(f, "mass", 1000f); Length = Positive(f, "length", 150f);
+            Hull = Whole(f, "hull", MostHull); Mass = Positive(f, "mass", 1000f); NpcMass = f.Has("npcMass") ? Positive(f, "npcMass", 1000f) : Mass; Length = Positive(f, "length", 150f);
         }
 
         // Generous caps, ten times the largest ship of data/ships.json: data (a number from the server too) can never make a ship the Sim cannot hold, or a number that overflows.

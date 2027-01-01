@@ -75,10 +75,10 @@
     };
   }
 
-  /** The class's speed with a standard engine (the first module for an engine slot that gives thrust) at M1 in every engine slot: what code that knows no fitting uses (C#: ShipSpeeds). */
+  /** The class's speed with a standard engine (the first module for an engine slot that gives thrust) at M1 in every engine slot and its npcMass: what NPCs fly at and the size of the systems (C#: ShipSpeeds). */
   function standardSpeed(shipId) {
     const engine = D.modules.find(m => m.slot === 'engine' && m.out.thrust > 0);
-    return engine ? outOf(engine.id, 1).thrust * SHIP[shipId].engines / SHIP[shipId].mass : 0;
+    return engine ? outOf(engine.id, 1).thrust * SHIP[shipId].engines / (SHIP[shipId].npcMass || SHIP[shipId].mass) : 0;
   }
 
   function newGame() {

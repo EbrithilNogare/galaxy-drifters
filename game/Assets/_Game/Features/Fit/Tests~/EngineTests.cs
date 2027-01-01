@@ -46,8 +46,8 @@ namespace GD.Features.Fit.Tests
         // The same table as tools/ship-rules.test.js (the JS rules and these agree): speed at M1 and M4 with an engine in every slot.
         static readonly (string id, float m1, float m4)[] Table =
         {
-            ("nano", 160f, 272f), ("micro", 139.13f, 236.52f), ("mili", 123.08f, 209.23f), ("mids", 213.33f, 362.67f), ("midt", 104.92f, 178.36f), ("bigs", 240f, 408f),
-            ("bigt", 94.81f, 161.18f), ("max", 108.94f, 185.19f), ("maxs", 281.32f, 478.24f), ("maxf", 144.63f, 245.88f), ("maxt", 80f, 136f),
+            ("nano", 160f, 272f), ("micro", 170.21f, 289.36f), ("mili", 179.78f, 305.62f), ("mids", 213.33f, 362.67f), ("midt", 129.95f, 220.91f), ("bigs", 240f, 408f),
+            ("bigt", 113.78f, 193.42f), ("max", 189.63f, 322.37f), ("maxs", 281.32f, 478.24f), ("maxf", 220.69f, 375.17f), ("maxt", 100f, 170f),
         };
 
         [Test]
@@ -59,8 +59,15 @@ namespace GD.Features.Fit.Tests
                 Assert.That(rules.Report(id, Engines(rules, id, 1)).Stats.Speed, Is.EqualTo(m1).Within(0.1f), id + " M1");
                 Assert.That(rules.Report(id, Engines(rules, id, 4)).Stats.Speed, Is.EqualTo(m4).Within(0.1f), id + " M4");
                 Assert.That(FitLimits.Most(rules, id).Stats.Speed, Is.EqualTo(m4).Within(0.1f), id + ": the full bar is every engine slot at M4");
-                Assert.That(new ShipSpeeds(AppSimTests.RepoData()).Pixels(id), Is.EqualTo(m1).Within(0.1f), id + ": the standard speed is the M1 one");
             }
+        }
+
+        [Test]
+        public void WhatAnNpcFliesAtIsANumberOfItsOwnSoThePlayersSpeedsMoveNobodyElse()
+        {
+            var speeds = new ShipSpeeds(AppSimTests.RepoData());
+            foreach (var (id, pixels) in new[] { ("nano", 160f), ("micro", 139.13f), ("mili", 123.08f), ("mids", 213.33f), ("midt", 104.92f), ("bigs", 240f), ("bigt", 94.81f), ("max", 108.94f), ("maxs", 281.32f), ("maxf", 144.63f), ("maxt", 80f) })
+                Assert.That(speeds.Pixels(id), Is.EqualTo(pixels).Within(0.1f), id);
         }
 
         [Test]
