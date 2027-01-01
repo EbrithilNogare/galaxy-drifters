@@ -81,7 +81,7 @@ namespace GD.App.Sim.Tests
                 foreach (var o in Tessar.Homes.Where(o => o != h)) Assert.That((h.At - o.At).Length, Is.GreaterThan(t.PackReach / Ships.PixelsPerCell + h.Radius + o.Radius), "two packs, not one");
             }
             var tesk = Tesk();
-            Assert.That((tesk.Length, tesk.Count(id => sim.World.Npcs.Get(id).FoeId == "tesk_warship")), Is.EqualTo((14, 3)));
+            Assert.That((tesk.Length, tesk.Count(id => sim.World.Npcs.Get(id).FoeId == "tesk_warship")), Is.EqualTo((35, 10)));
             for (var i = 0; i < 20 * Simulation.TickRate; i++) { Hold(tesk[0], 12f); sim.Step(); }
             foreach (var id in tesk) Assert.That((sim.World.Find<Fighter>().Get(id).Angry, sim.World.Find<Fighter>().Get(id).Alert), Is.EqualTo((false, 0)));
         }

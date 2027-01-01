@@ -50,15 +50,15 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void FourPacksOfThreeStandFarFromTheArrivalAndFromEachOther()
+        public void ThePacksStandFarFromTheArrivalAndFromEachOther()
         {
             var t = CombatTuning.Of(Data);
             var s = Swallow;
             var sight = t.SensorRange / Ships.PixelsPerCell;
-            Assert.That(s.Homes, Has.Length.EqualTo(4));
+            Assert.That(s.Homes, Has.Length.EqualTo(8));
             foreach (var h in s.Homes)
             {
-                Assert.That(s.Cast.Count(c => c.HomeId == h.Id && c.FoeId == "krett_scout"), Is.EqualTo(3));
+                Assert.That(s.Cast.Count(c => c.HomeId == h.Id && c.FoeId == "krett_scout"), Is.InRange(3, 6));
                 Assert.That((h.At - s.Start).Length, Is.GreaterThan(sight + h.Radius + 100f), "nobody sees you arrive");
                 foreach (var other in s.Homes.Where(o => o != h)) Assert.That((h.At - other.At).Length, Is.GreaterThan(t.PackReach / Ships.PixelsPerCell + h.Radius + other.Radius), "two packs, not one");
             }
@@ -74,7 +74,7 @@ namespace GD.App.Sim.Tests
                 sim.Step();
                 if (i % 30 == 0) Assert.That(Scouts(sim).Any(id => fighters.Has(id) && (fighters.Get(id).Angry || fighters.Get(id).Alert > 0)), Is.False, "after " + i + " ticks");
             }
-            Assert.That(Scouts(sim), Has.Length.EqualTo(12));
+            Assert.That(Scouts(sim), Has.Length.EqualTo(Swallow.Cast.Count(c => c.FoeId == "krett_scout")));
             Assert.That(JumpFeature.StateOf(sim.World, player)?.Asking ?? false, Is.False, "the arrival is outside the hole's question");
         }
 

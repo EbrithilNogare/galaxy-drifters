@@ -362,7 +362,8 @@ window.GDD = {
       pickup: 0.75,         // seconds to pick it up (a part of it while still flying)
       dock: 20,             // seconds to sell and leave
       contractMinutes: 3,   // the bot finishes about 19 an hour while mining
-      findEnemy: 45,        // seconds between two fights
+      findEnemy: 45,        // seconds from one enemy of a Hunt contract to the next
+      findGroup: 80,        // seconds from one group (or lone enemy) to the next while hunting: a person then earns about 70 % of what the hunting pilot of App/Sim/Tests~/HuntTests.cs does, who always knows where the next one is (2027-01-01)
       dodge: 0.5,           // the share of an enemy's heavy shots an ordinary pilot steps out of
       bossFill: 0.6, enemyAim: 0.7, // how much of its slots a planned boss uses, how often it hits
     },

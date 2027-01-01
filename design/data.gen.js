@@ -1054,8 +1054,10 @@ window.GDD_DATA = {
    "shardReach": 400,
    "warReach": 2400,
    "warDamage": 0.25,
+   "lodeBase": 150,
    "lodePerPoint": 0.45,
    "packPatience": 60,
+   "callMost": 2,
    "wreckPerCell": 2,
    "wreckSize": 6,
    "explosionSeconds": 2,
@@ -2134,7 +2136,7 @@ window.GDD_DATA = {
    "hull": 200,
    "shield": 0,
    "dps": 20,
-   "antimatter": 1,
+   "antimatter": 0,
    "guns": [
     "laser"
    ],
@@ -2164,7 +2166,7 @@ window.GDD_DATA = {
    "hull": 1000,
    "shield": 0,
    "dps": 70,
-   "antimatter": 3,
+   "antimatter": 1,
    "guns": [
     "laser",
     "laser",
@@ -2199,7 +2201,7 @@ window.GDD_DATA = {
    "silk": 120,
    "dps": 16,
    "reach": 900,
-   "antimatter": 1,
+   "antimatter": 0,
    "guns": [
     "laser"
    ],
@@ -2229,7 +2231,7 @@ window.GDD_DATA = {
    "silk": 400,
    "dps": 60,
    "reach": 900,
-   "antimatter": 3,
+   "antimatter": 1,
    "guns": [
     "heavy",
     "heavy"
@@ -2260,7 +2262,7 @@ window.GDD_DATA = {
    "gel": 180,
    "hides": true,
    "dps": 26,
-   "antimatter": 1,
+   "antimatter": 0,
    "guns": [
     "laser"
    ],
@@ -2290,7 +2292,7 @@ window.GDD_DATA = {
    "gel": 600,
    "hides": true,
    "dps": 95,
-   "antimatter": 4,
+   "antimatter": 1,
    "guns": [
     "heavy",
     "heavy",
@@ -2320,7 +2322,7 @@ window.GDD_DATA = {
    "hears": true,
    "sensors": 1200,
    "dps": 28,
-   "antimatter": 1,
+   "antimatter": 0,
    "guns": [
     "laser"
    ],
@@ -2338,7 +2340,7 @@ window.GDD_DATA = {
    "hears": true,
    "sensors": 1200,
    "dps": 100,
-   "antimatter": 4,
+   "antimatter": 1,
    "guns": [
     "heavy",
     "heavy",
@@ -2358,7 +2360,7 @@ window.GDD_DATA = {
    "hull": 240,
    "shield": 190,
    "dps": 27,
-   "antimatter": 1,
+   "antimatter": 0,
    "guns": [
     "laser"
    ],
@@ -2386,7 +2388,7 @@ window.GDD_DATA = {
    "hull": 1150,
    "shield": 650,
    "dps": 97,
-   "antimatter": 4,
+   "antimatter": 1,
    "guns": [
     "heavy",
     "heavy",
@@ -6572,7 +6574,7 @@ window.GDD_DATA = {
    ],
    "grow": 10,
    "mult": 3.2,
-   "price": 700,
+   "price": 900,
    "parts": 5,
    "color": "#ffb03a"
   }
@@ -10311,7 +10313,7 @@ window.GDD_DATA = {
    "size": "Small",
    "role": "All-round",
    "level": 3,
-   "price": 17500,
+   "price": 9300,
    "floors": 1,
    "w": 3,
    "h": 3,
@@ -10328,7 +10330,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Speed",
    "level": 6,
-   "price": 98000,
+   "price": 175000,
    "floors": 2,
    "w": 2,
    "h": 5,
@@ -10344,7 +10346,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Transporter",
    "level": 10,
-   "price": 320000,
+   "price": 340000,
    "floors": 2,
    "w": 3,
    "h": 6,
@@ -10361,7 +10363,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Speed",
    "level": 14,
-   "price": 900000,
+   "price": 840000,
    "floors": 2,
    "w": 3,
    "h": 7,
@@ -10377,7 +10379,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Transporter",
    "level": 20,
-   "price": 1300000,
+   "price": 1650000,
    "floors": 2,
    "w": 4,
    "h": 8,
@@ -10394,7 +10396,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "All-round",
    "level": 25,
-   "price": 2100000,
+   "price": 2900000,
    "floors": 2,
    "w": 5,
    "h": 8,
@@ -10411,7 +10413,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Speed",
    "level": 30,
-   "price": 3100000,
+   "price": 4100000,
    "floors": 2,
    "w": 4,
    "h": 6,
@@ -10427,7 +10429,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Fighter",
    "level": 35,
-   "price": 3700000,
+   "price": 4800000,
    "floors": 2,
    "w": 4,
    "h": 7,
@@ -10444,7 +10446,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Transporter",
    "level": 40,
-   "price": 4200000,
+   "price": 5600000,
    "floors": 3,
    "w": 5,
    "h": 9,
@@ -14752,6 +14754,18 @@ window.GDD_DATA = {
      "x": -740,
      "y": -551,
      "radius": 40
+    },
+    {
+     "id": "patrol-1",
+     "x": 216,
+     "y": -204,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -827,
+     "y": -63,
+     "radius": 22
     }
    ],
    "cast": [
@@ -14848,6 +14862,37 @@ window.GDD_DATA = {
      "stops": [
       "inner"
      ]
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
     }
    ],
    "encounters": [
@@ -14989,6 +15034,36 @@ window.GDD_DATA = {
      "x": 330,
      "y": 330,
      "radius": 70
+    },
+    {
+     "id": "patrol-1",
+     "x": 559,
+     "y": 353,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -198,
+     "y": -441,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -3,
+     "y": -563,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": 747,
+     "y": -177,
+     "radius": 22
+    },
+    {
+     "id": "patrol-5",
+     "x": -224,
+     "y": 207,
+     "radius": 22
     }
    ],
    "cast": [
@@ -15032,6 +15107,140 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "kiter",
      "home": "ambush-b"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
     }
    ],
    "encounters": [
@@ -15252,6 +15461,18 @@ window.GDD_DATA = {
      "x": -415,
      "y": 439,
      "radius": 40
+    },
+    {
+     "id": "patrol-1",
+     "x": 377,
+     "y": -606,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": 221,
+     "y": 70,
+     "radius": 22
     }
    ],
    "cast": [
@@ -15355,6 +15576,58 @@ window.GDD_DATA = {
      "stops": [
       "inner"
      ]
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-2"
     }
    ],
    "encounters": [
@@ -15464,6 +15737,18 @@ window.GDD_DATA = {
      "x": -420,
      "y": -300,
      "radius": 70
+    },
+    {
+     "id": "patrol-1",
+     "x": 523,
+     "y": 184,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": 336,
+     "y": 318,
+     "radius": 22
     }
    ],
    "cast": [
@@ -15487,6 +15772,53 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "kiter",
      "home": "den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-2"
     }
    ],
    "encounters": [
@@ -15611,6 +15943,30 @@ window.GDD_DATA = {
      "x": -340,
      "y": -130,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": -35,
+     "y": 543,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": 110,
+     "y": 365,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -335,
+     "y": 500,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -500,
+     "y": 341,
+     "radius": 22
     }
    ],
    "cast": [
@@ -15685,6 +16041,120 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "krett_scout",
      "home": "pack-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -15795,6 +16265,30 @@ window.GDD_DATA = {
      "x": 270,
      "y": 210,
      "radius": 18
+    },
+    {
+     "id": "patrol-1",
+     "x": 67,
+     "y": 318,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -580,
+     "y": 126,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": 477,
+     "y": -194,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": 472,
+     "y": -425,
+     "radius": 22
     }
    ],
    "cast": [
@@ -15827,6 +16321,78 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "wenna_scout",
      "home": "web-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -15940,6 +16506,30 @@ window.GDD_DATA = {
      "x": 350,
      "y": -20,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": 360,
+     "y": -331,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -96,
+     "y": 569,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -229,
+     "y": 336,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -396,
+     "y": -338,
+     "radius": 22
     }
    ],
    "cast": [
@@ -16014,6 +16604,120 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "krett_scout",
      "home": "pack-east"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -16716,6 +17420,30 @@ window.GDD_DATA = {
      "x": 110,
      "y": -320,
      "radius": 20
+    },
+    {
+     "id": "patrol-1",
+     "x": -438,
+     "y": -276,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -465,
+     "y": 62,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -117,
+     "y": -393,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": 512,
+     "y": 212,
+     "radius": 22
     }
    ],
    "cast": [
@@ -16778,6 +17506,102 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "wenna_scout",
      "home": "web-south"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -17221,6 +18045,24 @@ window.GDD_DATA = {
      "x": 240,
      "y": -190,
      "radius": 22
+    },
+    {
+     "id": "patrol-1",
+     "x": -162,
+     "y": 468,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": 580,
+     "y": 63,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -559,
+     "y": 3,
+     "radius": 22
     }
    ],
    "cast": [
@@ -17355,6 +18197,120 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "krett_warship",
      "home": "pack-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
     }
    ],
    "encounters": []
@@ -17655,6 +18611,36 @@ window.GDD_DATA = {
      "x": -60,
      "y": -280,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": -570,
+     "y": 106,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -46,
+     "y": -510,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -358,
+     "y": 340,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": 346,
+     "y": -274,
+     "radius": 22
+    },
+    {
+     "id": "patrol-5",
+     "x": -132,
+     "y": 384,
+     "radius": 22
     }
    ],
    "cast": [
@@ -17705,6 +18691,162 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "krett_scout",
      "home": "stray"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-5"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "patrol-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "patrol-5"
     }
    ],
    "encounters": []
@@ -17821,6 +18963,30 @@ window.GDD_DATA = {
      "x": 270,
      "y": -190,
      "radius": 14
+    },
+    {
+     "id": "patrol-1",
+     "x": 258,
+     "y": -420,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -121,
+     "y": -474,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": 475,
+     "y": -295,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -524,
+     "y": 96,
+     "radius": 22
     }
    ],
    "cast": [
@@ -17907,6 +19073,114 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "wenna_warship",
      "home": "nest-5"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -18103,6 +19377,36 @@ window.GDD_DATA = {
      "x": -95,
      "y": -58,
      "radius": 12
+    },
+    {
+     "id": "patrol-1",
+     "x": -585,
+     "y": 32,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -563,
+     "y": 260,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -601,
+     "y": -197,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -282,
+     "y": -199,
+     "radius": 22
+    },
+    {
+     "id": "patrol-5",
+     "x": -117,
+     "y": -360,
+     "radius": 22
     }
    ],
    "cast": [
@@ -18147,6 +19451,144 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "wenna_scout",
      "home": "thread"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-5"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "patrol-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-5"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-5"
     }
    ],
    "encounters": []
@@ -18276,6 +19718,30 @@ window.GDD_DATA = {
      "x": -340,
      "y": -60,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": 353,
+     "y": -304,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -544,
+     "y": 46,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": 543,
+     "y": 258,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -124,
+     "y": -487,
+     "radius": 22
     }
    ],
    "cast": [
@@ -18362,6 +19828,168 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "oolm_scout",
      "home": "drift-west"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -18484,6 +20112,30 @@ window.GDD_DATA = {
      "x": 330,
      "y": 120,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": 543,
+     "y": 33,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -552,
+     "y": -152,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": 57,
+     "y": 508,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -280,
+     "y": 380,
+     "radius": 22
     }
    ],
    "cast": [
@@ -18576,6 +20228,156 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "oolm_scout",
      "home": "drift-east"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -18696,6 +20498,30 @@ window.GDD_DATA = {
      "x": -190,
      "y": -360,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": 319,
+     "y": -504,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": 479,
+     "y": -69,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": 528,
+     "y": 328,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -407,
+     "y": -436,
+     "radius": 22
     }
    ],
    "cast": [
@@ -18794,6 +20620,168 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "oolm_scout",
      "home": "drift-south"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "umbra_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "umbra_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -18961,6 +20949,30 @@ window.GDD_DATA = {
      "x": 250,
      "y": -260,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": 592,
+     "y": 48,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": 413,
+     "y": -422,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -127,
+     "y": 583,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": 101,
+     "y": 609,
+     "radius": 22
     }
    ],
    "cast": [
@@ -19047,6 +21059,132 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "tesk_scout",
      "home": "count-south"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-4"
     }
    ],
    "encounters": []
@@ -19947,6 +22085,24 @@ window.GDD_DATA = {
      "x": 330,
      "y": 40,
      "radius": 25
+    },
+    {
+     "id": "patrol-1",
+     "x": 285,
+     "y": -271,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": -270,
+     "y": 153,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": 193,
+     "y": 598,
+     "radius": 22
     }
    ],
    "cast": [
@@ -20081,6 +22237,138 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "tesk_scout",
      "home": "ledger-east"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-2"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "tesk_warship",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-3"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "tesk_scout",
+     "home": "patrol-3"
     }
    ],
    "encounters": []
@@ -20801,6 +23089,42 @@ window.GDD_DATA = {
      "x": -130,
      "y": -540,
      "radius": 70
+    },
+    {
+     "id": "patrol-1",
+     "x": 322,
+     "y": 131,
+     "radius": 22
+    },
+    {
+     "id": "patrol-2",
+     "x": 36,
+     "y": -226,
+     "radius": 22
+    },
+    {
+     "id": "patrol-3",
+     "x": -202,
+     "y": -319,
+     "radius": 22
+    },
+    {
+     "id": "patrol-4",
+     "x": -346,
+     "y": -618,
+     "radius": 22
+    },
+    {
+     "id": "patrol-5",
+     "x": -557,
+     "y": -526,
+     "radius": 22
+    },
+    {
+     "id": "patrol-6",
+     "x": 261,
+     "y": -171,
+     "radius": 22
     }
    ],
    "cast": [
@@ -20851,6 +23175,145 @@ window.GDD_DATA = {
      "class": "bigs",
      "kind": "crew",
      "home": "den-c"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-1"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-1"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-2"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-3"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-3"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-5"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "patrol-6"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-6"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "patrol-6"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "patrol-6"
     }
    ],
    "encounters": [
@@ -21062,6 +23525,24 @@ window.GDD_DATA = {
      "x": 25,
      "y": -359,
      "radius": 24
+    },
+    {
+     "id": "berth-1",
+     "x": -508,
+     "y": 277,
+     "radius": 24
+    },
+    {
+     "id": "berth-2",
+     "x": 179,
+     "y": -188,
+     "radius": 24
+    },
+    {
+     "id": "berth-3",
+     "x": -649,
+     "y": -132,
+     "radius": 24
     }
    ],
    "cast": [
@@ -21139,6 +23620,91 @@ window.GDD_DATA = {
      "kind": "crew",
      "asleep": true,
      "home": "berth-e"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "berth-1",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-1",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-1",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-1",
+     "asleep": true
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "berth-2",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-2",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-2",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-2",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "berth-2",
+     "asleep": true
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "berth-3",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-3",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-3",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-3",
+     "asleep": true
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-3",
+     "asleep": true
     }
    ]
   }
@@ -21504,8 +24070,8 @@ window.GDD_DATA = {
   },
   {
    "id": "enemy",
-   "xp": 8,
-   "perPoint": 0.04,
+   "xp": 4,
+   "perPoint": 0.02,
    "event": "enemy.killed"
   },
   {

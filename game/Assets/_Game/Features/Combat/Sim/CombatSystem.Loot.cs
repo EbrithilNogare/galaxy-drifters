@@ -24,7 +24,7 @@ namespace GD.Features.Combat.Sim
         int LodeIn(int id, string foe)
         {
             if (foe == null || !foes.TryGetValue(foe, out var f) || f.Boss) return 0;
-            return f.Lode >= 0 ? f.Lode : (int)Math.Round((fighters.Get(id).HpMax + fighters.Get(id).ShieldMax) * t.LodePerPoint);
+            return f.Lode >= 0 ? f.Lode : (int)Math.Round(t.LodeBase + (fighters.Get(id).HpMax + fighters.Get(id).ShieldMax) * t.LodePerPoint);
         }
     }
 }

@@ -108,6 +108,8 @@ namespace GD.Features.Combat.Sim
         public int Shots, Hits;
         /// <summary>Ticks a ship of a pack has hunted (its foe's <see cref="Foe.CallSeconds"/>: then it calls the next pack), -1 once it has called.</summary>
         public int Call;
+        /// <summary>How many calls brought it here: 0 the pack that began the hunt, 1 the one it called.</summary>
+        public int Chain;
         /// <summary>Unit vector from this ship toward whoever hit it last, and whether its shield still had points then.</summary>
         public Vec2 HitDir;
         /// <summary>The second enemy this ship's beam splits to this tick (a Shard Laser), 0: none. Not hashed: it follows from the rest.</summary>
@@ -148,6 +150,7 @@ namespace GD.Features.Combat.Sim
             if (f.LanceTick != 0) h = SimHash.Mix(SimHash.Mix(h, 0x1A4CE00000000UL | (uint)f.LanceTick), SimHash.Bits(f.LanceWay) ^ SimHash.Bits(f.LanceFrom) * 31UL ^ (f.LanceHit ? 1UL : 0UL));
             if (f.SalvoTick != 0) h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(h, 0x5A140000000000UL | (uint)f.SalvoTick), SimHash.Bits(f.circle0)), SimHash.Bits(f.circle1)), SimHash.Bits(f.circle2));
             if (f.Call != 0) h = SimHash.Mix(h, 0xCA1100000000UL | (uint)f.Call);
+            if (f.Chain != 0) h = SimHash.Mix(h, 0xC4A1000000000UL | (uint)f.Chain);
             return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
         }
 

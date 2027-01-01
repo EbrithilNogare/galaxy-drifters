@@ -78,7 +78,7 @@ namespace GD.App.Sim.Tests
             Assert.That(lone.Select(id => sim.World.Npcs.Get(id).FoeId), Is.EqualTo(new[] { "kiter", "kiter", "bigs" }));
             Assert.That(lone.Select(id => sim.World.Npcs.Get(id).Class), Is.EqualTo(new[] { "mili", "mili", "bigs" }), "a kiter flies a Mili");
             for (int k = 0; k < 3; k++) Assert.That((sim.World.Bodies.Get(lone[k]).Pos - spots[k]).Length, Is.LessThanOrEqualTo(t.LoneHome + 25f), "a small home round its spot (it may have flown a little in it)");
-            var den = Enemies(sim, "kiter").Except(lone).Single();
+            var den = ships[System.Array.FindIndex(system.Cast, c => c.HomeId == "raider-den")];
             Assert.That(sim.World.Npcs.Get(den).Class, Is.EqualTo("mili"));
             var fighters = sim.World.Find<Fighter>();
             Assert.That(lone.Select(id => fighters.Get(id).HpMax), Is.EqualTo(new[] { 300f, 300f, 800f }), "the hull is its class's");

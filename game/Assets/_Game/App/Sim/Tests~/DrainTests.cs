@@ -40,7 +40,7 @@ namespace GD.App.Sim.Tests
             Assert.That(s.Backdrop.Any(b => b.Sun != null), Is.False, "no sun: the hole is the star");
             Assert.That(s.TrafficCount, Is.EqualTo(0));
             Assert.That(s.Cast.Count(c => c.Kind == CastKind.Pilot), Is.EqualTo(1), "one Earth pilot");
-            Assert.That(s.Cast.Count(c => c.Kind == CastKind.Crew) + s.LoneCount, Is.EqualTo(6), "Wakeful about: a den of three, two alone and a hunter");
+            Assert.That(s.Cast.Count(c => c.Kind == CastKind.Crew) + s.LoneCount, Is.EqualTo(15), "Wakeful about: a den of three, two groups of five and four, two alone and a hunter");
             Assert.That(s.Encounters.Select(e => e.FoeId), Does.Contain("bigs"));
             Assert.That((s.Start - s.Middle).Length, Is.GreaterThan(150f), "a new game starts well away from the hole");
         }

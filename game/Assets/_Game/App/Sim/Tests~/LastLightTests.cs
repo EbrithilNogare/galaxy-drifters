@@ -62,17 +62,17 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void TheSleepersAreTwelveWakefulInFiveBerthsWithAnEmptyMiddleAndNoOneElse()
+        public void TheSleepersAreWakefulInEightBerthsWithAnEmptyMiddleAndNoOneElse()
         {
             var data = Repo();
             var s = StarSystem.Find(data, Id);
-            Assert.That(s.Cast.Length, Is.EqualTo(12));
+            Assert.That(s.Cast.Length, Is.EqualTo(26));
             Assert.That(s.Cast.All(c => c.Kind == CastKind.Crew && c.Asleep), Is.True, "no pilot, no traffic: only sleeping Wakeful");
             Assert.That(s.LoneCount, Is.EqualTo(0), "none wanders alone: they all sleep in a berth");
             Assert.That(s.AllCast().Select(c => c.FoeId).Distinct().OrderBy(f => f), Is.EqualTo(new[] { "bigs", "kiter", "mili" }), "existing foes only");
-            Assert.That(s.Homes.Length, Is.EqualTo(5));
-            Assert.That(s.Homes.All(h => h.Radius == 24f), Is.True, "a berth is 24 cells: three ships huddle without their labels overlapping");
-            Assert.That(s.Cast.Select(c => c.HomeId).Distinct().Count(), Is.EqualTo(5));
+            Assert.That(s.Homes.Length, Is.EqualTo(8));
+            Assert.That(s.Homes.All(h => h.Radius == 24f), Is.True, "a berth is 24 cells: its ships huddle without their labels overlapping");
+            Assert.That(s.Cast.Select(c => c.HomeId).Distinct().Count(), Is.EqualTo(8));
             foreach (var h in s.Homes)
                 Assert.That((h.At - s.Middle).Length, Is.InRange(380f, 480f), $"{h.Id} lies on the ring round the middle");
             Assert.That(s.Homes.Min(h => (h.At - s.Middle).Length), Is.GreaterThan(CombatTuning.Of(data).SensorRange / Ships.PixelsPerCell * 8f), "the middle is empty");
@@ -101,7 +101,7 @@ namespace GD.App.Sim.Tests
             var sim = Run(data, out var player, Arrival(data), 20);
             var fighters = sim.World.Find<Fighter>();
             var sleepers = Wakeful(sim);
-            Assert.That(sleepers.Count, Is.EqualTo(12), "all twelve are out");
+            Assert.That(sleepers.Count, Is.EqualTo(26), "all of them are out");
             sim.Step(20 * 40);
             foreach (var id in sleepers)
             {
@@ -151,7 +151,7 @@ namespace GD.App.Sim.Tests
             sim.Step(2);
             var was = Wakeful(sim).ToDictionary(id => id, id => sim.World.Bodies.Get(id).Pos);
             sim.Step(40 * 30);
-            Assert.That(Wakeful(sim).Count, Is.EqualTo(12));
+            Assert.That(Wakeful(sim).Count, Is.EqualTo(26));
             foreach (var id in Wakeful(sim))
             {
                 Assert.That(sim.World.Npcs.Get(id).Asleep, Is.True, "still asleep");
@@ -180,7 +180,7 @@ namespace GD.App.Sim.Tests
             Put(sim, player, spotIn);
             sim.Step(2);
             Assert.That(berth.All(id => !sim.World.Npcs.Get(id).Asleep), Is.True, "inside it: the whole berth is awake");
-            Assert.That(Wakeful(sim).Count(id => sim.World.Npcs.Get(id).Asleep), Is.EqualTo(9), "the other four berths sleep on");
+            Assert.That(Wakeful(sim).Count(id => sim.World.Npcs.Get(id).Asleep), Is.EqualTo(23), "the other seven berths sleep on");
             sim.Step(Simulation.Ticks(t.AlertSeconds) + 20);
             var sees = berth.Where(id => (sim.World.Bodies.Get(id).Pos - spotIn).Length < t.SensorRange / Ships.PixelsPerCell - 2f).ToList();
             Assert.That(sees, Is.Not.Empty);
@@ -209,7 +209,7 @@ namespace GD.App.Sim.Tests
             sim.Step(2);
             Assert.That(berth.All(id => !sim.World.Npcs.Get(id).Asleep), Is.True, "it woke, and its mates with it");
             Assert.That(berth.Where(id => id != target).All(id => fighters.Get(id).Hits == 0), Is.True, "the mates were never hit");
-            Assert.That(Wakeful(sim).Count(id => sim.World.Npcs.Get(id).Asleep), Is.EqualTo(9), "the other berths sleep on");
+            Assert.That(Wakeful(sim).Count(id => sim.World.Npcs.Get(id).Asleep), Is.EqualTo(23), "the other berths sleep on");
         }
 
         [Test]

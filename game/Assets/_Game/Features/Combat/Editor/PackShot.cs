@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
 using GD.EditorTools;
@@ -42,6 +43,32 @@ namespace GD.Features.Combat.Editor
                 Hold(root, here, 12 * Simulation.TickRate - 60);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "pack-called");
                 HudShot.Take(root, cam, hud, 2532, 1170, true, "pack-called-phone");
+            });
+        }
+
+        /// <summary>A real group of a system in a fight, as many as fly there: out/unity/group-fight.png and -phone.</summary>
+        [SnapshotShot(209)]
+        public static void Group(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = "setik" });
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(3);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            var sim = root.Driver.Sim;
+            var home = StarSystem.Find(GameData.Load(), "setik").Homes.First(h => h.Id == "patrol-2").At;
+            var here = home + new Vec2(-12f, -8f);
+            var ids = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && (sim.World.Bodies.Get(id).Pos - home).Length < 30f).ToArray();
+            if (!hud || ids.Length < 6) { Debug.LogError("Snapshot: no HUD, or no group at its place: " + ids.Length); return; }
+            HudShot.Crisp(() =>
+            {
+                Hold(root, here, 2);
+                sim.Send(new Command(Sim.Combat.Fire, ids[0]));
+                Hold(root, here, 75);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "group-fight");
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "group-fight-phone");
             });
         }
 

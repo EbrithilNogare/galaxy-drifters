@@ -44,11 +44,14 @@ namespace GD.Features.Combat.Sim
         public float KeepShare { get; }
         /// <summary>The ships of one pack (<see cref="Foe.Pack"/>) within this many pixels of each other hunt together; a pack that was called may fly <see cref="PackPatience"/> seconds before it forgets whom it was called for.</summary>
         public float PackReach { get; }
+        /// <summary>How many packs are called one after the other in one hunt.</summary>
+        public int CallMost { get; }
         /// <summary>Two sides at war (docs/design/04-combat-death.md → Two sides) fight only while a player's ship is within <see cref="WarReach"/> (pixels); they hurt each other with <see cref="WarDamage"/> of their damage, so a battle lasts.</summary>
         public float WarReach { get; }
         public float WarDamage { get; }
-        /// <summary>The lode a wreck holds for each point of hull and cover the ship had.</summary>
+        /// <summary>The lode a wreck holds: <see cref="LodeBase"/>, and for each point of hull and cover the ship had.</summary>
         public float LodePerPoint { get; }
+        public float LodeBase { get; }
         /// <summary>How far from the enemy it hits (px) the beam of a Shard Laser jumps to a second one.</summary>
         public float ShardReach { get; }
         public float PackPatience { get; }
@@ -68,8 +71,8 @@ namespace GD.Features.Combat.Sim
             SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); WarnTimes = Min(f, "warnTimes", 1, 10); SafeMargin = Min(f, "safeMargin", 0, 10000);
             KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
             WarReach = Min(f, "warReach", 1, 100000); WarDamage = Min(f, "warDamage", 0.01f, 1);
-            LodePerPoint = Min(f, "lodePerPoint", 0, 100);
-            ShardReach = Min(f, "shardReach", 1, 100000); PackReach = Min(f, "packReach", 1, 100000); PackPatience = Min(f, "packPatience", 0, 600);
+            LodePerPoint = Min(f, "lodePerPoint", 0, 100); LodeBase = Min(f, "lodeBase", 0, 100000);
+            ShardReach = Min(f, "shardReach", 1, 100000); PackReach = Min(f, "packReach", 1, 100000); CallMost = (int)Min(f, "callMost", 1, 64); PackPatience = Min(f, "packPatience", 0, 600);
             var scale = f.Floats("rangeScale");
             if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
             RangeAtFirst = scale[0]; RangeAtTop = scale[1];

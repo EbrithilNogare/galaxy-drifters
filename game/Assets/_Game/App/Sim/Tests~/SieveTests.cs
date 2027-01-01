@@ -59,7 +59,7 @@ namespace GD.App.Sim.Tests
             var s = StarSystem.Find(data, Id);
             var hostile = s.Cast.Count(c => c.Kind == CastKind.Crew) + s.LoneCount;
             Assert.That(hostile, Is.GreaterThanOrEqualTo(5 + 3), "the Sieve mission wants five kills and ships get away");
-            Assert.That(s.Cast.Where(c => c.Kind == CastKind.Crew).Select(c => c.Class).Distinct(), Is.EqualTo(new[] { "mili" }), "Wakeful, no Mining crew");
+            Assert.That(s.Cast.Where(c => c.Kind == CastKind.Crew).Select(c => c.Class).Distinct(), Is.EquivalentTo(new[] { "mili", "bigs" }), "Wakeful, no Mining crew");
             Assert.That(s.Cast.Count(c => c.Kind == CastKind.Pilot), Is.LessThanOrEqualTo(2), "Badlands: one or two pilots");
             Assert.That(s.Encounters.Select(e => e.FoeId), Does.Contain("bigs"), "a hunter lurks alone");
         }

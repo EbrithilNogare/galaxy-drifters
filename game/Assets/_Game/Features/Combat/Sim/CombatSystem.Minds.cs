@@ -121,7 +121,7 @@ namespace GD.Features.Combat.Sim
         /// <summary>That one ship turns on the enemy; its pack is <see cref="Attack"/>'s business.</summary>
         void Turn(World world, int id, int enemy, ref Fighter f)
         {
-            if (!f.Angry) { f.Away = 0; f.Call = 0; if (f.Lance != null) f.LanceTick = f.Lance.Start(Hunters(world, enemy)); if (f.Salvo != null) f.SalvoTick = f.Salvo.Start(Hunters(world, enemy)); }
+            if (!f.Angry) { f.Away = 0; f.Call = 0; f.Chain = 0; if (f.Lance != null) f.LanceTick = f.Lance.Start(Hunters(world, enemy)); if (f.Salvo != null) f.SalvoTick = f.Salvo.Start(Hunters(world, enemy)); }
             f.Angry = true; f.Alert = 0; f.Target = enemy; f.Firing = true;
             ref var n = ref world.Npcs.Get(id);
             n.Follow = enemy; n.Keep = f.Keep > 0 ? f.Keep : range * t.KeepShare;

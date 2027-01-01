@@ -139,20 +139,15 @@ namespace GD.DevTools.Bot.Tests
         }
 
         [Test]
-        public void TheBotJumpsToTheNarrowsForTheCopperBuysMarkTwoThereAndHandsTheCopperInAtHome()
+        public void TheBotJumpsToTheNarrowsForTheCopperAndHandsItInAtHomeWithoutADetourBeforeACheapShip()
         {
             var bot = Later(new SaveData { Lode = 6000 }, 20);
             var there = bot.Ms.TickOf("jump:narrows");
-            var module = bot.Ms.TickOf("module:cargo:2");
             var back = bot.Ms.TickOf("jump:sol");
             Assert.That(there, Is.GreaterThan(0), "it flew into the arc and jumped");
-            Assert.That(module, Is.GreaterThan(there), "Cargo Mark 2 is sold at the Narrows' station, and 3000 is a sixth of the next ship");
-            Assert.That(back, Is.GreaterThan(module), "it came home");
+            Assert.That(back, Is.GreaterThan(there), "it came home");
             Assert.That(bot.Ms.TickOf("mission:copper"), Is.GreaterThan(back), "the copper is handed in at Earth");
-            var fitted = GD.DevTools.Scenarios.StateJson.Of(bot.Sim)["entities"].Items[0]["fitted"];   // the Micro's setup, whatever the bot flies by now
-            Assert.That(fitted["micro_2"].AsString(), Is.EqualTo("cargo:2"), "it fitted it in two cells");
-            Assert.That(fitted["micro_4"], Is.Null, "the cell below is the module's own");
-            Assert.That(bot.Ms.TickOf("module:thruster:2"), Is.EqualTo(-1), "a Thruster Mark 2 (6000) is no detour before a ship of 17500");
+            Assert.That((bot.Ms.TickOf("module:cargo:2"), bot.Ms.TickOf("module:thruster:2")), Is.EqualTo((-1, -1)), "a Cargo (3000) or Thruster (6000) Mark 2 is no detour before a Mili of 9300");
             Assert.That(bot.Stuck, Is.False);
         }
 
@@ -165,6 +160,8 @@ namespace GD.DevTools.Bot.Tests
             var thruster = bot.Ms.TickOf("module:thruster:2");
             Assert.That(thruster, Is.GreaterThan(bot.Ms.TickOf("jump:shallows")).And.GreaterThan(0));
             Assert.That(GD.DevTools.Scenarios.StateJson.Of(bot.Sim)["entities"].Items[0]["fitted"]["micro_6"].AsString(), Is.EqualTo("thruster:2"), "over the Mark 1 in the engine slot");
+            var fitted = GD.DevTools.Scenarios.StateJson.Of(bot.Sim)["entities"].Items[0]["fitted"];
+            Assert.That((fitted["micro_2"].AsString(), fitted["micro_4"]), Is.EqualTo(("cargo:2", (GD.Data.Json)null)), "the Cargo lies in two cells, the one below is its own");
             Assert.That(bot.Ms.TickOf("module:cargo:2"), Is.GreaterThan(bot.Ms.TickOf("jump:narrows")).And.GreaterThan(thruster), "then the other neighbour's Cargo");
             Assert.That(bot.Ms.TickOf("jump:sol"), Is.GreaterThan(thruster), "home between the two");
         }

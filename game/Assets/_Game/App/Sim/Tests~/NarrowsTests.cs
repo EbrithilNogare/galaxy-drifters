@@ -46,7 +46,8 @@ namespace GD.App.Sim.Tests
             var cast = s.Cast;
             Assert.That(cast.Count(c => c.Kind == CastKind.Traffic), Is.EqualTo(6), "Earth traffic");
             Assert.That(cast.Where(c => c.Kind == CastKind.Pilot).Select(c => c.Class), Is.EqualTo(new[] { "micro", "mili" }), "two friendly pilots");
-            Assert.That(cast.Where(c => c.Kind == CastKind.Crew).Select(c => (c.Class, c.FoeId)), Is.EqualTo(new[] { ("mili", "kiter") }), "the den holds a kiter, no Mining crew");
+            Assert.That(cast.Where(c => c.Kind == CastKind.Crew && c.HomeId == "raider-den").Select(c => (c.Class, c.FoeId)), Is.EqualTo(new[] { ("mili", "kiter") }), "the den holds a kiter");
+            Assert.That(cast.Where(c => c.Kind == CastKind.Crew).All(c => c.Class == "mili"), "no Mining crew");
             Assert.That(s.Encounters.Select(e => (e.FoeId, e.Count)), Is.EqualTo(new[] { ("kiter", 2), ("bigs", 1) }), "two kiters and a hunter, alone");
             Assert.That(s.AllCast(), Has.Length.EqualTo(cast.Length + 3));
         }

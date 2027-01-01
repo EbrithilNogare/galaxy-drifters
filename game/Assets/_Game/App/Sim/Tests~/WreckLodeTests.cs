@@ -39,7 +39,7 @@ namespace GD.App.Sim.Tests
                 var wreck = WreckOf(sim);
                 Assert.That(wreck, Is.Not.EqualTo(0), foe.Id + " was destroyed");
                 var lode = sim.World.Find<Wreck>().Get(wreck).Lode;
-                var wanted = foe.Boss ? 0 : foe.Lode >= 0 ? foe.Lode : (int)Math.Round(could * Tuning.LodePerPoint);
+                var wanted = foe.Boss ? 0 : foe.Lode >= 0 ? foe.Lode : (int)Math.Round(Tuning.LodeBase + could * Tuning.LodePerPoint);
                 Assert.That(lode, Is.EqualTo(wanted), foe.Id);
                 if (!foe.Boss) Assert.That(lode, Is.GreaterThan(0), foe.Id);
                 var before = sim.World.Find<Wallet>().Get(player);

@@ -40,7 +40,7 @@ namespace GD.App.Sim.Tests
         [Test]
         public void KettHasTheMostPacksAndUlwenAWebRoundEveryNest()
         {
-            Assert.That(Of("kett").Cast.GroupBy(c => c.HomeId).Count(), Is.EqualTo(7));
+            Assert.That(Of("kett").Cast.GroupBy(c => c.HomeId).Count(), Is.EqualTo(10));
             var webs = Data.Get(Web.Topic()).Where(w => w.System == "ulwen").ToList();
             var nests = Data.Get(RockSpot.Topic()).Where(r => r.System == "ulwen").ToList();
             Assert.That((webs.Count, nests.Count), Is.EqualTo((7, 21)));

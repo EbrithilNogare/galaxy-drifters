@@ -20,8 +20,8 @@ namespace GD.App.Sim.Tests
         }
 
         [TestCase("sol", "1 Wakeful raider", TestName = "SolCountsItsWakefulAndNotItsMiningCrews")]
-        [TestCase("narrows", "1 Wakeful hunter, 3 kiters", TestName = "TheNarrowsCountsItsWakeful")]
-        [TestCase("sieve", "1 Wakeful hunter, 2 kiters, 5 raiders", TestName = "TheSieveCountsItsWakeful")]
+        [TestCase("narrows", "1 Wakeful hunter, 4 kiters, 5 raiders", TestName = "TheNarrowsCountsItsWakeful")]
+        [TestCase("sieve", "3 Wakeful hunters, 6 kiters, 25 raiders", TestName = "TheSieveCountsItsWakeful")]
         public void ThePlateOfASystemCountsItsEnemiesNotTheCrewsThatStandForPlayers(string system, string danger)
         {
             var data = AppSimTests.RepoData();

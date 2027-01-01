@@ -90,7 +90,7 @@ namespace GD.App.Sim.Tests
             Assert.That(Strength(Id), Is.GreaterThan(1.3f * Strength("tessar")));
             Game(Setik.Start);
             var tesk = Tesk();
-            Assert.That((tesk.Length, tesk.Count(id => sim.World.Npcs.Get(id).FoeId == "tesk_warship")), Is.EqualTo((22, 6)));
+            Assert.That((tesk.Length, tesk.Count(id => sim.World.Npcs.Get(id).FoeId == "tesk_warship")), Is.EqualTo((44, 17)));
             Assert.That(tesk.All(id => sim.World.Npcs.Get(id).FoeId.StartsWith("tesk", StringComparison.Ordinal)), Is.True);
             for (var i = 0; i < 20 * Simulation.TickRate; i++)
             {

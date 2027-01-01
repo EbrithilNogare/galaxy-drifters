@@ -57,9 +57,9 @@ namespace GD.App.Sim.Tests
             var before = Xp(sim, player);
             Kill(sim, player, raider, 0);
             Assert.That(sim.World.Alive(raider), Is.False);
-            Assert.That((Xp(sim, player) - before, Am(sim, player)), Is.EqualTo((20, 1)), "8 and 0.04 for each of its 300 points of hull (the test took its shield)");
+            Assert.That((Xp(sim, player) - before, Am(sim, player)), Is.EqualTo((10, 1)), "4 and 0.02 for each of its 300 points of hull (the test took its shield)");
             sim.Step(60);
-            Assert.That((Xp(sim, player) - before, Am(sim, player)), Is.EqualTo((20, 1)), "not paid twice");
+            Assert.That((Xp(sim, player) - before, Am(sim, player)), Is.EqualTo((10, 1)), "not paid twice");
             Assert.That(GameSave.Capture(sim, player, null, 0).Antimatter, Is.EqualTo(1), "the save keeps it");
         }
 
@@ -79,9 +79,9 @@ namespace GD.App.Sim.Tests
             XpGain enemy = null, ore = null;
             foreach (var g in AppSimTests.RepoData().Get(XpGain.Topic())) { if (g.Id == "enemy") enemy = g; if (g.Id == "ore") ore = g; }
             int Of(float points) => enemy.Of(new Event(CombatApi.EnemyKilled, 1, 2, value: points));
-            Assert.That((Of(320), Of(1000), Of(3500)), Is.EqualTo((21, 48, 148)), "raider, hunter, leader");
-            Assert.That(60 * Of(320), Is.GreaterThan(3 * 360 * ore.Xp), "60 raiders an hour against the 360 rocks a Micro takes");
-            Assert.That(60 * Of(1000), Is.GreaterThan(2 * 1200 * ore.Xp), "60 hunters an hour against the 1200 rocks of the fastest miner measured");
+            Assert.That((Of(320), Of(1000), Of(3500)), Is.EqualTo((10, 24, 74)), "raider, hunter, leader");
+            Assert.That(100 * Of(320), Is.GreaterThan(2 * 450 * ore.Xp), "100 raiders an hour, as a Mid Speed hunts them (tools/balance.js --jobs), against the 450 rocks it takes");
+            Assert.That(130 * Of(1000), Is.GreaterThan(2 * 1200 * ore.Xp), "130 ships of their strength an hour against the 1200 rocks of the fastest miner measured");
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void EnemiesPayOneToTenByTierADroneAndWhoCannotBeKilledNothingAndALairsBossIsPaidByItsLairOnly()
+        public void EnemiesPayUpToTenByTierAScoutADroneAndWhoCannotBeKilledNothingAndALairsBossIsPaidByItsLairOnly()
         {
             var data = AppSimTests.RepoData();
             var bosses = new HashSet<string>();
@@ -106,7 +106,7 @@ namespace GD.App.Sim.Tests
                 Assert.That(l.Antimatter, Is.InRange(2, 100), l.Id);
             }
             foreach (var f in data.Get(Foe.Topic()))
-                if (f.Id == "drone" || f.Mends > 0f || bosses.Contains(f.Id)) Assert.That(f.Antimatter, Is.Zero, f.Id);
+                if (f.Id == "drone" || f.Id.EndsWith("_scout", System.StringComparison.Ordinal) || f.Mends > 0f || bosses.Contains(f.Id)) Assert.That(f.Antimatter, Is.Zero, f.Id);
                 else Assert.That(f.Antimatter, Is.InRange(1, 10), f.Id);
         }
     }

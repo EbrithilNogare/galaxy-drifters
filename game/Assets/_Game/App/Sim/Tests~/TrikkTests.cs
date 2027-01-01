@@ -38,13 +38,14 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void FourPacksStandApartAndFarFromTheArrivalAndTheStation()
+        public void ThePacksStandApartAndFarFromTheArrivalAndTheStation()
         {
             var t = CombatTuning.Of(Data);
             var s = Trikk;
             var sight = t.SensorRange / Ships.PixelsPerCell;
-            Assert.That(s.Homes.Select(h => string.Join(" ", s.Cast.Where(c => c.HomeId == h.Id).Select(c => c.FoeId))), Is.EquivalentTo(new[] {
+            Assert.That(s.Homes.Take(4).Select(h => string.Join(" ", s.Cast.Where(c => c.HomeId == h.Id).Select(c => c.FoeId))), Is.EquivalentTo(new[] {
                 "krett_scout krett_scout krett_scout", "krett_warship krett_scout krett_scout", "krett_warship krett_scout krett_scout", "krett_scout krett_scout krett_scout" }));
+            Assert.That(s.Homes.Length, Is.EqualTo(8), "and four patrols farther out");
             foreach (var h in s.Homes)
             {
                 Assert.That((h.At - s.Start).Length, Is.GreaterThan(sight + h.Radius + 100f), h.Id + ": nobody sees you arrive");
@@ -61,7 +62,7 @@ namespace GD.App.Sim.Tests
             var fighters = sim.World.Find<Fighter>();
             for (int i = 0; i < 90 * Simulation.TickRate; i++) sim.Step();
             var all = Krett(sim, "krett_scout").Concat(Krett(sim, "krett_warship")).ToArray();
-            Assert.That(all, Has.Length.EqualTo(12));
+            Assert.That(all, Has.Length.EqualTo(Trikk.Cast.Length));
             Assert.That(all.Any(id => fighters.Get(id).Angry), Is.False);
         }
 
