@@ -125,6 +125,9 @@ namespace GD.Features.Combat.Sim
         public float Shield { get; }
         /// <summary>Silk round the hull instead of a shield, points (the key "silk"; <see cref="Fighter.Silk"/>).</summary>
         public float Silk { get; }
+        /// <summary>The silk it spins for the others of its pack, points a second (the key "weaves"; 0: none), as far as <see cref="WeaveReach"/> (pixels).</summary>
+        public float Weaves { get; }
+        public float WeaveReach { get; }
         /// <summary>The points of its gel, which takes the hits first and grows back all the time, also in a fight (the Oolm; the key "gel"; <see cref="Fighter.Gel"/>).</summary>
         public float Gel { get; }
         /// <summary>The points that take the hits before the hull does: its shield, silk or gel.</summary>
@@ -189,12 +192,14 @@ namespace GD.Features.Combat.Sim
             if (Race != null && Race.Length == 0) throw f.Bad("race", $"is empty");
             if (f.Has("warns")) Warns = f.String("warns");
             if (Warns != null && (Race == null || Warns.Length < 1 || Warns.Length > 44)) throw f.Bad("warns", $"is \"{Warns}\", must be 1 to 44 characters, on a foe with a race");
+            if (Weaves > 0 && Pack == null) throw f.Bad("weaves", $"is set, but it has no pack to weave for");
             if (CallSeconds > 0 && Pack == null) throw f.Bad("callSeconds", $"is set, but it has no pack to call");
             Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
+            if (f.Has("weaves")) { Weaves = f.Float("weaves"); WeaveReach = f.Float("weaveReach"); if (!(Weaves > 0 && Weaves <= 10000)) throw f.Bad("weaves", $"is {Weaves}, must be above 0 and at most 10000"); if (!(WeaveReach > 0 && WeaveReach <= 10000)) throw f.Bad("weaveReach", $"is {WeaveReach}, must be above 0 and at most 10000"); }
             if (f.Has("silk")) Silk = f.Float("silk");
             if (!(Silk >= 0 && Silk <= 100000)) throw f.Bad("silk", $"is {Silk}, must be 0 to 100000");
             if (Silk > 0 && Shield > 0) throw f.Bad("silk", $"is set beside a shield: a ship has one or the other");

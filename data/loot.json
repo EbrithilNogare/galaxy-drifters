@@ -7,6 +7,7 @@
   { "id": "krett_scout", "drops": [ { "resource": "scrap", "min": 0, "max": 2 }, { "resource": "teeth", "min": 1, "max": 1 } ] },
   { "id": "krett_warship", "drops": [ { "resource": "boards", "min": 4, "max": 7 }, { "resource": "lens", "min": 4, "max": 6 }, { "resource": "teeth", "min": 2, "max": 2 } ] },
   { "id": "wenna_scout", "drops": [ { "resource": "scrap", "min": 0, "max": 2 }, { "resource": "silk", "min": 1, "max": 1 } ] },
+  { "id": "wenna_worker", "drops": [ { "resource": "boards", "min": 0, "max": 2 }, { "resource": "silk", "min": 1, "max": 1 } ] },
   { "id": "wenna_warship", "drops": [ { "resource": "boards", "min": 4, "max": 7 }, { "resource": "lens", "min": 4, "max": 6 }, { "resource": "silk", "min": 2, "max": 2 } ] },
   { "id": "oolm_scout", "drops": [ { "resource": "scrap", "min": 0, "max": 2 }, { "resource": "gel", "min": 1, "max": 1 } ] },
   { "id": "oolm_warship", "drops": [ { "resource": "lens", "min": 6, "max": 9 }, { "resource": "core", "min": 2, "max": 4 }, { "resource": "gel", "min": 2, "max": 2 } ] },

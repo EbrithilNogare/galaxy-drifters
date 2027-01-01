@@ -92,6 +92,8 @@ namespace GD.Features.Combat.Sim
         public float Reach;
         /// <summary>Its "shield" is silk (the Wenna): it never recharges in a fight and radiation leaves it alone; after a quiet while (data/combat.json combatSeconds) it is spun again. Not hashed: it follows the foe.</summary>
         public bool Silk;
+        /// <summary>The ship it spins silk for now (<see cref="Foe.Weaves"/>), 0: none.</summary>
+        public int Weaving;
         /// <summary>Its "shield" is gel (the Oolm): it grows back all the time, also in a fight, and radiation leaves it alone. <see cref="Hides"/>: in the dark nobody sees it. Not hashed: they follow the foe.</summary>
         public bool Gel, Hides;
         /// <summary>It hears ships instead of seeing them (the Umbra; CombatSystem.Hearing). Not hashed: it follows the foe.</summary>
@@ -150,6 +152,7 @@ namespace GD.Features.Combat.Sim
             if (f.LanceTick != 0) h = SimHash.Mix(SimHash.Mix(h, 0x1A4CE00000000UL | (uint)f.LanceTick), SimHash.Bits(f.LanceWay) ^ SimHash.Bits(f.LanceFrom) * 31UL ^ (f.LanceHit ? 1UL : 0UL));
             if (f.SalvoTick != 0) h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(h, 0x5A140000000000UL | (uint)f.SalvoTick), SimHash.Bits(f.circle0)), SimHash.Bits(f.circle1)), SimHash.Bits(f.circle2));
             if (f.Call != 0) h = SimHash.Mix(h, 0xCA1100000000UL | (uint)f.Call);
+            if (f.Weaving != 0) h = SimHash.Mix(h, 0x511C00000000UL | (uint)f.Weaving);
             if (f.Chain != 0) h = SimHash.Mix(h, 0xC4A1000000000UL | (uint)f.Chain);
             return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
         }

@@ -72,6 +72,36 @@ namespace GD.Features.Combat.Editor
             });
         }
 
+        /// <summary>A Wenna group with its weaver at work: out/unity/weaver.png and -phone.</summary>
+        [SnapshotShot(208)]
+        public static void Weaver(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = "wehla" });
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(3);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            var sim = root.Driver.Sim;
+            var fighters = sim.World.Find<Fighter>();
+            int weaver = Enumerable.Range(1, sim.World.NextId - 1).FirstOrDefault(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && sim.World.Npcs.Get(id).FoeId == "wenna_worker");
+            if (!hud || weaver == 0) { Debug.LogError("Snapshot: no HUD, or no weaver in Wehla"); return; }
+            var at = sim.World.Bodies.Get(weaver).Pos;
+            var here = at + new Vec2(-22f, -6f);
+            var mates = Enumerable.Range(1, sim.World.NextId - 1).Where(id => id != weaver && sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && (sim.World.Bodies.Get(id).Pos - at).Length < 50f && fighters.Has(id)).ToArray();
+            HudShot.Crisp(() =>
+            {
+                Hold(root, here, 2);
+                sim.Send(new Command(Sim.Combat.Fire, mates[0]));
+                Hold(root, here, 30);
+                foreach (var m in mates) fighters.Get(m).Shield = fighters.Get(m).ShieldMax * .3f;
+                Hold(root, here, 20);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "weaver");
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "weaver-phone");
+            });
+        }
+
         static List<int> Pack(Simulation sim, Vec2 at)
         {
             var ids = new List<int>();

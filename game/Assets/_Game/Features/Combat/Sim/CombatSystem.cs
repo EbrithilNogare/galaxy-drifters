@@ -86,6 +86,7 @@ namespace GD.Features.Combat.Sim
             for (int id = 1; id < world.NextId; id++)
                 if (fighters.Has(id) && world.Bodies.Has(id)) { var beam = fighters.Get(id).Beaming; Step(sim, id, ref fighters.Get(id)); Tell(sim, id, beam, fighters.Get(id)); }
             for (int i = 0; i < deadCount; i++) Die(sim, dead[i]);
+            Weave(world);
             foreach (var e in sim.Events.Items)
                 if (e.Type == Pickups.Reached && wrecks.Has(e.Other) && salvage.Has(e.Entity)) Loot(sim, e);
         }

@@ -205,6 +205,7 @@ namespace GD.Features.Combat.View
             }
             else ship.Since = -1f;
             Aim(id, model, f);
+            Spin(model, f, now / Simulation.TickRate);
             Label(sim, id, model, ship, ref f, fighters, f.Alert > 0 ? Blink(now) : 0f);   // an Alert ship has seen you and is about to attack: its label blinks a mark
         }
 

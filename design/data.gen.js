@@ -1890,6 +1890,13 @@ window.GDD_DATA = {
    "model": "wenna_warship"
   },
   {
+   "id": "wenna-worker",
+   "class": "mili",
+   "foe": "wenna_worker",
+   "kind": "crew",
+   "model": "wenna_worker"
+  },
+  {
    "id": "oolm-scout",
    "class": "micro",
    "foe": "oolm_scout",
@@ -2249,6 +2256,28 @@ window.GDD_DATA = {
     "most": 0.5,
     "onSilk": true
    }
+  },
+  {
+   "id": "wenna_worker",
+   "class": "mili",
+   "name": "Wenna weaver",
+   "race": "wenna",
+   "warns": "Wenna: go. I only mend.",
+   "color": "#d8b0f0",
+   "hull": 320,
+   "shield": 0,
+   "dps": 8,
+   "reach": 900,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.95,
+   "pack": "wenna",
+   "fights": "krett",
+   "weaves": 60,
+   "weaveReach": 900
   },
   {
    "id": "oolm_scout",
@@ -5787,6 +5816,21 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "wenna_worker",
+   "drops": [
+    {
+     "resource": "boards",
+     "min": 0,
+     "max": 2
+    },
+    {
+     "resource": "silk",
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  {
    "id": "wenna_warship",
    "drops": [
     {
@@ -6434,6 +6478,10 @@ window.GDD_DATA = {
     {
      "id": "wenna_warship",
      "text": "Wenna warship"
+    },
+    {
+     "id": "wenna_worker",
+     "text": "Wenna weaver"
     },
     {
      "id": "oolm_warship",
@@ -16353,9 +16401,9 @@ window.GDD_DATA = {
      "home": "patrol-2"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-2"
     },
     {
@@ -17526,9 +17574,9 @@ window.GDD_DATA = {
      "home": "patrol-1"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-1"
     },
     {
@@ -17580,10 +17628,10 @@ window.GDD_DATA = {
      "home": "patrol-3"
     },
     {
-     "class": "bigs",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_warship",
-     "home": "patrol-4"
+     "foe": "wenna_worker",
+     "home": "patrol-3"
     },
     {
      "class": "micro",
@@ -17601,6 +17649,18 @@ window.GDD_DATA = {
      "class": "micro",
      "kind": "crew",
      "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "patrol-4"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "wenna_worker",
      "home": "patrol-4"
     }
    ],
@@ -19099,9 +19159,9 @@ window.GDD_DATA = {
      "home": "patrol-1"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-1"
     },
     {
@@ -19153,9 +19213,9 @@ window.GDD_DATA = {
      "home": "patrol-3"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-3"
     },
     {
@@ -19177,9 +19237,9 @@ window.GDD_DATA = {
      "home": "patrol-4"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-4"
     }
    ],
@@ -19477,9 +19537,9 @@ window.GDD_DATA = {
      "home": "patrol-1"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-1"
     },
     {
@@ -19525,9 +19585,9 @@ window.GDD_DATA = {
      "home": "patrol-3"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-3"
     },
     {
@@ -19585,9 +19645,9 @@ window.GDD_DATA = {
      "home": "patrol-5"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "wenna_scout",
+     "foe": "wenna_worker",
      "home": "patrol-5"
     }
    ],
@@ -23783,7 +23843,8 @@ window.GDD_DATA = {
    "seed": 3,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23798,7 +23859,8 @@ window.GDD_DATA = {
    "seed": 8,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23813,7 +23875,8 @@ window.GDD_DATA = {
    "seed": 21,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23828,7 +23891,8 @@ window.GDD_DATA = {
    "seed": 4,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23843,7 +23907,8 @@ window.GDD_DATA = {
    "seed": 13,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23858,7 +23923,8 @@ window.GDD_DATA = {
    "seed": 31,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23873,7 +23939,8 @@ window.GDD_DATA = {
    "seed": 34,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23888,7 +23955,8 @@ window.GDD_DATA = {
    "seed": 37,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23903,7 +23971,8 @@ window.GDD_DATA = {
    "seed": 40,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23918,7 +23987,8 @@ window.GDD_DATA = {
    "seed": 43,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23933,7 +24003,8 @@ window.GDD_DATA = {
    "seed": 46,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23948,7 +24019,8 @@ window.GDD_DATA = {
    "seed": 49,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23963,7 +24035,8 @@ window.GDD_DATA = {
    "seed": 61,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23978,7 +24051,8 @@ window.GDD_DATA = {
    "seed": 66,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -23993,7 +24067,8 @@ window.GDD_DATA = {
    "seed": 71,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -24008,7 +24083,8 @@ window.GDD_DATA = {
    "seed": 76,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -24023,7 +24099,8 @@ window.GDD_DATA = {
    "seed": 81,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -24038,7 +24115,8 @@ window.GDD_DATA = {
    "seed": 86,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   },
   {
@@ -24053,7 +24131,8 @@ window.GDD_DATA = {
    "seed": 97,
    "free": [
     "wenna_scout",
-    "wenna_warship"
+    "wenna_warship",
+    "wenna_worker"
    ]
   }
  ],
