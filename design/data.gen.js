@@ -12942,6 +12942,43 @@ window.GDD_DATA = {
    "pitch": 0.04
   },
   {
+   "id": "lance",
+   "group": "effects",
+   "files": [
+    "lance"
+   ],
+   "loop": "event",
+   "on": [
+    "lance.locks"
+   ],
+   "off": [
+    "lance.burns",
+    "lance.snaps",
+    "ship.destroyed"
+   ],
+   "volume": 1,
+   "rise": 1.4,
+   "fall": 0.25,
+   "low": 0.8,
+   "high": 1.12,
+   "hold": 2.5
+  },
+  {
+   "id": "burst",
+   "group": "effects",
+   "files": [
+    "blast"
+   ],
+   "on": [
+    "lance.burns",
+    "salvo.bursts",
+    "mine.bursts"
+   ],
+   "volume": 0.45,
+   "gap": 0.2,
+   "pitch": 0.06
+  },
+  {
    "id": "fit",
    "group": "effects",
    "files": [
