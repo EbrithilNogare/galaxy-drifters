@@ -95,7 +95,7 @@ namespace GD.App.Sim.Tests
             Assert.That(Now.Progress, Is.EqualTo(1));
             Put(new Vec2(-125f, -150f));
             var one = Alone(away);
-            for (var i = 0; i < 3 * Simulation.TickRate; i++) { Put(new Vec2(-125f, -150f)); sim.World.Bodies.Get(one) = Body.At(new Vec2(-125f, -150f + away)); sim.Step(); }
+            for (var i = 0; i < Simulation.Ticks(CombatTuning.Of(Data).AlertSeconds + 1.5f); i++) { Put(new Vec2(-125f, -150f)); sim.World.Bodies.Get(one) = Body.At(new Vec2(-125f, -150f + away)); sim.Step(); }
             Assert.That((Now.Progress, LightsOut.Is(sim.World, player)), Is.EqualTo(found ? (0, false) : (1, true)));
         }
 
@@ -104,7 +104,7 @@ namespace GD.App.Sim.Tests
         {
             Game(new Vec2(-125f, -150f), "out-dark");
             var one = Alone(15f);
-            for (var i = 0; i < 3 * Simulation.TickRate; i++) { Put(new Vec2(-125f, -150f)); sim.World.Bodies.Get(one) = Body.At(new Vec2(-125f, -135f)); sim.Step(); }
+            for (var i = 0; i < Simulation.Ticks(CombatTuning.Of(Data).AlertSeconds + 1.5f); i++) { Put(new Vec2(-125f, -150f)); sim.World.Bodies.Get(one) = Body.At(new Vec2(-125f, -135f)); sim.Step(); }
             Assert.That(sim.World.Find<Fighter>().Get(one).Angry, Is.True);
         }
 

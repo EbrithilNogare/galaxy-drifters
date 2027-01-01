@@ -230,7 +230,7 @@ namespace GD.Core.View
 
         void MakePill(Color32 color)
         {
-            var image = Kit.Banner(root, "!", 0f, 0f, color, look.Name >= 1.5f ? 2 : 1);   // one glyph that must read at a glance: a little taller than the name
+            var image = Kit.Banner(root, "!", 0f, 0f, color, look.Name >= 1.5f ? 4 : 3);   // the three seconds of warning count only when it is seen from the far zoom: about twice as tall as the name
             pill = image.rectTransform;
             pillBlink = image.gameObject.AddComponent<CanvasGroup>();
             pillBlink.blocksRaycasts = false; pillBlink.interactable = false;

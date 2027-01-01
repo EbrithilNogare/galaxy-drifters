@@ -31,11 +31,11 @@ namespace GD.App.Sim.Tests
             sim.Step(5);
         }
 
-        /// <summary>Whether an Oolm that stays that far away for three seconds turns on the ship.</summary>
+        /// <summary>Whether an Oolm that stays that far away for longer than its alert turns on the ship.</summary>
         bool SeenFrom(float away)
         {
             var oolm = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).FoeId == "oolm_scout").ToArray();
-            for (var i = 0; i < 3 * Simulation.TickRate; i++)
+            for (var i = 0; i < Simulation.Ticks(CombatTuning.Of(Data).AlertSeconds + 1.5f); i++)
             {
                 sim.World.Bodies.Get(player) = Body.At(Empty);
                 for (var k = 0; k < oolm.Length; k++) sim.World.Bodies.Get(oolm[k]) = Body.At(k == 0 ? Empty + new Vec2(0f, away) : new Vec2(5000f + 200f * k, 5000f));
@@ -49,7 +49,7 @@ namespace GD.App.Sim.Tests
         [TestCase(true, 10f, true)]
         public void WithTheLightlessDriveAnEnemySeesTheShipFromHalfAsFar(bool fitted, float away, bool seen)
         {
-            Game(Empty, "none", fitted ? new[] { new Placed("lightless", 3, 0) } : new Placed[0]);   // the dark leaves an Oolm 24 cells
+            Game(Empty, "none", fitted ? new[] { new Placed("lightless", 3, 0) } : new Placed[0]);   // the dark leaves an Oolm 21 cells
             Assert.That(sim.World.Stats.Get(player).Dim, Is.EqualTo(fitted ? .5f : 0f).Within(1e-5f));
             Assert.That(SeenFrom(away), Is.EqualTo(seen));
         }

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "name": "rim",
-  "note": "The soft border of Sol (data/rim.json). The Nano flies east from the start and past the rim (the circle is 975 cells round the star at -221, 21: the rim is at x = 754 on this line) to 10 cells beyond it, crossing it at about tick 2850. Nothing stops it. A rock hits it every 0.6 s (the storm does 1.4 % of the ship's points a second plus 0.22 % for every cell beyond the rim: about 3.6 % a second here, the same all the time), the shield takes the hits first (it is gone by tick 3400), then the hull. At tick 3600 it turns back, hurt but not lost; inside again the clock runs back to 0 after the 4 s grace, nothing falls any more and the shield recharges.",
+  "note": "The soft border of Sol (data/rim.json). The Nano waits 19 seconds, flies east from the start and past the rim (the circle is 975 cells round the star at -221, 21: the rim is at x = 754 on this line) to 10 cells beyond it, crossing it at about tick 2850. Nothing stops it. A rock hits it every 0.6 s (the storm does 1.4 % of the ship's points a second plus 0.22 % for every cell beyond the rim: about 3.6 % a second here, the same all the time), the shield takes the hits first (it is gone by tick 3400), then the hull. At tick 3600 it turns back, hurt but not lost; inside again the clock runs back to 0 after the 4 s grace, nothing falls any more and the shield recharges.",
   "start": {
     "seed": 1
   },
   "steps": [
-    { "at": 1, "command": { "type": "move.to", "entity": 1, "point": [764, 21] } },
     { "at": 1, "snapshot": "start" },
+    { "at": 566, "command": { "type": "move.to", "entity": 1, "point": [764, 21] } },
     { "at": 2800, "expect": { "path": "entities[id=1].outside", "value": 0 } },
     { "at": 2800, "expect": { "path": "entities[id=1].landed", "value": 0 } },
     { "at": 2800, "expect": { "path": "entities[id=1].hp", "value": 100 } },

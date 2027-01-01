@@ -72,7 +72,7 @@ namespace GD.Features.Combat.Sim
             {
                 var hunted = world.Npcs.Get(id).Follow;
                 if (Cloaked.Is(world, hunted) && !f.Hears || world.Bodies.Has(hunted) && Safe(world.Bodies.Get(hunted).Pos)) { Calm(world, id, ref f); return; }   // the hunt stops at the safe zone's rim or when the ship is gone from sight: back to patrol
-                if (Forget(world, id, ref f, here)) Count(sim, id, ref f);
+                if (Forget(world, id, ref f, here)) { Close(world, id, f, here); Count(sim, id, ref f); }
                 return;
             }
             var seen = mind.Guard ? Seen(world, open, openCount, here, f) : Seen(world, watched, watchedCount, here, f);
@@ -126,6 +126,22 @@ namespace GD.Features.Combat.Sim
             ref var n = ref world.Npcs.Get(id);
             n.Follow = enemy; n.Keep = f.Keep > 0 ? f.Keep : range * t.KeepShare;
             n.Asleep = n.Silent = false;   // a hit wakes it
+        }
+
+        /// <summary>A hunter gives up this many seconds of its prey's flight of the distance it keeps: whoever flies it slows down that much before it gets there, and would trail out of its own reach behind a ship it can catch.</summary>
+        const float GivesUp = 2f;
+        /// <summary>The least distance it goes down to, as a share of the level-1 reach.</summary>
+        const float Closest = 0.3f;
+
+        /// <summary>The distance a hunter wants to keep this tick: its own (<see cref="Fighter.Keep"/>), less the faster its prey runs from it, so a ship that runs and is slower stays under its guns. The bosses hold theirs.</summary>
+        void Close(World world, int id, in Fighter f, Vec2 here)
+        {
+            ref var n = ref world.Npcs.Get(id);
+            if (!world.Ships.Has(n.Follow) || foes.TryGetValue(n.FoeId, out var foe) && foe.Boss) return;
+            ref readonly var prey = ref world.Bodies.Get(n.Follow);
+            var to = prey.Pos - here;
+            var runs = Math.Max(0f, (prey.Vel.X * to.X + prey.Vel.Y * to.Y) / Math.Max(to.Length, 0.1f));
+            n.Keep = Math.Max(Math.Min(f.Keep, range * Closest), f.Keep - runs * GivesUp);
         }
 
         /// <summary>How many already hunt that ship.</summary>

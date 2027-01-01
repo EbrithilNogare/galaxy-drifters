@@ -47,7 +47,7 @@ namespace GD.Features.Fit.Tests
             sim.Step(20);   // 4 made, 6 drawn: 2 a second out of 3
             var s = sim.World.Stats.Get(player);
             Assert.That(Power(sim, player).Charge, Is.InRange(1f, 2f), "the battery covers the missing power");
-            Assert.That((Power(sim, player).Power, s.Dps, s.Speed, s.Regen), Is.EqualTo((1f, 20f, 160f, 2f)).Within(1e-3));
+            Assert.That((Power(sim, player).Power, s.Dps, s.Speed, s.Regen), Is.EqualTo((1f, 20f, 200f, 2f)).Within(1e-3));
             var rich = Game(out var other, generator: true);
             Fight(rich, other, 1000);
             rich.Step(200);
@@ -65,7 +65,7 @@ namespace GD.Features.Fit.Tests
             Assert.That(Power(sim, player).Power, Is.EqualTo(4f / 6f).Within(1e-4), "4 made, 6 needed");
             Assert.That(s.Dps, Is.EqualTo(20f * 4f / 6f).Within(1e-3), "laser damage x 2/3");
             Assert.That(s.Regen, Is.EqualTo(2f * .25f).Within(1e-3), "the shield recharges at a quarter, whatever the generators still make");
-            Assert.That(s.Speed, Is.EqualTo(160f * 4f / 6f).Within(1e-3), "all of the speed is thrust: x 2/3");
+            Assert.That(s.Speed, Is.EqualTo(200f * 4f / 6f).Within(1e-3), "all of the speed is thrust: x 2/3");
             Assert.That((s.Shield, s.Cargo), Is.EqualTo((50f, 500f)), "shield points and cargo stay");
         }
 
@@ -77,7 +77,7 @@ namespace GD.Features.Fit.Tests
             sim.Step(150);
             Assert.That(Power(sim, player).Power, Is.EqualTo(0.9f).Within(1e-4), "2/3 would be below the floor");
             Assert.That(sim.World.Stats.Get(player).Dps, Is.EqualTo(18f).Within(1e-3));
-            Assert.That(sim.World.Stats.Get(player).Speed, Is.EqualTo(144f).Within(1e-3), "the floor holds the speed too: 0.9 x 160, never 0");
+            Assert.That(sim.World.Stats.Get(player).Speed, Is.EqualTo(180f).Within(1e-3), "the floor holds the speed too: 0.9 x 200, never 0");
         }
 
         [Test]
@@ -89,7 +89,7 @@ namespace GD.Features.Fit.Tests
             var report = rules.Report("nano", worst);
             Assert.That((report.Supply, report.Use), Is.EqualTo((4f, 8f)), "the heaviest fitting a Nano holds: a Laser, a Thruster, an M2 and an M1 Shield");
             Assert.That(report.Low, Is.EqualTo(4f / 8f).Within(1e-4), "power made over needed: above the 0.25 floor");
-            Assert.That(report.Stats.Speed * report.Low, Is.EqualTo(160f * 4f / 8f).Within(1e-3), "80 px/s at M1: the slowest the rule can make a Nano, never 0; the floor 0.25 would be 40");
+            Assert.That(report.Stats.Speed * report.Low, Is.EqualTo(200f * 4f / 8f).Within(1e-3), "100 px/s at M1: the slowest the rule can make a Nano, never 0; the floor 0.25 would be 50");
         }
 
         [Test]

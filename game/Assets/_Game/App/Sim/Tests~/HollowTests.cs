@@ -242,7 +242,7 @@ namespace GD.App.Sim.Tests
             {
                 Game(Beside());
                 Until(HushPhase.Out, 200f, () => Stay(Beside()));
-                for (int i = 0; i < 20 * Simulation.TickRate && !Out.Any(id => F(id).Angry); i++) { sim.World.Bodies.Get(player).Vel = new Vec2(8f, 0f); sim.World.Bodies.Get(player).Pos = Beside(); sim.Step(); }
+                for (int i = 0; i < 20 * Simulation.TickRate && !Out.Any(id => F(id).Angry); i++) { sim.World.Bodies.Get(player).Vel = new Vec2(Ships.Cells(sim.World.Stats.Get(player).Speed), 0f); sim.World.Bodies.Get(player).Pos = Beside(); sim.Step(); }
                 Assert.That(Out.Any(id => F(id).Angry), Is.True, "found at speed");
                 var lost = -1;
                 for (int i = 0; i < 30 * Simulation.TickRate; i++)

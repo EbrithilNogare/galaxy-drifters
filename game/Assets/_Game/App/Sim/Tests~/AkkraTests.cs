@@ -83,7 +83,7 @@ namespace GD.App.Sim.Tests
         {
             Game(new Vec2(75, 305));
             var here = Plan.At + new Vec2(0, 60);
-            Stay(Plan.At + new Vec2(0, 25), 3f);
+            Stay(Plan.At + new Vec2(0, 25), CombatTuning.Of(Data).AlertSeconds + 1.5f);
             Break(0); Break(1);
             Stay(here, 8f, KillScouts);
             Assert.That((Pos(Nest().Boss) - Plan.At).Length, Is.LessThanOrEqualTo(Plan.Radius + 1f), "still home");

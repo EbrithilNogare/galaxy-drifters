@@ -38,7 +38,7 @@
   { "id": "pale-drift", "system": "uloh", "x": 300, "y": 290, "radius": 20, "lode": 100000, "antimatter": 12,
     "bounty": { "name": "Pale Drift", "race": "oolm", "level": 34, "words": "It goes dark where our lamps were. We will not follow it into Uloh. You are bright." },
     "boss": { "foe": "pale-drift", "class": "max", "model": "oolm_carrier" }, "escort": { "foe": "oolm_scout", "class": "micro", "model": "oolm_scout", "count": 3 } },
-  { "id": "deaf-one", "system": "uloh", "x": 0, "y": -400, "radius": 20, "lode": 110000, "antimatter": 15,
+  { "id": "deaf-one", "system": "uloh", "x": 36, "y": -400, "radius": 20, "lode": 110000, "antimatter": 15,
     "bounty": { "name": "The Deaf One", "race": "umbra", "level": 38, "words": "One of ours does not hear. It goes by its eyes now. It does not come when called." },
     "boss": { "foe": "deaf-one", "class": "bigs", "model": "umbra_warship" }, "escort": { "foe": "umbra_scout", "class": "micro", "model": "umbra_scout", "count": 2 } }
 ]

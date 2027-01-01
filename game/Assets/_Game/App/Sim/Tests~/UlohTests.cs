@@ -36,7 +36,7 @@ namespace GD.App.Sim.Tests
         float Top => Ships.Cells(sim.World.Stats.Get(player).Speed) * Conditions.SpeedOf(sim.World, player);
 
         /// <summary>One Umbra beside the player for <paramref name="seconds"/>, both held where they are, the ship at that share of its top speed: does it attack?</summary>
-        bool Heard(float away, float throttle, System.Action each = null, float seconds = 3f)
+        bool Heard(float away, float throttle, System.Action each = null, float seconds = 4.5f)
         {
             var umbra = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id)).ToArray();
             var one = umbra.First(id => sim.World.Npcs.Get(id).FoeId == "umbra_scout");
@@ -59,11 +59,11 @@ namespace GD.App.Sim.Tests
             Assert.That(sim.World.Conditions.Get(player).View, Is.GreaterThan(0f));
         }
 
-        [TestCase(50f, 1f, true)]
-        [TestCase(50f, .5f, false)]
-        [TestCase(30f, .5f, true)]
-        [TestCase(16f, 0f, false)]
-        [TestCase(10f, 0f, true)]
+        [TestCase(35f, 1f, true)]
+        [TestCase(35f, .5f, false)]
+        [TestCase(21f, .5f, true)]
+        [TestCase(11f, 0f, false)]
+        [TestCase(7f, 0f, true)]
         public void TheyHearAFastShipFromFarAndADriftingOneOnlyFromNear(float away, float throttle, bool heard)
         {
             Game(Empty, "voice-dark");
@@ -74,7 +74,7 @@ namespace GD.App.Sim.Tests
         public void ACloakAndLightsOffDoNotHideTheShip()
         {
             Game(Empty, "voice-dark");
-            Assert.That(Heard(50f, 1f, () =>
+            Assert.That(Heard(35f, 1f, () =>
             {
                 sim.World.Cloaks.Set(player, new Cloaked { Left = 1000 });
                 sim.World.Find<LightsOut>().Set(player, new LightsOut { Seen = .1f });

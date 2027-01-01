@@ -41,7 +41,7 @@ namespace GD.App.Sim.Tests
         [Test]
         public void EverySoMuchHullTearsAPieceOffThatIsFlungFar()
         {
-            Assert.That((Ullo.HpMax, Pieces.Length), Is.EqualTo((18000f, 0)));
+            Assert.That((Ullo.HpMax, Pieces.Length), Is.EqualTo((16500f, 0)));
             Cut(Plan.Pieces.Per - 1f); Seconds(1f);
             Assert.That(Pieces, Is.Empty);
             Cut(Plan.Pieces.Per + 1f); Seconds(.2f);

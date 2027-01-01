@@ -139,7 +139,7 @@ namespace GD.App.Sim.Tests
             var s = StarSystem.Find(data, Id);
             var wake = data.Get(PilotTuning.Topic()).Single().WakeRange;
             var sight = CombatTuning.Of(data).SensorRange / Ships.PixelsPerCell;
-            Assert.That((wake, sight), Is.EqualTo((12f, 48f)), "the wake range is well under the Badlands' sensors");
+            Assert.That((wake, sight), Is.EqualTo((12f, 42f)), "the wake range is well under the Badlands' sensors");
             var sim = Run(data, out var player, Arrival(data), 60);
             var fighters = sim.World.Find<Fighter>();
             var berth = Berth(sim, s, "berth-c");

@@ -69,7 +69,7 @@ namespace GD.App.Sim.Tests
             var rows = new List<string>();
             var results = new Dictionary<(string, float, float), (float lowest, float total, float seconds, bool lost)>();
             foreach (var ship in new[] { "nano", "maxt" })
-                foreach (var (cells, stay) in new[] { (2f, 0f), (10f, 0f), (20f, 0f), (50f, 0f), (10f, 5f), (10f, 20f), (10f, 35f), (2f, 20f), (2f, 60f) })
+                foreach (var (cells, stay) in new[] { (2f, 0f), (10f, 0f), (20f, 0f), (60f, 0f), (10f, 5f), (10f, 20f), (10f, 35f), (2f, 20f), (2f, 60f) })
                 {
                     var r = results[(ship, cells, stay)] = Trip(ship, cells, stay);
                     rows.Add($"{ship,-4} {cells,3:0} cells out, back after {stay,3:0} s there: {r.seconds,5:0.0} s outside, lost {100f * (r.total - r.lowest) / r.total,5:0.0} % of {r.total:0} points, {(r.lost ? "LOST" : "survives")}");
@@ -86,7 +86,7 @@ namespace GD.App.Sim.Tests
                 Assert.That(results[(ship, 10f, 5f)].lost, Is.False, ship + ": five seconds there as well: hurt, not lost");
                 Assert.That(results[(ship, 10f, 20f)].lost, Is.False, ship + ": 20 s just outside: hurt, not lost");
                 Assert.That(results[(ship, 10f, 35f)].lost, Is.True, ship + ": 35 s just outside: lost");
-                Assert.That(results[(ship, 50f, 0f)].lost, Is.True, ship + ": 50 cells out: lost, whenever it turns back");
+                Assert.That(results[(ship, 60f, 0f)].lost, Is.True, ship + ": 60 cells out: lost, whenever it turns back");
             }
             Assert.That(Share(("nano", 2f, 20f)), Is.LessThan(Share(("nano", 10f, 20f))), "the same 20 s, further out: more damage");
             Assert.That(results[("maxt", 2f, 60f)].lost, Is.True, "a minute even at 2 cells: a big ship with engines only is lost");

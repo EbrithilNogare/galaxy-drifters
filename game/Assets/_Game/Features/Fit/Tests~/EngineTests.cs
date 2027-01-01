@@ -26,8 +26,8 @@ namespace GD.Features.Fit.Tests
         {
             var rules = Rules();
             foreach (var s in AppSimTests.RepoData().Get(Ships.Topic())) Assert.That(rules.Report(s.Id, new List<Placed>()).Stats.Speed, Is.EqualTo(0f), s.Id);
-            Assert.That(rules.Report("mids", Engines(rules, "mids", 1, 1)).Stats.Speed, Is.EqualTo(640f / 12f).Within(1e-3), "one of the Mid Speed's four slots: a quarter of its 213");
-            Assert.That(rules.Report("mids", Engines(rules, "mids", 1, 2)).Stats.Speed, Is.EqualTo(2 * 640f / 12f).Within(1e-3));
+            Assert.That(rules.Report("mids", Engines(rules, "mids", 1, 1)).Stats.Speed, Is.EqualTo(640f / 9.8f).Within(1e-3), "one of the Mid Speed's four slots: a quarter of its 261");
+            Assert.That(rules.Report("mids", Engines(rules, "mids", 1, 2)).Stats.Speed, Is.EqualTo(2 * 640f / 9.8f).Within(1e-3));
         }
 
         [Test]
@@ -37,7 +37,7 @@ namespace GD.Features.Fit.Tests
             var thruster = rules.Module("thruster");
             Assert.That(thruster.Factors, Is.EqualTo(new[] { 1f, 1.2f, 1.4f, 1.7f }));
             for (int m = 1; m <= 4; m++) Assert.That(rules.MarkOf(m).FactorFor(thruster), Is.EqualTo(thruster.Factors[m - 1]));
-            Assert.That(new[] { 1, 2, 3, 4 }.Select(m => rules.Report("nano", Engines(rules, "nano", m)).Stats.Speed), Is.EqualTo(new[] { 160f, 192f, 224f, 272f }).Within(1e-3));
+            Assert.That(new[] { 1, 2, 3, 4 }.Select(m => rules.Report("nano", Engines(rules, "nano", m)).Stats.Speed), Is.EqualTo(new[] { 200f, 240f, 280f, 340f }).Within(1e-3));
             foreach (var other in rules.Modules)
                 if (!new[] { "thruster", "laser", "prism", "spinner", "silkcargo", "lightless", "budding", "vault", "ledger", "echo", "drift", "muffler", "bell" }.Contains(other.Id)) Assert.That(other.Factors, Is.Null, other.Id + " keeps the general factor of its mark (data/marks.json)");
             Assert.That(rules.MarkOf(4).FactorFor(rules.Module("shard")), Is.EqualTo(3.2f), "a Shard Laser still grows x3.2 at M4");
@@ -46,8 +46,8 @@ namespace GD.Features.Fit.Tests
         // The same table as tools/ship-rules.test.js (the JS rules and these agree): speed at M1 and M4 with an engine in every slot.
         static readonly (string id, float m1, float m4)[] Table =
         {
-            ("nano", 160f, 272f), ("micro", 170.21f, 289.36f), ("mili", 179.78f, 305.62f), ("mids", 213.33f, 362.67f), ("midt", 129.95f, 220.91f), ("bigs", 240f, 408f),
-            ("bigt", 113.78f, 193.42f), ("max", 189.63f, 322.37f), ("maxs", 281.32f, 478.24f), ("maxf", 220.69f, 375.17f), ("maxt", 100f, 170f),
+            ("nano", 200f, 340f), ("micro", 211.92f, 360.26f), ("mili", 225.35f, 383.1f), ("mids", 261.22f, 444.08f), ("midt", 156.1f, 265.37f), ("bigs", 286.57f, 487.16f),
+            ("bigt", 136.53f, 232.11f), ("max", 238.14f, 404.84f), ("maxs", 320f, 544f), ("maxf", 263.92f, 448.66f), ("maxt", 120f, 204f),
         };
 
         [Test]
@@ -66,7 +66,7 @@ namespace GD.Features.Fit.Tests
         public void WhatAnNpcFliesAtIsANumberOfItsOwnSoThePlayersSpeedsMoveNobodyElse()
         {
             var speeds = new ShipSpeeds(AppSimTests.RepoData());
-            foreach (var (id, pixels) in new[] { ("nano", 160f), ("micro", 139.13f), ("mili", 123.08f), ("mids", 213.33f), ("midt", 104.92f), ("bigs", 240f), ("bigt", 94.81f), ("max", 108.94f), ("maxs", 281.32f), ("maxf", 144.63f), ("maxt", 80f) })
+            foreach (var (id, pixels) in new[] { ("nano", 160f), ("micro", 219.93f), ("mili", 213.33f), ("mids", 213.33f), ("midt", 104.92f), ("bigs", 240f), ("bigt", 94.81f), ("max", 108.94f), ("maxs", 281.32f), ("maxf", 144.63f), ("maxt", 80f) })
                 Assert.That(speeds.Pixels(id), Is.EqualTo(pixels).Within(0.1f), id);
         }
 
@@ -89,7 +89,7 @@ namespace GD.Features.Fit.Tests
         public void ARunOfTheBatteryFloorStillLeavesTheNanoSpeed()
         {
             var rules = Rules();
-            Assert.That(rules.Tuning.MinPower * rules.Report("nano", Engines(rules, "nano", 1)).Stats.Speed, Is.EqualTo(40f).Within(1e-3), "the lowest the data's floor can make a Nano at M1: 40, never 0");
+            Assert.That(rules.Tuning.MinPower * rules.Report("nano", Engines(rules, "nano", 1)).Stats.Speed, Is.EqualTo(50f).Within(1e-3), "the lowest the data's floor can make a Nano at M1: 50, never 0");
         }
     }
 }

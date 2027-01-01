@@ -14,8 +14,8 @@ test('ship sizes match the brief', () => {
 test('no engine, no speed: an empty ship has speed 0, one engine of several slots gives its share', () => {
   for (const s of D.ships) assert.equal(S.stats(s.id, S.emptySetup(s.id)).speed, 0, s.id);
   const one = S.emptySetup('mids'); one.engine[0] = { id: 'thruster', m: 1 };
-  assert.equal(S.stats('mids', one).speed, 640 / 12);   // one of the four slots: a quarter of the 213 of all four
-  assert.equal(S.stats('nano', S.newGame().setups.nano).speed, 160);
+  assert.equal(S.stats('mids', one).speed, 640 / 9.8);   // one of the four slots: a quarter of the 261 of all four
+  assert.equal(S.stats('nano', S.newGame().setups.nano).speed, 200);
 });
 test('thrust grows by its own factors per mark, 1 / 1.2 / 1.4 / 1.7, not by the general mark multiplier', () => {
   assert.deepEqual(S.MODULE.thruster.factors, [1, 1.2, 1.4, 1.7]);
@@ -25,7 +25,7 @@ test('thrust grows by its own factors per mark, 1 / 1.2 / 1.4 / 1.7, not by the 
 });
 test('speed of the 11 classes with an engine in every slot (the table FitTests in C# holds too)', () => {
   const top = (id, m) => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m })); return S.stats(id, u).speed; };
-  const want = { nano: [160, 272], micro: [170.2, 289.4], mili: [179.8, 305.6], mids: [213.3, 362.7], midt: [129.9, 220.9], bigs: [240, 408], bigt: [113.8, 193.4], max: [189.6, 322.4], maxs: [281.3, 478.2], maxf: [220.7, 375.2], maxt: [100, 170] };
+  const want = { nano: [200, 340], micro: [211.9, 360.3], mili: [225.4, 383.1], mids: [261.2, 444.1], midt: [156.1, 265.4], bigs: [286.6, 487.2], bigt: [136.5, 232.1], max: [238.1, 404.8], maxs: [320, 544], maxf: [263.9, 448.7], maxt: [120, 204] };
   for (const [id, [m1, m4]] of Object.entries(want)) { assert.ok(Math.abs(top(id, 1) - m1) < 0.1, id + ' M1 ' + top(id, 1)); assert.ok(Math.abs(top(id, 4) - m4) < 0.1, id + ' M4 ' + top(id, 4)); }
 });
 test('the world keeps its size: the slowest class at M1 crosses it in systems.crossSeconds (487.5 s for 975 cells of radius)', () => {

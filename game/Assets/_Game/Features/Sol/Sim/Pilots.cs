@@ -255,7 +255,7 @@ namespace GD.Features.Sol.Sim
         }
 
         /// <summary>The wanted velocity of a pilot that follows someone <paramref name="to"/> away: toward them while farther than <paramref name="keep"/> (slowing down as it comes close,
-        /// never faster than <paramref name="top"/>), backing off at half that speed when nearer, so it hovers at <paramref name="keep"/> and never sits on top of the one it follows.</summary>
+        /// never faster than <paramref name="top"/>), backing off at <see cref="PilotTuning.BackOff"/> of that speed when nearer, so it hovers at <paramref name="keep"/> and never sits on top of the one it follows.</summary>
         Vec2 Chase(Vec2 to, float keep, float top)
         {
             var distance = to.Length;

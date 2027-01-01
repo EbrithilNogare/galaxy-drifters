@@ -114,7 +114,7 @@ namespace GD.App.Sim.Tests
                 sim.Step();
                 foreach (var id in Enumerable.Range(1, sim.World.NextId - 1).Where(e => e != player && fighters.Has(e))) Assert.That((fighters.Get(id).Alert, fighters.Get(id).Angry), Is.EqualTo((0, false)), $"tick {i + 1}");
             }
-            sim.Step(60);
+            sim.Step(Simulation.Ticks(GD.Features.Combat.Sim.CombatTuning.Of(Data).AlertSeconds) + 15);
             Assert.That(Of(sim, "oru").Alarmed, Is.True, "then they are awake");
 
             var quiet = Of(first, "quiet").At;

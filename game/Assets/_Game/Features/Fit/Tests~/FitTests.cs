@@ -33,11 +33,11 @@ namespace GD.Features.Fit.Tests
         static FitRules Rules() => new FitRules(AppSimTests.RepoData());
 
         [Test]
-        public void TheNanoStartsWithItsFiveModulesAndRunsAtOneHundredSixty()
+        public void TheNanoStartsWithItsFiveModulesAndRunsAtTwoHundred()
         {
             var sim = Game(out var player);
             var s = sim.World.Stats.Get(player);
-            Assert.That(s.Speed, Is.EqualTo(160f).Within(1e-3), "640 thrust / 4 mass, all of it from the engine (docs/design/01-ship.md)");
+            Assert.That(s.Speed, Is.EqualTo(200f).Within(1e-3), "640 thrust / 3.2 mass, all of it from the engine (docs/design/01-ship.md)");
             Assert.That((s.Cargo, s.Shield, s.Dps), Is.EqualTo((500f, 50f, 20f)), "500, 50, 20: the modules, not combat.json's start gear");
         }
 

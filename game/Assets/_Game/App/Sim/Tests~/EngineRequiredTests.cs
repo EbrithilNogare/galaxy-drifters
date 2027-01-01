@@ -53,7 +53,7 @@ namespace GD.App.Sim.Tests
             var at = sim.World.Bodies.Get(player).Pos;
             Assert.That((at - sim.World.Bodies.Get(2).Pos).Length, Is.GreaterThan(100f), "in space, not at a station");
             Do(sim, FitFeature.Place + ":thruster:1", player, EngineSlot);
-            Assert.That(Speed(sim, player), Is.EqualTo(160f).Within(1e-3), "fitting works anywhere outside a fight");
+            Assert.That(Speed(sim, player), Is.EqualTo(200f).Within(1e-3), "fitting works anywhere outside a fight");
             Do(sim, Commands.MoveTo, player, 0, 0);
             Assert.That(sim.World.Find<Flying>().Get(player).Going, Is.True, "and the ship flies");
         }
@@ -83,7 +83,7 @@ namespace GD.App.Sim.Tests
             Assert.That(sim.World.Bodies.Get(player).Vel.Length, Is.EqualTo(0f), "it does not move");
             var micro = Repo().Get(Ships.Topic()).First(s => s.Id == "micro");
             Do(sim, FitFeature.Place + ":thruster:1", player, micro.Shape.Inner);
-            Assert.That(Speed(sim, player), Is.EqualTo(640f / 3.76f).Within(1e-3));
+            Assert.That(Speed(sim, player), Is.EqualTo(640f / 3.02f).Within(1e-3));
             Do(sim, Commands.MoveTo, player, 50, 0);
             Assert.That(flying.Get(player).Going, Is.True);
         }
@@ -102,7 +102,7 @@ namespace GD.App.Sim.Tests
             Assert.That(dock || (sim.World.Bodies.Get(player).Pos - sim.World.Bodies.Get(2).Pos).Length < 400f, Is.True, "it wakes at the station");
             Assert.That(stock.Count("thruster", 1), Is.GreaterThanOrEqualTo(1), "the engine is still owned (a loss keeps the modules), so the free ship is fitted there");
             Do(sim, FitFeature.Place + ":thruster:1", player, EngineSlot);
-            Assert.That(Speed(sim, player), Is.EqualTo(160f).Within(1e-3));
+            Assert.That(Speed(sim, player), Is.EqualTo(200f).Within(1e-3));
         }
 
         static int FarRock(Simulation sim, int player)

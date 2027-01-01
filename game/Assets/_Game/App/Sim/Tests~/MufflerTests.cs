@@ -28,7 +28,7 @@ namespace GD.App.Sim.Tests
             sim.Step(3);
         }
 
-        /// <summary>One Umbra that far away for three seconds, both held where they are, the ship at full speed: does it attack? With <paramref name="wake"/> it hunts as the Hush do.</summary>
+        /// <summary>One Umbra that far away for longer than its alert, both held where they are, the ship at full speed: does it attack? With <paramref name="wake"/> it hunts as the Hush do, from their 60 cells.</summary>
         bool Found(float away, bool wake = false)
         {
             var umbra = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id)).ToArray();
@@ -36,23 +36,23 @@ namespace GD.App.Sim.Tests
             for (var i = 0; i < umbra.Length; i++) if (umbra[i] != one) sim.World.Bodies.Get(umbra[i]) = Body.At(new Vec2(5000f + 200f * i, 5000f));
             var top = Ships.Cells(sim.World.Stats.Get(player).Speed) * Conditions.SpeedOf(sim.World, player);
             Assert.That(top, Is.GreaterThan(1f), "the ship has an engine");
-            for (var i = 0; i < 3 * Simulation.TickRate; i++)
+            for (var i = 0; i < Simulation.Ticks(CombatTuning.Of(Data).AlertSeconds + 1.5f); i++)
             {
                 sim.World.Bodies.Get(player) = new Body { Pos = Empty, Vel = new Vec2(0f, top) };
                 sim.World.Bodies.Get(one) = Body.At(Empty + new Vec2(away, 0f));
                 ref var f = ref sim.World.Find<Fighter>().Get(one);
-                if (wake) { f.Hears = false; f.Wake = true; }
+                if (wake) { f.Hears = false; f.Wake = true; f.Sensors = 60f; }
                 sim.Step();
             }
             return sim.World.Find<Fighter>().Get(one).Angry;
         }
 
-        [TestCase(0, 55f, true)]
-        [TestCase(1, 45f, false)]
-        [TestCase(1, 38f, true)]
-        [TestCase(3, 38f, false)]
-        [TestCase(3, 34f, true)]
-        [TestCase(4, 34f, false)]
+        [TestCase(0, 38f, true)]
+        [TestCase(1, 31f, false)]
+        [TestCase(1, 27f, true)]
+        [TestCase(3, 27f, false)]
+        [TestCase(3, 24f, true)]
+        [TestCase(4, 24f, false)]
         public void TheUmbraHearItsEnginesFromNearer(int mark, float away, bool heard)
         {
             Game(mark);

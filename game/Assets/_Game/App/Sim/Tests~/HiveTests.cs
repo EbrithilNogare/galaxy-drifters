@@ -121,7 +121,7 @@ namespace GD.App.Sim.Tests
         public void ItsSmallOnesKnitTogetherAgainAndDieOnlyWithIt()
         {
             Game();
-            for (int i = 0; i < 20 * Simulation.TickRate && Nest().DronesOut < 3; i++) { Whole(); sim.Step(); }
+            for (int i = 0; i < 20 * Simulation.TickRate && Nest().DronesOut < 3; i++) { sim.World.Bodies.Get(player) = Body.At(At(Nest().Boss) + new Vec2(-24f, 0f)); Whole(); sim.Step(); }
             Assert.That(Nest().DronesOut, Is.EqualTo(3));
             var one = Nest().Drones[0];
             sim.Step(2);
@@ -138,7 +138,7 @@ namespace GD.App.Sim.Tests
         public void ItsDeathPaysGivesAPointAndEndsItsSmallOnes()
         {
             Game();
-            for (int i = 0; i < 20 * Simulation.TickRate && Nest().DronesOut < 3; i++) { Whole(); sim.Step(); }
+            for (int i = 0; i < 20 * Simulation.TickRate && Nest().DronesOut < 3; i++) { sim.World.Bodies.Get(player) = Body.At(At(Nest().Boss) + new Vec2(-24f, 0f)); Whole(); sim.Step(); }
             var small = Nest().Drones.ToArray();
             var boss = Nest().Boss;
             var lode = sim.World.Find<Wallet>().Get(player).Lode;

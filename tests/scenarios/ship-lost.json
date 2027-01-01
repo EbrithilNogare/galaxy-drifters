@@ -11,7 +11,7 @@
     { "at": 415, "command": { "type": "trade.buy:thruster:1", "entity": 1 } },
     { "at": 420, "command": { "type": "fit.place:thruster:1", "entity": 1, "point": [6, 0] } },
     { "at": 425, "expect": { "path": "entities[id=1].ship", "value": "micro" } },
-    { "at": 425, "expect": { "path": "entities[id=1].stats.speed", "value": 170.21, "tolerance": 0.5 } },
+    { "at": 425, "expect": { "path": "entities[id=1].stats.speed", "value": 211.92, "tolerance": 0.5 } },
     { "at": 425, "expect": { "path": "entities[id=1].lode", "value": 1200 } },
     { "at": 426, "command": { "type": "move.to", "entity": 1, "point": [1046, 21] } },
     { "at": 3649, "snapshot": "out-at-the-rim" },
@@ -34,7 +34,7 @@
     { "at": 3862, "snapshot": "repair-4s" },
     { "at": 3863, "command": { "type": "garage.board:micro", "entity": 1 } },
     { "at": 3870, "expect": { "path": "entities[id=1].ship", "value": "micro" } },
-    { "at": 3870, "expect": { "path": "entities[id=1].stats.speed", "value": 170.21, "tolerance": 0.5 } },
+    { "at": 3870, "expect": { "path": "entities[id=1].stats.speed", "value": 211.92, "tolerance": 0.5 } },
     { "at": 3870, "snapshot": "boarded-during-repair" },
     { "at": 3960, "snapshot": "boarded-whole", "screen": "Garage", "screenTab": "micro" },
     { "at": 3961, "snapshot": "flying-again", "screen": "" }
