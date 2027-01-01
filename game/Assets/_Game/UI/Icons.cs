@@ -13,7 +13,7 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Arrow", "Threat", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
+        public static readonly string[] Ids = { "Arrow", "Threat", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Bell", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
 
         static VectorLayer[] Source(string id)
         {
@@ -58,6 +58,7 @@ namespace GD.UI
                 "Clock" => new[] { S("M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 7.5V12l3 2") },
                 "Sell" => new[] { S("M12 20V5M6 11l6-6 6 6") },
                 "Buy" => new[] { S("M12 4v15M6 13l6 6 6-6") },
+                "Bell" => new[] { S("M5 17.5h14c-1.8-1.6-2.2-3.4-2.2-7a4.8 4.8 0 0 0-9.6 0c0 3.6-.4 5.4-2.2 7zM12 5.7V3.5M10 20.5h4") },
                 "Cloak" => new[] { S("M3 12C7 6 17 6 21 12C17 18 7 18 3 12M5 19L19 5") },
                 "Threat" => new[] { F("M4 4L22 12 4 20 8.5 12z") },   // toward who hunts you from outside the picture
                 "Arrow" => new[] { S("M2.5 12h12"), F("M13 6.2L22 12 13 17.8z") },   // from one number to the next

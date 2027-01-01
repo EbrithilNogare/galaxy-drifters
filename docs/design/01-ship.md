@@ -15,7 +15,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - **Paint:** each owned ship wears a paint (`ships[].paint` in the save, Silver Green (`steel`) at first): see Paints below.
 
 ### Three places for modules
-- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned. An alien module may be no rectangle (`cells` in `modules.json`): the Krett **Prism Plate** is an L of three cells with two ways round, and another module may stand in its corner; the Wenna **Web Spinner** is a bar of three, their **Silk Cargo** a T of four that holds twice as much as Cargo of its size (its technology comes from the mission Slowly, in Wehla); the Oolm **Lightless Drive** a Z of four (its technology comes from Lights off) and their **Budding Bot** an L of four; the Tesk **Vault Cargo** is a plus of five, with room for small modules in its corners, and their **Ledger** a U of five. A module is put by the first cell of its `cells`, the plus by its middle.
+- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned. An alien module may be no rectangle (`cells` in `modules.json`): the Krett **Prism Plate** is an L of three cells with two ways round, and another module may stand in its corner; the Wenna **Web Spinner** is a bar of three, their **Silk Cargo** a T of four that holds twice as much as Cargo of its size (its technology comes from the mission Slowly, in Wehla); the Oolm **Lightless Drive** a Z of four (its technology comes from Lights off) and their **Budding Bot** an L of four, their **Drift Sac** a block of four and one more, a P; the Tesk **Vault Cargo** is a plus of five, with room for small modules in its corners, and their **Ledger** a U of five; the Umbra **Echo Dish** a long T of five, their **Muffler** a stair of five and their **Bell** a corner of five. A module is put by the first cell of its `cells`, the plus by its middle.
 - **Engine slots:** below the bottom row of each floor, not part of the grid. Only Thrusters. A thruster flame shows only on a slot with a module.
 - **Laser slots:** on the outside, only lasers (Pulse, Heavy, and the Krett Shard Laser). Each slot is a hexagonal mount on the model (anchor `laser_<n>`) and shows the gun model of its module, nothing when empty.
 
@@ -66,6 +66,6 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 
 ## Planned
 - **The Hush's paint:** Ultraviolet is in the data and shown locked; the fourth mission of the Hush thread (`09-world.md`) will give it, in the Halo.
-- **More alien modules** (`09-world.md`): a third each for the Oolm, Tesk and Umbra, bought at their home systems for Lode plus their drop.
+- **More alien modules** (`09-world.md`): a third for the Tesk, bought at their home system for Lode plus their drop.
 - Shops for M4, only at far stations.
 - The ship sizes of Nano to Mid Transporter and Max came from the user; the others and all prices from Mid up are first AI values, to be tuned with `node tools/balance.js`.

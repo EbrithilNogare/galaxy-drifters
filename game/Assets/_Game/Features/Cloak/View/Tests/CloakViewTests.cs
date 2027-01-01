@@ -103,5 +103,22 @@ namespace GD.Features.Cloak.View.Tests
             Assert.IsFalse(Cloaked.Is(World, 1));
             Assert.IsTrue(view.LineShown);
         }
+
+        [Test]
+        public void AShipAdriftIsAnOutlineAndTheKeyStaysTheCloaks()
+        {
+            var adrift = new Cloaked { Left = int.MaxValue, Adrift = true };   // what the Drift Sac writes (DriftSacTests)
+            World.Cloaks.Set(1, adrift);
+            view.Draw(.1f);
+            Assert.IsTrue(view.Ghost, "an outline");
+            Assert.IsNull(view.Key, "no cloak: no key");
+            Equip(45);
+            World.Cloaks.Set(1, adrift);
+            view.Draw(.1f);
+            Assert.IsTrue(view.Ghost && !view.Key.On, "the cloak's key is still to be pressed");
+            view.Key.Button.onClick.Invoke();
+            root.Driver.Step(1);
+            Assert.IsTrue(Cloaked.Is(World, 1) && !World.Cloaks.Get(1).Adrift, "and a press puts the cloak on");
+        }
     }
 }

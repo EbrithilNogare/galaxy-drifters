@@ -19,6 +19,15 @@ namespace GD.Core.Sim
         /// <summary>Up to here the sight is clear; from here to <see cref="View"/> it fades.</summary>
         public float Clear;
 
+        /// <summary>How far that ship sees now, in the measure of <see cref="View"/>: the place's short sight, longer with an Echo Dish (<see cref="ShipStats.Echo"/>); 0 = everything. <paramref name="clear"/>: up to where it is clear.</summary>
+        public static float Sight(World world, int id, out float clear)
+        {
+            var here = world.Conditions.Has(id) ? world.Conditions.Get(id) : default;
+            var far = here.View > 0f && world.Stats.Has(id) ? 1f + world.Stats.Get(id).Echo : 1f;
+            clear = here.Clear * far;
+            return here.View * far;
+        }
+
         /// <summary>The share of its top speed that the place leaves a ship; 1 in a normal place.</summary>
         public static float SpeedOf(World world, int id) => world.Conditions.Has(id) ? world.Conditions.Get(id).Speed : 1f;
 

@@ -8,6 +8,8 @@ namespace GD.Core.Sim
     {
         public int Left;
         public bool Fresh;
+        /// <summary>Hidden because it lies still with a Drift Sac (<see cref="ShipStats.Drift"/>), not by a cloak: it has no time, it ends when the ship moves, fires or is hit.</summary>
+        public bool Adrift;
 
         public static bool Is(World world, int id) => world.Cloaks.Has(id) && world.Cloaks.Get(id).Left > 0;
 

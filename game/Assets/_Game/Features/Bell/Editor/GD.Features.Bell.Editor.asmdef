@@ -1,0 +1,20 @@
+{
+    "name": "GD.Features.Bell.Editor",
+    "rootNamespace": "GD.Features.Bell.Editor",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Bell.Sim",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Hud.View",
+        "GD.Features.Hud.Editor",
+        "GD.Features.Bell.View"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

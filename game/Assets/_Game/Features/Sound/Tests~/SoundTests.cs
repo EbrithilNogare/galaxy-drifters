@@ -79,15 +79,15 @@ namespace GD.Features.Sound.Tests
             Assert.AreEqual(now, Save.Read(save, GameSave.Rules(Data)).Sound);
         }
 
-        /// <summary>The user's rule (2026-12-22): a sound for something that lasts is exactly as long. The explosion is one recording, so its file must follow data/combat.json.</summary>
-        [Test]
-        public void TheExplosionSoundsAsLongAsItIsSeen()
+        /// <summary>The user's rule (2026-12-22): a sound for something that lasts is exactly as long. The explosion and the Bell are one recording each, so their files must follow the data.</summary>
+        [TestCase("blast", "combat", "explosionSeconds")] [TestCase("bell", "bell", "seconds")]
+        public void ARecordingIsAsLongAsWhatItBelongsTo(string sound, string topic, string field)
         {
             var root = TestContext.CurrentContext.TestDirectory;
             while (!System.IO.File.Exists(System.IO.Path.Combine(root, "data", "combat.json"))) root = System.IO.Path.GetDirectoryName(root);
-            var seen = Json.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "data", "combat.json"))).Items[0]["explosionSeconds"].AsFloat();
-            var wav = System.IO.File.ReadAllBytes(System.IO.Path.Combine(root, "game", "Assets", "_Game", "Features", "Sound", "View", "Resources", "Sounds", "blast.wav"));
-            Assert.AreEqual(seen, (wav.Length - 44) / (float)BitConverter.ToInt32(wav, 28), .05f, "node art/sound/sounds.js blast");
+            var seen = Json.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "data", topic + ".json"))).Items[0][field].AsFloat();
+            var wav = System.IO.File.ReadAllBytes(System.IO.Path.Combine(root, "game", "Assets", "_Game", "Features", "Sound", "View", "Resources", "Sounds", sound + ".wav"));
+            Assert.AreEqual(seen, (wav.Length - 44) / (float)BitConverter.ToInt32(wav, 28), .05f, "node art/sound/sounds.js " + sound);
         }
     }
 }

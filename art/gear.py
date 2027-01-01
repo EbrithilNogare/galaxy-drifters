@@ -589,13 +589,168 @@ def _ledger(b):
         b.box(0, -.36, .3, 2.1, .05, .05, 'metal_mid', top='metal_light')          # between two rows, so it hides none
         b.prism(_sq(.1, .4, -.36, True), .29, .4, 'tesk_1', top='tesk_3')                  # the weight, nearer to what you owe
 
+def _echo_skid(b):
+    """A long T: the whole front row and the middle cells of the two rows behind it."""
+    e, m, g = 1.47, .47, .53
+    _odd_skid(b, [(-m, -e), (m, -e), (m, g), (e, g), (e, e), (-e, e), (-e, g), (-m, g)], ((-1.4, 1.4), (1.4, 1.4), (-1.4, .6), (1.4, .6), (.4, -1.4), (-.4, -1.4)), (0, -1.4))
+
+def _echo(b):
+    """Echo Dish (Umbra): a cupped ear over the front row, its ribs rising from the root to a scalloped rim; arcs of light on the skin are the sound that comes in, a horn behind the root leads it to the cocoon that hears."""
+    x0, y0, z0, n = 0, .4, Z + .1, 9
+    def rib(k, t):                                                                                # t: 0 at the root, 1 at the rim; the middle ribs rise highest
+        a = math.radians(9 + 162 * k / (n - 1)); up = .16 + .2 * math.sin(a)
+        return (x0 + 1.38 * t * math.cos(a), y0 + 1.03 * t * math.sin(a), z0 + up * t * t)
+    with b.allow_clip():
+        steps, skin = (.1, .5, .78, 1.0), ('umbra_1', 'umbra_1', 'umbra_2')
+        row = [[b.vert(rib(k / 2, t * (.93 if k % 2 and t == 1 else 1))) for t in steps] for k in range(2 * n - 1)]     # the skin: between two ribs its edge draws in
+        for v, w in zip(row, row[1:]):
+            for i in range(3): b.face([v[i], v[i + 1], w[i + 1], w[i]], skin[i])
+        low = [[b.vert((x, y, z - .055)) for x, y, z in (rib(k, t) for t in (.1, .62, .95))] for k in range(0, n, 2)]          # its underside, which only the shop's pedestal shows
+        for v, w in zip(low, low[1:]):
+            for i in range(2): b.face([w[i], w[i + 1], v[i + 1], v[i]], 'umbra_1')
+        for k in range(n):                                                                        # the ribs, each with a claw that reaches past the skin
+            p, q = rib(k, .08), rib(k, 1.02)
+            m = rib(k, .6)
+            b.cyl((p[0], p[1], p[2] + .012), (m[0], m[1], m[2] + .012), .036, .028, 4, 'umbra_3')
+            b.cyl((m[0], m[1], m[2] + .012), (q[0], q[1], q[2] + .016), .028, .012, 4, 'umbra_3')
+        for t, k0, k1 in ((.36, 3, 5), (.62, 2, 6), (.88, 1, 7)):                                 # the sound: three arcs over the ribs, each longer
+            for k in range(k0, k1):
+                p, q = rib(k, t), rib(k + 1, t)
+                b.cyl((p[0], p[1], p[2] + .035), (q[0], q[1], q[2] + .035), .016, .016, 3, 'umbra_glow')
+        b.cyl((0, y0, z0 + .06), (0, .74, .5), .03, .018, 4, 'umbra_3')                           # the arm and the bead it listens with
+        b.lathe((0, .76, .45), (0, .76, .59), [(0, .025), (.3, .06), (.7, .06), (1, .025)], 6, 'umbra_glow')
+        b.lathe((0, .56, Z + .17), (0, -.68, Z + .16), [(0, .17), (.16, .11), (.5, .085), (1, .1)], 6, ['umbra_3', 'umbra_2', 'umbra_1'])     # the horn down the stem
+        b.lathe((0, -.6, Z + .19), (0, -1.28, Z + .19), [(0, .09), (.25, .2), (.6, .215), (.85, .14), (1, .04)], 8, ['umbra_2', 'umbra_1', 'umbra_2', 'umbra_3'])   # the cocoon that hears
+        b.lathe((0, -.87, Z + .19), (0, -.91, Z + .19), [(0, .222), (1, .222)], 8, 'umbra_glow')
+        for s in (-1, 1):
+            b.lathe((s * .08, .1, Z + .13), (s * .34, -.38, Z + .15), [(0, .03), (.55, .05), (1, .12)], 6, ['umbra_2', 'umbra_3'], cap1='umbra_1')
+
+def _drift_skid(b):
+    """A block of four cells and a fifth at the left of the row behind it."""
+    e, g, o = .97, .03, 1.47
+    _odd_skid(b, [(-e, -o), (-g, -o), (-g, -.47), (e, -.47), (e, o), (-e, o)], ((-.9, 1.4), (.9, 1.4), (.9, -.4), (-.9, -1.4), (-.1, -1.4)), (-.5, -1.4))
+
+def _drift(b):
+    """Drift Sac (Oolm): a pleated sac swollen with gas over the block, tied down by three cords, a slow light under its crown; on the fifth cell a small bell lies asleep on its side."""
+    cx, cy, n = .03, .5, 9
+    with b.allow_clip():
+        rings = ((.6, Z), (.83, Z + .13), (.86, .25), (.7, .42), (.4, .53), (.2, .56))
+        rows = []
+        for r, z in rings:                                                                        # every second line is a seam that draws in
+            rows.append([b.vert((cx + r * (1 if k % 2 else .86) * math.cos(math.pi * k / n), cy + r * 1.04 * (1 if k % 2 else .86) * math.sin(math.pi * k / n), z - (.0 if k % 2 else .025))) for k in range(2 * n)])
+        for i, (p, q) in enumerate(zip(rows, rows[1:])):
+            for k in range(2 * n):
+                j = (k + 1) % (2 * n)
+                b.face([p[k], p[j], q[j], q[k]], ('oolm_1', 'oolm_1', 'oolm_1', 'oolm_2', 'oolm_1')[i])
+        b.lathe((cx, cy, .5), (cx, cy, .6), [(0, .2), (.5, .17), (1, .06)], 9, ['oolm_glow', 'oolm_3'], cap1='oolm_3')      # the crown: light only in the slit under its lid
+        for k in range(n):                                                                        # pale seams
+            a = math.pi * 2 * k / n
+            pts = [(cx + r * .87 * math.cos(a), cy + r * .905 * math.sin(a), z - .012) for r, z in rings[1:5]]
+            for p, q in zip(pts, pts[1:]): b.cyl(p, q, .026, .02, 3, 'oolm_3')
+        for a in (.3, 2.75, 5.3):                                                                # the cords that hold it down
+            c, s = math.cos(a), math.sin(a)
+            _cord(b, [(cx + .7 * c, cy + .72 * s), (cx + .9 * c, cy + .92 * s)], .085, 'oolm_2', beads=(1,))
+        _cord(b, [(-.42, -.24), (-.62, -.44), (-.78, -.66)], .1, beads=(1,))                      # to the sleeper
+        at = lambda t, u=0.0: (-.84 + .5 * t + .13 * u, -.82 - .13 * t + .5 * u)                  # along the bell that lies on its side, its mouth to the right
+        b.lathe((*at(0), Z + .17), (*at(1), Z + .2), [(0, .07), (.2, .17), (.55, .215), (.9, .235), (1, .2)], 8, ['oolm_3', 'oolm_2', 'oolm_1', 'oolm_3'], cap1='oolm_1')
+        for u, l in ((-.24, .36), (.02, .27), (.22, .33)):                                        # its feelers hang out of the mouth
+            p, q, r = at(.96, u), at(1.0 + l, u * 1.25), at(1.02 + 1.55 * l, u * 1.1 - .12)
+            b.cyl((*p, Z + .16), (*q, Z + .05), .035, .028, 3, 'oolm_3'); b.cyl((*q, Z + .05), (*r, Z + .03), .028, .012, 3, 'oolm_2')
+
+def _throat(b, rows, high=1.18, n=5):
+    """An Umbra throat that lies on the plate: half rings across the way it runs, [(x, y, angle, radius, material up to the next)]; high: its height as a share of the radius."""
+    row = []
+    for x, y, a, r, _ in rows:
+        nx, ny = -math.sin(a), math.cos(a)
+        row.append([b.vert((x + nx * r * math.cos(math.pi * k / n), y + ny * r * math.cos(math.pi * k / n), Z + .012 + high * r * math.sin(math.pi * k / n))) for k in range(n + 1)])
+    for q, v, w in zip(rows, row, row[1:]):
+        for k in range(n): b.face([v[k], v[k + 1], w[k + 1], w[k]], q[4])
+
+def _muffler_skid(b):
+    """A stair: two cells down the left, two in the middle, one more to the right."""
+    e, m, g = 1.47, .47, .53
+    _odd_skid(b, [(-m, -e), (e, -e), (e, -g), (m, -g), (m, m), (-g, m), (-g, e), (-e, e), (-e, -m), (-m, -m)],
+              ((-1.4, 1.4), (-.6, 1.4), (-1.4, -.4), (.4, .4), (-.4, -1.4), (1.4, -.6)), (1, -1.4))
+
+def _muffler(b):
+    """Muffler (Umbra): a horn takes the sound in, one thick throat winds down the stair through three chambers wrapped in pale folds, and the light between them gets thinner until the shut tail has none."""
+    def bend(cx, cy, a0, turn, r, folds, neck0, neck1):
+        """A chamber round one bend: a quarter circle about (cx, cy), swollen in its middle, with folds that stand proud of it."""
+        out, m = [], folds * 3 + 1
+        for i in range(m + 1):
+            t = i / m; a = a0 + turn * math.pi / 2 * t
+            w = (neck0 + (neck1 - neck0) * t) + (r - max(neck0, neck1)) * math.sin(math.pi * t) ** .8
+            fold = i % 3 == 2
+            out.append((cx + .45 * math.cos(a), cy + .45 * math.sin(a), a + turn * math.pi / 2, w * (1.13 if fold else 1), 'umbra_3' if i % 3 in (1, 2) else ('umbra_1', 'umbra_2')[0 < i < m - 1]))
+        return out
+    def light(x, y, a, r, g):
+        """A ring of light round the throat, g long."""
+        dx, dy = math.cos(a) * g / 2, math.sin(a) * g / 2
+        return [(x - dx, y - dy, a, r, 'umbra_1'), (x - dx, y - dy, a, r + .03, 'umbra_glow'), (x + dx, y + dy, a, r + .03, 'umbra_1'), (x + dx, y + dy, a, r, 'umbra_1')]
+    down, right = -math.pi / 2, 0
+    with b.allow_clip():
+        rows = [(-1, .82, down, .22, 'umbra_1')] + light(-1, .5, down, .21, .06)
+        rows += bend(-.55, .45, math.pi, 1, .4, 3, .21, .19) + light(-.5, 0, right, .19, .04)
+        rows += bend(-.45, -.45, math.pi / 2, -1, .35, 3, .19, .17) + light(0, -.5, down, .17, .02)
+        rows += bend(.45, -.55, math.pi, 1, .31, 3, .17, .18)
+        for x, r in ((.46, .23), (.72, .19), (.96, .145)):                                          # the tail: lid over lid, shut
+            rows += [(x, -1, right, r, 'umbra_3'), (x + .07, -1, right, r * .98, 'umbra_2'), (x + .25, -1, right, r * .62, 'umbra_1')]
+        rows.append((1.3, -1, right, .02, 'umbra_1'))
+        _throat(b, rows)
+        x, y, m = -1, 1.0, 12                                                                       # the horn: a scalloped cup that opens upward, light in its throat
+        cup = []
+        for r, z, mat in ((.2, Z + .012, 'umbra_1'), (.24, .2, 'umbra_2'), (.44, .5, 'umbra_3'), (.38, .5, 'umbra_2'), (.25, .32, 'umbra_glow'), (.19, .27, 'umbra_1')):
+            k = [r * (1 if i % 2 or r < .3 else .9) for i in range(m)]
+            cup.append(([b.vert((x + k[i] * math.cos(2 * math.pi * i / m), y + k[i] * math.sin(2 * math.pi * i / m) * .98, z + (.05 if r > .4 and i % 2 else 0))) for i in range(m)], mat))
+        for (p, mat), (q, _) in zip(cup, cup[1:]):
+            for i in range(m): b.face([p[i], p[(i + 1) % m], q[(i + 1) % m], q[i]], mat)
+        b.face(cup[-1][0], 'umbra_1')
+
+def _bell_skid(b):
+    """A corner: three cells down the left and two more along the front."""
+    e, g = 1.47, .53
+    _odd_skid(b, [(-e, -e), (e, -e), (e, -g), (-g, -g), (-g, e), (-e, e)], ((-1.4, 1.4), (-.6, 1.4), (-1.4, -1.4), (1.4, -.6), (1.4, -1.4)), (.2, -1.4))
+
+def _umbra_bell(b):
+    """Bell (Umbra): a pleated bell in the corner, an arm with its hammer drawn back to strike it, and on the other side the horn the sound runs out of, three arcs of light on it, each longer."""
+    x, y, m = -1, -1, 16
+    with b.allow_clip():
+        rows = []
+        for r, z, dip in ((.46, Z + .012, .93), (.45, .12, .93), (.35, .24, .9), (.27, .4, .9), (.23, .49, .94), (.215, .515, .96), (.13, .6, 1)):       # every second line is a pleat that draws in
+            rows.append([b.vert((x + r * (1 if k % 2 else dip) * math.cos(2 * math.pi * k / m), y + r * (1 if k % 2 else dip) * math.sin(2 * math.pi * k / m), z)) for k in range(m)])
+        for i, (p, q) in enumerate(zip(rows, rows[1:])):
+            for k in range(m): b.face([p[k], p[(k + 1) % m], q[(k + 1) % m], q[k]], ('umbra_3', 'umbra_2', 'umbra_1', 'umbra_2', 'umbra_glow', 'umbra_3')[i])
+        b.face(rows[-1], 'umbra_3')
+        for k in range(0, m, 2):                                                                 # pale seams on the pleats
+            a = 2 * math.pi * (k + 1) / m
+            pts = [(x + r * math.cos(a), y + r * math.sin(a), z + .01) for r, z in ((.45, .12), (.35, .24), (.225, .49))]
+            for p, q in zip(pts, pts[1:]): b.cyl(p, q, .02, .015, 3, 'umbra_3')
+        down = -math.pi / 2
+        arm = [(-1, 1.36, down, .1, 'umbra_1')]                                                   # the arm: its coiled root, folded like a spring
+        for i in range(3):
+            t = 1.28 - i * .17; w = (.33, .36, .31)[i]
+            arm += [(-1, t, down, w * .84, 'umbra_3'), (-1, t - .05, down, w, 'umbra_3'), (-1, t - .1, down, w * .84, 'umbra_1')]
+        arm += [(-1, .72, down, .2, 'umbra_2'), (-1, .42, down, .13, 'umbra_1')]
+        _throat(b, arm)
+        b.lathe((-1, .5, .17), (-1, .3, .24), [(0, .1), (.5, .15), (1, .1)], 6, 'umbra_3')         # the joint
+        b.cyl((-1, .34, .24), (-1, -.12, .36), .085, .055, 5, 'umbra_2')
+        b.lathe((-1, -.02, .33), (-1, -.36, .42), [(0, .06), (.2, .16), (.65, .19), (1, .1)], 8, ['umbra_1', 'umbra_3', 'umbra_3'], cap1='umbra_glow')     # the hammer, the spot that strikes is lit
+        out = [(-.62, -1, 0, .16, 'umbra_2')]                                                     # the sound that runs out
+        for i in range(3):
+            t = -.3 + i * .58; w = .2 + i * .085
+            out += [(t, -1, 0, w, 'umbra_1'), (t, -1, 0, w + .03, 'umbra_glow'), (t + .05, -1, 0, w + .032, 'umbra_1'), (t + .05, -1, 0, w + .005, 'umbra_2' if i < 2 else 'umbra_3')]
+        out += [(1.12, -1, 0, .41, 'umbra_3'), (1.3, -1, 0, .44, 'umbra_1'), (1.24, -1, 0, .34, 'umbra_1'), (.9, -1, 0, .05, 'umbra_1')]
+        _throat(b, out, .62)
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
            'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak},
            'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}, 'spinner': {(3, 1): _spinner}, 'silkcargo': {(3, 2): _silk},
            'lightless': {(3, 2): _lightless}, 'budding': {(2, 3): _budding},
-           'vault': {(3, 3): _vault}, 'ledger': {(3, 2): _ledger}}
+           'vault': {(3, 3): _vault}, 'ledger': {(3, 2): _ledger},
+           'echo': {(3, 3): _echo}, 'drift': {(2, 3): _drift},
+           'muffler': {(3, 3): _muffler}, 'bell': {(3, 3): _umbra_bell}}
 
 def module(kind, w, d, m4=False):
     def f(b):
@@ -605,6 +760,10 @@ def module(kind, w, d, m4=False):
         elif kind == 'budding': _budding_skid(b)
         elif kind == 'vault': _vault_skid(b)
         elif kind == 'ledger': _ledger_skid(b)
+        elif kind == 'echo': _echo_skid(b)
+        elif kind == 'drift': _drift_skid(b)
+        elif kind == 'muffler': _muffler_skid(b)
+        elif kind == 'bell': _bell_skid(b)
         elif kind == 'spinner':
             with b.at((-1, 0, 0)): _spinner_skid(b); _spinner(b)     # drawn from its first cell, stands on the middle one
             return

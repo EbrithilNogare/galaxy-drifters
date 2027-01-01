@@ -46,12 +46,13 @@ namespace GD.Features.SystemRules.View
         public void Draw()
         {
             var world = view.Driver.Sim?.World;
-            var here = world != null && world.Conditions.Has(view.Player) ? world.Conditions.Get(view.Player) : default;
-            if (here.View <= 0f) { if (root) root.gameObject.SetActive(false); return; }
+            var clear = 0f;
+            var sight = world != null ? Conditions.Sight(world, view.Player, out clear) : 0f;
+            if (sight <= 0f) { if (root) root.gameObject.SetActive(false); return; }
             if (!root) Make();
             root.gameObject.SetActive(true);
-            fog.SetFloat(Clear, here.Clear / FullHd);
-            fog.SetFloat(Dark, here.View / FullHd);
+            fog.SetFloat(Clear, clear / FullHd);
+            fog.SetFloat(Dark, sight / FullHd);
             fog.SetFloat(Tall, root.FullHeight / (float)Mathf.Max(1, root.FullWidth));
             var at = world.Bodies.Has(view.Player) ? world.Bodies.Get(view.Player).Pos : default;
             fog.SetVector(Past, new Vector4(Mathf.Repeat(at.X * Behind, Repeat), Mathf.Repeat(at.Y * Behind, Repeat), 0f, 0f));

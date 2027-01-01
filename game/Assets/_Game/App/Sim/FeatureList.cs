@@ -29,6 +29,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
             topics.AddRange(GD.Features.Skills.Sim.SkillsFeature.Topics());
             topics.AddRange(GD.Features.Cloak.Sim.CloakFeature.Topics());
+            topics.AddRange(GD.Features.Bell.Sim.BellFeature.Topics());
             topics.AddRange(GD.Features.Robot.Sim.RobotFeature.Topics());
             topics.AddRange(GD.Features.Books.Sim.BooksFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
@@ -89,6 +90,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Sound.Sim.SoundFeature.Systems(data));   // anywhere: it only keeps the volumes the player chose
             systems.AddRange(GD.Features.IceField.Sim.IceFieldFeature.Systems(data, system));   // after Flight and Sol's pilots (they set the velocity), before Motion: a ship touching ice is slowed in the tick it moves
             systems.AddRange(GD.Features.Webs.Sim.WebsFeature.Systems(data, system));   // like the ice: after everybody who steers, before Motion
+            systems.AddRange(GD.Features.Bell.Sim.BellFeature.Systems(data));   // like the webs: it stops who has no engines
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();
         }

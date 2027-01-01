@@ -18,9 +18,9 @@ namespace GD.Core.Sim
             return top <= .01f ? 0f : Math.Min(1f, world.Bodies.Get(ship).Vel.Length / top);
         }
 
-        /// <summary>How loud the ship is, <see cref="Idle"/> to 1: its engines, or everything while its guns are on (<see cref="Gunfire"/>).</summary>
+        /// <summary>How loud the ship is, <see cref="Idle"/> to 1: its engines, or everything while its guns are on (<see cref="Gunfire"/>). A Muffler takes a share off the engines (<see cref="ShipStats.Muffle"/>), never off the guns.</summary>
         public static float Of(World world, int ship) =>
-            world.Find<Gunfire>() is { } guns && guns.Has(ship) && guns.Get(ship).On ? 1f : Idle + (1f - Idle) * Throttle(world, ship);
+            world.Find<Gunfire>() is { } guns && guns.Has(ship) && guns.Get(ship).On ? 1f : Idle + (1f - Idle) * Throttle(world, ship) * (world.Stats.Has(ship) ? 1f - world.Stats.Get(ship).Muffle : 1f);
     }
 
     /// <summary>Whether the guns of a player's ship are on. Whoever fights (Combat) writes it every tick; not hashed: it follows the fight.</summary>

@@ -240,7 +240,7 @@ namespace GD.Features.Fit.Sim
         public FitReport Report(string ship, List<Placed> fitting)
         {
             var s = ships[ship];
-            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0, cloak = 0, robot = 0, shard = 0, prism = 0, web = 0, dim = 0, bud = 0, safe = 0, remote = 0;
+            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0, cloak = 0, robot = 0, shard = 0, prism = 0, web = 0, dim = 0, bud = 0, safe = 0, remote = 0, echo = 0, drift = 0, muffle = 0, bell = 0;
             int used = 0;
             foreach (var p in fitting)
             {
@@ -257,12 +257,13 @@ namespace GD.Features.Fit.Sim
                 web = Math.Max(web, kind.Of("web") * factor);   // two webs reach no farther than one
                 dim = Math.Max(dim, kind.Of("dim") * factor); bud = Math.Max(bud, kind.Of("bud") * factor);   // and two of these do no more than one
                 safe += kind.Of("cargo") * factor * kind.Of("safe"); remote = Math.Max(remote, kind.Of("remote") * factor);   // every vault keeps its own room; two ledgers sell for no more than one
+                echo = Math.Max(echo, kind.Of("echo") * factor); drift = Math.Max(drift, kind.Of("drift") * factor); muffle = Math.Max(muffle, kind.Of("muffle") * factor); bell = Math.Max(bell, kind.Of("bell") * factor);   // two dishes hear no farther than one, two sacs are no quicker, two mufflers no quieter
                 robot = Math.Max(robot, kind.Of("robot") * factor);   // one robot flies, however many are fitted
             }
             var supply = tuning.PowerBase + tuning.PowerPerSlot * (s.Shape.Engines + s.Shape.Outer) + power;
             return new FitReport
             {
-                Stats = new ShipStats { Cloak = cloak, Robot = robot, Shard = shard, Prism = prism, Web = web, Dim = dim, Bud = bud, Safe = safe, Remote = remote, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
+                Stats = new ShipStats { Cloak = cloak, Robot = robot, Shard = shard, Prism = prism, Web = web, Dim = dim, Bud = bud, Safe = safe, Remote = remote, Echo = echo, Drift = drift, Muffle = muffle, Bell = bell, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
                 Supply = supply, Use = use, Energy = tuning.Energy + energy,
                 Low = use > 0 ? Math.Max(tuning.MinPower, Math.Min(1f, supply / use)) : 1f,
                 Cells = s.Shape.Inner, Used = used,

@@ -12,6 +12,7 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam, then it dies away.
 - **Collecting ore or salvage:** "Only the end": silence while the pieces fly, then one deep thud when they are in.
 - **A ship breaks up,** or one of the Hush falls apart: one deep boom, as long as the explosion.
+- **The Bell** of the Umbra: no ringing, one deep, dull stroke that swings and sinks like an engine that dies. It is over when the engines wake, after 3 s.
 - **A heavy shot is coming** (the red lane of a Lance or a ram): deep air drawn in, swelling for exactly as long as the lane closes. When it burns, or a circle or a mine bursts: the same boom as an explosion, much quieter.
 - **A star wakes** (the Hollow): the chord of the jump an octave lower, swelling over the whole warning, louder the nearer the star is.
 - **The jump:** "Deep choir", a low chord that hums quietly while the drive charges (`ready`), swells as the ship flies off, holds as long as the flight lasts, and slides down for 3 s while the ship brakes or when the jump is cancelled.

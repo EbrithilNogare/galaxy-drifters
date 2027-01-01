@@ -74,3 +74,11 @@ MonoBehaviour:
     model: {fileID: 2622346476119703897, guid: af16a34148b92429a96c239220d35ae9, type: 3}
   - id: module_ledger_3x2
     model: {fileID: -5372328630653209372, guid: 383f374e69f174f4f95a1f115a0d988c, type: 3}
+  - id: module_echo_3x3
+    model: {fileID: 2599264036238843870, guid: 27d102e4f4210c34abbc7bb123be016f, type: 3}
+  - id: module_drift_2x3
+    model: {fileID: -3984890868291457710, guid: 2481c9ed79ead2d41828952af6964813, type: 3}
+  - id: module_muffler_3x3
+    model: {fileID: 5290372055479695686, guid: 4940037ea7c8ff4469415d43e3c65f14, type: 3}
+  - id: module_bell_3x3
+    model: {fileID: -7100188549279568348, guid: 71faa49f6e73f8b4daa32204e0c21f1d, type: 3}

@@ -127,11 +127,16 @@ namespace GD.Features.Trade.View
             else picked = -1;
         }
 
-        /// <summary>The shape of a module that is no rectangle, in a word: its longer side holds all its cells ("a row"), three of them with the fourth beside the middle ("a T") or an end ("an L"), or two and two ("a Z"); of five cells, a middle with one on each side ("a plus") or a row with one at each end ("a U").</summary>
-        internal static string ShapeOf(ModuleKind m)
+        /// <summary>The shape of a module that is no rectangle, in a word: its longer side holds all its cells ("a row"), three of them with the fourth beside the middle ("a T") or an end ("an L"), or two and two ("a Z"); of five cells, a middle with one on each side ("a plus"), a row with two more behind its middle ("a long T"), a row with one at each end ("a U") or a block with one more ("a P").</summary>
+        public static string ShapeOf(ModuleKind m)
         {
             if (m.BoxW == 1 || m.BoxH == 1) return "a row";
-            if (m.Cells.Count == 5) return m.BoxW == m.BoxH ? "a plus" : "a U";
+            if (m.Cells.Count == 5)
+            {
+                bool Has(int x, int y) { foreach (var c in m.Cells) if (c.Item1 == x && c.Item2 == y) return true; return false; }
+                if (m.BoxW == m.BoxH) return Has(0, 0) && Has(1, 1) && Has(2, 2) ? "a stair" : Has(0, 0) && Has(0, 2) && Has(2, 2) ? "a corner" : Has(0, 1) && Has(2, 1) && Has(1, 0) && Has(1, 2) ? "a plus" : "a long T";
+                return m.BoxW > m.BoxH ? (Has(1, 0) && Has(1, 1) ? "a P" : "a U") : Has(0, 1) && Has(1, 1) ? "a P" : "a U";
+            }
             if (m.BoxW == m.BoxH) return "an L";
             int longest = 0, alone = -1;
             for (int line = 0; line < 2; line++)

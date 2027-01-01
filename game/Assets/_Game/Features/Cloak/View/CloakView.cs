@@ -28,6 +28,7 @@ namespace GD.Features.Cloak.View
         long shown = -1;
         float lineUntil;
         string why;
+        Color32 colour;
 
         public UiButton Key { get; private set; }
         public UiRoot Root => root;
@@ -58,7 +59,9 @@ namespace GD.Features.Cloak.View
         void Tick(Simulation sim)
         {
             foreach (var e in sim.Events.Items)
-                if (e.Entity == view.Player && e.Type == CloakFeature.Refused) { why = CloakFeature.WhyNot(tuning, sim.World, view.Player); lineUntil = Time.unscaledTime + LineSeconds; }
+                if (e.Entity == view.Player && e.Type == CloakFeature.Refused) { why = CloakFeature.WhyNot(tuning, sim.World, view.Player); colour = Palette.Amber; lineUntil = Time.unscaledTime + LineSeconds; }
+                else if (e.Entity == view.Player && e.Type == CloakFeature.Adrift) { why = "Adrift: nobody sees you"; colour = Palette.Holo; lineUntil = Time.unscaledTime + LineSeconds; }
+                else if (e.Entity == view.Player && e.Type == CloakFeature.Off && why != null && colour.Equals(Palette.Holo)) why = null;
         }
 
         void Update()
@@ -79,8 +82,9 @@ namespace GD.Features.Cloak.View
             var world = sim.World;
             var on = Cloaked.Is(world, view.Player);
             var bare = veil.Wear(on ? view.Bodies.Of(view.Player) : null, dt);
+            on = on && !world.Cloaks.Get(view.Player).Adrift;   // the key and its ring are the cloak's
             if (bare) Repaint(bare.gameObject);
-            if (why != null && Time.unscaledTime < lineUntil) line.Show(why, Palette.Amber); else line.Hide();
+            if (why != null && Time.unscaledTime < lineUntil) line.Show(why, colour); else line.Hide();
             int left = on ? world.Cloaks.Get(view.Player).Left : 0, seconds = (left + Simulation.TickRate - 1) / Simulation.TickRate;
             var has = CloakFeature.Has(world, view.Player);
             var enough = Xenon.FreeOf(world, view.Player) >= tuning.Xenon;

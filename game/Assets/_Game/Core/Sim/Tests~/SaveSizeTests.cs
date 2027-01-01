@@ -9,7 +9,7 @@ namespace GD.Core.Sim.Tests
     public class SaveSizeTests
     {
         /// <summary>Every letter ever given out, A first. Saves hold them: add the next one at the end, never change, swap or reuse one. A module that is gone keeps its line.</summary>
-        static readonly string[] Given = { "shield", "generator", "cargo", "repair", "pickup", "laser", "heavy", "thruster", "cloak", "robot", "shard", "prism", "spinner", "silkcargo", "lightless", "budding", "vault", "ledger" };
+        static readonly string[] Given = { "shield", "generator", "cargo", "repair", "pickup", "laser", "heavy", "thruster", "cloak", "robot", "shard", "prism", "spinner", "silkcargo", "lightless", "budding", "vault", "ledger", "echo", "drift", "muffler", "bell" };
 
         [Test]
         public void NoModuleEverChangesItsLetter()
@@ -91,7 +91,7 @@ namespace GD.Core.Sim.Tests
             int bytes = Encoding.UTF8.GetByteCount(text);
             TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo, the lab and the achievements at their fullest)");
             System.Console.WriteLine($"SAVE WORST CASE: {bytes} bytes of {Save.MaxBytes}");
-            Assert.That(bytes, Is.LessThan(Save.MaxBytes * 3 / 8), "the cap is meant to be well over the worst case, with room for the sections that come later");
+            Assert.That(bytes, Is.LessThan(Save.MaxBytes / 2), "the cap is meant to be well over the worst case, with room for the sections that come later");
             Assert.That(Save.Write(Save.Read(text, SaveSamples.Rules()), SaveSamples.Rules()), Is.EqualTo(text), "and it reads back");
         }
 

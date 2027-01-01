@@ -11,10 +11,12 @@ namespace GD.Features.Cloak.Sim
         public const string Switch = "cloak.switch";
         /// <summary>It went on (value = ticks), it is over, the order was refused.</summary>
         public const string On = "cloak.on", Off = "cloak.off", Refused = "cloak.refused";
+        /// <summary>The ship lay still long enough with its Drift Sac: nobody sees it now (<see cref="DriftSystem"/>). Its end is <see cref="Off"/> too.</summary>
+        public const string Adrift = "cloak.adrift";
 
         public static Topic[] Topics() => new Topic[] { CloakTuning.Topic() };
 
-        public static ISystem[] Systems(DataSet data) => new ISystem[] { new CloakSystem(CloakTuning.Of(data)) };
+        public static ISystem[] Systems(DataSet data) => new ISystem[] { new CloakSystem(CloakTuning.Of(data)), new DriftSystem() };
 
         /// <summary>The ship has a cloak it may use: the module fitted and the skill known.</summary>
         public static bool Has(World world, int ship) => Perks.Has(world, ship, BigPerk.Cloak) && world.Stats.Has(ship) && world.Stats.Get(ship).Cloak > 0f;
@@ -62,12 +64,13 @@ namespace GD.Features.Cloak.Sim
             {
                 if (!world.Ships.Has(id) || !Cloaked.Is(world, id)) continue;   // an enemy that hides is Combat's
                 ref var c = ref world.Cloaks.Get(id);
+                if (c.Adrift) continue;   // DriftSystem's
                 if (!CloakFeature.Has(world, id) || --c.Left <= 0) End(sim, id);
             }
             foreach (var c in sim.Commands)
             {
                 if (c.Type != CloakFeature.Switch || !world.Alive(c.Entity) || !world.Ships.Has(c.Entity)) continue;
-                if (Cloaked.Is(world, c.Entity)) { End(sim, c.Entity); continue; }
+                if (Cloaked.Is(world, c.Entity) && !world.Cloaks.Get(c.Entity).Adrift) { End(sim, c.Entity); continue; }
                 if (CloakFeature.WhyNot(tuning, world, c.Entity) != null || !Xenon.TryTake(world, c.Entity, tuning.Xenon)) { sim.Emit(new Event(CloakFeature.Refused, c.Entity)); continue; }
                 var ticks = CloakFeature.Ticks(world, c.Entity);
                 world.Cloaks.Set(c.Entity, new Cloaked { Left = ticks, Fresh = true });
@@ -75,7 +78,7 @@ namespace GD.Features.Cloak.Sim
             }
         }
 
-        static void End(Simulation sim, int ship)
+        internal static void End(Simulation sim, int ship)
         {
             sim.World.Cloaks.Set(ship, default);
             sim.Emit(new Event(CloakFeature.Off, ship));

@@ -67,14 +67,14 @@ namespace GD.Core.View
             SetZoom(Zoom);
         }
 
-        /// <summary>How many cells of the play plane this many pixels of a 1920 wide screen cover, sideways from the ship, when zoomed out all the way: how far a short sight (<see cref="Conditions.View"/>) reaches at most.</summary>
+        /// <summary>How many cells of the play plane this many pixels of a 1920 wide screen cover, sideways from the ship, when zoomed out all the way: how far a short sight (<see cref="Conditions.Sight"/>) reaches at most.</summary>
         public float Cells(float pixels) =>
             pixels / 1920f * 2f * Mathf.Tan(Fov * Mathf.Deg2Rad / 2f) * Camera.aspect * Mathf.Sqrt(Height * Height + Back * Back) * ZoomMax;
 
         /// <summary>Whether the player's ship sees a point of the plane: always, except beyond the short sight of a dark system. The maps show no ship and no rock that it does not see.</summary>
         public bool Sees(World world, int player, Vec2 point)
         {
-            var view = world.Conditions.Has(player) ? world.Conditions.Get(player).View : 0f;
+            var view = Conditions.Sight(world, player, out _);
             return view <= 0f || !world.Bodies.Has(player) || (point - world.Bodies.Get(player).Pos).Length <= Cells(view);
         }
 

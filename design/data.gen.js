@@ -534,6 +534,25 @@ window.GDD_DATA = {
    "alertBlinkHz": 4
   }
  ],
+ "bell": [
+  {
+   "id": "default",
+   "seconds": 3,
+   "rest": 20,
+   "grip": 4,
+   "deaf": [
+    "oru",
+    "quiet",
+    "akkra",
+    "lissa",
+    "ullo",
+    "listener",
+    "auditor",
+    "hive",
+    "deaf-one"
+   ]
+  }
+ ],
  "books": [
   {
    "id": "krett",
@@ -8314,6 +8333,230 @@ window.GDD_DATA = {
     }
    },
    "note": "Sells your cargo from anywhere, for less than a station pays."
+  },
+  {
+   "id": "echo",
+   "letter": "S",
+   "name": "Echo Dish",
+   "model": "module_echo_3x3",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "price": 4000,
+   "use": 3,
+   "out": {
+    "echo": 0.8
+   },
+   "factors": [
+    1,
+    1.125,
+    1.25,
+    1.5
+   ],
+   "needs": {
+    "1": {
+     "lens": 10
+    },
+    "2": {
+     "lens": 20
+    },
+    "3": {
+     "lens": 30
+    },
+    "4": {
+     "lens": 60
+    }
+   },
+   "note": "In a dark system you see twice as far."
+  },
+  {
+   "id": "drift",
+   "letter": "T",
+   "name": "Drift Sac",
+   "model": "module_drift_2x3",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "price": 4400,
+   "use": 2,
+   "out": {
+    "drift": 0.4
+   },
+   "factors": [
+    1,
+    1.125,
+    1.25,
+    1.5
+   ],
+   "needs": {
+    "1": {
+     "gel": 10
+    },
+    "2": {
+     "gel": 20
+    },
+    "3": {
+     "gel": 30
+    },
+    "4": {
+     "gel": 60
+    }
+   },
+   "note": "Lie still with your guns off: enemies lose you."
+  },
+  {
+   "id": "muffler",
+   "letter": "U",
+   "name": "Muffler",
+   "model": "module_muffler_3x3",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "price": 4800,
+   "use": 2,
+   "out": {
+    "muffle": 0.4
+   },
+   "factors": [
+    1,
+    1.125,
+    1.25,
+    1.5
+   ],
+   "needs": {
+    "1": {
+     "lens": 10
+    },
+    "2": {
+     "lens": 20
+    },
+    "3": {
+     "lens": 30
+    },
+    "4": {
+     "lens": 60
+    }
+   },
+   "note": "Quiet engines: the Umbra and the Hush notice you later."
+  },
+  {
+   "id": "bell",
+   "letter": "V",
+   "name": "Bell",
+   "model": "module_bell_3x3",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "price": 5200,
+   "use": 4,
+   "out": {
+    "bell": 30
+   },
+   "factors": [
+    1,
+    1.125,
+    1.25,
+    1.5
+   ],
+   "needs": {
+    "1": {
+     "lens": 10
+    },
+    "2": {
+     "lens": 20
+    },
+    "3": {
+     "lens": 30
+    },
+    "4": {
+     "lens": 60
+    }
+   },
+   "note": "Ring it: enemies near you lose their engines for 3 seconds."
   }
  ],
  "orefield": [
@@ -11106,6 +11349,10 @@ window.GDD_DATA = {
      "mark": 3
     },
     {
+     "module": "drift",
+     "mark": 3
+    },
+    {
      "module": "thruster",
      "mark": 3
     },
@@ -11120,10 +11367,6 @@ window.GDD_DATA = {
     {
      "module": "shield",
      "mark": 3
-    },
-    {
-     "module": "laser",
-     "mark": 2
     },
     {
      "module": "heavy",
@@ -11136,6 +11379,18 @@ window.GDD_DATA = {
    "station": "Hark Station",
    "items": [
     {
+     "module": "echo",
+     "mark": 3
+    },
+    {
+     "module": "muffler",
+     "mark": 3
+    },
+    {
+     "module": "bell",
+     "mark": 3
+    },
+    {
      "module": "repair",
      "mark": 3
     },
@@ -11144,15 +11399,7 @@ window.GDD_DATA = {
      "mark": 3
     },
     {
-     "module": "pickup",
-     "mark": 3
-    },
-    {
      "module": "cargo",
-     "mark": 3
-    },
-    {
-     "module": "generator",
      "mark": 3
     },
     {
@@ -11162,10 +11409,6 @@ window.GDD_DATA = {
     {
      "module": "laser",
      "mark": 3
-    },
-    {
-     "module": "shield",
-     "mark": 2
     }
    ]
   },
@@ -13074,6 +13317,20 @@ window.GDD_DATA = {
    "volume": 0.45,
    "gap": 0.2,
    "pitch": 0.06
+  },
+  {
+   "id": "bell",
+   "group": "effects",
+   "files": [
+    "bell"
+   ],
+   "on": [
+    "bell.rung"
+   ],
+   "mine": true,
+   "volume": 1,
+   "gap": 1,
+   "pitch": 0
   },
   {
    "id": "fit",

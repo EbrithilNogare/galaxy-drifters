@@ -25,6 +25,14 @@ namespace GD.Core.Sim
         public float Dim, Bud;
         /// <summary>How many pieces of the cargo are still the player's when the ship is lost (the room of its Vault Cargo; it is part of <see cref="Cargo"/>), and the share of a station's price cargo sells for away from one (Ledger, 0.7 = 70%); 0 with none.</summary>
         public float Safe, Remote;
+        /// <summary>By how much farther the ship sees in a dark system (Echo Dish, 1 = twice as far): <see cref="Conditions.Sight"/>; 0 with none.</summary>
+        public float Echo;
+        /// <summary>A Drift Sac: 1 / this is how many seconds the ship must lie still, its guns off and unhurt, until nobody sees it (<see cref="Cloaked.Adrift"/>); 0 with none.</summary>
+        public float Drift;
+        /// <summary>The share a Muffler takes off the sound of the engines (<see cref="Noise.Of"/>), 0 to 1; 0 with none.</summary>
+        public float Muffle;
+        /// <summary>How far the Bell stops engines, in cells; 0 with none.</summary>
+        public float Bell;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
@@ -39,6 +47,10 @@ namespace GD.Core.Sim
             if (s.Bud != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Bud) * 1031UL);
             if (s.Safe != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Safe) * 2053UL);
             if (s.Remote != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Remote) * 4099UL);
+            if (s.Echo != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Echo) * 8209UL);
+            if (s.Drift != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Drift) * 16411UL);
+            if (s.Muffle != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Muffle) * 32771UL);
+            if (s.Bell != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Bell) * 65537UL);
             return s.PickupBoost == 0f ? h : SimHash.Mix(h, SimHash.Bits(s.PickupBoost));   // 0 adds nothing, so replays of ships without a booster keep their hashes
         }
 

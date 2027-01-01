@@ -1,0 +1,14 @@
+{
+    "name": "GD.Features.Bell.View",
+    "rootNamespace": "GD.Features.Bell.View",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Bell.Sim",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

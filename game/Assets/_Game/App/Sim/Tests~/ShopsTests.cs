@@ -23,16 +23,19 @@ namespace GD.App.Sim.Tests
         {
             var shops = Data.Get(Shop.Topic());
             Assert.That(shops.Select(s => s.Station), Is.Unique, "one entry for each station");
-            foreach (var s in shops.Where(s => s.Station != "Splinter Station" && s.Station != "Skein Station" && s.Station != "Bloom Station" && s.Station != "Folio Station")) Assert.That(s.Items.Select(i => i.Module), Is.EquivalentTo(Types), s.Station);
+            foreach (var s in shops.Where(s => s.Station != "Splinter Station" && s.Station != "Skein Station" && s.Station != "Bloom Station" && s.Station != "Folio Station" && s.Station != "Hark Station")) Assert.That(s.Items.Select(i => i.Module), Is.EquivalentTo(Types), s.Station);
             var home = shops.Single(s => s.Station == "Splinter Station").Items.Select(i => i.Module).ToArray();   // the Krett home sells its own two for two of ours
             Assert.That(home, Has.Length.EqualTo(8).And.Unique);
             Assert.That(home.Except(Types), Is.EquivalentTo(new[] { "shard", "prism" }));
             var wenna = shops.Single(s => s.Station == "Skein Station").Items.Select(i => i.Module).ToArray();   // the Wenna home sells its Web Spinner for our laser and its Silk Cargo for our Cargo
             Assert.That(wenna, Has.Length.EqualTo(8).And.Unique);
             Assert.That(wenna.Except(Types), Is.EquivalentTo(new[] { "spinner", "silkcargo" }));
-            var oolm = shops.Single(s => s.Station == "Bloom Station").Items.Select(i => i.Module).ToArray();   // the Oolm home sells its Lightless Drive and Budding Bot for our Cargo and Repair Bot
+            var oolm = shops.Single(s => s.Station == "Bloom Station").Items.Select(i => i.Module).ToArray();   // the Oolm home sells its Lightless Drive, Budding Bot and Drift Sac for our Cargo, Repair Bot and laser
             Assert.That(oolm, Has.Length.EqualTo(8).And.Unique);
-            Assert.That(oolm.Except(Types), Is.EquivalentTo(new[] { "lightless", "budding" }));
+            Assert.That(oolm.Except(Types), Is.EquivalentTo(new[] { "lightless", "budding", "drift" }));
+            var umbra = shops.Single(s => s.Station == "Hark Station").Items.Select(i => i.Module).ToArray();   // the Umbra sell their Echo Dish, Muffler and Bell for our Pickup Booster, Generator and Shield
+            Assert.That(umbra, Has.Length.EqualTo(8).And.Unique);
+            Assert.That(umbra.Except(Types), Is.EquivalentTo(new[] { "echo", "muffler", "bell" }));
             var tesk = shops.Single(s => s.Station == "Folio Station").Items.Select(i => i.Module).ToArray();   // the Tesk home sells its Vault Cargo and Ledger for our Repair Bot and Pickup Booster
             Assert.That(tesk, Has.Length.EqualTo(8).And.Unique);
             Assert.That(tesk.Except(Types), Is.EquivalentTo(new[] { "vault", "ledger" }));

@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 using GD.App.View;
+using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Hud.Sim;
 using GD.Features.Hud.View;
@@ -42,6 +43,8 @@ namespace GD.Features.Trade.View.Tests
         [TestCase(844, 390, true, "Skein Station")]
         [TestCase(844, 390, true, "Bloom Station")]
         [TestCase(1024, 768, false, "Bloom Station")]
+        [TestCase(844, 390, true, "Hark Station")]
+        [TestCase(1024, 768, false, "Hark Station")]
         [TestCase(2532, 1170, true, "Earth Station")]
         public void APressOnADrawnModuleOrItsCardOpensItAndNoCardsMeet(int width, int height, bool phone, string station)
         {
@@ -126,6 +129,13 @@ namespace GD.Features.Trade.View.Tests
         }
 
         /// <summary>The user, 2026-12-27: every time Trade is opened the Sell page shows first; a tab holds while the window only changes its size.</summary>
+        [Test]
+        public void AModuleThatIsNoRectangleIsNamedByItsShape()
+        {
+            var words = GameData.Load().Get(ModuleKind.Topic()).Where(m => m.Cells != null).Select(m => m.Id + ": " + TradeScreen.ShapeOf(m)).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "prism: an L", "spinner: a row", "silkcargo: a T", "lightless: a Z", "budding: an L", "vault: a plus", "ledger: a U", "echo: a long T", "drift: a P", "muffler: a stair", "bell: a corner" }, words);
+        }
+
         [Test]
         public void EveryOpeningStartsOnSell()
         {

@@ -54,6 +54,8 @@ const SOUNDS = {
   blast: [2, -27, b => { puff(b, 0, 150, 1.2, .02, .42, 22); puff(b, .02, 420, .35, .02, .16); let p = 0; each(b, t => { p += TAU * (30 + 38 * Math.exp(-t / .25)) / b.sr; return Math.sin(p) * 1.1 * shape(t, .02, .4); }); for (const c of b.ch) for (let i = 0; i < b.n; i++) c[i] *= held(i / b.sr, .001, 1.1, .88); }],
   // ore or salvage is in, "Only the end" (the user's pick, 2026-12-30): one deep thud that sinks a little; the game plays it as the last pieces arrive (data/sounds.json lead)
   collect: [.85, -33, b => { [1.1, .385, .11].forEach((v, k) => { let p = rnd() * TAU; each(b, t => { p += TAU * 64 * (k + 1) * (1 + .35 * Math.exp(-t / .06)) / b.sr; return Math.sin(p) * v * shape(t, .009, .1 / (1 + k * .4)); }); }); puff(b, 0, 220, .3, .02, .02, 60); }],
+  // the Bell of the Umbra rings: no ringing (the rule), a deep dull stroke that swings slowly and sinks like an engine that dies, gone when the engines wake (data/bell.json seconds, 3 s)
+  bell: [3, -29, b => { puff(b, 0, 190, .8, .03, .22, 24); for (const [f, v, d] of [[58, 1, .9], [87, .5, 1.3], [139, .2, 1.7]]) for (const s of [-1, 1]) { let p = rnd() * TAU; each(b, t => { p += TAU * (f * (.78 + .22 * Math.exp(-t / .9)) + s * d) / b.sr; return Math.sin(p) * v * .5 * shape(t, .04, .95) * held(t, 0, 2, 1); }); } }],
   // a module snaps in: deep and short
   fit: [.8, -32, b => { body(b, 0, [[62, 1, .12], [104, .5, .09], [161, .18, .06]], .009, .08); puff(b, 0, 280, .35, .008, .04); }],
 };
