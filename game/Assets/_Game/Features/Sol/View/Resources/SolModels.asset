@@ -72,6 +72,8 @@ MonoBehaviour:
     model: {fileID: -1550396438356943070, guid: dfaed0c959e5c1851e4b67f52b994ebf, type: 3}
   - id: ringwork_broken
     model: {fileID: 363888930383534960, guid: df7ae34173e874843a7f5cad9d6def5d, type: 3}
+  - id: bigt
+    model: {fileID: 8771091787928289351, guid: 3e98394e5c8f921f1ed5b6b01344e5b3, type: 3}
   - id: astation_oolm
     model: {fileID: 8150115513574124601, guid: b7e27b36d1c6f2e4483b8635f4b4fc78, type: 3}
   - id: astation_umbra
