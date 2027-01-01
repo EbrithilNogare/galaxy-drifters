@@ -14,6 +14,7 @@ namespace GD.Features.Lab.View
             var state = new LabState();
             view.Hud.Half(Screen);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<LabScreen>().Init(view, state, big));
+            view.Hud.About(Screen, "jumps");   // what the lab's fuel cells are for
             var plan = new LabPlan(view.Data);
             view.Hud.Unlocks((sim, player, into) => { foreach (var (level, name) in LabUnlocks.Of(plan)) into.Add(new Unlock(level, Screen, name)); });
             view.Hud.Badge(Screen, (sim, player) =>

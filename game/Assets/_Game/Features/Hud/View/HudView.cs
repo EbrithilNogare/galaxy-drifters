@@ -61,7 +61,9 @@ namespace GD.Features.Hud.View
             view.Hud.Amount(HudSlots.Antimatter, (sim, id) => { var s = sim.World.Find<Antimatter>(); return s != null && s.Has(id) ? s.Get(id).Amount : (long?)null; });
             if (Application.isPlaying) UiRoot.EnsureEventSystem();   // the buttons need it (the Debug menu makes it too, when it is there)
             self.root = UiRoot.Create("Hud", 10, self.transform);
-            self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin) { Outside = self.PressOutside };
+            self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin) { Outside = self.PressOutside, Leave = self.Back };
+            view.Hud.Letters("close", "Esc");
+            foreach (var (letter, screen) in Shortcuts) view.Hud.Letters(screen, letter.ToString());
             self.root.Resized += self.Build;
             self.Build();
             self.Draw();
@@ -93,14 +95,21 @@ namespace GD.Features.Hud.View
         /// <summary>Makes the whole GUI again, as a change of the screen's shape does (a picture or a test wants a start with nothing seen before: the status block's animations judge a number by the last one they drew).</summary>
         public void Remake() => Build();
 
+        string under;   // the screen the open one was opened from, when it is one that lies over others (HudSlots.Over)
+
         public void Open(string id)
         {
+            under = !view.Hud.IsOver(id) ? null : frame.Open == id ? under : frame.Open;
             frame.Show(id);
             menu.SetOpen(id);
         }
 
+        /// <summary>The player leaves the open screen (the cross, Escape, a press beside it): back to the one it was opened from, else to the flight.</summary>
+        public void Back() { if (under != null) Open(under); else Close(); }
+
         public void Close()
         {
+            under = null;
             frame.Close();
             menu.SetOpen(null);
         }
@@ -111,7 +120,7 @@ namespace GD.Features.Hud.View
         {
             var key = menu.KeyAt(point, camera);
             if (key != null && key != frame.Open) Open(key);
-            else if (!frame.Guarded) Close();
+            else if (!frame.Guarded) Back();
         }
 
         /// <summary>What a scenario's snapshot asks, through <see cref="ScreenRemote"/>: opens a screen (empty text closes) and poses its own animation at a moment, on a tab.</summary>
@@ -129,7 +138,7 @@ namespace GD.Features.Hud.View
         {
             var keys = Keyboard.current;
             if (keys == null) return;
-            if (frame.Open != null && keys.escapeKey.wasPressedThisFrame) Close();
+            if (frame.Open != null && keys.escapeKey.wasPressedThisFrame) Back();
             foreach (var (letter, _) in Shortcuts) if (keys[letter].wasPressedThisFrame) Press(letter);
         }
 

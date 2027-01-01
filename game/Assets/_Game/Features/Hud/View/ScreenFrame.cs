@@ -44,6 +44,9 @@ namespace GD.Features.Hud.View
             slots.Header(new Rect(left * k, (y + band.y) * k, Mathf.Max(1f, right - left) * k, band.height * k), y * k);
         }
 
+        /// <summary>A press on the cross (the HUD says what it does).</summary>
+        public Action Leave { get; set; }
+
         /// <summary>A press outside the panel, at a point of the screen (the HUD says what it does).</summary>
         public Action<Vector2, Camera> Outside { get; set; }
 
@@ -127,15 +130,17 @@ namespace GD.Features.Hud.View
             card.raycastTarget = true;   // a press on the panel is not a press outside it
             window = card.rectTransform; Moved = false;
             var wall = Backdrop.Make(card.transform, 10, 10, pw - 20, ph - 20, FrameStyle.Screen.Fill);   // the screen inside names its pattern (Backdrop.Show)
-            Bar = Kit.TitleBar(window, pw, top + bh + 4, bh, 12, top, Close, () => { if (!Moved) { Moved = true; Parts.Clear(Root.Full); } Head(); });
+            var help = slots.TryHelp(Open, out var page, out var helpWords);
+            Bar = Kit.TitleBar(window, pw, top + bh + 4, bh, 12, top, () => Leave(), () => { if (!Moved) { Moved = true; Parts.Clear(Root.Full); } Head(); }, help ? () => slots.Explain(page) : null, helpWords);
             string title = Open, icon = null;
             if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Icon; }
+            else if (slots.TryTitle(Open, out var said, out var drawn)) { title = said; icon = drawn; }
             var tx = 16;
             if (icon != null) { Kit.Icon(card.transform, icon, 16 + 10 * z, top + bh / 2f, .85f * z); tx += 24 * z; }
             Kit.Text(card.transform, title, tx, top + (bh - 14) / 2f, Palette.Ink, 2, 0, TextLook.Glow);
             Kit.Rule(card.transform, 12, top + bh + 4, pw - 24, .25f);
             var free = tx + UiFont.WidthUnits(title, 2) + 8 * z;
-            band = new Rect(free, top, pw - 12 - bh - 8 * z - free, bh);
+            band = new Rect(free, top, pw - 12 - bh - (help ? Kit.HelpWidth(bh, helpWords) : 0) - 8 * z - free, bh);
             Head();
             var content = Content = Kit.Rect("Content", card.transform, 12, header, pw - 24, room);
             if (wish != null)

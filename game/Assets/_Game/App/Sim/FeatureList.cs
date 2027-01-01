@@ -45,6 +45,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Lairs.Sim.LairsFeature.Topics());
             topics.AddRange(GD.Features.Hush.Sim.HushFeature.Topics());
             topics.AddRange(GD.Features.SystemRules.Sim.SystemRulesFeature.Topics());
+            topics.AddRange(GD.Features.Guide.Sim.GuideFeature.Topics());
             return topics.ToArray();
         }
 

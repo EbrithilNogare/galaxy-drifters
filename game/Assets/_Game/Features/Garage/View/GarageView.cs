@@ -12,6 +12,7 @@ namespace GD.Features.Garage.View
         public static void Start(ViewContext view)
         {
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<GarageScreen>().Init(view, big));
+            view.Hud.About(Screen, "yours");
             view.Hud.Unlocks((sim, player, into) => { foreach (var ship in view.Data.Get(Ships.Topic())) into.Add(new Unlock(ship.Level, Screen, ship.Name)); });
             view.Hud.Fact("Ships", "Fit", PilotGroup.Fleet, (sim, player) => { var hangars = sim.World.Find<Sim.Hangar>(); return (hangars != null && hangars.Has(player) ? hangars.Get(player).Owned.Count : 1) + " / " + view.Data.Get(Ships.Topic()).Count; });
             MendedLine.Start(view);

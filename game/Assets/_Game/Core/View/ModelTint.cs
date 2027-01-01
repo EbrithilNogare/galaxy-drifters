@@ -58,6 +58,18 @@ namespace GD.Core.View
             Scrap.Kill(o);
         }
 
+        /// <summary>The ore's colour in the veins of a rock's model, as a rock in space glows; <paramref name="made"/> gets the materials, for the caller to throw away.</summary>
+        public static void Veins(GameObject rock, Color ore, List<Object> made)
+        {
+            foreach (var pair in Own(rock, "vein", "vein_hot", "vein_dark"))
+            {
+                var dark = pair.Key == "vein_dark";
+                Glow(pair.Value, dark ? ore * .35f : ore);
+                Surface(pair.Value, ore * (dark ? .1f : .06f));
+                made.Add(pair.Value);
+            }
+        }
+
         /// <summary>The glow colour of a glTFast material (its shader graph's <c>emissiveFactor</c>).</summary>
         public static void Glow(Material m, Color c)
         {

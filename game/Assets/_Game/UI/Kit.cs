@@ -245,14 +245,26 @@ namespace GD.UI
             return pill;
         }
 
-        /// <summary>The top of a window w wide: a bar that drags it (<see cref="UiMove"/>) and the cross at its right end, <paramref name="cross"/> units large <paramref name="edge"/> in from the right and <paramref name="top"/> from the top. Make it before what stands in the bar.</summary>
-        public static UiMove TitleBar(RectTransform window, int w, int high, int cross, int edge, int top, UnityAction close, System.Action moved)
+        /// <summary>The top of a window w wide: a bar that drags it (<see cref="UiMove"/>) and the cross at its right end, <paramref name="cross"/> units large <paramref name="edge"/> in from the right and <paramref name="top"/> from the top. Make it before what stands in the bar.
+        /// <paramref name="help"/>: a key left of the cross that explains the window, a question mark or, with <paramref name="helpWords"/>, those words (<see cref="HelpWidth"/>); null: none.</summary>
+        public static UiMove TitleBar(RectTransform window, int w, int high, int cross, int edge, int top, UnityAction close, System.Action moved, UnityAction help = null, string helpWords = null)
         {
             var bar = Rect("Title bar", window, 0, 0, w, high).gameObject.AddComponent<Image>();
             bar.color = Color.clear; bar.canvasRenderer.cullTransparentMesh = false;
             Button(window, w - edge - cross, top, cross, cross, null, close, cross > 30 ? 2 : 1, "Close", cross / 30f);
+            if (help != null)
+            {
+                var wide = HelpWidth(cross, helpWords);
+                Button(window, w - edge - cross - wide, top, wide - HelpGap(cross), cross, helpWords, help, HelpSize(cross), helpWords == null ? "Help" : null, cross / 30f).name = "Button Help";
+            }
             return UiMove.On(window, bar.gameObject, high, cross + 2 * edge, moved);
         }
+
+        static int HelpGap(int cross) => cross > 30 ? 8 : 4;
+        static float HelpSize(int cross) => cross > 30 ? 2f : 1f;
+
+        /// <summary>The room the help key of a <see cref="TitleBar"/> takes left of the cross, its gap included.</summary>
+        public static int HelpWidth(int cross, string words) => HelpGap(cross) + (words == null ? cross : KeyWidth(words, HelpSize(cross), cross));
 
         /// <summary>Darkens everything behind a panel; a press on it is yours to catch (add a Button).</summary>
         public static Image Dim(Transform parent, float alpha = 0.6f)

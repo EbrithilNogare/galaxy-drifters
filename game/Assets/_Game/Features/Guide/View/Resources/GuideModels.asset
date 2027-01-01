@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d50943dbb954f409f55cb594cc3cba, type: 3}
+  m_Name: GuideModels
+  m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: crew_hauler
+    model: {fileID: 5684966164610451845, guid: 39d791f595ac14c3dbb323b2f07c925c, type: 3}
+  - id: mili
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
+  - id: wreck_fresh
+    model: {fileID: 3787237525392659945, guid: 0275438d240419f45812621a78d494c3, type: 3}
+  - id: salvage_crate
+    model: {fileID: -5562591347090477334, guid: f60ba5ec369a9024ba56b84ad6351037, type: 3}
+  - id: ore_boulder_4
+    model: {fileID: 5414648617705749431, guid: 8a49e7a3b11eb6541aff71b29245f03a, type: 3}
+  - id: ore_nodule_4
+    model: {fileID: 2077354750531221954, guid: ac6cdbeed7c394011be42aaef4828679, type: 3}
+  - id: ore_tree_4
+    model: {fileID: 518599646204932229, guid: 0bfc6d280719244f474003ef257251b9, type: 3}
+  - id: ore_rose_4
+    model: {fileID: 816719248114964820, guid: 221341d93dc204673bb7a8150c689ff5, type: 3}
+  - id: ore_star_4
+    model: {fileID: -6433144206706844024, guid: 5d54b0f0085be43218a8f76aec81493a, type: 3}
+  - id: ore_comb_4
+    model: {fileID: 5419384062036587070, guid: 2e2a80387441282d35a87f81eb5b92e6, type: 3}
+  - id: ore_ice_4
+    model: {fileID: -1782387025789561221, guid: dea523d206aa05edec33c5739edd0ad7, type: 3}
+  - id: ore_knives_4
+    model: {fileID: -5981940393972257397, guid: a8aaf6cc8a40531a1075d5a0311423db, type: 3}
+  - id: ore_eye_4
+    model: {fileID: 5724365789432518246, guid: aeb154d943cf5c44eaacf71522e8168c, type: 3}
+  - id: ore_burst_4
+    model: {fileID: -4503315884662545698, guid: 060f05adf82cf7d1565ae0e2d491d6b4, type: 3}
+  - id: fuel_cell
+    model: {fileID: -4442358721828321874, guid: 6c90aaa6e9fb2ef4cb49865c2459e01f, type: 3}
+  - id: module_shield_1x1
+    model: {fileID: -793106209929241015, guid: 2944d16f339261c42a9abe9145a63d46, type: 3}
+  - id: module_shield_1x2
+    model: {fileID: -8421824349169396570, guid: ad62188693ef85047b8d9d869000ead4, type: 3}
+  - id: module_shield_2x2
+    model: {fileID: -4630786683513882635, guid: b8a43238e9f8d964183ef0db2e6e7891, type: 3}
+  - id: module_shield_2x2_m4
+    model: {fileID: 2724851340139390687, guid: 39086f664b1434a63a50397aa51d0168, type: 3}
+  - id: module_generator_1x1
+    model: {fileID: 1438136119442948360, guid: ca68ee8147e4e77468f52cd9a66349ce, type: 3}
+  - id: module_generator_1x2
+    model: {fileID: -6659643885382271989, guid: 5497bb178e7a6484285e1474b6ce03fc, type: 3}
+  - id: module_generator_2x2
+    model: {fileID: 94680582587806498, guid: 60b2ea1ed519c44438952531ded83eb3, type: 3}
+  - id: module_generator_2x2_m4
+    model: {fileID: -8472023230150245585, guid: 678e1bdb29051469eb1535b8fb96a40c, type: 3}
+  - id: module_cargo_1x1
+    model: {fileID: -7486128472747467664, guid: 40a9631e58c1dcc4494476dbbd5c1196, type: 3}
+  - id: module_cargo_1x2
+    model: {fileID: 6550089895726913391, guid: 04c5eb3abccce7549b18855b0acaabc8, type: 3}
+  - id: module_cargo_2x2
+    model: {fileID: -7904419990374798297, guid: 26d4cebe9aab274429a5338dcbbf9abc, type: 3}
+  - id: module_cargo_2x2_m4
+    model: {fileID: 4604619417743038987, guid: 5e59ecbbfdddb48729a354088cf428bc, type: 3}
+  - id: module_repair_1x1
+    model: {fileID: -2401382234449803474, guid: 2b62468c6e42f7f489821d99401f65c9, type: 3}
+  - id: module_pickup_1x1
+    model: {fileID: -2801171182344570587, guid: e02241bd1d067984aa45b4be8e7c24fb, type: 3}
+  - id: gun_laser
+    model: {fileID: -3549473389007484678, guid: b39db406851688349b98202132ab924b, type: 3}
+  - id: thruster
+    model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}
+  - id: thruster_m2
+    model: {fileID: -7159624999010486798, guid: 9c3cb85d4d674094faf8e9e9668de681, type: 3}
+  - id: thruster_m3
+    model: {fileID: -3634788121403079749, guid: f49fd272e70fafe4caff67b964b47226, type: 3}
+  - id: thruster_m4
+    model: {fileID: 9222034603427527981, guid: 722395900b256c24d90fd52dc164d896, type: 3}
+  - id: module_cloak_1x1
+    model: {fileID: 74745006321515692, guid: b699f6110b226e41762a60a16fdbb1fc, type: 3}
+  - id: module_robot_1x1
+    model: {fileID: 4563216163530922440, guid: 03a6af4365350f49bef6175b2b150e65, type: 3}
+  - id: gun_shard
+    model: {fileID: 5063448774607488102, guid: b95f8c4ef1c4e29fcf4d4e6a867691a9, type: 3}
+  - id: module_prism_2x2
+    model: {fileID: 7027742454281778708, guid: 8dd245c247682493cdc608e8b7520420, type: 3}
+  - id: module_spinner_3x1
+    model: {fileID: 4297782578332315913, guid: 59df01d533e31682a38c722625cf72c3, type: 3}
+  - id: module_silkcargo_3x2
+    model: {fileID: 8920676306166441634, guid: f74bd152f390ce643bba8bc3024ca3a8, type: 3}
+  - id: module_lightless_3x2
+    model: {fileID: -8379966997718694370, guid: aa273f1676f8fda4a86e172e14329668, type: 3}
+  - id: module_budding_2x3
+    model: {fileID: -8169488444690512251, guid: 06129a6c1ca8df5449f5503dc46f14e5, type: 3}
+  - id: module_vault_3x3
+    model: {fileID: 2622346476119703897, guid: af16a34148b92429a96c239220d35ae9, type: 3}
+  - id: module_ledger_3x2
+    model: {fileID: -5372328630653209372, guid: 383f374e69f174f4f95a1f115a0d988c, type: 3}
+  - id: module_echo_3x3
+    model: {fileID: 2599264036238843870, guid: 27d102e4f4210c34abbc7bb123be016f, type: 3}
+  - id: module_drift_2x3
+    model: {fileID: -3984890868291457710, guid: 2481c9ed79ead2d41828952af6964813, type: 3}
+  - id: module_muffler_3x3
+    model: {fileID: 5290372055479695686, guid: 4940037ea7c8ff4469415d43e3c65f14, type: 3}
+  - id: module_bell_3x3
+    model: {fileID: -7100188549279568348, guid: 71faa49f6e73f8b4daa32204e0c21f1d, type: 3}
+  - id: nano
+    model: {fileID: 8771091787928289351, guid: faec1c4dfe376334d821d4ba789e584c, type: 3}
+  - id: micro
+    model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
+  - id: mids
+    model: {fileID: 8771091787928289351, guid: 2a8f8346ec8568461621d68f34da2cd2, type: 3}
+  - id: midt
+    model: {fileID: 8771091787928289351, guid: 97dd17f65fbf916400b8746af5a02a1c, type: 3}
+  - id: bigs
+    model: {fileID: 8771091787928289351, guid: 13bac51e80ada2f505db0e56008585cf, type: 3}
+  - id: bigt
+    model: {fileID: 8771091787928289351, guid: 3e98394e5c8f921f1ed5b6b01344e5b3, type: 3}
+  - id: max
+    model: {fileID: 8771091787928289351, guid: 449128c7f314d184a15ee4180e319f0d, type: 3}
+  - id: maxs
+    model: {fileID: 8771091787928289351, guid: 1330c9fdc029cea5920b3688c4d6bbf4, type: 3}
+  - id: maxf
+    model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
+  - id: maxt
+    model: {fileID: 8771091787928289351, guid: 300d7491f9c85d97b44fb1e51745d407, type: 3}

@@ -95,7 +95,7 @@ namespace GD.Features.Missions.View
             if (thing.Kind == TableKind.Foe && Hex(tuning.FoeColor, out var red) && Hex(tuning.FoeAccent, out var trim)) ShipPaint.Apply(go, new PaintColours(red, trim));
             if (thing.Kind == TableKind.Jump) CellStar.Light(go);
             if ((thing.Kind == TableKind.Miners || thing.Kind == TableKind.Player) && Hex(thing.Colour, out var main) && Hex(thing.Accent, out var accent)) ShipPaint.Apply(go, new PaintColours(main, accent));
-            if (thing.Kind == TableKind.Rock && Hex(thing.Colour, out var ore)) Veins(go, ore, made);
+            if (thing.Kind == TableKind.Rock && Hex(thing.Colour, out var ore)) ModelTint.Veins(go, ore, made);
         }
 
         static bool Hex(string text, out Color32 colour)
@@ -103,18 +103,6 @@ namespace GD.Features.Missions.View
             var ok = ColorUtility.TryParseHtmlString(text, out var c);
             colour = c;
             return ok;
-        }
-
-        /// <summary>The ore's colour in the rock's veins, as a rock in space glows (the Mining View's rule).</summary>
-        static void Veins(GameObject rock, Color ore, List<Object> made)
-        {
-            foreach (var pair in ModelTint.Own(rock, "vein", "vein_hot", "vein_dark"))
-            {
-                var dark = pair.Key == "vein_dark";
-                ModelTint.Glow(pair.Value, dark ? ore * .35f : ore);
-                ModelTint.Surface(pair.Value, ore * (dark ? .1f : .06f));
-                made.Add(pair.Value);
-            }
         }
 
         /// <summary>The room a body takes in the picture.</summary>

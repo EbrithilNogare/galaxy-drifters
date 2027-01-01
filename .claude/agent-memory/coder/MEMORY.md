@@ -44,7 +44,7 @@ How to work here, one short line each. Delete what no longer helps.
 - A shot that presses a screen's key (`onClick.Invoke`) rebuilds the screen: `return` after the first press, or the loop reads destroyed buttons and the whole `shot` run aborts.
 - Phone pictures at any size: `HudShot.Take(root, cam, hud, 844, 390, true, name, ...)` (1 px per unit = the tightest phone); one feature's View tests: `node tools/unity.js test editmode GD.Features.X`.
 - A many-picture shot (dozens of `HudShot.Take`, 2 s each) goes behind an env var (`GD_JUMPLOOKS=1 node tools/unity.js shot` passes it), so the normal `shot` stays fast; a View type for one-off checks: a temp Editor method via `unity.js run` (then delete it and its `.meta`).
-- `Kit.Icon(..., k)` with `(h - 8) / Icons.Size` is int division = 0 = invisible icon: write `(h - 8f)`.
+- `Kit.Icon(..., k)` with `(h - 8) / Icons.Size` is int division = 0 = invisible icon: write `(h - 8f)`. `Frames.Glow` is a hollow halo: a solid light is `Kit.Track` over `Kit.Glow`.
 - `GD_SHOTS=SettingsShot,LabShot node tools/unity.js shot` runs only those (in their order); a 3D-picture screen opened by a shot needs `IScreenPose.Pose`, else it shows its unframed first render.
 - URP renderScale (Settings quality 0.65/0.8) also scales cameras that draw into a RenderTexture: menu pictures smeared; Core.View `PictureStudio` forces 1 while a picture camera draws. HudShot.Crisp hides this (scale 1 in shots); to probe a scale, dump the picture's RT, not the shot (the GUI camera scales too).
 - A temp Editor probe needing URP types: add the URP asmdef refs to the feature's Editor asmdef for the run, restore after. In View tests take `GameCamera`'s `.Camera` (`FindAnyObjectByType<Camera>()` may return a picture camera that dies on Close).

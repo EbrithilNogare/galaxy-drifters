@@ -68,7 +68,20 @@ namespace GD.Data
             foreach (var pair in topics)
                 foreach (var entry in pair.Value)
                     if (entry is ILinks links) CheckLinks(pair.Key, entry, links, topics, problems);
+            FillQuotes(files, topics, problems);
             return new DataSet(topics);
+        }
+
+        /// <summary>Gives the entries that quote other topics what they quote (<see cref="IQuotes"/>); a file is parsed for it only when it is quoted.</summary>
+        static void FillQuotes(IReadOnlyDictionary<string, string> files, Dictionary<string, IReadOnlyList<IEntry>> topics, List<string> problems)
+        {
+            var read = new Dictionary<string, Json>();
+            var quotes = new Quotes(name => read.TryGetValue(name, out var json) ? json : read[name] = files.TryGetValue(name, out var text) ? Json.Parse(text) : null);
+            foreach (var pair in topics)
+                foreach (var entry in pair.Value)
+                    if (entry is IQuotes quoting)
+                        try { quoting.Fill(quotes); }
+                        catch (System.FormatException e) { problems.Add($"{pair.Key}.json: {entry.Id}: {e.Message}"); }
         }
 
         static void CheckLinks(string from, IEntry entry, ILinks links, Dictionary<string, IReadOnlyList<IEntry>> topics, List<string> problems)

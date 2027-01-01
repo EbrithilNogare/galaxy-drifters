@@ -10,24 +10,29 @@ namespace GD.App.Sim
     public sealed class Charted : ISystem, ITallies
     {
         readonly string counter;
-        readonly int place = -1, galaxy;
+        readonly int place, galaxy;
 
         public Charted(DataSet data, string system)
         {
-            var home = Travel.Galaxy(data, system);
             var before = new List<string>();
-            foreach (var n in data.Get(StarNode.Topic()))
-            {
-                if (!before.Contains(n.Galaxy)) before.Add(n.Galaxy);
-                if (n.Galaxy != home || place >= 0) continue;
-                if (n.Id == system) place = seen;
-                seen++;
-            }
-            counter = home + "stars";
-            galaxy = before.IndexOf(home) + 1;
+            foreach (var n in data.Get(StarNode.Topic())) if (!before.Contains(n.Galaxy)) before.Add(n.Galaxy);
+            place = PlaceOf(data, system, out counter);
+            galaxy = before.IndexOf(Travel.Galaxy(data, system)) + 1;
         }
 
-        readonly int seen;   // the systems of its galaxy that stand before it in data/starmap.json
+        /// <summary>Where a system stands in the set of its galaxy, whose counter is <paramref name="counter"/>: how many systems of the galaxy come before it in data/starmap.json; -1 when the map does not chart it.</summary>
+        public static int PlaceOf(DataSet data, string system, out string counter)
+        {
+            var home = Travel.Galaxy(data, system);
+            counter = home + "stars";
+            var before = 0;
+            foreach (var n in data.Get(StarNode.Topic()))
+            {
+                if (n.Id == system) return before;
+                if (n.Galaxy == home) before++;
+            }
+            return -1;
+        }
 
         public void Tick(Simulation sim) { }
 

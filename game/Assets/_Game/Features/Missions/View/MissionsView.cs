@@ -18,6 +18,7 @@ namespace GD.Features.Missions.View
             var full = new Vector2(float.PositiveInfinity, float.PositiveInfinity);   // as high as the screen; the lists then take only what they need (ScreenPanel)
             view.Hud.Half(Screen);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MissionsScreen>().Init(view, big), _ => full);
+            view.Hud.About(Screen, "orders");
             var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
             var lines = new List<string>();   // read top down: the first reader fills it for the ones under it
             view.Hud.Line((sim, player) => { Tracked(view, missions, sim, player, lines); return lines.Count > 0 ? lines[0] : ""; });

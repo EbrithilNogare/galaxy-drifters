@@ -23,6 +23,7 @@ namespace GD.Features.Settings.View
                 if (GraphicsPrefs.Found is { } found) FoundLine.Show(view, char.ToUpperInvariant(found[0]) + found.Substring(1), tuning.FoundSeconds);
             }
             view.Hud.Screen(ScreenId, (content, big) => content.gameObject.AddComponent<SettingsScreen>().Init(view.Hud, big), SettingsScreen.Wish);
+            view.Hud.About(ScreenId, null, "Cheat sheet");
         }
     }
 }

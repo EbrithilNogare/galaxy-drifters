@@ -50,6 +50,7 @@ namespace GD.Features.Keys.View
             self.line = new TopLine(view.Hud, self.root, "Key refused", LineTop, LineRank, TopLine.UnderStatus);
             self.bar = new KeyBar(self.root, self.Press, self.Move);
             view.Hud.Bottom(Panel, 0f);   // over the daily reward, under the jump's panel
+            view.Hud.Letters("fight", "1 - " + KeysFeature.Places);
             view.Hud.Shop(ShotsPage.Of(view, self.keys));
             var sold = view.Hud.GoodsOf;
             view.Hud.GoodsOf = (sim, player, station) => self.Goods(sold?.Invoke(sim, player, station), station);

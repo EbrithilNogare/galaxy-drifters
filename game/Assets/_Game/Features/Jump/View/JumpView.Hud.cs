@@ -11,6 +11,7 @@ namespace GD.Features.Jump.View
     {
         void Tell(HudSlots hud)
         {
+            hud.Letters("jump", "J");
             hud.JumpNote = (sim, player, system) => JumpFeature.Of(sim) is { } j ? j.WhyNot(sim.World, player, system) : tuning.NoDrive;
             hud.JumpCourse = (sim, player, system) => JumpFeature.Of(sim)?.CourseTo(sim.World, player, system);
             hud.JumpArcs = sim => JumpFeature.Of(sim) is { } j ? Array.ConvertAll(j.Gates, g => new ArcSketch(g.Name, g.Degrees, j.Tuning.ArcDegrees, j.Tuning.RingStart)) : null;

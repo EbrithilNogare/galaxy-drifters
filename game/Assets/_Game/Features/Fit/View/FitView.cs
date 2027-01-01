@@ -25,6 +25,7 @@ namespace GD.Features.Fit.View
             self.view = view;
             self.rules = new FitRules(view.Data);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<FitScreen>().Init(view, self.rules, big));
+            view.Hud.About(Screen, "modules");
             view.Hud.Stat(HudSlots.Energy, Charge);
             view.Gear.Guns(self.Guns);
             self.Draw();

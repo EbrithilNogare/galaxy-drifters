@@ -1,0 +1,158 @@
+[
+  { "id": "ships", "name": "Ships" },
+  { "id": "fight", "name": "Fight" },
+  { "id": "ore", "name": "Ore and money" },
+  { "id": "gear", "name": "Modules" },
+  { "id": "space", "name": "Systems" },
+  { "id": "controls", "name": "Controls" },
+
+  { "id": "colours", "group": "ships", "name": "Ship colours", "model": "crew_hauler", "paint": ["{crews.earth-pilot-mili.color}", "{crews.earth-pilot-mili.accent}"],
+    "marks": [
+      { "colour": "ally", "word": "Green", "text": "is a friend you cannot shoot." },
+      { "colour": "{beam.default.markNeutral}", "word": "Grey", "text": "does nothing until you shoot it." },
+      { "colour": "{beam.default.markHostile}", "word": "Orange", "text": "attacks you when it sees you." },
+      { "colour": "{beam.default.markAttack}", "word": "Red", "text": "is in a fight with you now." }
+    ], "text": "Press a ship to see its colour." },
+  { "id": "enemies", "group": "ships", "name": "Enemies", "model": "mili", "paint": ["{crews.wakeful-mili.color}", "{crews.wakeful-mili.accent}"],
+    "marks": [
+      { "colour": "{beam.default.markNeutral}", "word": "Calm", "text": "It flies its round." },
+      { "colour": "{beam.default.markHostile}", "word": "Alert", "text": "It saw you. It attacks in {combat.default.alertSeconds} seconds." },
+      { "colour": "{beam.default.markAttack}", "word": "Attack", "text": "It follows you and shoots." }
+    ], "text": "It sees you only inside a circle round it, and forgets you after {combat.default.forgetSeconds} seconds far away." },
+  { "id": "wrecks", "group": "ships", "name": "Wrecks", "model": "wreck_fresh",
+    "marks": [
+      { "colour": "chosen", "word": "Glowing", "text": "Something is inside. Press it to take it." },
+      { "colour": "dim", "word": "Dark", "text": "It is empty and soon falls apart." }
+    ], "text": "A destroyed ship leaves a wreck with Lode and salvage." },
+  { "id": "yours", "group": "ships", "name": "Your ship", "draw": "ship",
+    "marks": [
+      { "colour": "bad", "word": "Lost", "text": "The ship and all of its cargo" },
+      { "colour": "good", "word": "Kept", "text": "Your Lode, salvage and modules" },
+      { "colour": "holo", "word": "Repair", "text": "Pay {garage.default.lostShare%} of its price, or wait {garage.default.freeMinutes} minutes." }
+    ], "text": "Until it is repaired you can fly the free {ships.nano.name}." },
+
+  { "id": "bars", "group": "fight", "name": "Your four bars", "draw": "bars",
+    "marks": [
+      { "colour": "hp", "word": "HP", "text": "The hull. At zero the ship is lost." },
+      { "colour": "shield", "word": "Shield", "text": "It takes the hits first." },
+      { "colour": "energy", "word": "Energy", "text": "Your modules use it in a fight." },
+      { "colour": "cargo", "word": "Cargo", "text": "Full: you take no more ore." }
+    ], "text": "An empty shield rests {combat.default.shieldPause} seconds." },
+  { "id": "shots", "group": "fight", "name": "Stronger shots", "draw": "beams",
+    "marks": [
+      { "colour": "{beam.default.yours}", "word": "{keys.normal.name}", "text": "{keys.normal.power%} damage. They are free." },
+      { "colour": "{beam.default.boostColors.0}", "word": "{keys.boost1.name}", "text": "{keys.boost1.power%} damage", "met": "keys/boost1", "wide": "{beam.default.boostWidths.0}" },
+      { "colour": "{beam.default.boostColors.1}", "word": "{keys.boost2.name}", "text": "{keys.boost2.power%} damage", "met": "keys/boost2", "wide": "{beam.default.boostWidths.1}" },
+      { "colour": "{beam.default.boostColors.2}", "word": "{keys.boost3.name}", "text": "{keys.boost3.power%} damage", "met": "keys/boost3", "wide": "{beam.default.boostWidths.2}" },
+      { "colour": "{beam.default.boostColors.3}", "word": "{keys.dark.name}", "text": "{keys.dark.power%} damage", "met": "keys/dark", "wide": "{beam.default.boostWidths.3}" }
+    ], "text": "Some stations sell them, and each has its own beam." },
+
+  { "id": "lode", "group": "ore", "name": "Lode", "icon": "Lode",
+    "marks": [
+      { "colour": "lode", "word": "Ore", "text": "Sell it at a station." },
+      { "colour": "lode", "word": "Wrecks", "text": "Most of them hold Lode." },
+      { "colour": "lode", "word": "Orders", "text": "Earth pays for them in Missions." }
+    ], "text": "Lode buys ships, modules and better machines for the Lab." },
+  { "id": "antimatter", "group": "ore", "name": "Antimatter", "icon": "Antimatter",
+    "marks": [
+      { "colour": "antimatter", "word": "Enemies", "text": "Many give a little, bosses give more." },
+      { "colour": "antimatter", "word": "Missions", "text": "Earth's main orders pay it." },
+      { "colour": "antimatter", "word": "Every day", "text": "A gift, after Earth's first order." }
+    ], "text": "It is rare and pays for the last levels of the Lab." },
+  { "id": "salvage", "group": "ore", "name": "Salvage", "model": "salvage_crate", "vein": "{resources.scrap.color}",
+    "marks": [
+      { "colour": "{resources.scrap.color}", "word": "Found", "text": "In wrecks. Press one to take it." },
+      { "colour": "good", "word": "Safe", "text": "You keep it when the ship is lost." },
+      { "colour": "cargo", "word": "Light", "text": "It takes no room in the cargo." }
+    ], "text": "The best modules cost salvage and Lode." },
+  { "id": "orders", "group": "ore", "name": "Orders", "icon": "Missions",
+    "marks": [
+      { "colour": "amber", "word": "Main", "text": "Earth's own orders, one after another." },
+      { "colour": "holo", "word": "Contracts", "text": "Small jobs. You can have {contracts.default.slots} at a time." },
+      { "colour": "chosen", "word": "Dot", "text": "On the Missions key: you can hand in here." }
+    ], "text": "Orders pay Lode and help you to the next level." },
+  { "id": "ores", "group": "ore", "each": "resources", "only": "src=asteroid", "name": "{.name}", "model": "ore_{.look}_4", "vein": "{.color}",
+    "marks": [
+      { "colour": "{.color}", "word": "Found", "text": "{systems}" },
+      { "colour": "lode", "word": "Price", "text": "{trade.default.resourceValue.{.tier}}{lode} for each piece" },
+      { "colour": "holo", "word": "Needed", "text": "{needed}" }
+    ], "text": "Press a rock and your ship flies there to take the ore." },
+
+  { "id": "modules", "group": "gear", "each": "modules", "name": "{.name}", "draw": "module", "text": "{.note}",
+    "marks": [
+      { "colour": "{categories.{.cat}.color}", "word": "Gives", "text": "{gives}" },
+      { "colour": "holo", "word": "Place", "text": "{guide.place-{.slot}.text}" },
+      { "colour": "energy", "word": "Power", "text": "{.use} in a fight", "when": "{.use}" }
+    ] },
+  { "id": "place-inner", "text": "On the grid in the ship" },
+  { "id": "place-outer", "text": "On a laser place outside" },
+  { "id": "place-engine", "text": "On an engine place at the back" },
+  { "id": "gives-shield", "text": "{n} shield points" },
+  { "id": "gives-power", "text": "{n} power for your modules" },
+  { "id": "gives-cargo", "text": "Room for {n} pieces" },
+  { "id": "gives-repair", "text": "HP repair {percent} faster" },
+  { "id": "gives-pickup", "text": "Pickup {percent} faster" },
+  { "id": "gives-dps", "text": "{n} damage a second" },
+  { "id": "gives-thrust", "text": "{n} thrust" },
+  { "id": "gives-cloak", "text": "Hides the ship for {n} seconds" },
+  { "id": "gives-robot", "text": "A robot that flies out for you" },
+  { "id": "gives-prism", "text": "{share} of the damage goes back" },
+  { "id": "gives-web", "text": "A web that reaches {n} cells" },
+  { "id": "gives-dim", "text": "Enemies see {share} less far" },
+  { "id": "gives-bud", "text": "{share} of the normal repair" },
+  { "id": "gives-remote", "text": "{share} of the price at a station" },
+  { "id": "gives-echo", "text": "You see {share} farther in the dark" },
+  { "id": "gives-drift", "text": "Hidden after {inverse} seconds" },
+  { "id": "gives-muffle", "text": "Engines {share} less loud" },
+  { "id": "gives-bell", "text": "A wave that reaches {n} cells" },
+
+  { "id": "jumps", "group": "space", "name": "Jumps", "model": "fuel_cell",
+    "marks": [
+      { "colour": "amber", "word": "Cost", "text": "One fuel cell" },
+      { "colour": "lode", "word": "Buy", "text": "{trade.default.cellPrice}{lode}, or make one in the Lab" },
+      { "colour": "holo", "word": "Where", "text": "From an arc that the Map shows" },
+      { "colour": "hp", "word": "Wait", "text": "{jump.default.chargeSeconds} seconds; a hit stops the jump." }
+    ], "text": "The order {missions.past-mars.name} gives the jump drive." },
+  { "id": "zones", "group": "space", "each": "zones", "name": "{.name}", "draw": "map",
+    "marks": [
+      { "colour": "{.color}", "word": "Enemies", "text": "{guide.npcs-{.npcs}.text}" },
+      { "colour": "{.color}", "word": "Weapons", "text": "{guide.weapons-{.weapons}.text}" },
+      { "colour": "{.color}", "word": "Seen", "text": "{systems}" }
+    ], "text": "The edge of your round map has this colour." },
+  { "id": "npcs-none", "text": "None live here." },
+  { "id": "npcs-neutral", "text": "They wait until you shoot." },
+  { "id": "npcs-hostile", "text": "They attack when they see you." },
+  { "id": "weapons-true", "text": "You can shoot, but not near a station." },
+  { "id": "weapons-false", "text": "Nobody can shoot." },
+  { "id": "rules", "group": "space", "each": "systemrules", "name": "{guide.rule-{.id}.text}", "draw": "map",
+    "marks": [
+      { "colour": "holo", "word": "Seen", "text": "{systems}" }
+    ], "text": "{maptuning.default.ruleTexts.{.id}.text}" },
+  { "id": "rule-radiation", "text": "Radiation" },
+  { "id": "rule-dark", "text": "Darkness" },
+  { "id": "rule-heat", "text": "Heat" },
+
+  { "id": "mouse", "group": "controls", "name": "Mouse", "icon": "Mouse",
+    "marks": [
+      { "colour": "holo", "word": "Click", "text": "Fly there, or take that rock." },
+      { "colour": "holo", "word": "Hold", "text": "The ship follows the mouse." },
+      { "colour": "attack", "word": "Twice", "text": "On an enemy: shoot, or stop." },
+      { "colour": "holo", "word": "Wheel", "text": "See more or less of space." }
+    ], "text": "Click a ship to see its name." },
+  { "id": "finger", "group": "controls", "name": "Finger", "icon": "Finger",
+    "marks": [
+      { "colour": "holo", "word": "Tap", "text": "Fly there, or take that rock." },
+      { "colour": "holo", "word": "Hold", "text": "The ship follows your finger." },
+      { "colour": "attack", "word": "Twice", "text": "On an enemy: shoot, or stop." },
+      { "colour": "holo", "word": "Pinch", "text": "See more or less of space." }
+    ], "text": "Tap a ship to see its name." },
+  { "id": "keyboard", "group": "controls", "name": "Keyboard", "draw": "keys",
+    "marks": [
+      { "colour": "holo", "word": "{key-steer}", "text": "Fly the ship." },
+      { "colour": "attack", "word": "{key-fight}", "text": "Use your fight keys." },
+      { "colour": "amber", "word": "{key-jump}", "text": "Jump from an arc." },
+      { "colour": "holo", "word": "{key-Map}", "text": "Open the Map." },
+      { "colour": "holo", "word": "{key-close}", "text": "Close a screen." }
+    ], "text": "Point at a menu key to see its letter." },
+  { "id": "unknown", "text": "You have not met this yet." }
+]

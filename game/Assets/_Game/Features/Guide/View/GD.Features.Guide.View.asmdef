@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Guide.View",
+    "rootNamespace": "GD.Features.Guide.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Guide.Sim", "UnityEngine.UI"],
+    "autoReferenced": true
+}

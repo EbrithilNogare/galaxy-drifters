@@ -29,6 +29,7 @@ namespace GD.Features.Map.View
                 return lastJumps;
             };
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MapScreen>().Init(view, plan, state, big));
+            view.Hud.About(Screen, "jumps");
         }
     }
 

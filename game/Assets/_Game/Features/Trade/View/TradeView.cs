@@ -19,6 +19,7 @@ namespace GD.Features.Trade.View
             view.Hud.GoodsOf = (sim, player, station) => Goods(view.Data, sim, player, station);
             view.Hud.Half(Screen);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<TradeScreen>().Init(view, big));
+            view.Hud.About(Screen, "lode");
         }
 
         /// <summary>The keys of the cargo window for a ship with a Ledger: what each ore brings here, and the command that sells it.</summary>

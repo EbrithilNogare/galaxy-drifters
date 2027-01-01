@@ -21,6 +21,7 @@ namespace GD.Features.Flight.View
         {
             var self = new GameObject("Flight keys").AddComponent<FlightKeys>();
             self.view = view;
+            view.Hud.Letters("steer", "W A S D");
             self.steer = new KeySteer(tuning);
             view.Loss.Happened += _ => self.waits = true;
             return self;

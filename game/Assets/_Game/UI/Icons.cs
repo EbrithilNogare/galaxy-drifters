@@ -13,12 +13,12 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Key normal", "Key boost1", "Key boost2", "Key boost3", "Key dark", "Key leech", "Key cell", "Unlock", "Arrow", "Threat", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Bell", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
+        public static readonly string[] Ids = { "Key normal", "Key boost1", "Key boost2", "Key boost3", "Key dark", "Key leech", "Key cell", "Unlock", "Arrow", "Threat", "Bigger", "Skull", "Grid", "Ring", "Flag", "Book", "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Bell", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock", "Help", "Mouse", "Finger" };
 
-        static VectorLayer[] Source(string id)
+        static VectorLayer[] Source(string id, float line = Line)
         {
             var w = new Color32(255, 255, 255, 255);
-            VectorLayer S(string d) => new VectorLayer(d, w, Line);
+            VectorLayer S(string d) => new VectorLayer(d, w, line);
             VectorLayer F(string d) => new VectorLayer(d, w);
             return id switch
             {
@@ -85,6 +85,9 @@ namespace GD.UI
                 "Find" => new[] { S("M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.3 15.3l5.2 5.2") },   // a magnifier
                 "Dock" => new[] { S("M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 3.5V9M12 15v5.5M3.5 12H9M15 12h5.5") },   // a station: a ring with its hub
                 "Ore" => new[] { S("M7.5 4l7.5-1 5.5 6-1.8 8.5-8 3.5-6.7-5.5z"), F("M10.2 9.2l3.8-1.2 2.4 3.6-2.6 3.4-3.6-1.6z") },   // a rock with a bright vein: tinted by the ore's colour (the Map screen)
+                "Help" => new[] { S("M8 8.5a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.3v.7M12 19v.5") },   // the cheat sheet
+                "Mouse" => new[] { S("M12 3a5.5 5.5 0 0 0-5.5 5.5v7a5.5 5.5 0 0 0 11 0v-7A5.5 5.5 0 0 0 12 3M6.5 10.5h11M12 3v7.5"), F("M7.6 9.4V8.3A4.3 4.3 0 0 1 11 4.2v5.2z") },   // its left key pressed
+                "Finger" => new[] { S("M9.5 13V6.3a1.6 1.6 0 0 1 3.2 0v5l4.4 1a2 2 0 0 1 1.5 2.3l-.9 6.4h-6.5L6.8 15.6a1.5 1.5 0 0 1 2.3-1.9l.4.5M6.6 7.2a4.5 4.5 0 1 1 9 0") },   // a tap and its ring
                 "Lode" => new[]
                 {
                     new VectorLayer("M12 2.2L6.7 8.6V15.8L12 21.8z", Palette.Hex("#d9b8ff")), new VectorLayer("M12 2.2L17.3 8.6V15.8L12 21.8z", Palette.Hex("#8a4fe0")),
@@ -106,7 +109,17 @@ namespace GD.UI
         static readonly Dictionary<string, Sprite> Cache = new();
 
         /// <summary>The icon's texels, top row first.</summary>
-        public static Color32[] Pixels(string id) => VectorArt.Render(Texels, Source(id) ?? throw new System.ArgumentException($"no icon {id}"));
+        public static Color32[] Pixels(string id) => Pixels(id, Texels);
+
+        static Color32[] Pixels(string id, int texels, float line = Line) => VectorArt.Render(texels, Source(id, line) ?? throw new System.ArgumentException($"no icon {id}"));
+
+        /// <summary>The icon drawn <paramref name="times"/> as fine and with thin lines, for one that fills a picture (the cheat sheet).</summary>
+        public static Sprite Large(string id, int times)
+        {
+            var key = id + " x" + times;
+            if (Cache.TryGetValue(key, out var cached) && cached) return cached;
+            return Cache[key] = Frames.Make(Pixels(id, Texels * times, Line * .35f), Texels * times, Texels * times, Vector4.zero);
+        }
 
         public static Sprite Sprite(string id)
         {
