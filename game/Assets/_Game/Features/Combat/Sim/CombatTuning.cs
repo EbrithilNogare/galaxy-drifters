@@ -185,6 +185,7 @@ namespace GD.Features.Combat.Sim
             if (f.Has("silk")) Silk = f.Float("silk");
             if (!(Silk >= 0 && Silk <= 100000)) throw f.Bad("silk", $"is {Silk}, must be 0 to 100000");
             if (Silk > 0 && Shield > 0) throw f.Bad("silk", $"is set beside a shield: a ship has one or the other");
+            if (Lance != null && Lance.OnSilk && Silk <= 0) throw f.Bad("lance", $"has onSilk, but this foe has no silk");
             if (f.Has("gel")) Gel = f.Float("gel");
             if (!(Gel >= 0 && Gel <= 100000)) throw f.Bad("gel", $"is {Gel}, must be 0 to 100000");
             if (Gel > 0 && Shield + Silk > 0) throw f.Bad("gel", $"is set beside a shield or silk: a ship has one of them");

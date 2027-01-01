@@ -14,9 +14,12 @@ namespace GD.Features.Combat.Sim
         /// <summary>The ticks of the cycle: the line appears, it stands still, it burns.</summary>
         internal readonly int Aims, Locks, Burns;
 
+        /// <summary>It runs along a thread of her silk (the key "onSilk"; the Wenna): with the silk torn the line snaps, and there is no other until the silk is spun again.</summary>
+        public readonly bool OnSilk;
+
         public Lance(Fields f)
         {
-            Every = f.Float("every"); Aim = f.Float("aim"); Lock = f.Float("lock"); Near = f.Float("near"); Steady = f.Float("steady"); Most = f.Float("most");
+            Every = f.Float("every"); Aim = f.Float("aim"); Lock = f.Float("lock"); Near = f.Float("near"); Steady = f.Float("steady"); Most = f.Float("most"); if (f.Has("onSilk")) OnSilk = f.Bool("onSilk");
             if (!(Every >= 2f && Every <= 60f)) throw f.Bad("every", $"is {Every}, must be 2 to 60 seconds");
             if (!(Aim >= 0.2f && Lock >= 0.5f && Aim + Lock < Every)) throw f.Bad("lock", $"is {Lock} after an aim of {Aim}: aim must be at least 0.2, lock at least 0.5 (a player has to see it), both together under {Every}");
             if (!(Near >= 0.5f && Near <= 30f)) throw f.Bad("near", $"is {Near}, must be 0.5 to 30 cells");

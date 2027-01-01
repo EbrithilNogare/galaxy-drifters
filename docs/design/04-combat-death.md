@@ -24,8 +24,9 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - Pooled ribbons and one dynamic mesh for sparks: nothing allocated per frame, no textures.
 
 ### The Lance
-- A foe with `lance` (`foes.json`: the hunter, the leader and Oru; code: `CombatSystem.Lance.cs`, `View/CombatView.Lance.cs`) has one heavy shot that you see coming, only at a player. Every `every` seconds of a fight a thin red line follows you for `aim` seconds. Then it stands still for `lock` seconds with its guns silent: the lane that will burn shows at once, and its two edges close on the middle. When they meet, it burns whoever is within `near` cells of the line.
+- A foe with `lance` (`foes.json`: the hunter, the leader, Oru and the Wenna; code: `CombatSystem.Lance.cs`, `View/CombatView.Lance.cs`) has one heavy shot that you see coming, only at a player. Every `every` seconds of a fight a thin red line follows you for `aim` seconds. Then it stands still for `lock` seconds with its guns silent: the lane that will burn shows at once, and its two edges close on the middle. When they meet, it burns whoever is within `near` cells of the line.
 - It carries exactly what the foe's beam gave up (`steady`), so a ship that stands still loses what the foe's dps says; one that steps aside loses about 60 % less (`LanceTests`: every class gets out from rest with level 1 engines and a person's reaction). One burn never takes more than `most` of what the ship has when whole.
+- **The thread** (`onSilk`, the Wenna): their Lance comes from 45 cells along a lilac thread of their silk. Tear the silk and the thread snaps, also while the lane is already red; that ship then has only its weaker beam until it spins new silk.
 
 ### Two sides
 - A foe with `fights` (`foes.json`: the Krett and the Wenna in the Burn, the Oolm and the Tesk in the Scar) attacks the other side on sight like a player, with its pack, while a player's ship is within `warReach` (120 cells). They hurt each other with a quarter of their damage (`warDamage`), so a battle lasts, and call no other pack for it.

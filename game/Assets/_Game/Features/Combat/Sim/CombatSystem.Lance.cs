@@ -14,6 +14,12 @@ namespace GD.Features.Combat.Sim
             var world = sim.World;
             if (!Lances(world, f)) { f.LanceTick = 0; return; }
             var l = f.Lance;
+            if (l.OnSilk && f.Shield <= 0f)   // her silk is torn: the line snaps
+            {
+                if (f.LanceAiming) sim.Emit(new Event(Combat.LanceSnaps, id, f.Target, f.LanceWay));
+                f.LanceTick = 0;
+                return;
+            }
             var to = world.Bodies.Get(f.Target).Pos - here;
             var d = to.Length;
             var reach = Reach(world, id);

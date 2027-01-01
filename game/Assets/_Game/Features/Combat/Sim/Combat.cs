@@ -26,6 +26,8 @@ namespace GD.Features.Combat.Sim
         public const string OnShield = "laser.shield", OnHull = "laser.hull";
         /// <summary>The heavy shot of an enemy (<see cref="Lance"/>; entity = the enemy, other = the ship it aims at): its line appears (point: where the enemy is), stands still (point: the line's way), and burns (other = the ship it hit, 0: it missed; point: the way; value: the damage).</summary>
         public const string LanceAims = "lance.aims", LanceLocks = "lance.locks", LanceBurns = "lance.burns";
+        /// <summary>The line of a thread is gone because the silk was torn (<see cref="Lance.OnSilk"/>): entity = the enemy, other = the ship it aimed at, point = the line's way.</summary>
+        public const string LanceSnaps = "lance.snaps";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
         /// <summary>A plate threw a share of the shooter's (<see cref="Event.Entity"/>) own beam back into it this tick: a hit like any other (the jump drive stops charging).</summary>

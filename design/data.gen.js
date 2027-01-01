@@ -2181,7 +2181,16 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.95,
    "pack": "wenna",
-   "fights": "krett"
+   "fights": "krett",
+   "lance": {
+    "every": 8,
+    "aim": 1,
+    "lock": 1.6,
+    "near": 3.5,
+    "steady": 0.5,
+    "most": 0.5,
+    "onSilk": true
+   }
   },
   {
    "id": "wenna_warship",
@@ -2203,7 +2212,16 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.9,
    "pack": "wenna",
-   "fights": "krett"
+   "fights": "krett",
+   "lance": {
+    "every": 8,
+    "aim": 1,
+    "lock": 1.6,
+    "near": 3.5,
+    "steady": 0.5,
+    "most": 0.5,
+    "onSilk": true
+   }
   },
   {
    "id": "oolm_scout",

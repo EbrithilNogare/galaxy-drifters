@@ -70,7 +70,7 @@ namespace GD.App.Sim.Tests
             return lost;
         }
 
-        [TestCase("bigs")] [TestCase("maxf")] [TestCase("oru")]
+        [TestCase("bigs")] [TestCase("maxf")] [TestCase("oru")] [TestCase("wenna_scout")] [TestCase("wenna_warship")]
         public void WhoStepsAsideLosesAtLeastFortyPercentLessThanWhoStands(string foe)
         {
             float stood = 0f, stepped = 0f;
@@ -100,6 +100,38 @@ namespace GD.App.Sim.Tests
         {
             foreach (var f in Data.Get(Foe.Topic()).Where(x => x.Lance != null))
                 Assert.That((f.Dps * f.Lance.Steady * (f.Lance.Every - f.Lance.Lock) + f.Lance.Damage(f.Dps)) / f.Lance.Every, Is.EqualTo(f.Dps).Within(0.01f), f.Id);
+        }
+
+        static int Said(Simulation sim, string type, int entity)
+        {
+            var n = 0;
+            foreach (var e in sim.Events.Items) if (e.Type == type && e.Entity == entity) n++;
+            return n;
+        }
+
+        [TestCase("wenna_scout")] [TestCase("wenna_warship")]
+        public void AThreadSnapsWhenHerSilkIsTornAndThereIsNoOther(string foe)
+        {
+            var sim = Game("max", foe, 1, out var player, out var enemy);
+            var fighters = sim.World.Find<Fighter>();
+            while (!fighters.Get(enemy).LanceLocked) sim.Step();
+            fighters.Get(enemy).Shield = 0f;
+            sim.Step();
+            Assert.That(Said(sim, CombatApi.LanceSnaps, enemy), Is.EqualTo(1));
+            Assert.That(fighters.Get(enemy).LanceAiming, Is.False);
+            fighters.Get(enemy).Quiet = 0;
+            var lost = 0f; var burns = 0;
+            for (var i = 0; i < 20 * Simulation.TickRate; i++)
+            {
+                fighters.Get(enemy).Quiet = 0;   // the fight goes on: no silk is spun
+                sim.Send(new Command(CombatApi.Heal, player));
+                sim.Step();
+                lost += fighters.Get(player).HpMax - fighters.Get(player).Hp;
+                burns += Said(sim, CombatApi.LanceBurns, enemy);
+            }
+            Assert.That(burns, Is.Zero);
+            var f = Data.Get(Foe.Topic()).Single(x => x.Id == foe);
+            Assert.That(lost, Is.InRange(0.3f * 20 * f.Dps, 0.65f * 20 * f.Dps), "only her steady beam is left");
         }
 
         [Test]
