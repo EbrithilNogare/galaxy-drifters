@@ -61,7 +61,7 @@ namespace GD.Features.Flight.View.Tests
                 var flat = SimSpace.Facing(heading);
                 Assert.Less(Vector3.Angle(flat * Vector3.forward, ship.forward), .5f, "the nose stays on the heading");
                 var left = new Vector3(-Mathf.Sin(heading), 0f, Mathf.Cos(heading));   // a quarter turn left of the way it flies
-                Assert.Less((ship.rotation * (Quaternion.Inverse(flat) * left)).y, -.2f, "its left side is down");
+                Assert.Less((ship.rotation * (Quaternion.Inverse(flat) * left)).y, -.9f * Mathf.Sin(Lean.Most * Mathf.Deg2Rad), "its left side is down");
                 for (var i = 0; i < 30; i++, tick++) Lean.Turn(ship, heading, heading, 1f, tick);
                 Assert.That(Quaternion.Angle(ship.rotation, flat), Is.LessThan(.1f));
             }

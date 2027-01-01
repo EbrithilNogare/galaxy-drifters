@@ -6,7 +6,7 @@ namespace GD.Core.View
     public sealed class Lean : MonoBehaviour
     {
         /// <summary>The most it leans (degrees), the turn that leans it that far (radians a second), and how fast it rolls (degrees a second).</summary>
-        public const float Most = 16f, Hard = 1.6f, Rolls = 55f;
+        public const float Most = 8f, Hard = 1.6f, Rolls = 55f;
         /// <summary>The turn of one tick that leans it all the way.</summary>
         public const float HardTick = Hard / Sim.Simulation.TickRate;
 

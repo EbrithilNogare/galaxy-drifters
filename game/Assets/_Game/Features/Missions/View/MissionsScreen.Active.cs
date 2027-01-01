@@ -31,7 +31,7 @@ namespace GD.Features.Missions.View
             var orders = OrderKeys(o);
             if (chosen == null || !orders.Contains(chosen)) { chosen = orders.Count > 0 ? orders[0] : null; told = false; }
             u = big ? 2f : Mathf.Clamp(Mathf.Min(w / 468f, h / 480f), 1f, 2.2f);
-            int gap = S(5), cardsHigh = Mathf.Max(rh, S(big ? 31 : 52)), keysHigh = Mathf.Max(rh, S(big ? 28 : 46));
+            int gap = S(5), cardsHigh = Mathf.Max(rh, S(big ? 31 : 52)), keysHigh = big ? Mathf.Max(rh, S(28)) : rh;
             int y = top + cardsHigh + gap, foot = top + h - keysHigh, room = foot - gap - y;
             Cards(o, orders, top, w, cardsHigh, gap);
 
@@ -102,18 +102,20 @@ namespace GD.Features.Missions.View
             return s.TrimEnd() + "..";
         }
 
-        /// <summary>The big key and the small ones beside it, from <paramref name="y"/> down.</summary>
+        /// <summary>The next thing to do and the other keys beside it, all of one size, from <paramref name="y"/> down.</summary>
         void Keys(in Orders o, Brief b, int y, int w, int h, int gap)
         {
             var side = SideKeys(o, b);
-            int sw = big ? Mathf.Max(w / 5, 100) : w * 18 / 100, bw = w - side.Count * (sw + gap);
             BigKey = null;
-            if (NextKey(o, b) is { } next)
+            var x = 0;
+            void Key(Act act)
             {
-                BigKey = (next.Label, next.Click);
-                Kit.Button(root, 0, y, bw, h, next.Label, next.Click, (big ? 1.1f : 1.4f) * u).SetOn(next.On);
+                var kw = Mathf.Min(w - x, (int)Kit.KeyWidth(act.Label, u, h * 2));   // as wide as its words, like every other key of the GUI
+                Kit.Button(root, x, y, kw, h, act.Label, act.Click, u).SetOn(act.On);
+                x += kw + gap;
             }
-            for (var i = 0; i < side.Count; i++) Kit.Button(root, bw + gap + i * (sw + gap), y, sw, h, side[i].Label, side[i].Click, u).SetOn(side[i].On);
+            if (NextKey(o, b) is { } next) { BigKey = (next.Label, next.Click); Key(next); }
+            foreach (var act in side) Key(act);
         }
 
         /// <summary>Earth's words in full, over the foot of the table's picture (on a phone over table and words); a press shuts them.</summary>

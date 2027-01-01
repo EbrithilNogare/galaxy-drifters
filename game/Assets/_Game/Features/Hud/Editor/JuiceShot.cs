@@ -25,8 +25,8 @@ namespace GD.Features.Hud.Editor
             slots.Stat(HudSlots.Cargo, (s, p) => (cargo, 200f));
             slots.Stat(HudSlots.Energy, (s, p) => (energy, 120f));
             slots.Stat(HudSlots.Xp, (s, p) => (xp, 55f));
-            slots.Stat(HudSlots.Lode, (s, p) => (lode, 0f));
-            slots.Stat(HudSlots.Antimatter, (s, p) => (am, 0f));
+            slots.Amount(HudSlots.Lode, (s, p) => (long)lode);
+            slots.Amount(HudSlots.Antimatter, (s, p) => (long)am);
             // the HUD is built again whenever a picture sets its size, which would forget the numbers it had seen: the whole story runs inside the picture's own callback
             HudShot.Crisp(() =>
             {

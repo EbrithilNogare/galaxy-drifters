@@ -46,7 +46,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 
 ### Power
 - Fit shows power made vs needed and the ship's battery. Built-in power = 2 + 1 per engine and laser slot, plus a built-in battery; a Generator adds more (`data/fit.json`).
-- Modules draw power only in a fight (hit in the last 10 s, or own guns firing). The battery covers what the generators cannot make (needed − made, per second); outside a fight it charges with everything the generators make. With an empty battery in a fight modules run at power made ÷ needed, never below `fit.json` `minPower` (25%): laser damage, the whole speed (it is all thrust) and shield recharge slow, nothing else (never shield points, HP or cargo); a Nano with its modules does not drop below about 80 px/s at M1 (`minPower` alone would be 40). The HUD energy row shows the battery. Not saved: a session starts with a full battery.
+- Modules draw power only in a fight (hit in the last 10 s, or own guns firing). The battery covers what the generators cannot make (needed − made, per second); outside a fight it charges with everything the generators make. With an empty battery in a fight modules run at power made ÷ needed, never below `fit.json` `minPower` (25%): laser damage and the whole speed (it is all thrust) slow, and the shield recharges at `emptyShield` (a quarter) whatever the generators still make; nothing else changes (never shield points, HP or cargo); a Nano with its modules does not drop below about 80 px/s at M1 (`minPower` alone would be 40). The HUD energy row shows the battery. Not saved: a session starts with a full battery.
 
 ### New game
 `data/start.json`: the Nano with Shield, Generator and Cargo in its three inner cells, a Thruster and a Laser, and 500 Lode.

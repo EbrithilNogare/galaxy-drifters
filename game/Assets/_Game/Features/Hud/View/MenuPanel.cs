@@ -4,6 +4,7 @@ using GD.Core.View;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace GD.Features.Hud.View
@@ -12,9 +13,11 @@ namespace GD.Features.Hud.View
     readonly struct MenuEntry
     {
         public readonly string Id, Title, Hint, Icon;
+        /// <summary>The letter of the keyboard that opens it, and closes it again.</summary>
+        public readonly Key Letter;
         public readonly bool AtStation;
 
-        public MenuEntry(string id, string title, string hint, bool atStation = false, string icon = null) { Id = id; Icon = icon ?? id; Title = title; Hint = hint; AtStation = atStation; }
+        public MenuEntry(string id, string title, string hint, Key letter, bool atStation = false, string icon = null) { Id = id; Letter = letter; Icon = icon ?? id; Title = title; Hint = hint; AtStation = atStation; }
     }
 
     /// <summary>Shows the name of a button while the pointer is on it (a plate under the row).</summary>
@@ -35,16 +38,16 @@ namespace GD.Features.Hud.View
     {
         public static readonly MenuEntry[] Entries =
         {
-            new MenuEntry("Trade", "Trade", "Sell and buy here", true),   // the keys of the station first: the row grows to the left
-            new MenuEntry("Garage", "Garage", "Your ships", true),
-            new MenuEntry("Fit", "Fit", "Fit your ship"),
-            new MenuEntry("Lab", "Lab", "Your ship's lab"),
-            new MenuEntry("Missions", "Missions", "Missions and contracts"),
-            new MenuEntry("Settings", "Settings", "Settings"),
+            new MenuEntry("Trade", "Trade", "Sell and buy here", Key.T, true),   // the keys of the station first: the row grows to the left
+            new MenuEntry("Garage", "Garage", "Your ships", Key.Y, true),
+            new MenuEntry("Fit", "Fit", "Fit your ship", Key.U),
+            new MenuEntry("Lab", "Lab", "Your ship's lab", Key.I),
+            new MenuEntry("Missions", "Missions", "Missions and contracts", Key.O),
+            new MenuEntry("Settings", "Settings", "Settings", Key.P),
         };
 
         /// <summary>The screens that have no key in the row (the Map: a press on the round map opens it; Skills: the Lab's research desk does), for the frame's title and icon.</summary>
-        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Map of the universe"), new MenuEntry("Skills", "Skills", "Your skills", icon: "Lab") };
+        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Map of the universe", Key.M), new MenuEntry("Skills", "Skills", "Your skills", Key.None, icon: "Lab") };
 
         /// <summary>The entry of a screen by its id, a key of the row or not; false when none has it.</summary>
         public static bool Find(string id, out MenuEntry entry)
@@ -112,10 +115,27 @@ namespace GD.Features.Hud.View
 
         public bool DotShown(int i) => dots[i].activeSelf;
 
-        public RectTransform Key(string id)
+        public RectTransform KeyOf(string id)
         {
             for (var i = 0; i < Entries.Length; i++) if (Entries[i].Id == id) return (RectTransform)buttons[i].transform;
             return null;
+        }
+
+        /// <summary>The screen whose letter that is, when it can be opened now (Trade and Garage only over a station); null when none is.</summary>
+        public string Of(Key letter)
+        {
+            for (var i = 0; i < Entries.Length; i++) if (Entries[i].Letter == letter) return buttons[i].gameObject.activeInHierarchy ? Entries[i].Id : null;
+            return letter == Others[0].Letter && root.gameObject.activeInHierarchy ? Others[0].Id : null;
+        }
+
+        /// <summary>The letters that open a screen: the keys of the row from right to left, then the Map.</summary>
+        public static (Key letter, string screen)[] Letters()
+        {
+            var n = Entries.Length;
+            var all = new (Key, string)[n + 1];
+            for (var i = 0; i < n; i++) all[i] = (Entries[n - 1 - i].Letter, Entries[n - 1 - i].Id);
+            all[n] = (Others[0].Letter, Others[0].Id);
+            return all;
         }
 
         /// <summary>The id of the shown key at a point of the screen; null when none is there.</summary>
@@ -162,7 +182,7 @@ namespace GD.Features.Hud.View
             if (!buttons[i].gameObject.activeSelf) return;
             int bw = MenuRow.KeyWidth(root.Big), bh = MenuRow.KeyHeight(root.Big);
             var x = ((RectTransform)buttons[i].transform).anchoredPosition.x;
-            var plate = Kit.Banner(root.Art, Entries[i].Hint, x + bw / 2f, MenuRow.Margin + bh + 6, Entries[i].AtStation ? Palette.Amber : Palette.Menu, root.Big ? 1.6f : 1f);
+            var plate = Kit.Banner(root.Art, root.Big ? Entries[i].Hint : Entries[i].Hint + "  (" + Entries[i].Letter + ")", x + bw / 2f, MenuRow.Margin + bh + 6, Entries[i].AtStation ? Palette.Amber : Palette.Menu, root.Big ? 1.6f : 1f);
             plate.raycastTarget = false;
             caption = plate.gameObject;
         }

@@ -30,12 +30,10 @@ namespace GD.Features.Settings.Sim
         {
             public string Name { get; }
             public string Aa { get; }
-            /// <summary>The 3D picture's resolution in percent of the screen's.</summary>
-            public int Resolution { get; }
             public string Glow { get; }
             /// <summary>What a pixel of this preset costs against a pixel of the test's drawing.</summary>
             public float Cost { get; }
-            public Preset(string name, string aa, int resolution, string glow, float cost) { Name = name; Aa = aa; Resolution = resolution; Glow = glow; Cost = cost; }
+            public Preset(string name, string aa, string glow, float cost) { Name = name; Aa = aa; Glow = glow; Cost = cost; }
         }
 
         public string Id { get; }
@@ -74,7 +72,7 @@ namespace GD.Features.Settings.Sim
             if (!(speed > 0f)) return null;
             var best = Presets[0];
             foreach (var p in Presets)
-                if (speed * p.Cost * (pixels / 1e6f) * (p.Resolution / 100f) * (p.Resolution / 100f) <= TestBudget) best = p;
+                if (speed * p.Cost * (pixels / 1e6f) <= TestBudget) best = p;
             return best;
         }
 
@@ -83,20 +81,19 @@ namespace GD.Features.Settings.Sim
             Id = f.String("id"); DesktopUi = f.Float("desktopUi"); UiLeast = f.Int("uiLeast"); UiMost = f.Int("uiMost"); UiStep = f.Int("uiStep"); UiAsk = f.Float("uiAsk");
             ResolutionLeast = f.Int("resolutionLeast"); ResolutionStep = f.Int("resolutionStep"); MirrorFrom = f.Int("mirrorFrom"); TestBudget = f.Float("testBudget"); FoundSeconds = f.Float("foundSeconds");
             Dust = f.Floats("dust"); FrameLimits = f.Ints("frameLimits");
-            var names = f.Strings("presets"); var aa = f.Strings("presetAa"); var resolution = f.Ints("presetResolution"); var glow = f.Strings("presetGlow"); var cost = f.Floats("presetCost");
+            var names = f.Strings("presets"); var aa = f.Strings("presetAa"); var glow = f.Strings("presetGlow"); var cost = f.Floats("presetCost");
             PresetDesktop = f.String("presetDesktop"); PresetPhone = f.String("presetPhone");
             if (ResolutionLeast < 25 || ResolutionLeast > 90 || ResolutionStep < 1 || (100 - ResolutionLeast) % ResolutionStep != 0) throw f.Bad("resolutionLeast", $"must be 25 to 90 and a whole number of steps under 100");
             if (names.Length == 0) throw f.Bad("presets", $"is empty");
-            if (aa.Length != names.Length || resolution.Length != names.Length || glow.Length != names.Length || cost.Length != names.Length) throw f.Bad("presets", $"presetAa, presetResolution, presetGlow and presetCost must each have one entry per preset");
+            if (aa.Length != names.Length || glow.Length != names.Length || cost.Length != names.Length) throw f.Bad("presets", $"presetAa, presetGlow and presetCost must each have one entry per preset");
             Presets = new Preset[names.Length];
             for (var k = 0; k < names.Length; k++)
             {
                 if (Array.IndexOf(names, names[k]) != k || names[k] == "custom") throw f.Bad("presets", $"\"{names[k]}\" is listed twice or is the player's own mix (custom)");
                 if (Array.IndexOf(AntiAliasing(), aa[k]) < 0) throw f.Bad("presetAa", $"\"{aa[k]}\" is not off, fxaa, msaa2 or msaa4");
-                if (resolution[k] < ResolutionLeast || resolution[k] > 100 || (100 - resolution[k]) % ResolutionStep != 0) throw f.Bad("presetResolution", $"{resolution[k]} is not on the slider");
                 if (!(cost[k] > 0f && cost[k] <= 20f)) throw f.Bad("presetCost", $"{cost[k]} must be above 0 and at most 20");
                 if (Array.IndexOf(Glows(), glow[k]) < 0) throw f.Bad("presetGlow", $"\"{glow[k]}\" is not off or on");
-                Presets[k] = new Preset(names[k], aa[k], resolution[k], glow[k], cost[k]);
+                Presets[k] = new Preset(names[k], aa[k], glow[k], cost[k]);
             }
             foreach (var p in new[] { PresetDesktop, PresetPhone }) if (Array.IndexOf(names, p) < 0) throw f.Bad("presetDesktop", $"\"{p}\" is not one of the presets");
             if (!(DesktopUi >= 0.3f && DesktopUi <= 1f)) throw f.Bad("desktopUi", $"is {DesktopUi}, must be 0.3 to 1");

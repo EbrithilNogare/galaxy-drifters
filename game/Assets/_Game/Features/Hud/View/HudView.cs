@@ -40,7 +40,7 @@ namespace GD.Features.Hud.View
         /// <summary>Where the key of that screen is on the row (its left edge, art pixels), NaN when it is not shown (the tests read it).</summary>
         public float MenuKeyX(string id) => menu.X(id);
         /// <summary>The key of that screen on the row (the tests press it); null when no key has it.</summary>
-        public RectTransform MenuKey(string id) => menu.Key(id);
+        public RectTransform MenuKey(string id) => menu.KeyOf(id);
         public int MenuButtons { get { var n = 0; for (var i = 0; i < MenuPanel.Entries.Length; i++) if (menu.Visible(i)) n++; return n; } }
         public bool BarShown(int i) => status.BarShown(i);
         public bool CaptionShown => menu.CaptionShown;
@@ -50,6 +50,7 @@ namespace GD.Features.Hud.View
         public float? PoseTime { get; set; }
         public bool StatFlashing(int stat) => status.Flashing(stat);
         public string StatFloater(int stat) => status.Floater(stat);
+        public (string lode, string antimatter) Money => status.Money;
 
         public static HudView Start(ViewContext view)
         {
@@ -57,7 +58,7 @@ namespace GD.Features.Hud.View
             self.view = view;
             self.tuning = HudTuning.Of(view.Data);
             view.Hud.TapMin = self.tuning.PhoneTapMin;
-            view.Hud.Stat(HudSlots.Antimatter, (sim, id) => { var s = sim.World.Find<Antimatter>(); return s != null && s.Has(id) ? (s.Get(id).Amount, 0f) : ((float, float)?)null; });   // Core's premium currency: no feature owns it
+            view.Hud.Amount(HudSlots.Antimatter, (sim, id) => { var s = sim.World.Find<Antimatter>(); return s != null && s.Has(id) ? s.Get(id).Amount : (long?)null; });
             if (Application.isPlaying) UiRoot.EnsureEventSystem();   // the buttons need it (the Debug menu makes it too, when it is there)
             self.root = UiRoot.Create("Hud", 10, self.transform);
             self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin) { Outside = self.PressOutside };
@@ -127,7 +128,19 @@ namespace GD.Features.Hud.View
         void Update()
         {
             var keys = Keyboard.current;
-            if (frame.Open != null && keys != null && keys.escapeKey.wasPressedThisFrame) Close();
+            if (keys == null) return;
+            if (frame.Open != null && keys.escapeKey.wasPressedThisFrame) Close();
+            foreach (var (letter, _) in Shortcuts) if (keys[letter].wasPressedThisFrame) Press(letter);
+        }
+
+        /// <summary>The letters that open a screen: the keys of the menu row from right to left, then the Map.</summary>
+        public static readonly (Key letter, string screen)[] Shortcuts = MenuPanel.Letters();
+
+        /// <summary>A letter of the keyboard (the user, 2027-01-01): P, O, I, U, Y, T open the keys of the menu row from right to left, M the Map; the same letter closes it again. Not while something is typed.</summary>
+        public void Press(Key letter)
+        {
+            if (UiInput.Typing || frame.Guarded || menu.Of(letter) is not { } id) return;
+            if (frame.Open == id) Close(); else Open(id);
         }
 
         void LateUpdate() => Draw();

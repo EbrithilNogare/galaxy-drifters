@@ -34,7 +34,8 @@ namespace GD.Features.Hud.View
         {
             public Rule Rule;
             public bool Known;
-            public float Last, Max, Pending, PendingSince, ChangedAt;
+            public double Last, Max, Pending;   // doubles: money is a whole number of up to nine digits
+            public float PendingSince, ChangedAt;
             public float FlashAt = -100f;
             public Color32 FlashColor;
             public UnityEngine.UI.Image Flash;
@@ -47,7 +48,9 @@ namespace GD.Features.Hud.View
         readonly Stat[] stats;
 
         // lode
-        float lodeFrom, lodeTo, lodeAt = -100f;
+        double lodeFrom;
+        long lodeTo;
+        float lodeAt = -100f;
         bool lodeKnown;
 
         public StatusJuice(int count) { stats = new Stat[count]; }
@@ -77,7 +80,7 @@ namespace GD.Features.Hud.View
         public void SetStart(int index, float x) { if (stats[index] != null) stats[index].X = x; }
 
         /// <summary>The number of stat <paramref name="index"/> now. <paramref name="now"/> is the clock the animation runs on.</summary>
-        public void Set(int index, float value, float max, float now)
+        public void Set(int index, double value, double max, float now)
         {
             var s = stats[index];
             if (s == null) return;
@@ -88,10 +91,10 @@ namespace GD.Features.Hud.View
         }
 
         /// <summary>A change of <paramref name="delta"/>: news if the stat's rule says so; it flashes the bar and is gathered for one floater.</summary>
-        void Note(Stat s, float delta, float now)
+        void Note(Stat s, double delta, float now)
         {
-            if (delta == 0f || delta > 0f && !s.Rule.Gain || delta < 0f && !s.Rule.Loss) return;
-            if (s.Pending != 0f && Mathf.Sign(s.Pending) != Mathf.Sign(delta)) Emit(s, now);   // the other way: what was gathered goes out first
+            if (delta == 0 || delta > 0 && !s.Rule.Gain || delta < 0 && !s.Rule.Loss) return;
+            if (s.Pending != 0 && s.Pending > 0 != delta > 0) Emit(s, now);   // the other way: what was gathered goes out first
             if (s.Pending == 0f) s.PendingSince = now;
             s.Pending += delta;
             s.ChangedAt = now;
@@ -103,22 +106,22 @@ namespace GD.Features.Hud.View
         public long Lode(long value, float now, int stat)
         {
             if (!lodeKnown) { lodeKnown = true; lodeFrom = lodeTo = value; return value; }
-            if (value != (long)lodeTo)
+            if (value != lodeTo)
             {
                 var shown = ShownLode(now);
                 if (stats[stat] != null) Note(stats[stat], value - lodeTo, now);
                 lodeFrom = shown; lodeTo = value; lodeAt = now;
             }
-            return Mathf.RoundToInt(ShownLode(now));
+            return (long)System.Math.Round(ShownLode(now));
         }
 
         /// <summary>Counting: eased, ending exactly on the new number.</summary>
-        float ShownLode(float now)
+        double ShownLode(float now)
         {
-            var t = (now - lodeAt) / CountSeconds;
-            if (t >= 1f) return lodeTo;
-            if (t <= 0f) return lodeFrom;
-            return lodeFrom + (lodeTo - lodeFrom) * (1f - (1f - t) * (1f - t));
+            double t = (now - lodeAt) / CountSeconds;
+            if (t >= 1) return lodeTo;
+            if (t <= 0) return lodeFrom;
+            return lodeFrom + (lodeTo - lodeFrom) * (1 - (1 - t) * (1 - t));
         }
 
         public bool CountingLode(float now) => now - lodeAt < CountSeconds;
@@ -163,14 +166,14 @@ namespace GD.Features.Hud.View
 
         void Emit(Stat s, float now)
         {
-            var amount = Mathf.RoundToInt(s.Pending);
+            var amount = (long)System.Math.Round(s.Pending);
             s.Pending = 0f;
             if (amount == 0) return;
             var f = s.Floaters[s.Next];
             s.Next = (s.Next + 1) % Pool;
             f.Born = now; f.X = s.X; f.Y = s.Y;
             f.Text.Color = amount > 0 ? s.Rule.GainColor : s.Rule.LossColor;
-            f.Text.Text = (amount > 0 ? "+" : "-") + Mathf.Abs(amount);
+            f.Text.Text = (amount > 0 ? "+" : "-") + UiWords.Spaced(System.Math.Abs(amount));
             f.Text.MoveTo(f.X, f.Y);
             f.Text.gameObject.SetActive(true);
         }

@@ -64,7 +64,7 @@ namespace GD.Features.Fit.Tests
             var s = sim.World.Stats.Get(player);
             Assert.That(Power(sim, player).Power, Is.EqualTo(4f / 6f).Within(1e-4), "4 made, 6 needed");
             Assert.That(s.Dps, Is.EqualTo(20f * 4f / 6f).Within(1e-3), "laser damage x 2/3");
-            Assert.That(s.Regen, Is.EqualTo(2f * 4f / 6f).Within(1e-3), "shield recharge x 2/3");
+            Assert.That(s.Regen, Is.EqualTo(2f * .25f).Within(1e-3), "the shield recharges at a quarter, whatever the generators still make");
             Assert.That(s.Speed, Is.EqualTo(160f * 4f / 6f).Within(1e-3), "all of the speed is thrust: x 2/3");
             Assert.That((s.Shield, s.Cargo), Is.EqualTo((50f, 500f)), "shield points and cargo stay");
         }

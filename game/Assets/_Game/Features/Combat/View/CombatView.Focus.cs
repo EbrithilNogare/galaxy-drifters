@@ -7,7 +7,7 @@ namespace GD.Features.Combat.View
     /// <summary>What is written over the ships (<see cref="ShipMarks"/>, in the 3D scene): the name and tag over every NPC ship the camera sees; on the one clicked, its corner brackets and, if it can be fought, its shield and HP bars.</summary>
     public sealed partial class CombatView
     {
-        public const string Passive = "Passive", Hostile = "Hostile", Fighting = "In combat";
+        public const string Hostile = "Hostile", Fighting = "In combat";
         /// <summary>The ship that has the brackets now (0: none) and whether it is one that can be fought (its bars show).</summary>
         int focused;
         bool focusedFights;
@@ -46,8 +46,8 @@ namespace GD.Features.Combat.View
             marks.Marker(model.position, (focusedFights ? ships[focused].Reach : Reach(focused, model)) + .6f, Mark(sim, focused, fighters));
         }
 
-        /// <summary>The word under a ship's name: its colour in words (<see cref="Mark"/>).</summary>
-        string TagOf(Color c) => c == hostile ? Hostile : c == attack ? Fighting : Passive;
+        /// <summary>The word under the name of a ship that is a danger: its colour in words; a calm one has none (the user, 2027-01-01) (<see cref="Mark"/>).</summary>
+        string TagOf(Color c) => c == hostile ? Hostile : c == attack ? Fighting : "";
 
         static float Share(float v, float max) => max > 0 ? Mathf.Clamp01(v / max) : 0f;
     }

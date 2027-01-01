@@ -137,6 +137,8 @@ namespace GD.Features.Hud.View
 
         public bool Flashing(int stat) => stat < Rows ? rows[stat].Flashing : juice.Flashing(stat);
         public string Floater(int stat) => juice.FloaterText(stat);
+        /// <summary>The Lode and the Antimatter as they stand there now.</summary>
+        public (string lode, string antimatter) Money => (shownLode, shownAm);
 
         /// <param name="now">The clock of the animations, in seconds (the HUD's real time; a picture gives its own).</param>
         public void Draw(HudSlots slots, Simulation sim, int player, bool big, float now)
@@ -157,8 +159,8 @@ namespace GD.Features.Hud.View
             level.Set(n, xp?.value ?? 0, xp?.max ?? 1, slots.Rank?.Invoke(n));
             level.Light(slots.LevelOpen);
             if (cargoGlow && cargoGlow.enabled != slots.CargoOpen) cargoGlow.enabled = slots.CargoOpen;
-            var lode = slots.ReadStat(HudSlots.Lode, sim, player);
-            var text = UiWords.Spaced(lode.HasValue ? juice.Lode((long)lode.Value.value, now, LodeStat) : 0);   // no lode yet (the purse is made in the first tick): nothing to judge a change by
+            var lode = slots.ReadAmount(HudSlots.Lode, sim, player);
+            var text = UiWords.Spaced(lode.HasValue ? juice.Lode(lode.Value, now, LodeStat) : 0);   // no lode yet (the purse is made in the first tick): nothing to judge a change by
             if (text != shownLode)
             {
                 shownLode = text;
@@ -166,9 +168,9 @@ namespace GD.Features.Hud.View
                 juice.SetStart(LodeStat, lodeX + lodeText.Width + 6);
             }
             lodeText.Color = juice.Tint(LodeStat, now, Palette.LodeText);
-            var am = slots.ReadStat(HudSlots.Antimatter, sim, player);
-            var amNow = UiWords.Spaced(am.HasValue ? (long)am.Value.value : 0);
-            juice.Set(AmStat, am?.value ?? 0, 0f, now);   // a gain floats beside it, as the Lode's does
+            var am = slots.ReadAmount(HudSlots.Antimatter, sim, player);
+            var amNow = UiWords.Spaced(am ?? 0);
+            juice.Set(AmStat, am ?? 0, 0f, now);   // a gain floats beside it, as the Lode's does
             if (amNow != shownAm)
             {
                 shownAm = amNow;

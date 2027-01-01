@@ -97,6 +97,17 @@ namespace GD.UI
             return r;
         }
 
+        /// <summary>True while any text field has the keyboard: a letter typed there must not open a screen or fly the ship.</summary>
+        public static bool Typing
+        {
+            get
+            {
+                var events = UnityEngine.EventSystems.EventSystem.current;
+                var selected = events ? events.currentSelectedGameObject : null;
+                return selected && selected.TryGetComponent<TMP_InputField>(out var field) && field.isFocused;
+            }
+        }
+
         /// <summary>Gives the field the keyboard.</summary>
         public void Focus()
         {

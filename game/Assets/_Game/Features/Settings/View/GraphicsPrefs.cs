@@ -18,13 +18,13 @@ namespace GD.Features.Settings.View
     {
         public enum Aa { Off, Fxaa, Msaa2, Msaa4 }
 
-        public const string AaKey = "gd.aa", ResolutionKey = "gd.resolution", OldQualityKey = "gd.quality", DustKey = "gd.dust", LimitKey = "gd.fpslimit", FpsKey = "gd.fps", GlowKey = "gd.glow", UiKey = "gd.uisize", SliderUiKey = "gd.uiscale", OldUiKey = "gd.ui";
+        public const string AaKey = "gd.aa", ResolutionKey = "gd.resolution.own", DustKey = "gd.dust", LimitKey = "gd.fpslimit", FpsKey = "gd.fps", GlowKey = "gd.glow", UiKey = "gd.uisize", SliderUiKey = "gd.uiscale", OldUiKey = "gd.ui";
 
         static GraphicsTuning tuning;
         static UniversalRenderPipelineAsset copy;
 
         public static Aa AntiAliasing { get; private set; } = Aa.Off;
-        /// <summary>The 3D picture's resolution in percent of the screen's.</summary>
+        /// <summary>The 3D picture's resolution in percent of the screen's: the player's own choice, no part of a preset (the user, 2027-01-01).</summary>
         public static int Resolution { get; private set; } = 100;
         /// <summary>Space dust: 0 off, 1 normal, 2 more.</summary>
         public static int Dust { get; private set; } = 1;
@@ -48,7 +48,7 @@ namespace GD.Features.Settings.View
             Found = null;
             if (Persist && !Chosen && data.Best(GpuTest.Run(false), Pixels) is { } best) { start = best; Found = best.Name; }
             AntiAliasing = Read(AaKey, start.Aa, GraphicsTuning.AntiAliasing(), v => (Aa)v);
-            Resolution = Mathf.Clamp(Persist && PlayerPrefs.HasKey(ResolutionKey) ? PlayerPrefs.GetInt(ResolutionKey) : Persist && PlayerPrefs.HasKey(OldQualityKey) ? OldQuality(PlayerPrefs.GetString(OldQualityKey)) : start.Resolution, data.ResolutionLeast, 100);
+            Resolution = Mathf.Clamp(Persist && PlayerPrefs.HasKey(ResolutionKey) ? PlayerPrefs.GetInt(ResolutionKey) : 100, data.ResolutionLeast, 100);
             Glow = Read(GlowKey, start.Glow, GraphicsTuning.Glows(), v => (GlowLevel)v);
             Dust = Persist ? Mathf.Clamp(PlayerPrefs.GetInt(DustKey, 1), 0, data.Dust.Length - 1) : 1;
             var limit = Array.IndexOf(data.FrameLimits, Persist ? PlayerPrefs.GetInt(LimitKey, 0) : 0);
@@ -64,12 +64,9 @@ namespace GD.Features.Settings.View
         }
 
         /// <summary>Whether the player (or an earlier test) has chosen on this device.</summary>
-        static bool Chosen => PlayerPrefs.HasKey(AaKey) || PlayerPrefs.HasKey(ResolutionKey) || PlayerPrefs.HasKey(OldQualityKey) || PlayerPrefs.HasKey(GlowKey);
+        static bool Chosen => PlayerPrefs.HasKey(AaKey) || PlayerPrefs.HasKey(GlowKey);
 
         static long Pixels => (long)Screen.width * Screen.height;
-
-        /// <summary>The resolution of a choice kept before the slider (2026-12-30): low, medium or high.</summary>
-        static int OldQuality(string kept) => kept == "low" ? 65 : kept == "medium" ? 80 : 100;
 
         /// <summary>Tests the graphics card now and sets the best preset for it; false when it cannot tell.</summary>
         public static bool FindBest()
@@ -101,35 +98,34 @@ namespace GD.Features.Settings.View
             return names;
         }
 
-        /// <summary>Which preset the three choices are exactly, or -1 for a mix of the player's own (Custom).</summary>
+        /// <summary>Which preset the two choices are exactly, or -1 for a mix of the player's own (Custom).</summary>
         public static int Preset()
         {
             if (tuning == null) return -1;
             for (var i = 0; i < tuning.Presets.Length; i++)
             {
                 var p = tuning.Presets[i];
-                if (p.Aa == GraphicsTuning.AntiAliasing()[(int)AntiAliasing] && p.Resolution == Resolution && p.Glow == GraphicsTuning.Glows()[(int)Glow]) return i;
+                if (p.Aa == GraphicsTuning.AntiAliasing()[(int)AntiAliasing] && p.Glow == GraphicsTuning.Glows()[(int)Glow]) return i;
             }
             return -1;
         }
 
-        /// <summary>All three choices at once, as preset <paramref name="index"/> of the data says; one write and one apply.</summary>
+        /// <summary>Both choices at once, as preset <paramref name="index"/> of the data says; one write and one apply.</summary>
         public static void SetPreset(int index)
         {
             if (tuning == null || index < 0 || index >= tuning.Presets.Length) return;
             var p = tuning.Presets[index];
             AntiAliasing = (Aa)Array.IndexOf(GraphicsTuning.AntiAliasing(), p.Aa);
-            Resolution = p.Resolution;
             Glow = (GlowLevel)Array.IndexOf(GraphicsTuning.Glows(), p.Glow);
             Write();
             Apply();
         }
 
-        /// <summary>Writes the three choices of a preset down.</summary>
+        /// <summary>Writes the choices of a preset down.</summary>
         static void Write()
         {
             if (!Persist) return;
-            PlayerPrefs.SetString(AaKey, GraphicsTuning.AntiAliasing()[(int)AntiAliasing]); PlayerPrefs.SetInt(ResolutionKey, Resolution); PlayerPrefs.SetString(GlowKey, GraphicsTuning.Glows()[(int)Glow]);
+            PlayerPrefs.SetString(AaKey, GraphicsTuning.AntiAliasing()[(int)AntiAliasing]); PlayerPrefs.SetString(GlowKey, GraphicsTuning.Glows()[(int)Glow]);
             PlayerPrefs.Save();
         }
 

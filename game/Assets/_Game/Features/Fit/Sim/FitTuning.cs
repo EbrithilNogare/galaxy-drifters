@@ -14,6 +14,8 @@ namespace GD.Features.Fit.Sim
         public float PowerPerSlot { get; }
         public float Energy { get; }
         public float MinPower { get; }
+        /// <summary>With an empty battery in a fight the shield recharges at this share, whatever the generators still make: the guns and engines take it first.</summary>
+        public float EmptyShield { get; }
         /// <summary>How high the Fit screen's camera looks from, in degrees above the horizon (90 = straight down; 80 = nearly top-down, the ship's shape still reads).</summary>
         public float ViewAngle { get; }
         /// <summary>What Fit's picture leaves of the ship's own light and colour where the player cannot put anything (0 to 1).</summary>
@@ -22,10 +24,11 @@ namespace GD.Features.Fit.Sim
 
         public FitTuning(Fields f)
         {
-            Id = f.String("id"); PowerBase = f.Float("powerBase"); PowerPerSlot = f.Float("powerPerSlot"); Energy = f.Float("energy"); MinPower = f.Float("minPower"); ViewAngle = f.Float("viewAngle"); RestLight = f.Float("restLight"); RestColour = f.Float("restColour");
+            Id = f.String("id"); PowerBase = f.Float("powerBase"); PowerPerSlot = f.Float("powerPerSlot"); Energy = f.Float("energy"); MinPower = f.Float("minPower"); EmptyShield = f.Float("emptyShield"); ViewAngle = f.Float("viewAngle"); RestLight = f.Float("restLight"); RestColour = f.Float("restColour");
             if (!(PowerBase >= 0 && PowerBase <= 50)) throw f.Bad("powerBase", $"is {PowerBase}, must be 0 to 50");
             if (!(PowerPerSlot >= 0 && PowerPerSlot <= 50)) throw f.Bad("powerPerSlot", $"is {PowerPerSlot}, must be 0 to 50");
             if (!(Energy >= 0 && Energy <= 1000)) throw f.Bad("energy", $"is {Energy}, must be 0 to 1000");
+            if (!(EmptyShield >= 0 && EmptyShield <= 1)) throw f.Bad("emptyShield", $"is {EmptyShield}, must be 0 to 1");
             if (!(MinPower > 0 && MinPower <= 1)) throw f.Bad("minPower", $"is {MinPower}, must be above 0 and at most 1");
             if (!(RestLight > 0 && RestLight <= 1)) throw f.Bad("restLight", $"is {RestLight}, must be above 0 and at most 1");
             if (!(RestColour >= 0 && RestColour <= 1)) throw f.Bad("restColour", $"is {RestColour}, must be 0 to 1");

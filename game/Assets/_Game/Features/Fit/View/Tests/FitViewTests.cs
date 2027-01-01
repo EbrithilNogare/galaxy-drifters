@@ -58,6 +58,30 @@ namespace GD.Features.Fit.View.Tests
             Assert.IsFalse(nozzles.Any(n => n.activeSelf), "an empty slot shows no nozzle");
         }
 
+        /// <summary>The user, 2027-01-01: after fitting a module the list stands where it stood.</summary>
+        [Test]
+        public void TheListStaysScrolledWhenAModuleGoesIn()
+        {
+            var hud = Game(out var root);
+            var stock = root.Driver.Sim.World.Lockers.Get(1).Items;
+            foreach (var m in GameData.Load().Get(ModuleKind.Topic())) for (var mark = 1; mark <= 4; mark++) stock.Add(m.Id, mark, 2);
+            root.Driver.Step(2);
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1920, 1080, false);
+            hud.Open(FitView.Screen);
+            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
+            screen.ScrollList(120f);
+            Assert.AreEqual(120f, screen.ListAt, .5f);
+            root.Driver.Sim.Send(new Command(FitFeature.Take, 1, new Vec2(0, 0)));
+            root.Driver.Step(2);
+            screen.Refresh();
+            Assert.AreEqual(120f, screen.ListAt, .5f, "after a module came out");
+            root.Driver.Sim.Send(new Command(FitFeature.PlaceOf("shield", 1), 1, new Vec2(0, 0)));
+            root.Driver.Step(2);
+            screen.Refresh();
+            Assert.AreEqual(120f, screen.ListAt, .5f, "after a module went in");
+            hud.Close();
+        }
+
         [Test]
         public void EveryClassShowsTheSimsGridOnItsModelAndNothingElse()
         {

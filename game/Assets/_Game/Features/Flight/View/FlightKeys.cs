@@ -1,9 +1,8 @@
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Flight.Sim;
-using TMPro;
+using GD.UI;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace GD.Features.Flight.View
@@ -33,7 +32,7 @@ namespace GD.Features.Flight.View
             var keys = Keyboard.current;
             if (sim == null || keys == null || !sim.World.Bodies.Has(view.Player)) return;
             int x = 0, y = 0;
-            if (!Typing())
+            if (!UiInput.Typing)
             {
                 if (keys.dKey.isPressed) x++;
                 if (keys.aKey.isPressed) x--;
@@ -45,14 +44,6 @@ namespace GD.Features.Flight.View
             var body = sim.World.Bodies.Get(view.Player);
             if (sim.World.Helms.Has(view.Player)) { steer.Forget(); return; }   // the helm is taken: a key still held steers as soon as it is back
             if (steer.Step(x, y, body.Pos, body.Vel, out var point)) sim.Send(new Command(Commands.MoveTo, view.Player, point));
-        }
-
-        /// <summary>True while a text field of the GUI has the keyboard (typing a nickname must not fly the ship).</summary>
-        static bool Typing()
-        {
-            var events = EventSystem.current;
-            var selected = events ? events.currentSelectedGameObject : null;
-            return selected && selected.TryGetComponent<TMP_InputField>(out var field) && field.isFocused;
         }
     }
 }

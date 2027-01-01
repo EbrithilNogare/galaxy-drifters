@@ -50,7 +50,7 @@ namespace GD.Features.Combat.View.Tests
             Assert.IsNull(view.Marks.LabelOf(crews[0]));
             sim.World.Npcs.Get(crews[1]).Foe = "krett_scout"; fighters.Get(crews[1]).HpMax = was;
             view.Draw();
-            Assert.AreEqual(CombatView.Passive.ToUpperInvariant(), view.Marks.LabelOf(crews[0]).Tag.ToUpperInvariant(), "Sol is Frontier: calm until you shoot");
+            Assert.IsEmpty(view.Marks.LabelOf(crews[0]).Tag, "Sol is Frontier: calm until you shoot");
             sim.World.Find<Place>().Get(1).Hostile = true;   // as in the Badlands, where they attack on sight
             view.Draw();
             Assert.AreEqual(CombatView.Hostile.ToUpperInvariant(), view.Marks.LabelOf(crews[0]).Tag.ToUpperInvariant());

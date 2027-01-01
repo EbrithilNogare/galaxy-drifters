@@ -36,6 +36,27 @@ namespace GD.Features.Hud.View.Tests
             return hud;
         }
 
+        /// <summary>The user, 2027-01-01: P, O, I, U... are the menu keys from right to left, M the Map; the same letter closes the screen again.</summary>
+        [Test]
+        public void TheLettersOpenTheScreensFromRightToLeftAndCloseThemAgain()
+        {
+            var hud = Game(out var root);
+            root.Driver.Sim.World.Bodies.Get(1) = Body.At(new Vec2(0f, 420f));
+            root.Driver.Step(2); hud.Draw(); hud.Draw();
+            CollectionAssert.AreEqual(new[] { "P Settings", "O Missions", "I Lab", "U Fit", "Y Garage", "T Trade", "M Map" }, HudView.Shortcuts.Select(s => s.letter + " " + s.screen));
+            foreach (var (letter, id) in HudView.Shortcuts)
+            {
+                hud.Press(letter);
+                if (id == "Trade" || id == "Garage") { Assert.IsNull(hud.OpenScreen, id + " only over a station"); continue; }
+                Assert.AreEqual(id, hud.OpenScreen);
+                hud.Press(letter);
+                Assert.IsNull(hud.OpenScreen, id + " is closed by its own letter");
+            }
+            hud.Press(HudView.Shortcuts[0].letter); hud.Press(HudView.Shortcuts[1].letter);
+            Assert.AreEqual("Missions", hud.OpenScreen, "another letter changes the screen");
+            hud.Close();
+        }
+
         [Test]
         public void EveryFeaturesNumberIsOnTheHudAndAFeatureThatIsNotThereLeavesNoBar()
         {

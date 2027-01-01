@@ -13,7 +13,7 @@ namespace GD.Features.Trade.View
 
         public static void Start(ViewContext view)
         {
-            view.Hud.Stat(HudSlots.Lode, Lode);
+            view.Hud.Amount(HudSlots.Lode, Lode);
             view.Hud.Unlocks((sim, player, into) => { foreach (var mark in view.Data.Get(Mark.Topic())) into.Add(new Unlock(mark.Level, "Fit", mark.Name + " modules")); });
             view.Hud.Sale = new Ledger(view);
             view.Hud.GoodsOf = (sim, player, station) => Goods(view.Data, sim, player, station);
@@ -49,10 +49,10 @@ namespace GD.Features.Trade.View
         static ShopGood[] Goods(DataSet data, Simulation sim, int player, string station) => TradeFeature.ShopAt(data, station) is { } shop
             ? System.Array.ConvertAll(shop.Items, i => { var module = ModuleKind.Find(data, i.Module); return new ShopGood(module.Name, i.Mark, ModuleCosts.Terms(data, sim.World, player, module, i.Mark).Price); }) : null;
 
-        static (float, float)? Lode(Simulation sim, int player)
+        static long? Lode(Simulation sim, int player)
         {
             var purses = sim.World.Find<Purse>();
-            return purses != null && purses.Has(player) ? (purses.Get(player).Lode, 0f) : ((float, float)?)null;
+            return purses != null && purses.Has(player) ? purses.Get(player).Lode : (long?)null;
         }
     }
 }

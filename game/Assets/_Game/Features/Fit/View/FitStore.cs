@@ -71,6 +71,7 @@ namespace GD.Features.Fit.View
         static readonly SlotKind[] Sections = { SlotKind.Inner, SlotKind.Engine, SlotKind.Outer };
         static string SectionName(SlotKind kind) => kind == SlotKind.Inner ? "Inner" : kind == SlotKind.Engine ? "Engines" : "Lasers";
         ScrollRect listScroll;
+        float listAt;   // how far the list is scrolled down: it stays there when the screen is drawn again after a module went in or out
         /// <summary>The headings of the list as drawn, top down (the tests read them).</summary>
         public List<string> Headings { get; } = new List<string>();
 
@@ -136,6 +137,8 @@ namespace GD.Features.Fit.View
             }
             if (y == 0) Kit.Text(storeRoot, "None owned. Stations sell modules.", pad + 2, top + 4, Palette.Dim, .85f * zt);
             scroll.SetContentHeight(y);
+            ScrollList(listAt);
+            listScroll.onValueChanged.AddListener(_ => listAt = scroll.Content.anchoredPosition.y);
         }
 
         /// <summary>Scrolls the list down by <paramref name="y"/> art units, as far as it goes (the pictures and tests use it).</summary>
@@ -143,8 +146,12 @@ namespace GD.Features.Fit.View
         {
             if (!listScroll) return;
             var content = listScroll.content;
-            content.anchoredPosition = new Vector2(0f, Mathf.Clamp(y, 0f, Mathf.Max(0f, content.rect.height - listScroll.viewport.rect.height)));
+            listAt = Mathf.Clamp(y, 0f, Mathf.Max(0f, content.rect.height - listScroll.viewport.rect.height));
+            content.anchoredPosition = new Vector2(0f, listAt);
         }
+
+        /// <summary>How far down the list stands now.</summary>
+        public float ListAt => listScroll ? listScroll.content.anchoredPosition.y : 0f;
 
         /// <summary>Holds the list still while a module is carried (a wobble of the pointer must not scroll it).</summary>
         internal void Lock(bool on) { if (listScroll) listScroll.enabled = !on; }

@@ -2107,6 +2107,7 @@ window.GDD_DATA = {
    "powerPerSlot": 1,
    "energy": 60,
    "minPower": 0.25,
+   "emptyShield": 0.25,
    "viewAngle": 80,
    "restLight": 0.16,
    "restColour": 0.5
@@ -3127,36 +3128,26 @@ window.GDD_DATA = {
    "presets": [
     "low",
     "medium",
-    "high",
-    "ultra"
+    "high"
    ],
    "presetAa": [
     "off",
     "msaa2",
-    "msaa2",
     "msaa4"
-   ],
-   "presetResolution": [
-    65,
-    80,
-    100,
-    100
    ],
    "presetGlow": [
     "off",
     "on",
-    "on",
     "on"
    ],
-   "presetDesktop": "ultra",
+   "presetDesktop": "high",
    "presetPhone": "medium",
    "presetCost": [
     0.4,
     1.3,
-    1.3,
     1.45
    ],
-   "testBudget": 8,
+   "testBudget": 10,
    "dust": [
     0,
     1,

@@ -72,7 +72,7 @@ namespace GD.Features.Fit.Sim
 
         /// <summary>Power (docs/design/01-ship.md → Power): modules draw power only in a fight (a hit in the last combatSeconds, or the guns firing: Core's <see cref="Ship.CombatUntil"/>); the battery makes up what the generators
         /// cannot (supply − use per second) and charges with what they make outside a fight. While it is empty in a fight the modules run at power made ÷ needed (<see cref="FitReport.Low"/>, never under minPower), which
-        /// slows the lasers' damage, the whole speed (it is all thrust) and the shield's recharge, and nothing else (not the shield's points, HP or cargo). Returns the ship's stats with that applied.</summary>
+        /// slows the lasers' damage and the whole speed (it is all thrust); the shield recharges at <see cref="FitTuning.EmptyShield"/>. Nothing else changes (not the shield's points, HP or cargo). Returns the ship's stats with that applied.</summary>
         ShipStats Power(Simulation sim, int id, in FitReport report)
         {
             if (!batteries.Has(id)) batteries.Set(id, new Battery { Charge = report.Energy, Max = report.Energy, Power = 1f });
@@ -84,7 +84,7 @@ namespace GD.Features.Fit.Sim
             b.Power = fight && b.Charge <= 0f && draw > report.Supply ? report.Low : 1f;
             var s = Perks.On(sim.World, id, report.Stats);
             if (b.Power >= 1f) return s;
-            s.Dps *= b.Power; s.Regen *= b.Power;
+            s.Dps *= b.Power; s.Regen *= Math.Min(b.Power, rules.Tuning.EmptyShield);
             s.Speed *= b.Power;
             return s;
         }
