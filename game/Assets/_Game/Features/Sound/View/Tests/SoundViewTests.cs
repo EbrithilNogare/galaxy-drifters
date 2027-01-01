@@ -204,7 +204,7 @@ namespace GD.Features.Sound.View.Tests
             Assert.IsTrue(music.Playing.isPlaying);
             Assert.AreEqual(2, both.Length);
             Assert.Greater(power, .98f, "the end fades exactly as the start swells");
-            var card = before < 7f && slowest < .2f;   // GitHub's machine has no sound card: its sound clock runs at another speed and little of it can be listened to
+            var card = Mathf.Abs(before / 5f - 1f) < .15f && slowest < .2f;   // GitHub's machine has no sound card: its sound clock runs at another speed and little of it can be listened to
             if (card && most > 0f) Assert.Greater(least, most * .25f, "no hole");
             yield return new ExitPlayMode();
         }
