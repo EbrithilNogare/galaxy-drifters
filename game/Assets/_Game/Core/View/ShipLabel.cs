@@ -166,7 +166,7 @@ namespace GD.Core.View
         /// <summary>The words, their colour, the rank or level, the bars and the alert mark; the layout is made again only when something it depends on changes.</summary>
         public void Set(in LabelInfo i)
         {
-            if (!ReferenceEquals(i.Name, nameRef)) { nameRef = i.Name; nameText.Text = i.Name ?? ""; dirty = true; }
+            if (!ReferenceEquals(i.Name, nameRef)) { nameRef = i.Name; nameText.Written = i.Quiet; nameText.Text = i.Name ?? ""; dirty = true; }
             if (!ReferenceEquals(i.Tag, tagRef))
             {
                 tagRef = i.Tag; tagText.Text = i.Tag ?? "";

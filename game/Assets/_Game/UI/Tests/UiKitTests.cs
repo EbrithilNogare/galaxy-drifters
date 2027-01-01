@@ -65,6 +65,7 @@ namespace GD.UI.Tests
         {
             Assert.AreEqual("LODE 12·3 ×2", UiFont.Normalize("Lode 12·3 ×2"));
             Assert.AreEqual("A?B", UiFont.Normalize("a一b"));
+            Assert.AreEqual("Hamid 2", UiFont.Normalize("Hamid 2", true), "a player's name keeps its small letters");
             Assert.AreEqual("", UiFont.Normalize(null));
         }
 

@@ -97,7 +97,7 @@ namespace GD.Features.CloudSave.View.Tests
         {
             SignInHere();
             var screen = Open(Game(), "Home");
-            Assert.AreEqual(screen.GetComponentsInChildren<UiText>().Max(t => t.Size), screen.GetComponentsInChildren<UiText>().First(t => t.Text == "TWENTY_CHARS_PILOT77").Size);
+            Assert.AreEqual(screen.GetComponentsInChildren<UiText>().Max(t => t.Size), screen.GetComponentsInChildren<UiText>().First(t => t.Text == SessionStore.Nickname).Size);
             var buttons = screen.GetComponentsInChildren<Button>().Select(b => b.name).ToList();
             CollectionAssert.IsSupersetOf(buttons, new[] { "Button Sign out", "Button Sign out everywhere", "Button Change password", "Button Delete account" });
         }

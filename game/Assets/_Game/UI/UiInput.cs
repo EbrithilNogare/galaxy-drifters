@@ -48,7 +48,6 @@ namespace GD.UI
             text.font = UiFont.Asset();
             text.fontSharedMaterial = UiFont.Material(TextLook.Plain);
             text.fontSize = UiFont.FontSize(size);
-            text.fontStyle = FontStyles.UpperCase;   // the GUI writes capitals (docs/design-system.md → Letters)
             text.enableAutoSizing = false;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;

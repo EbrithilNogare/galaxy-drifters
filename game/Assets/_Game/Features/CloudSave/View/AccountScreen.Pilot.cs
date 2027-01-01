@@ -70,7 +70,9 @@ namespace GD.Features.CloudSave.View
             float x = HeadHigh + 6 * z, room = door - x - 8 * z, lineSize = big ? 2f : 1.1f;
             var size = Mathf.Min(big ? 3f : 2.2f, room / Mathf.Max(1f, UiFont.Width(who, 1f)));
             top = y + (HeadHigh - UiFont.Cap * (size + lineSize) - 5 * z) / 2f;
-            Kit.Text(root, who, x, top, Palette.White, size);
+            var whoText = Kit.Text(root, "", x, top, Palette.White, size);
+            whoText.Written = shownSignedIn;   // the nickname as its owner wrote it
+            whoText.Text = who;
             time = Kit.Text(root, "", x, top + UiFont.Cap * size + 5 * z, Palette.Amber, lineSize);
             ShowTime(TimeLine());
         }

@@ -91,7 +91,8 @@ namespace GD.Features.CloudSave.View
             var key = Key(0, y, w, "", () => menu.Pick(player));
             key.name = "Player " + player.Nickname;
             float ty = (kh - 7 * z) / 2f;
-            Kit.Text(key.transform, player.Nickname, 8 * z, ty, player.Disabled > 0 || player.Deleted > 0 ? Palette.Dim : Palette.White, z);
+            var name = Kit.Text(key.transform, "", 8 * z, ty, player.Disabled > 0 || player.Deleted > 0 ? Palette.Dim : Palette.White, z);
+            name.Written = true; name.Text = player.Nickname;
             Kit.Text(key.transform, player.Mark, w - 8 * z, ty, MarkColor(player), z, 1f);
         }
 

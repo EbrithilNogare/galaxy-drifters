@@ -42,7 +42,7 @@ Flat, dark glass with thin lines of cyan light, as if projected by the ship's ow
 | Zone colour | The map's rim and the place name |
 
 ## Letters
-Chakra Petch SemiBold (SIL Open Font License 1.1, `docs/credits.md`), the game's one typeface (chamfered corners that echo the brackets and hexagons), in TextMesh Pro as a distance field (sharp at every scale). Always capitals, spaced 4%. A size is the height of the capitals: size 1 = 7 units (about 14 real pixels on Full HD); 2 for titles and phones (1.6 in the HUD), 3-4 for one thing per screen. Three looks: plain on glass, a soft dark rim over the world, a cyan glow for the big numbers.
+Chakra Petch SemiBold (SIL Open Font License 1.1, `docs/credits.md`), the game's one typeface (chamfered corners that echo the brackets and hexagons), in TextMesh Pro as a distance field (sharp at every scale). Capitals, spaced 4%; only a player's name keeps its small letters (`UiText.Written`). A size is the height of the capitals: size 1 = 7 units (about 14 real pixels on Full HD); 2 for titles and phones (1.6 in the HUD), 3-4 for one thing per screen. Three looks: plain on glass, a soft dark rim over the world, a cyan glow for the big numbers.
 
 ## App icon
 The Stencilled crate, drawn by code in `node tools/icons.js` (stencil strokes, no font): the 1024 icon every platform scales, Android's adaptive layers (`game/Assets/_Game/Art/Icon`, set by `ProjectSetup.Icons`), and the web page's favicons, touch icon and PWA manifest (`WebGLTemplates/GD/TemplateData`). Under 64 px only GD on orange.

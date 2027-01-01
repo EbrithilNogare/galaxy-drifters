@@ -26,11 +26,11 @@ namespace GD.UI
         static TMP_FontAsset asset;
         static readonly Dictionary<TextLook, Material> Looks = new();
 
-        /// <summary>Text always shows as capitals; a character the font has not is a question mark.</summary>
-        public static string Normalize(string s)
+        /// <summary>Text shows as capitals, a name somebody gave himself as he wrote it (<paramref name="written"/>); a character the font has not is a question mark.</summary>
+        public static string Normalize(string s, bool written = false)
         {
             if (string.IsNullOrEmpty(s)) return "";
-            var c = s.ToUpperInvariant().ToCharArray();
+            var c = (written ? s : s.ToUpperInvariant()).ToCharArray();
             for (var i = 0; i < c.Length; i++)
                 if (c[i] == '\u00A0') c[i] = ' ';   // it holds two words on one line (UiWords), and is drawn as a space
                 else if (Characters.IndexOf(c[i]) < 0 && !IsMoney(c[i])) c[i] = '?';
@@ -70,9 +70,9 @@ namespace GD.UI
         }
 
         /// <summary>Width of a line in units at that size: the letters' advances and the spacing between them (no kerning: the text is drawn without it, so this is exact).</summary>
-        public static float Width(string s, float size = 1)
+        public static float Width(string s, float size = 1, bool written = false)
         {
-            s = Normalize(s);
+            s = Normalize(s, written);
             if (s.Length == 0) return 0;
             var a = Asset();
             float fs = FontSize(size), scale = fs / a.faceInfo.pointSize, w = 0;

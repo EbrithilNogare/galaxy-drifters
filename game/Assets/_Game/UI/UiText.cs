@@ -20,7 +20,9 @@ namespace GD.UI
         public float Size => size;
         /// <summary>The line's width in units.</summary>
         public float Width => width;
-        public string Text { get => text; set { value = UiFont.Normalize(value); if (value == text) return; text = value; Write(); Fit(); } }
+        /// <summary>The words as they were written, with small letters: a player's name (the user, 2027-01-01). Set it before the words.</summary>
+        public bool Written { get; set; }
+        public string Text { get => text; set { value = UiFont.Normalize(value, Written); if (value == text) return; text = value; Write(); Fit(); } }
         public Color32 Color { get => tint; set { tint = value; if (ink) ink.color = value; } }
         public TextMeshProUGUI Ink => ink;
 
@@ -68,7 +70,7 @@ namespace GD.UI
             {
                 if (!UiFont.IsMoney(text[i])) continue;
                 var id = text[i] == UiWords.LodeMark ? "Lode" : "Antimatter";
-                var at = start + (i == 0 ? 0f : UiFont.Width(text.Substring(0, i), size)) + side / 2f;
+                var at = start + (i == 0 ? 0f : UiFont.Width(text.Substring(0, i), size, Written)) + side / 2f;
                 icons ??= new List<Image>();
                 if (used == icons.Count) icons.Add(Kit.Icon(transform, id, 0, 0));
                 var icon = icons[used++];
@@ -94,7 +96,7 @@ namespace GD.UI
         /// <summary>The rect as wide as the words (and a little more), twice the capitals high, its middle on the baseline.</summary>
         void Fit()
         {
-            width = UiFont.Width(text, size);   // measured once a change, not every frame
+            width = UiFont.Width(text, size, Written);   // measured once a change, not every frame
             var wide = Mathf.Ceil(width) + 2;
             ((RectTransform)transform).sizeDelta = new Vector2(wide, 2 * UiFont.Cap * size);
             // TextMesh Pro leaves a gap at the end of a line out of a right or centred line, so a line with money is set from its left, where it starts anyway.
