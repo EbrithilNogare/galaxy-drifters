@@ -17,8 +17,8 @@ Straight machine shapes on the grown part. A second glow colour. More than 0.65 
 ## Measured
 
 - Size: 2.94 x 1.99 x 0.64 cells (across x along x height); lowest z 0, highest z 0.64.
-- Triangles: 697.
-- Materials by surface area: `metal_dark` 27%, `deck_plate` 25%, `wenna_2` 21%, `wenna_3` 15%, `wenna_1` 4%, `mod_cargo` 3%, `wenna_glow` 2%, `metal` 2%.
+- Triangles: 703.
+- Materials by surface area: `mod_cargo` 34%, `deck_plate` 23%, `wenna_2` 20%, `wenna_3` 14%, `wenna_1` 4%, `wenna_glow` 2%, `metal` 2%, `metal_mid` 1%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.25 x 0.25 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
@@ -34,21 +34,21 @@ Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
 ```
 Paint map of what is seen from above:
 ```
-bebb.bc.be.f
-.bbebbbe.bb.
-bbcbcbbc.bbc
-fcbb.bc.bbcf
+bfbb.bc.bf.g
+.bbfbbbf.bb.
+cbdbdbbd.bbc
+gdcb.bd.bcdg
 ....bba.....
-....bd.b....
-....bghb....
-....fbbf....
+....ce.c....
+....bchb....
+....igcg....
 ```
-Key: `a` = `deck_plate`, `b` = `wenna_2`, `c` = `wenna_3`, `d` = `wenna_1`, `e` = `wenna_glow`, `f` = `metal_black`, `g` = `mod_cargo`, `h` = `metal`.
+Key: `a` = `deck_plate`, `b` = `wenna_2`, `c` = `mod_cargo`, `d` = `wenna_3`, `e` = `wenna_1`, `f` = `wenna_glow`, `g` = `metal_black`, `h` = `metal`, `i` = `level_2`.
 
 ### Lit faces (the only glow)
 - `wenna_glow`: 54 faces, e.g. (-0.1,1.0) (-0.9,0.9) (-1.0,0.8) (-0.2,0.8) (0.2,0.8) (0.4,0.8) (0.8,0.8) (-1.0,0.7) (0.1,0.7) (0.8,0.7) ...
 - `level_1`: 1 faces, e.g. (-0.4,-0.9)
 - `level_2`: 1 faces, e.g. (-0.3,-0.9)
-- `level_3`: 1 faces, e.g. (-0.3,-0.9)
-- `level_4`: 1 faces, e.g. (-0.2,-0.9)
+- `level_3`: 1 faces, e.g. (-0.1,-0.9)
+- `level_4`: 1 faces, e.g. (-0.0,-0.9)
 <!-- measured:end -->

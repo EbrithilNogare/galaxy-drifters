@@ -17,8 +17,8 @@ Metal parts that turn. Straight machine shapes on the grown part. A second glow 
 ## Measured
 
 - Size: 2.94 x 0.95 x 0.62 cells (across x along x height); lowest z -0, highest z 0.62.
-- Triangles: 756.
-- Materials by surface area: `wenna_1` 27%, `metal_dark` 20%, `wenna_2` 18%, `deck_plate` 18%, `wenna_glow` 11%, `wenna_3` 4%, `metal_mid` 1%.
+- Triangles: 750.
+- Materials by surface area: `wenna_1` 26%, `mod_boost` 23%, `wenna_2` 17%, `deck_plate` 17%, `wenna_glow` 11%, `wenna_3` 4%, `metal_mid` 2%, `metal_black` 1%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.25 x 0.24 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -0.00 up in steps of 0.07.
@@ -26,21 +26,21 @@ Height map: `.` empty, `0`..`9` = highest point from z -0.00 up in steps of 0.07
 2.2045452221
 276279972672
 265267762662
-12..1551.2.1
+121.1551.2.1
 ```
 Paint map of what is seen from above:
 ```
-fdd.gccg.ddf
-dccdcebcdccd
-ddddccacdddd
-fh..c..c.d.f
+gee.hdch.eeg
+eddedfbdedde
+ceeeddadeeec
+ig..d.cd.e.g
 ```
-Key: `a` = `deck_plate`, `b` = `wenna_1`, `c` = `wenna_2`, `d` = `wenna_glow`, `e` = `wenna_3`, `f` = `metal_black`, `g` = `metal_light`, `h` = `level_4`.
+Key: `a` = `deck_plate`, `b` = `wenna_1`, `c` = `mod_boost`, `d` = `wenna_2`, `e` = `wenna_glow`, `f` = `wenna_3`, `g` = `metal_black`, `h` = `metal_light`, `i` = `level_1`.
 
 ### Lit faces (the only glow)
 - `wenna_glow`: 110 faces, e.g. (-1.1,0.3) (-0.9,0.3) (-0.2,0.3) (-0.2,0.3) (0.0,0.3) (0.0,0.3) (0.2,0.3) (0.2,0.3) (0.9,0.3) (1.1,0.3) ...
-- `level_1`: 1 faces, e.g. (-1.4,-0.4)
-- `level_2`: 1 faces, e.g. (-1.3,-0.4)
-- `level_3`: 1 faces, e.g. (-1.2,-0.4)
-- `level_4`: 1 faces, e.g. (-1.2,-0.4)
+- `level_1`: 1 faces, e.g. (-1.3,-0.4)
+- `level_2`: 1 faces, e.g. (-1.2,-0.4)
+- `level_3`: 1 faces, e.g. (-1.1,-0.4)
+- `level_4`: 1 faces, e.g. (-1.0,-0.4)
 <!-- measured:end -->

@@ -17,8 +17,8 @@ More than 0.65 cell tall (it must fit under the deck above). More than 800 trian
 ## Measured
 
 - Size: 0.94 x 0.94 x 0.27 cells (across x along x height); lowest z 0, highest z 0.27.
-- Triangles: 388.
-- Materials by surface area: `metal_dark` 55%, `deck_plate` 21%, `metal_mid` 13%, `hazard` 4%, `mod_boost` 2%, `metal_light` 2%, `metal_black` 1%.
+- Triangles: 398.
+- Materials by surface area: `mod_boost` 31%, `metal_dark` 28%, `deck_plate` 19%, `metal_mid` 14%, `hazard` 4%, `metal_black` 2%, `metal_light` 2%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.08 x 0.08 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.03.
@@ -32,31 +32,31 @@ Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.03.
 ....68..84..
 .....888....
 .88..6664..8
-.77.47675.77
-44444...4.11
-44441.....11
+477.47675.77
+4444444.4.11
+4444444...11
 ```
 Paint map of what is seen from above:
 ```
-e....g..g..e
-....b.g..b..
-......c.....
+e....gb.g..e
+....c.g..c..
+......d.....
 ............
-...c..h..c..
-..b..cbc...b
+...d..l..d..
+b.c..dcd...b
 ......a.....
 ............
-.....c.c....
-......b.....
-............
-.iel.......e
+.....d.d....
+......c.....
+.kheij......
+b.....b....e
 ```
-Key: `a` = `deck_plate`, `b` = `metal_dark`, `c` = `metal_mid`, `e` = `metal_black`, `g` = `metal_light`, `h` = `mod_boost_glow`, `i` = `level_1`, `l` = `level_4`.
+Key: `a` = `deck_plate`, `b` = `mod_boost`, `c` = `metal_dark`, `d` = `metal_mid`, `e` = `metal_black`, `g` = `metal_light`, `h` = `level_2`, `i` = `level_3`, `j` = `level_4`, `k` = `level_1`, `l` = `mod_boost_glow`.
 
 ### Lit faces (the only glow)
 - `mod_boost_glow`: 3 faces, e.g. (0.1,0.1) (-0.0,-0.3) (0.1,-0.3)
 - `level_1`: 1 faces, e.g. (-0.4,-0.4)
 - `level_2`: 1 faces, e.g. (-0.3,-0.4)
-- `level_3`: 1 faces, e.g. (-0.3,-0.4)
-- `level_4`: 1 faces, e.g. (-0.2,-0.4)
+- `level_3`: 1 faces, e.g. (-0.1,-0.4)
+- `level_4`: 1 faces, e.g. (-0.0,-0.4)
 <!-- measured:end -->

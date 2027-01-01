@@ -2,7 +2,7 @@
 # A module is machine units (library parts, one per kind) on a base plate of its cells; a bigger mark has more units.
 # Level lamps use the materials level_1..level_4: the game lights the first <level> of them.
 import math
-from kit import part_def
+from kit import part_def, offset_poly, chamfer_rect
 from shipkit import hexagon, blade, _gun, gdd, NOZZLES
 from catalog import draw
 
@@ -13,19 +13,36 @@ def _rect(b, cx, cy, z, sx, sy, m):
     """A flat mark on a surface: a rib, a seam, a lamp, a painted line."""
     b.decal([(cx - sx / 2, cy - sy / 2, z), (cx + sx / 2, cy - sy / 2, z), (cx + sx / 2, cy + sy / 2, z), (cx - sx / 2, cy + sy / 2, z)], m, (0, 0, 1))
 
+RIM = .085                                                      # the painted edge of every base plate: the colour of its category
+PAINT = [None]                                                  # the material of the module that is being built (module(), _engine_base())
+def _rim(b, pts):
+    """The edge of a base plate in the colour of its category, so the eye sorts a full ship at a glance (the user, 2027-01-01)."""
+    i = offset_poly(pts, RIM); n = len(pts)
+    for k in range(n): b.decal([(*pts[k], Z + .006), (*pts[(k + 1) % n], Z + .006), (*i[(k + 1) % n], Z + .006), (*i[k], Z + .006)], PAINT[0], (0, 0, 1))
+
+def _bolts(b, at):
+    for x, y in at:
+        b.decal([(px, py, Z + .012) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
+        b.decal([(x + .024 * math.cos(k * math.pi / 2), y + .024 * math.sin(k * math.pi / 2), Z + .018) for k in range(4)], 'metal_light', (0, 0, 1))
+
+def _lamps(b, x, y, z, pitch=.115, along='x', sx=.08, sy=.09):
+    """The four level lamps in a row, the first at the left or nearest to the camera; twice as large as before the user's playtest of 2027-01-01."""
+    for k in range(4):
+        d = (k - 1.5) * pitch
+        _rect(b, x + (d if along == 'x' else 0), y + (d if along == 'y' else 0), z + .006, sx, sy, 'level_%d' % (k + 1))
+
+def _desk(b, x, y):
+    """The control desk with the level lamps; x, y: its front-left corner."""
+    b.box(x + .245, y + .08, Z, .49, .16, .09, 'metal_mid', top='metal_black', inset=.012)
+    _lamps(b, x + .245, y + .08, Z + .09)
+
 def _skid(b, w, d):
     """What every module shares: the skid it is bolted to, a hexagonal lock in each corner (it locks into the grid), and the
     control desk at the front-left corner (the side nearest the camera) with the four level lamps."""
-    with b.flat(): b.box(0, 0, 0, w - .06, d - .06, Z, 'metal_dark', top='deck_plate', chamfer=.05)   # one AO value per face (check_model aograd)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * (w / 2 - .1), sy * (d / 2 - .1)
-            if (sx, sy) == (-1, -1): continue                      # the desk stands on this corner
-            b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
-            b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
-    x, y = -w / 2 + .2, -d / 2 + .1
-    b.box(x, y, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
-    for k in range(4): _rect(b, x - .09 + k * .06, y, Z + .096, .04, .045, 'level_%d' % (k + 1))
+    with b.flat(): b.box(0, 0, 0, w - .06, d - .06, Z, PAINT[0], top='deck_plate', chamfer=.05)   # one AO value per face (check_model aograd)
+    _rim(b, chamfer_rect(0, 0, w - .06, d - .06, .05))
+    _bolts(b, [(sx * (w / 2 - .1), sy * (d / 2 - .1)) for sx in (-1, 1) for sy in (-1, 1) if (sx, sy) != (-1, -1)])    # the desk stands on the fourth corner
+    _desk(b, -w / 2 + .05, -d / 2 + .05)
 
 # ---- Generator: a hexagonal reactor, its amber core seen from above, and the batteries it charges
 def _drum(b):
@@ -49,8 +66,8 @@ def _cells(b, x, y, nx, ny, z=Z):
 
 def _generator_1x1(b):
     b.place(part_def('mod_drum', _drum), (-.02, .13, 0))
-    _cells(b, .0, -.33, 4, 1)
-    b.box(.195, -.2, Z, .51, .035, .12, 'metal_light')            # the bus bar behind the cells
+    _cells(b, .13, -.33, 3, 1)
+    b.box(.26, -.2, Z, .38, .035, .12, 'metal_light')            # the bus bar behind the cells
     b.box(.3, -.1, Z, .06, .17, .07, 'metal_light')              # and its feed from the drum
 
 def _generator_1x2(b):
@@ -97,7 +114,8 @@ def _generator_m4(b):
 def _dome(b, r, z0, h, segs=9, band=None, collar=0):
     if collar:      # a stepped foot, one solid
         b.lathe((0, 0, Z), (0, 0, z0 - .012), [(0, collar), (.45, collar), (.45, r * 1.16), (1, r * 1.16)], segs, ['metal_dark', 'metal_mid', 'metal_dark'])
-    else: b.cyl((0, 0, Z), (0, 0, z0 - .012), r * 1.16, r * 1.16, segs, 'metal_dark')
+    else:
+        with b.allow_clip(): b.cyl((0, 0, Z), (0, 0, z0 - .012), r * 1.16, r * 1.16, segs, 'metal_dark')      # the foot stands in the plate
     b.cyl((0, 0, z0 - .012), (0, 0, z0), r * 1.06, r * 1.06, segs, 'shield_glow')     # the seam of light round the dome's foot
     if band:                                                                        # M4: a second stage floats over a ring of light
         b.lathe((0, 0, z0), (0, 0, z0 + h * .45), [(0, r), (1, r * .8)], segs, 'mod_defense', cap1='shield_glow')
@@ -269,8 +287,8 @@ def _pickup(b):
         coil = part_def('mod_coil', _coil)
         for sx in (-1, 1):
             for sy in (-1, 1): b.place(coil, (sx * .31, sy * .31, Z))
-        b.box(0, -.37, Z, .2, .26, .1, 'metal_mid', top='metal_black')        # the chute out to the hold
-        for k in range(3): _rect(b, 0, -.3 - k * .07, .146, .16, .025, 'metal_light')
+        b.box(.13, -.37, Z, .18, .26, .1, 'metal_mid', top='metal_black')        # the chute out to the hold
+        for k in range(3): _rect(b, .13, -.3 - k * .07, .146, .14, .025, 'metal_light')
 
 # ---- Cloak: an eye that is shut, six blades over a violet pupil, and the xenon flask it burns
 def _ngon(n, r, turn=0.0): return [(r * math.cos(turn + k * 2 * math.pi / n), r * math.sin(turn + k * 2 * math.pi / n)) for k in range(n)]
@@ -356,12 +374,7 @@ def _facet(b, angle, r0, r1, w, z, h, dark=False):
 def _prism_skid(b):
     """The shared skid, cut to the L."""
     e, g = .97, .03
-    with b.flat(): b.prism([(-e, -e), (e, -e), (e, -g), (-g, -g), (-g, e), (-e, e)], 0, Z, 'metal_dark', top='deck_plate')
-    for x, y in ((.9, -.9), (.9, -.1), (-.1, .9), (-.9, .9)):
-        b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
-        b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
-    b.box(-.8, -.9, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
-    for k in range(4): _rect(b, -.89 + k * .06, -.9, Z + .096, .04, .045, 'level_%d' % (k + 1))
+    _odd_skid(b, [(-e, -e), (e, -e), (e, -g), (-g, -g), (-g, e), (-e, e)], ((.9, -.9), (.9, -.1), (-.1, .9), (-.9, .9)), (-.8, -.9))
 
 def _prism(b):
     ox, oy = -.26, -.26                                                        # the elbow the fan grows from
@@ -381,13 +394,7 @@ def _prism(b):
 
 def _spinner_skid(b):
     """The shared skid, a bar of three cells with the machine in the middle one."""
-    with b.flat(): b.box(1, 0, 0, 2.94, .94, Z, 'metal_dark', top='deck_plate')
-    for x in (-.4, 2.4):
-        for y in (-.4, .4):
-            b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
-            b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
-    b.box(-.27, -.4, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
-    for k in range(4): _rect(b, -.36 + k * .06, -.4, Z + .096, .04, .045, 'level_%d' % (k + 1))
+    _odd_skid(b, [(-.47, -.47), (2.47, -.47), (2.47, .47), (-.47, .47)], ((-.4, .4), (2.4, -.4), (2.4, .4)), (-.27, -.4))
 
 def _thread(b, p, q, w=.03, m='wenna_3'):
     """A flat ribbon seen from above."""
@@ -426,12 +433,7 @@ def _spinner(b):
 def _silk_skid(b):
     """The shared skid, cut to the T: a bar of three cells at the front, one cell behind its middle."""
     e, s, g = 1.47, .47, .03
-    with b.flat(): b.prism([(-s, -.97), (s, -.97), (s, g), (e, g), (e, .97), (-e, .97), (-e, g), (-s, g)], 0, Z, 'metal_dark', top='deck_plate')
-    for x, y in ((-1.4, .9), (1.4, .9), (-1.4, .1), (1.4, .1), (.4, -.9)):
-        b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
-        b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
-    b.box(-.3, -.9, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
-    for k in range(4): _rect(b, -.39 + k * .06, -.9, Z + .096, .04, .045, 'level_%d' % (k + 1))
+    _odd_skid(b, [(-s, -.97), (s, -.97), (s, g), (e, g), (e, .97), (-e, .97), (-e, g), (-s, g)], ((-1.4, .9), (1.4, .9), (-1.4, .1), (1.4, .1), (.4, -.9)), (-.3, -.9))
 
 def _silk(b):
     """Silk Cargo (Wenna): three silk bales wrung shut in the bar, threads of light in their folds; behind them an open one with our containers in it."""
@@ -485,13 +487,9 @@ def _cord(b, pts, w=.09, m='oolm_2', beads=()):
 
 def _odd_skid(b, pts, bolts, desk):
     """The shared skid cut to an odd shape: its outline, its locks and the desk with the four level lamps."""
-    with b.flat(): b.prism(pts, 0, Z, 'metal_dark', top='deck_plate')
-    for x, y in bolts:
-        b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
-        b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
-    x, y = desk
-    b.box(x, y, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
-    for k in range(4): _rect(b, x - .09 + k * .06, y, Z + .096, .04, .045, 'level_%d' % (k + 1))
+    with b.flat(): b.prism(pts, 0, Z, PAINT[0], top='deck_plate')
+    _rim(b, pts); _bolts(b, bolts)
+    _desk(b, desk[0] - .15, desk[1] - .05)
 
 def _lightless_skid(b):
     """A Z: cells 1 and 2 of the front row, 2 and 3 of the back row."""
@@ -522,7 +520,7 @@ def _lightless(b):
 def _budding_skid(b):
     """An L: a column of three cells and one cell at the right of its foot."""
     e, g, o = .97, .03, 1.47
-    _odd_skid(b, [(-e, -o), (e, -o), (e, -.53), (-g, -.53), (-g, o), (-e, o)], ((-.9, 1.4), (-.1, 1.4), (-.9, -1.4), (.9, -1.4), (.9, -.6)), (-.28, 1.1))
+    _odd_skid(b, [(-e, -o), (e, -o), (e, -.53), (-g, -.53), (-g, o), (-e, o)], ((-.9, 1.4), (-.1, 1.4), (-.9, -1.4), (.9, -1.4), (.9, -.6)), (-.42, 1.2))
 
 def _budding(b):
     """Budding Bot (Oolm): a mother bell at the corner; buds swell on her cord up the column, each smaller; to the right one has just come loose, with feelers of its own: the next repair bot."""
@@ -754,6 +752,7 @@ MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2):
 
 def module(kind, w, d, m4=False):
     def f(b):
+        PAINT[0] = 'mod_' + next(m for m in gdd('modules') if m['id'] == kind)['cat']
         if kind == 'prism': _prism_skid(b)
         elif kind == 'silkcargo': _silk_skid(b)
         elif kind == 'lightless': _lightless_skid(b)
@@ -800,12 +799,12 @@ def _along(b, x, z, y0, y1, prof, m, segs=8, **kw):
     b.lathe((x, y0, z), (x, y1, z), prof, segs, m, phase=math.pi / segs, **kw)
 
 def _engine_base(b, mark, w=.8):
-    """The cradle every engine stands on, the flange on the stern wall and the four level lamps."""
+    """The cradle every engine stands on and the flange on the stern wall. The level lamps are on top of each machine, where nothing hides them (the user, 2027-01-01)."""
+    PAINT[0] = 'mod_engine'
     with b.flat():
-        b.box(0, -.04, 0, w, .94, Z, 'metal_dark', top='deck_plate', chamfer=.05)
+        b.box(0, -.04, 0, w, .94, Z, 'mod_engine', top='deck_plate', chamfer=.05)
         b.box(0, WALL + .08, 0, w - .14, .14, .09, 'metal_mid', top='metal_dark')
-    b.box(-w / 2 + .1, .38, Z, .06, .2, .05, 'metal_mid', top='metal_black')
-    for k in range(4): _rect(b, -w / 2 + .1, .31 + k * .047, Z + .056, .04, .033, 'level_%d' % (k + 1))
+    _rim(b, chamfer_rect(0, -.04, w, .94, .05))
 
 def _flange(b, x, r):
     """Where an engine goes through the hull: a collar flat on the wall."""
@@ -814,6 +813,7 @@ def _flange(b, x, r):
 def _engine_1(b):
     """M1, the rocket: a fuel tank and an oxidiser tank, the pump with its blue port, two feed pipes, a copper bell wound with cooling pipes."""
     _engine_base(b, 1)
+    b.box(0, .29, AX + .17, .52, .15, .04, 'mod_engine', top='metal_black'); _lamps(b, 0, .29, AX + .21)      # the name plate across both tanks
     for x, m in ((-.2, 'metal'), (.2, 'lab_copper')):
         _along(b, x, .27, .46, .1, [(0, .05), (.2, .15), (.5, .18), (.8, .15), (1, .05)], m, cap0=m, cap1=m)
         b.lathe((x * .8, .18, .4), (x * .15, -.02, .42), [(0, .032), (1, .032)], 4, 'metal_light')
@@ -843,14 +843,14 @@ def _engine_2(b):
     """M2: one turbine, wide."""
     _engine_base(b, 2)
     _turbine(b, 0, .23)
-    b.box(0, -.02, AX + .2, .09, .5, .06, 'mod_power', top='mod_power')
+    b.box(0, .03, AX + .2, .15, .5, .07, 'mod_engine', top='metal_black'); _lamps(b, 0, .03, AX + .27, along='y', sx=.095, sy=.085)
     b.box(0, -.73, Z, .54, .13, AX + .09 - Z, 'metal_mid', top='metal_light', inset=.012)
 
 def _engine_3(b):
     """M3: two turbines side by side with a yellow spine between, blowing into one flat duct."""
     _engine_base(b, 3, .84)
     for x in (-.2, .2): _turbine(b, x, .17)
-    b.box(0, .04, AX + .06, .07, .62, .14, 'mod_power', top='mod_power')
+    b.box(0, .1, AX + .06, .15, .5, .16, 'mod_engine', top='metal_black'); _lamps(b, 0, .1, AX + .22, along='y', sx=.095, sy=.085)
     b.box(0, -.35, AX + .06, .06, .16, .12, 'lab_copper', top='lab_copper')
     b.box(0, -.73, Z, .72, .13, AX + .07 - Z, 'metal_mid', top='metal_light', inset=.012)
     for x in (-.24, 0, .24): b.box(x, -.6, AX + .11, .06, .2, .03, 'metal_light')
@@ -867,7 +867,7 @@ def _engine_4(b):
     b.ring(hexagon(.19, 0, cy), hexagon(.13, 0, cy), Z, .24, 'metal_dark', top='engine_glow')
     b.prism(hexagon(.085, 0, cy), Z, .34, 'metal_mid', top='metal_light', inset=.045)
     b.prism(hexagon(.04, 0, cy), .34, .39, 'engine_glow', inset=.01)
-    b.box(0, -.55, Z, .2, .42, .16, 'metal_mid', top='mod_engine')
+    b.box(0, -.55, Z, .2, .46, .16, 'mod_engine', top='metal_black'); _lamps(b, 0, -.55, .2, pitch=.108, along='y', sx=.11, sy=.08)
     for x in (-.14, .14): _along(b, x, .12, -.3, WALL, [(0, .045), (1, .045)], 'metal_light', 6)
     for x in (-.29, .29): b.box(x, -.62, Z, .15, .16, .13, 'mod_power', top='mod_power', inset=.015)
 

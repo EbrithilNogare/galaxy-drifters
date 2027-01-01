@@ -8,7 +8,7 @@ code: art/gear.py
 An Oolm organ that drinks the ship's light: enemies see you from half as far. Seen on the Fit screen from nearly straight above, in the shop on its pedestal, and as a small picture in the module list. It is a Z of four cells, which no human module is.
 
 ## Look
-The shared skid of every module (gunmetal plate, dark locks, the desk with the four level lamps), cut to the Z. Over the two middle cells sits one great dark bell, and dark petals fold shut over its light, so only thin slits of it show. On each arm a small moss bell with thin pale ribs and a dim core drinks through a fleshy cord with beads of light. Frills and tails trail off.
+The shared skid of every module (a plate with its sides and edge in the category's colour, dark locks, the desk with the four large level lamps), cut to the Z. Over the two middle cells sits one great dark bell, and dark petals fold shut over its light, so only thin slits of it show. On each arm a small moss bell with thin pale ribs and a dim core drinks through a fleshy cord with beads of light. Frills and tails trail off.
 
 ## Never
 An open bright light. Metal parts that turn. Hexagon sockets on the grown part. More than 0.65 cell tall. More than 800 triangles.
@@ -17,8 +17,8 @@ An open bright light. Metal parts that turn. Hexagon sockets on the grown part. 
 ## Measured
 
 - Size: 2.94 x 1.94 x 0.62 cells (across x along x height); lowest z 0, highest z 0.62.
-- Triangles: 774.
-- Materials by surface area: `oolm_1` 30%, `metal_dark` 27%, `deck_plate` 25%, `oolm_2` 12%, `oolm_glow` 3%, `oolm_3` 2%, `metal_mid` 1%.
+- Triangles: 778.
+- Materials by surface area: `mod_boost` 31%, `oolm_1` 28%, `deck_plate` 23%, `oolm_2` 11%, `oolm_glow` 3%, `oolm_3` 2%, `metal_mid` 1%, `metal_black` 1%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.25 x 0.24 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
@@ -34,21 +34,21 @@ Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
 ```
 Paint map of what is seen from above:
 ```
-ec....bf....
-.bbb..b.....
-cbb.bbb.....
-efc.bdab....
-....cbbc..ce
-.....bcb.bbe
-.....b..bbbc
-....fb...cbe
+gc.d..bf....
+dbbb..b.....
+cbb.bbbd....
+gfd.beab....
+....cbbc.dcg
+....dbcb.bbg
+.....b..bbbd
+....fb..dcbg
 ```
-Key: `a` = `deck_plate`, `b` = `oolm_1`, `c` = `oolm_2`, `d` = `oolm_glow`, `e` = `oolm_3`, `f` = `metal_black`.
+Key: `a` = `deck_plate`, `b` = `oolm_1`, `c` = `oolm_2`, `d` = `mod_boost`, `e` = `oolm_glow`, `f` = `metal_black`, `g` = `oolm_3`.
 
 ### Lit faces (the only glow)
 - `oolm_glow`: 48 faces, e.g. (-0.6,0.6) (-0.6,0.6) (-0.6,0.6) (-0.6,0.6) (-0.6,0.6) (-0.6,0.6) (-1.0,0.5) (-1.0,0.5) (-1.0,0.5) (-1.0,0.5) ...
 - `level_1`: 1 faces, e.g. (-1.3,0.1)
 - `level_2`: 1 faces, e.g. (-1.2,0.1)
-- `level_3`: 1 faces, e.g. (-1.2,0.1)
-- `level_4`: 1 faces, e.g. (-1.1,0.1)
+- `level_3`: 1 faces, e.g. (-1.1,0.1)
+- `level_4`: 1 faces, e.g. (-1.0,0.1)
 <!-- measured:end -->

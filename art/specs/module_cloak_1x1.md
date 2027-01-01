@@ -17,8 +17,8 @@ More than 0.65 cell tall (it must fit under the deck above). More than 800 trian
 ## Measured
 
 - Size: 0.94 x 0.94 x 0.32 cells (across x along x height); lowest z 0, highest z 0.32.
-- Triangles: 648.
-- Materials by surface area: `metal_dark` 50%, `deck_plate` 17%, `metal_mid` 17%, `mod_boost` 6%, `metal_light` 6%, `metal_black` 2%, `metal` 2%.
+- Triangles: 658.
+- Materials by surface area: `mod_boost` 29%, `metal_dark` 28%, `metal_mid` 17%, `deck_plate` 16%, `metal_light` 5%, `metal_black` 3%, `metal` 1%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.08 x 0.08 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.04.
@@ -32,31 +32,31 @@ Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.04.
 .7..55...454
 .97....796.6
 ..999.99.6.6
-..7.9..7.454
-33331.....11
-33331.....11
+3.7.9.37.454
+3333333...11
+3333333...11
 ```
 Paint map of what is seen from above:
 ```
-g..........g
-...e.be.....
-..e....e.ccc
-...dcbc...b.
-.e.c...deccc
-..b.h.c..d..
-.e.c..a.eeee
-..b.dc.b.ccc
-..eb.b.e..b.
-...e..e..ccc
-............
-.igl.......g
+g.....b....g
+...b.cb.....
+..b....b.ddd
+...edcd...c.
+.b.d...ebddd
+b.c.h.d..e.b
+.b.d..a.bbbb
+..c.ed.c.ddd
+..bc.c.b..c.
+...b..b..ddd
+.ligjk......
+b.....b....g
 ```
-Key: `a` = `deck_plate`, `b` = `metal_dark`, `c` = `metal_light`, `d` = `metal_mid`, `e` = `mod_boost`, `g` = `metal_black`, `h` = `mod_boost_glow`, `i` = `level_1`, `l` = `level_4`.
+Key: `a` = `deck_plate`, `b` = `mod_boost`, `c` = `metal_dark`, `d` = `metal_light`, `e` = `metal_mid`, `g` = `metal_black`, `h` = `mod_boost_glow`, `i` = `level_2`, `j` = `level_3`, `k` = `level_4`, `l` = `level_1`.
 
 ### Lit faces (the only glow)
 - `level_1`: 1 faces, e.g. (-0.4,-0.4)
 - `level_2`: 1 faces, e.g. (-0.3,-0.4)
-- `level_3`: 1 faces, e.g. (-0.3,-0.4)
-- `level_4`: 1 faces, e.g. (-0.2,-0.4)
+- `level_3`: 1 faces, e.g. (-0.1,-0.4)
+- `level_4`: 1 faces, e.g. (-0.0,-0.4)
 - `mod_boost_glow`: 1 faces, e.g. (-0.1,0.1)
 <!-- measured:end -->
