@@ -1,6 +1,6 @@
 /* Unity's command line, for PC sessions (cloud sessions never run Unity): node tools/unity.js <command>
    compile                          open the project, import and compile
-   test [editmode|playmode]         Unity's tests (default editmode), results in out/unity/tests.xml
+   test [editmode|playmode] [names] Unity's tests (default editmode), results in out/unity/tests.xml; names: only tests whose full name has one of them, "CombatView;GarageView"
    The build commands pass the version and commit of tools/version.js to the game (-buildVersion, -buildCommit).
    build-web-dev                    dev web build into out/build/web (Unity never compresses dev builds)
    build-web                        release web build (gzip) into out/build/web
@@ -37,7 +37,7 @@ function editorOpen() { // Unity locks a project it has open
 
 const ARGS = {
   compile: () => ['-quit'],
-  test: () => ['-runTests', '-testPlatform', arg || 'editmode', '-testResults', path.join(out, 'tests.xml')],
+  test: () => ['-runTests', '-testPlatform', arg || 'editmode', '-testResults', path.join(out, 'tests.xml'), ...(process.argv[4] ? ['-testFilter', process.argv[4]] : [])],
   'build-web-dev': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-buildTarget', 'WebGL', '-dev', ...stamp()],
   'build-web': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-buildTarget', 'WebGL', ...stamp()],
   'build-android': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Android', '-customBuildPath', path.join(root, 'out/build/android/galaxy-drifters.apk'), '-buildTarget', 'Android', ...stamp()],

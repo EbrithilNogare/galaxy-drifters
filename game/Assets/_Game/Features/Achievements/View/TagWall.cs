@@ -83,11 +83,11 @@ namespace GD.Features.Achievements.View
             shape = asks >= WideFrom ? "wide" : "tall";
             var size = nodes["tag_" + shape].GetComponentInChildren<Renderer>(true).bounds.size / Metre;
             tagW = size.x; tagH = size.y;
-            cellW = tagW + (Wide ? 2f : 2.8f); cellH = tagH + Drop + (Wide ? 3.6f : 4.6f);
+            cellW = tagW + (Wide ? 2f : 2.2f); cellH = tagH + Drop + (Wide ? 3.6f : 4.6f);
             float w = across * cellW + 2f * EdgeAcross, h = Rows * cellH + 2f * EdgeUp + BeamHigh;
             if (w / h < asks) cellW = Mathf.Min(cellW * 1.35f, (asks * h - 2f * EdgeAcross) / across);   // the places spread until the board has the picture's shape
             else cellH = Mathf.Min(cellH * 1.2f, (w / asks - 2f * EdgeUp - BeamHigh) / Rows);
-            stretch = 1f + (cellW - tagW - (Wide ? 2f : 2.8f)) / tagW;   // and the tags take the room, so their names are larger
+            stretch = 1f + (cellW - tagW - (Wide ? 2f : 2.2f)) / tagW;   // and the tags take the room, so their names are larger
             tagW *= stretch;
             wide = across * cellW + 2f * EdgeAcross; high = Rows * cellH + 2f * EdgeUp;
             Build();

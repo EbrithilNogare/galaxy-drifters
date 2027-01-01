@@ -109,11 +109,14 @@ namespace GD.Features.Combat.View.Tests
             root.Driver.Step(1);
             view.Draw();
             Assert.AreEqual(1, fighters.Get(1).Refused, "the Sim refused it in the safe zone");
-            Assert.IsTrue(view.Line.Shown, "and the line says why");
+            Assert.AreEqual(LockedLine.Text, view.Line.Words, "and the line says why");
             var seconds = BeamLook.Of(GameData.Load()).LockedSeconds;
             for (int i = 0; i < seconds * Simulation.TickRate + 5; i++) { Hold(); root.Driver.Step(1); }
             view.Draw();
-            Assert.IsFalse(view.Line.Shown, "gone after lockedSeconds");
+            var crew = GameData.Load().Get(Foe.Topic()).First(f => f.Id == sim.World.Npcs.Get(3).FoeId);
+            Assert.AreEqual(crew.Tells, view.Line.Words, "gone after lockedSeconds; then what to know of the ship that was clicked");
+            for (int i = 0; i < 7 * Simulation.TickRate; i++) { Hold(); root.Driver.Step(1); view.Draw(); }
+            Assert.IsFalse(view.Line.Shown, "and that is gone too");
         }
 
         [Test]

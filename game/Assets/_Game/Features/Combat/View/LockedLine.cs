@@ -17,6 +17,8 @@ namespace GD.Features.Combat.View
 
         /// <summary>Whether the line shows now (the tests read it).</summary>
         public bool Shown => line.Shown;
+        /// <summary>What it says now, or null.</summary>
+        public string Words { get; private set; }
 
         public static LockedLine Create(HudSlots hud)
         {
@@ -25,12 +27,12 @@ namespace GD.Features.Combat.View
         }
 
         /// <summary>Shows other words in the same row this frame (a pack that was called).</summary>
-        public void Say(string words, UnityEngine.Color32 ink) => line.Show(words, ink);
+        public void Say(string words, UnityEngine.Color32 ink) { Words = words; line.Show(words, ink); }
 
         /// <param name="on">Whether the line shows this frame.</param>
         public void End(bool on)
         {
-            if (on) line.Show(Text, Palette.Amber); else line.Hide();
+            if (on) Say(Text, Palette.Amber); else { Words = null; line.Hide(); }
         }
     }
 }
