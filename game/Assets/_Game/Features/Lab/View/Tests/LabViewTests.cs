@@ -280,9 +280,9 @@ namespace GD.Features.Lab.View.Tests
             hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, 2340, 1080, true);
             var room = Room(root);
             for (var i = 0; i < 3; i++) room.Queue[i] = 0;
+            room.Level[room.Plan.PartOf("rack")] = room.Plan.Top(room.Plan.PartOf("rack"));   // two rows of places: a card longer than a phone
             room.QueueCount = 3; room.CraftLeft = 900; room.Version++;
-            var screen = Open(hud);
-            screen.Pick("crafter");
+            var screen = Open(hud); screen.Pick("crafter");
             var scroll = screen.GetComponentsInChildren<ScrollRect>(true).Single();
             Assert.Greater(scroll.content.sizeDelta.y, scroll.viewport.sizeDelta.y + 30f, "longer than a phone");
             scroll.content.anchoredPosition = new Vector2(0f, 30f);

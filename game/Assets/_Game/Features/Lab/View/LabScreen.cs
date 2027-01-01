@@ -93,7 +93,11 @@ namespace GD.Features.Lab.View
 
         // ---- every frame
 
-        void Update() => Tick(Time.unscaledDeltaTime);
+        void Update()
+        {
+            pictures.Next();
+            Tick(Time.unscaledDeltaTime);
+        }
 
         /// <summary>One frame: the stacks and liquids follow the lab, the lit pipes run, the picture is drawn when it changed, the displays say what their machines do, and five times a second the card's live lines. Pictures and
         /// tests call it too (Unity runs no Update in edit mode).</summary>
@@ -172,7 +176,7 @@ namespace GD.Features.Lab.View
             if (room == null) { Kit.Text(root, "No lab on this ship.", w / 2f, h / 2f, Palette.Dim, 2, .5f); return; }
             shown = Key(room);
             btn = big ? view.Hud.TapMin : 22;
-            var made = EnsurePicture(room);
+            var fresh = EnsurePicture(room);
             if (picture == null) { Kit.Text(root, "The lab is dark. Its room did not load.", w / 2f, h / 2f, Palette.Dim, z, .5f); return; }
             picture.Show(room);
             BuildDisplays(room);
@@ -182,7 +186,8 @@ namespace GD.Features.Lab.View
             FillDisplays(room);
             picture.Layered();
             foreach (var update in live) update(room);
-            if (made) picture.Draw(true);   // at once: until the next frame the picture would show the room from above
+            if (!Application.isPlaying) pictures.Finish();   // the editor's pictures and tests run no frames
+            if (fresh) picture.Draw(true);   // at once: until the next frame the picture would show the room from above
         }
 
         /// <summary>Makes the room's picture once; whether it was made now.</summary>
@@ -205,7 +210,7 @@ namespace GD.Features.Lab.View
             return true;
         }
 
-        void OnDestroy() { board?.Dispose(); stage?.Dispose(); picture?.Dispose(); if (lastOwner == this) last = default; }
+        void OnDestroy() { pictures.Dispose(); board?.Dispose(); stage?.Dispose(); picture?.Dispose(); if (lastOwner == this) last = default; }
 
         static (LabPicture picture, LabStage stage) last;
         static LabScreen lastOwner;

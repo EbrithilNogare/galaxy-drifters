@@ -63,12 +63,11 @@ namespace GD.Features.Lab.View
             cardBody = scroll.Content;
             cx = 0; cy = 0;
             if (gas >= 0) Collector(room, gas);
-            else if (chosen == "crafter") { Recipes(room); Gap(); }
+            else if (chosen == "crafter") Shelf(room);
             else if (chosen == "rack") Words("Queue " + room.QueueCount + "/" + room.Slots + " slots", Palette.Text);
             else if (chosen == "store") { Words("Cells " + room.Cells + "/" + room.CellCapacity, Palette.Text); Words("Parts " + room.Parts + "/" + plan.PartsMax + " on the racks", Palette.Dim); }
             else Topics(room);
             if (chosen != "specimen" && !(gas >= 0 && room.Level[gas] == 0)) Upgrade(room, part);
-            if (chosen == "crafter") { cy += 2 * z; Queue(room); }   // last: a phone scrolls to it, and the queue has a display of its own
             var tall = Mathf.CeilToInt(cy);
             var no = room.Message != null ? UiWords.Wrap(room.Message, inner, z) : null;   // a refusal stands under the list, seen wherever it is scrolled to
             var foot = no == null ? 0f : no.Count * LineH + 2 * z;
@@ -148,60 +147,6 @@ namespace GD.Features.Lab.View
             Live(r => { var t = r.TicksToFull(g); return t == 0 ? "The tank is full." : t < 0 ? "Not gathering." : "Full in " + LabText.Time(t); }, Palette.Good);
             Words("Place " + plan.PlaceId[room.Place] + " x" + (plan.PlacePercent[room.Place] / 100f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", skills +" + room.SkillGas + " %", Palette.Dim);
             Gap();
-        }
-
-        void Recipes(LabRoom room)
-        {
-            var plan = room.Plan;
-            for (var r = 0; r < plan.Recipes; r++)
-            {
-                var id = plan.RecipeId[r];
-                var no = NoCraft(room, r);
-                Row(plan.RecipeName[r] + "  " + LabText.Time(room.CraftTicks(r)), Palette.Text, "Craft", () => Send(LabFeature.CraftOf(id)), no == null,
-                    no == null || no == LabRoom.QueueFull || OfPrice(no) ? RecipeCost(plan, r) : no, no == null ? Palette.LodeText : no == LabRoom.QueueFull ? Palette.Dim : Palette.Bad);   // the card says "Queue 3/3" already
-            }
-        }
-
-        void Queue(LabRoom room)
-        {
-            var plan = room.Plan;
-            Words("Queue " + room.QueueCount + "/" + room.Slots, Palette.Dim);
-            if (room.QueueCount == 0) Words("Nothing is queued.", Palette.Dim);
-            for (var i = 0; i < room.QueueCount; i++)
-            {
-                var at = i;
-                var top = cy;
-                var kw = big ? btn : 22;
-                var free = cardInner - kw - 6 * z;   // what is left of the row beside its key
-                if (i == 0) Running(room, top, free);
-                else
-                {
-                    var text = (i + 1) + " " + LabText.Job(room, i) + "  waiting";
-                    cy = top + Mathf.Round((btn - UiWords.Wrap(text, free, z).Count * LineH) / 2f);
-                    Words(text, Palette.Text, free);
-                }
-                cy = top;
-                Key("X", () => Send(LabFeature.UnqueueOf(at)), true, cardInner - kw, kw);
-                cy = top + btn + 4 * z;
-            }
-        }
-
-        /// <summary>The job at work, <paramref name="width"/> wide: a bar with its name and time left in it, or, where both do not fit side by side, the name, the time under it and a thin bar.</summary>
-        void Running(LabRoom room, float top, float width)
-        {
-            var name = "1 " + room.Plan.RecipeName[room.Queue[0]];
-            float Share(LabRoom r) => 1f - (float)r.CraftLeft / r.CraftTicks(r.Queue[0]);
-            if (UiFont.WidthUnits(name + LabText.Time(room.CraftTicks(room.Queue[0])), z) + 14 * z <= width)
-            {
-                var bar = new LabBar(cardBody, cx, top + (btn - (9 * z + 2)) / 2f, width, 9 * z + 2, Palette.Chosen, z, name);
-                live.Add(r => { if (r.QueueCount == 0) return; bar.Set(Share(r)); bar.Right.Text = LabText.Time(r.CraftLeft); });
-                return;
-            }
-            cy = top + Mathf.Round((btn - 2 * LineH - 4 * z) / 2f);
-            Words(LabKit.Short(name, width, z), Palette.Text, width);
-            var left = Words("", Palette.Dim, width);
-            var thin = new LabBar(cardBody, cx, cy, width, 3 * z, Palette.Chosen);
-            live.Add(r => { if (r.QueueCount == 0) return; thin.Set(Share(r)); left.Text = LabText.Time(r.CraftLeft); });
         }
 
         void Topics(LabRoom room)

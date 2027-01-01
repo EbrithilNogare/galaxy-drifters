@@ -16,3 +16,5 @@ MonoBehaviour:
   models:
   - id: lab
     model: {fileID: -8271695732779509171, guid: 69eee8a5ae52c45d7a8eda40bedb47c1, type: 3}
+  - id: fuel_cell
+    model: {fileID: -4442358721828321874, guid: 6c90aaa6e9fb2ef4cb49865c2459e01f, type: 3}

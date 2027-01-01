@@ -6,6 +6,7 @@ using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.View;
 using GD.Features.Lab.Sim;
+using GD.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -119,6 +120,34 @@ namespace GD.Features.Lab.View.Tests
                 var scroll = screen.GetComponentsInChildren<ScrollRect>(true).Single();
                 if (!size.big) Assert.LessOrEqual(scroll.content.sizeDelta.y, scroll.viewport.sizeDelta.y, "no scrolling on a desktop");
                 Assert.GreaterOrEqual(scroll.viewport.sizeDelta.y, size.big ? hud.Slots.TapMin : 22f, "room for a key at least");
+            }
+        }
+
+        /// <summary>The user, 2027-01-01 (#577): crafting shows pictures, and every count fits the screen.</summary>
+        [Test]
+        public void TheShelfShowsPicturesAndEveryCountWithoutScrolling([Values(0, 10)] int collectors)
+        {
+            var hud = Game(collectors, out var root);
+            var room = LabFeature.RoomOf(root.Driver.Sim.World, 1);
+            foreach (var size in Sizes)
+            {
+                var screen = Open(hud, size);
+                screen.Pick("crafter");
+                var scroll = screen.GetComponentsInChildren<ScrollRect>(true).Single();
+                var list = scroll.content;
+                var at = $"{size.w}x{size.h}, level {collectors}";
+                for (var r = 0; r < room.Plan.Recipes; r++) Assert.IsTrue(list.Find("Recipe " + room.Plan.RecipeId[r]).GetComponentInChildren<RawImage>().texture, at + ": a picture of " + room.Plan.RecipeId[r]);
+                Assert.IsTrue(list.Find("Large").GetComponentInChildren<RawImage>().texture, at + ": the large picture");
+                foreach (RectTransform part in list)
+                {
+                    var words = part.GetComponent<UiText>();
+                    if (part.name != "Button X" && part.name != "Large" && !(words && (words.Text.StartsWith("QUEUE") || words.Text.StartsWith("IN STORE")))) continue;
+                    Assert.LessOrEqual(-part.anchoredPosition.y + (words ? 9f : part.sizeDelta.y), scroll.viewport.sizeDelta.y + .5f, $"{at}: {part.name} is below the card's edge");
+                }
+                list.Find("Recipe " + LabPlan.PartsId).GetComponent<Button>().onClick.Invoke();
+                Assert.AreEqual(room.Plan.RecipeOf(LabPlan.PartsId), screen.Made, "a press on a picture shows it large");
+                list = screen.GetComponentsInChildren<ScrollRect>(true).Single().content;
+                list.Find("Recipe " + LabPlan.CellId).GetComponent<Button>().onClick.Invoke();
             }
         }
     }
