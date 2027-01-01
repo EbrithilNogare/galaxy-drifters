@@ -119,7 +119,7 @@ namespace GD.App.Sim.Tests
         }
 
         /// <summary>The way out of a heavy shot this pilot noticed, or null.</summary>
-        static Vec2? Aside(World world, Store<Fighter> fighters, int player, Vec2 me, Dictionary<int, bool> dodges, List<(Vec2 At, float Near, int Until, bool Seen)> circles)
+        internal static Vec2? Aside(World world, Store<Fighter> fighters, int player, Vec2 me, Dictionary<int, bool> dodges, List<(Vec2 At, float Near, int Until, bool Seen)> circles)
         {
             for (int id = 1; id < world.NextId; id++)
             {

@@ -125,6 +125,8 @@ namespace GD.Features.Combat.Sim
         public float Shield { get; }
         /// <summary>Silk round the hull instead of a shield, points (the key "silk"; <see cref="Fighter.Silk"/>).</summary>
         public float Silk { get; }
+        /// <summary>The mines it lays while it hunts (the key "mines"; null: none).</summary>
+        public MineGrid Mines { get; }
         /// <summary>The silk it spins for the others of its pack, points a second (the key "weaves"; 0: none), as far as <see cref="WeaveReach"/> (pixels).</summary>
         public float Weaves { get; }
         public float WeaveReach { get; }
@@ -199,6 +201,7 @@ namespace GD.Features.Combat.Sim
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
+            if (f.Has("mines")) Mines = f.Object("mines", g => new MineGrid(g));
             if (f.Has("weaves")) { Weaves = f.Float("weaves"); WeaveReach = f.Float("weaveReach"); if (!(Weaves > 0 && Weaves <= 10000)) throw f.Bad("weaves", $"is {Weaves}, must be above 0 and at most 10000"); if (!(WeaveReach > 0 && WeaveReach <= 10000)) throw f.Bad("weaveReach", $"is {WeaveReach}, must be above 0 and at most 10000"); }
             if (f.Has("silk")) Silk = f.Float("silk");
             if (!(Silk >= 0 && Silk <= 100000)) throw f.Bad("silk", $"is {Silk}, must be 0 to 100000");

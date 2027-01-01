@@ -87,6 +87,7 @@ namespace GD.Features.Combat.Sim
                 if (fighters.Has(id) && world.Bodies.Has(id)) { var beam = fighters.Get(id).Beaming; Step(sim, id, ref fighters.Get(id)); Tell(sim, id, beam, fighters.Get(id)); }
             for (int i = 0; i < deadCount; i++) Die(sim, dead[i]);
             Weave(world);
+            Mines(sim);
             foreach (var e in sim.Events.Items)
                 if (e.Type == Pickups.Reached && wrecks.Has(e.Other) && salvage.Has(e.Entity)) Loot(sim, e);
         }
@@ -104,7 +105,7 @@ namespace GD.Features.Combat.Sim
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = foe.Hull > 0 ? foe.Hull : classes[foe.ClassId].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Hides = foe.Hides, Near = foe.Near / Ships.PixelsPerCell, Wake = foe.Wake, Hears = foe.Hears, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare), Lance = foe.Lance, Salvo = foe.Salvo });
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Grid = foe.Mines, Mines = foe.Mines != null ? new Mine[foe.Mines.Count] : null, Hides = foe.Hides, Near = foe.Near / Ships.PixelsPerCell, Wake = foe.Wake, Hears = foe.Hears, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare), Lance = foe.Lance, Salvo = foe.Salvo });
             }
         }
 

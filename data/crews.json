@@ -26,5 +26,6 @@
   {"id": "umbra-warship", "class": "bigs", "foe": "umbra_warship", "kind": "crew", "model": "umbra_warship"},
   {"id": "tesk-scout", "class": "micro", "foe": "tesk_scout", "kind": "crew", "model": "tesk_scout"},
   {"id": "tesk-warship", "class": "bigs", "foe": "tesk_warship", "kind": "crew", "model": "tesk_warship"},
+  {"id": "tesk-worker", "class": "mili", "foe": "tesk_worker", "kind": "crew", "model": "tesk_worker"},
   {"id": "mining-midt", "class": "midt", "kind": "crew", "model": "crew_miner", "color": "#6e4a2a", "accent": "#a8803f"}
 ]

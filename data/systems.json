@@ -1256,7 +1256,7 @@
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-1" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-1" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-1" },
-      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-1" },
+      { "class": "mili", "kind": "crew", "foe": "tesk_worker", "home": "patrol-1" },
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-2" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-2" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-2" },
@@ -1266,13 +1266,13 @@
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-3" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-3" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-3" },
-      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-3" },
+      { "class": "mili", "kind": "crew", "foe": "tesk_worker", "home": "patrol-3" },
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-4" },
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-4" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-4" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-4" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-4" },
-      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-4" }
+      { "class": "mili", "kind": "crew", "foe": "tesk_worker", "home": "patrol-4" }
     ],
     "encounters": []
   },
@@ -1425,7 +1425,7 @@
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-1" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-1" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-1" },
-      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-1" },
+      { "class": "mili", "kind": "crew", "foe": "tesk_worker", "home": "patrol-1" },
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-2" },
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-2" },
       { "class": "bigs", "kind": "crew", "foe": "tesk_warship", "home": "patrol-2" },
@@ -1440,7 +1440,7 @@
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-3" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-3" },
       { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-3" },
-      { "class": "micro", "kind": "crew", "foe": "tesk_scout", "home": "patrol-3" }
+      { "class": "mili", "kind": "crew", "foe": "tesk_worker", "home": "patrol-3" }
     ],
     "encounters": []
   },

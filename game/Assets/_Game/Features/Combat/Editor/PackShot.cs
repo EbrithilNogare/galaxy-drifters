@@ -102,6 +102,34 @@ namespace GD.Features.Combat.Editor
             });
         }
 
+        /// <summary>A Tesk surveyor with two warships, its mines on their way: out/unity/surveyor.png and -phone.</summary>
+        [SnapshotShot(207)]
+        public static void Surveyor(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = "tessar" });
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(3);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: the game in Tessar has no HudView"); return; }
+            var sim = root.Driver.Sim;
+            sim.World.Ships.Get(1).Class = "max";   // the ship of that hour: a Nano would not live long enough for a picture
+            root.Driver.Step(2);
+            int surveyor = Enumerable.Range(1, sim.World.NextId - 1).FirstOrDefault(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && sim.World.Npcs.Get(id).FoeId == "tesk_worker");
+            if (surveyor == 0) { Debug.LogError("Snapshot: no surveyor in Tessar"); return; }
+            var here = sim.World.Bodies.Get(surveyor).Pos + new Vec2(-30f, -6f);
+            HudShot.Crisp(() =>
+            {
+                Hold(root, here, 3);
+                sim.Send(new Command(Sim.Combat.Fire, surveyor));
+                Hold(root, here, 218);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "surveyor");
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "surveyor-phone");
+            });
+        }
+
         static List<int> Pack(Simulation sim, Vec2 at)
         {
             var ids = new List<int>();

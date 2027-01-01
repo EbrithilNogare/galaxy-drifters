@@ -67,7 +67,8 @@ namespace GD.Features.Combat.View
         {
             var fighters = sim.World.Find<Fighter>();
             foreach (var e in sim.Events.Items)
-                if (e.Type == Sim.Combat.SalvoBursts && fighters.Has(e.Entity) && fighters.Get(e.Entity).Salvo is { } salvo && salvo.Stay <= 0f) effects.Blast(OnPlane(e.Point), salvo.Near, sim.Tick / (float)Simulation.TickRate);
+                if (e.Type == Sim.Combat.MineBursts && fighters.Has(e.Entity) && fighters.Get(e.Entity).Grid is { } grid) effects.Blast(OnPlane(e.Point), grid.Near, sim.Tick / (float)Simulation.TickRate);
+                else if (e.Type == Sim.Combat.SalvoBursts && fighters.Has(e.Entity) && fighters.Get(e.Entity).Salvo is { } salvo && salvo.Stay <= 0f) effects.Blast(OnPlane(e.Point), salvo.Near, sim.Tick / (float)Simulation.TickRate);
         }
     }
 }

@@ -189,7 +189,8 @@ namespace GD.Features.Combat.View
             Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
             if (InPieces(sim, id, model, ship, now)) return;
             var hidden = id != view.Player && Cloaked.Is(sim.World, id);
-            Circles(id, model, f, now, hidden);   // what it laid is there, also when nobody sees the ship
+            Circles(id, model, f, now, hidden);
+            Field(id, f);   // what it laid is there, also when nobody sees the ship
             if (!hidden) Threat(sim.World, id, model, f);
             if (hidden) { Hidden(sim, id, model, ship); return; }
             var shell = sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).Shell;

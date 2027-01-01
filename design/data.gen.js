@@ -1939,6 +1939,13 @@ window.GDD_DATA = {
    "model": "tesk_warship"
   },
   {
+   "id": "tesk-worker",
+   "class": "mili",
+   "foe": "tesk_worker",
+   "kind": "crew",
+   "model": "tesk_worker"
+  },
+  {
    "id": "mining-midt",
    "class": "midt",
    "kind": "crew",
@@ -2435,6 +2442,36 @@ window.GDD_DATA = {
     "near": 3.2,
     "steady": 0.5,
     "most": 0.6
+   }
+  },
+  {
+   "id": "tesk_worker",
+   "class": "mili",
+   "name": "Tesk surveyor",
+   "race": "tesk",
+   "warns": "Tesk: this lot is measured. Leave.",
+   "color": "#a0c0ff",
+   "hull": 300,
+   "shield": 250,
+   "dps": 12,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.95,
+   "pack": "tesk",
+   "fights": "oolm",
+   "mines": {
+    "every": 2,
+    "count": 6,
+    "step": 1.3,
+    "apart": 10,
+    "from": 32,
+    "near": 7,
+    "fuse": 1.1,
+    "damage": 260,
+    "most": 0.12
    }
   },
   {
@@ -5931,6 +5968,21 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "tesk_worker",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 0,
+     "max": 2
+    },
+    {
+     "resource": "glyphs",
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  {
    "id": "tesk_warship",
    "drops": [
     {
@@ -6466,6 +6518,10 @@ window.GDD_DATA = {
     {
      "id": "tesk_warship",
      "text": "Tesk warship"
+    },
+    {
+     "id": "tesk_worker",
+     "text": "Tesk surveyor"
     },
     {
      "id": "tesk_scout",
@@ -21145,9 +21201,9 @@ window.GDD_DATA = {
      "home": "patrol-1"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "tesk_scout",
+     "foe": "tesk_worker",
      "home": "patrol-1"
     },
     {
@@ -21205,9 +21261,9 @@ window.GDD_DATA = {
      "home": "patrol-3"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "tesk_scout",
+     "foe": "tesk_worker",
      "home": "patrol-3"
     },
     {
@@ -21241,9 +21297,9 @@ window.GDD_DATA = {
      "home": "patrol-4"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "tesk_scout",
+     "foe": "tesk_worker",
      "home": "patrol-4"
     }
    ],
@@ -22335,9 +22391,9 @@ window.GDD_DATA = {
      "home": "patrol-1"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "tesk_scout",
+     "foe": "tesk_worker",
      "home": "patrol-1"
     },
     {
@@ -22425,9 +22481,9 @@ window.GDD_DATA = {
      "home": "patrol-3"
     },
     {
-     "class": "micro",
+     "class": "mili",
      "kind": "crew",
-     "foe": "tesk_scout",
+     "foe": "tesk_worker",
      "home": "patrol-3"
     }
    ],
