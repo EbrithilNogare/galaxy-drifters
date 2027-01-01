@@ -9,6 +9,8 @@ What every other 3D model looks like, how big it is, what the game does with it.
 ## Built
 Every model below exists as a `.glb` in `game/Assets/_Game/Art/Models/<Family>/`. **In game** marks what the game places today.
 
+Every ship leans into its turn like a plane and stands upright again when it flies straight (`Lean.cs`; only to be looked at).
+
 ### One world, three makers
 | Maker | Shape rule | Colours | Lights |
 |---|---|---|---|

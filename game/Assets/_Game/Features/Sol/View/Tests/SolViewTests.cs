@@ -156,7 +156,7 @@ namespace GD.Features.Sol.View.Tests
             for (int id = 1; id < sim.World.NextId; id++)
             {
                 if (!pilots.Has(id) || !sim.World.Bodies.Has(id) || !root.Bodies.Of(id)) continue;
-                Assert.Less(Quaternion.Angle(SimSpace.Facing(pilots.Get(id).Heading), root.Bodies.Of(id).rotation), 1f, $"pilot {id}");
+                Assert.Less(Vector3.Angle(SimSpace.Facing(pilots.Get(id).Heading) * Vector3.forward, root.Bodies.Of(id).forward), 1f, $"pilot {id}: its nose is where it flies, however it leans");
             }
             int tagged = 0;
             for (int id = 1; id < sim.World.NextId; id++)

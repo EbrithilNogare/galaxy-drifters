@@ -36,7 +36,7 @@ namespace GD.Features.Lairs.View
                 if (!lairs.Has(s.Lair)) continue;
                 ref var l = ref lairs.Get(s.Lair);
                 if (!looks.TryGetValue(id, out var ship) && (ship = Make(id, s, l)) == null) continue;
-                ship.Model.rotation = SimSpace.Facing(s.PrevHeading, s.Heading, view.Driver.Alpha);
+                Lean.Turn(ship.Model, s.PrevHeading, s.Heading, view.Driver.Alpha, view.Driver.Sim.Tick + view.Driver.Alpha);
                 var speed = world.Bodies.Get(id).Vel.Length;
                 if (ship.Fire) ship.Fire.Toward(Exhaust.ThrustFor(speed, Mathf.Max(1f, speeds.Cells(ship.Class))), Exhaust.NpcRate);
                 if (s.Role == LairRole.Drone) ship.Model.localScale = Vector3.one * Coming(world, id, l, s);

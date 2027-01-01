@@ -117,7 +117,7 @@ namespace GD.Features.Hush.View
                 if (id == 0 || !store.Has(id) || !world.Bodies.Has(id)) continue;
                 ref var h = ref store.Get(id);
                 if (!looks.TryGetValue(id, out var ship) && (ship = Make(id, h)) == null) continue;
-                ship.Model.rotation = SimSpace.Facing(h.PrevHeading, h.Heading, view.Driver.Alpha);
+                Lean.Turn(ship.Model, h.PrevHeading, h.Heading, view.Driver.Alpha, view.Driver.Sim.Tick + view.Driver.Alpha);
                 var at = ship.Model.position;
                 var whole = Whole(world.Bodies.Get(id).Pos, h.Coming || swarm.Phase == HushPhase.Home);
                 ship.Model.localScale = Vector3.one * whole;

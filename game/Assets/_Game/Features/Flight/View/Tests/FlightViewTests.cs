@@ -47,6 +47,27 @@ namespace GD.Features.Flight.View.Tests
         public void TheFireFollowsTheTopSpeedThePlaceAllows(float factor, float distance, float fire) =>
             Assert.That(FlightView.Fire(10f, factor, distance, 2f), Is.EqualTo(fire).Within(1e-4f));
 
+        /// <summary>A ship that turns left dips its left side, keeps its nose on its heading, and stands upright again when it flies straight.</summary>
+        [Test]
+        public void AShipLeansIntoItsTurnAndComesUprightAgain()
+        {
+            var ship = new GameObject("Ship").transform;
+            try
+            {
+                float heading = Mathf.PI / 2f, tick = 0f;
+                const float turn = Lean.HardTick;
+                for (var i = 0; i < 30; i++, tick++) { Lean.Turn(ship, heading, heading + turn, 1f, tick); heading += turn; }
+                Assert.That(ship.GetComponent<Lean>().Roll, Is.EqualTo(Lean.Most).Within(.01f));
+                var flat = SimSpace.Facing(heading);
+                Assert.Less(Vector3.Angle(flat * Vector3.forward, ship.forward), .5f, "the nose stays on the heading");
+                var left = new Vector3(-Mathf.Sin(heading), 0f, Mathf.Cos(heading));   // a quarter turn left of the way it flies
+                Assert.Less((ship.rotation * (Quaternion.Inverse(flat) * left)).y, -.2f, "its left side is down");
+                for (var i = 0; i < 30; i++, tick++) Lean.Turn(ship, heading, heading, 1f, tick);
+                Assert.That(Quaternion.Angle(ship.rotation, flat), Is.LessThan(.1f));
+            }
+            finally { Object.DestroyImmediate(ship.gameObject); }
+        }
+
         [Test]
         public void EveryShipsFireBurnsBehindItsSternAndGrowsWithThrust()
         {

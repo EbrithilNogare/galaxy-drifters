@@ -209,7 +209,7 @@ namespace GD.Features.Sol.View
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
                 ref var p = ref pilots.Get(id);
-                model.rotation = SimSpace.Facing(p.PrevHeading, p.Heading, view.Driver.Alpha);
+                Lean.Turn(model, p.PrevHeading, p.Heading, view.Driver.Alpha, view.Driver.Sim.Tick + view.Driver.Alpha);
                 if (model.TryGetComponent<Exhaust>(out var fire)) fire.Toward(Thrust(sim, id, p.Class), Exhaust.NpcRate);
             }
             tags.Draw(sim);
