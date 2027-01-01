@@ -10,6 +10,7 @@ namespace GD.Core.View
     {
         readonly Dictionary<int, Transform> views = new Dictionary<int, Transform>();
         readonly Dictionary<int, float> heights = new Dictionary<int, float>();
+        readonly Dictionary<int, Vector3> shifts = new Dictionary<int, Vector3>();
         readonly List<int> gone = new List<int>();
         TickDriver driver;
 
@@ -45,6 +46,16 @@ namespace GD.Core.View
         /// <summary>How high the entity is drawn above the plane (0 for none).</summary>
         public float HeightOf(int entity) => heights.TryGetValue(entity, out var h) ? h : 0f;
 
+        /// <summary>Draws the entity this far from its place, from now on (zero: at its place): a ship that rises out of a station's deck. The Sim knows nothing of it.</summary>
+        public void Shift(int entity, Vector3 by)
+        {
+            if (by == ShiftOf(entity)) return;
+            if (by == Vector3.zero) shifts.Remove(entity); else shifts[entity] = by;
+            if (Of(entity) is { } drawn && drawn && driver.Sim.World.Bodies.Has(entity)) PlaceOne(entity, drawn, driver.Alpha);
+        }
+
+        public Vector3 ShiftOf(int entity) => shifts.TryGetValue(entity, out var by) ? by : Vector3.zero;
+
         /// <summary>The object drawn for the entity, or null (features turn it, the camera follows it).</summary>
         public Transform Of(int entity) => views.TryGetValue(entity, out var view) && view ? view : null;
 
@@ -57,7 +68,7 @@ namespace GD.Core.View
         {
             var at = SimSpace.Drawn(driver.Sim.World.Bodies.Get(entity), alpha);
             at.y = heights[entity];
-            view.position = at;
+            view.position = at + ShiftOf(entity);
         }
 
         void Place(float alpha)
@@ -73,6 +84,7 @@ namespace GD.Core.View
                 if (views[id]) ModelTint.Remove(views[id].gameObject);
                 views.Remove(id);
                 heights.Remove(id);
+                shifts.Remove(id);
             }
             gone.Clear();
         }

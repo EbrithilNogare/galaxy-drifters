@@ -24,6 +24,7 @@ namespace GD.Features.Sol.View
         ChartBody[] chart;
         float radius;
         PilotTags tags;
+        HatchView hatch;
         ShipSpeeds speeds;
 
         /// <summary>The moment the planets are placed for (unix seconds): the clock when the world is first drawn after loading (decisions 2026-12-14), or a fixed one a picture sets first.</summary>
@@ -43,7 +44,9 @@ namespace GD.Features.Sol.View
             self.heights = HeightTuning.Of(view.Data);
             self.models = Resources.Load<SolModels>(SolModels.Resource);
             self.Lay();
+            self.hatch = new HatchView(view);
             self.tags = PilotTags.Create(view, self.transform);
+            self.tags.Under = self.hatch.Under;
             if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
             else if (self.system != null) self.MakeBackdrop();
             self.PutOnHud(view.Hud);
@@ -196,6 +199,9 @@ namespace GD.Features.Sol.View
         /// <summary>The labels over the friendly pilots.</summary>
         public PilotTags Tags => tags;
 
+        /// <summary>The openings of the stations' decks and the ships in them.</summary>
+        public HatchView Hatch => hatch;
+
         /// <summary>The slots the tags read (the tests put a fake HP and rank in them).</summary>
         public HudSlots Slots => view.Hud;
 
@@ -228,6 +234,7 @@ namespace GD.Features.Sol.View
                 Lean.Turn(model, p.PrevHeading, p.Heading, view.Driver.Alpha, view.Driver.Sim.Tick + view.Driver.Alpha);
                 if (model.TryGetComponent<Exhaust>(out var fire)) fire.Toward(Thrust(sim, id, p.Class), Exhaust.NpcRate);
             }
+            hatch.Draw(sim);
             tags.Draw(sim);
         }
 
@@ -244,6 +251,7 @@ namespace GD.Features.Sol.View
             if (!ship && cells > 0f) body.transform.localScale = Vector3.one * (cells / Mathf.Max(0.01f, MaxSide(body)));   // the station is drawn as wide as data/systems.json says
             if (!ship && cells > 0f) body = Centred(body);
             view.Bodies.Add(entity, body, ship ? heights.Npc : heights.Station);
+            if (!ship) hatch.Add(entity, body);
             if (paint.HasValue) ShipPaint.Apply(body, paint);   // the same paint code as the player's ship: a swap of the channel materials, after the finish
         }
 

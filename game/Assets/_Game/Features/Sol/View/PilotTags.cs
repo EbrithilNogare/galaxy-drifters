@@ -28,6 +28,9 @@ namespace GD.Features.Sol.View
 
         public void Auto() => labels.Auto();
 
+        /// <summary>Whether a ship is inside a station, under its deck: it has no label there.</summary>
+        public System.Func<Transform, bool> Under { get; set; }
+
         /// <summary>One frame: a label over every friendly pilot that has a drawn body and is on the screen.</summary>
         public void Draw(Simulation sim, Camera camera = null)
         {
@@ -39,7 +42,7 @@ namespace GD.Features.Sol.View
             {
                 if (!world.Npcs.Has(id) || !world.Npcs.Get(id).Friendly) continue;
                 var model = view.Bodies.Of(id);
-                if (!model) continue;
+                if (!model || Under != null && Under(model)) continue;
                 var npc = world.Npcs.Get(id);
                 var info = new LabelInfo { Name = npc.Name, Color = Palette.Ally, RankOf = hud.Rank, Level = npc.Level, Quiet = true };
                 if (id == focus && hud.Vitals != null) Bars(ref info, hud.Vitals(sim, id));

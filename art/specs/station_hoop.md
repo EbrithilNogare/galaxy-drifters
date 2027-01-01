@@ -15,7 +15,7 @@ A dark 18-gon in the dark: a tunnel ring with lit windows, room blocks on its ou
 About 128 cells across with the solar wings (the rim's nodes at radius 57, the tunnel ring's corners at 47). Built at real size (1 cell = 7.27 m). Top at z = TOP (-1.5): nothing is higher, ships fly over it.
 
 ## Layout (cells from the centre; angles from +x, counter-clockwise)
-1. **Deck** (the dock): a hexagon of radius 12.4, top 0.4 below TOP, a corner at 100 deg. Anchor `dock` in its middle.
+1. **Deck** (the dock): a hexagon of radius 12.4, top 0.4 below TOP, a corner at 100 deg. Anchor `dock` in its middle. Only its edge is solid: the opening in it (corner radius 11.3, anchor `hatch` at its first corner) is closed in the game by a field of hexagon tiles in the colour of the deck. Under it a shaft nine cells deep with four bars of light on each side, out of which ships rise (the user, 2027-01-01).
 2. **Middle**: a hexagon of tunnel, corners at radius 28 (40, 100, ... deg), a round joint at each. Between it and the deck, one thing per side: rooms (70, 130, 10 deg), the control room (190 deg, facing the gate: round, a band of dark glass all the way round, a small dish beside it), the Exchange (250 deg, a hall with a thin skylight and an awning), the tennis hall (310 deg).
 3. **Six ways out** from the deck to the ring: tunnels at 100, 220 and 340 deg, light trusses at 40, 160 and 280 deg. A row of three tanks along the tunnel at 100 deg.
 4. **Tunnel ring**: 18 sides, a round joint at every corner, a row of windows on top. **Truss rim**: only on the five solar sides (1, 7, 12, 14, 16): a truss along the side, a node at each of its ends, a tie from each node to its joint (user, 2026-12-20: the rim only at the solar panels).
@@ -42,42 +42,42 @@ A pale wall or roof besides the two sports halls, orange or any signal colour on
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 118.38 x 120.45 x 2.8 cells (across x along x height); lowest z -4.3, highest z -1.5.
-- Triangles: 20630.
-- Materials by surface area: `station_dark` 45%, `hull_dark` 19%, `metal_black` 11%, `station_hull` 10%, `solar_dark` 5%, `metal_dark` 4%, `runway` 2%, `glass_dark` 1%.
-- Anchors: berth x8, dock x1.
+- Size: 118.38 x 120.45 x 10.8 cells (across x along x height); lowest z -12.3, highest z -1.5.
+- Triangles: 21030.
+- Materials by surface area: `station_dark` 38%, `hull_dark` 18%, `metal_black` 18%, `station_hull` 10%, `metal_dark` 6%, `solar_dark` 5%, `deck_plate` 2%, `light_blue` 1%.
+- Anchors: berth x8, dock x1, hatch x1.
 ### Top view (front = top row, one character = 9.87 x 10.04 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -4.30 up in steps of 0.31.
+Height map: `.` empty, `0`..`9` = highest point from z -12.30 up in steps of 1.20.
 ```
-.67788776...
-6788888887..
-688.88..887.
-888888887866
-88887878.886
-8.8877787586
-87888788888.
-888887988886
-688.88858876
-66888888866.
-6668888866..
-..6677766...
+.88888888...
+8888888888..
+888.88..888.
+888888888888
+88888888.888
+8.888.888888
+88888888888.
+888888988888
+888.88888888
+88888888888.
+8888888888..
+..8888888...
 ```
 Paint map of what is seen from above:
 ```
-.ddiabaaa...
+.ddjabaaa...
 ddaccbccab..
 ddb.ba..cag.
 abbcccabgbdd
-bgbcacgc.bdd
-..cbmbcaftad
-c.cccmpcccc.
+bgbcabgc.bdd
+..cbbebafvad
+c.cccbbcccc.
 ccccbgacbcad
 aac.fccfbddd
 dgdcbbgcbdd.
 .dddaddbag..
 ...g.gddd...
 ```
-Key: `a` = `station_hull`, `b` = `station_dark`, `c` = `hull_dark`, `d` = `solar_dark`, `f` = `metal_black`, `g` = `metal_dark`, `i` = `air_skin`, `m` = `hazard`, `p` = `court_green`, `t` = `lamp_b`.
+Key: `a` = `station_hull`, `b` = `station_dark`, `c` = `hull_dark`, `d` = `solar_dark`, `e` = `deck_plate`, `f` = `metal_black`, `g` = `metal_dark`, `j` = `air_skin`, `v` = `lamp_b`.
 
 ### Anchors (x, y, z in cells)
 - `berth_0` at (-24.96, 32.17, -2.80)
@@ -88,12 +88,14 @@ Key: `a` = `station_hull`, `b` = `station_dark`, `c` = `hull_dark`, `d` = `solar
 - `berth_5` at (24.96, -32.17, -2.80)
 - `berth_6` at (-15.38, -37.70, -2.80)
 - `berth_7` at (1.56, -40.69, -2.80)
-- `dock_0` at (-0.00, -0.00, -1.90)
+- `dock_0` at (0.00, 0.00, -1.90)
+- `hatch_0` at (-1.96, 11.13, -1.90)
 
 ### Lit faces (the only glow)
-- `lamp_y`: 270 faces, e.g. (-8.4,47.7) (-8.4,47.6) (-8.4,47.6) (-8.2,47.6) (-8.5,47.5) (-8.4,47.4) (0.0,47.2) (-0.2,47.0) (0.0,47.0) (0.0,47.0) ...
 - `station_window`: 249 faces, e.g. (3.1,54.0) (6.2,53.5) (9.3,52.9) (15.5,51.8) (-21.8,49.5) (21.8,49.5) (3.0,49.1) (5.7,48.6) (8.5,48.2) (11.3,47.7) ...
 - `air_skin`: 240 faces, e.g. (-5.3,54.0) (-4.7,54.0) (-4.4,54.0) (-4.2,54.0) (-6.4,53.9) (-4.5,53.8) (-4.2,53.8) (-4.0,53.8) (-7.6,53.7) (-5.2,53.7) ...
+- `lamp_y`: 234 faces, e.g. (-8.4,47.7) (-8.4,47.6) (-8.4,47.6) (-8.2,47.6) (-8.5,47.5) (-8.4,47.4) (0.0,47.2) (-0.2,47.0) (0.0,47.0) (0.0,47.0) ...
+- `light_blue`: 144 faces, e.g. (0.3,10.3) (0.3,10.3) (0.3,10.3) (0.3,10.3) (-3.8,9.5) (-3.8,9.5) (-3.8,9.5) (-3.8,9.5) (3.4,9.2) (3.4,9.2) ...
 - `lamp_b`: 120 faces, e.g. (-27.4,32.5) (-27.2,32.5) (-27.3,32.4) (-27.3,32.4) (-27.3,32.3) (-27.1,32.3) (-24.5,30.1) (-24.2,30.1) (-24.3,30.0) (-24.3,30.0) ...
 - `lamp_r`: 72 faces, e.g. (-36.6,43.9) (-36.8,43.7) (-36.6,43.7) (-36.6,43.7) (-36.4,43.7) (-36.6,43.5) (-49.4,28.7) (49.4,28.7) (-49.6,28.5) (-49.4,28.5) ...
 - `air_lit`: 48 faces, e.g. (-4.9,52.8) (-6.1,52.6) (-7.4,52.3) (-4.8,52.2) (-8.6,52.1) (-6.0,52.0) (-9.8,51.9) (-7.3,51.8) (-11.0,51.7) (-4.7,51.6) ...

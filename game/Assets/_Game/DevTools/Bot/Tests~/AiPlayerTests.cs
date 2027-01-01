@@ -59,7 +59,7 @@ namespace GD.DevTools.Bot.Tests
         [Test]
         public void TheBotFitsShieldsBeforeItFightsTheMiningCrewAndPutsItsMiningFitBackAfterIt()
         {
-            var bot = Play(1f, 1, 140);   // a quick player has its Micro before it owns the shields for the crew: the one who needs the kit
+            var bot = Play(1f, 5, 140);   // a quick player has its Micro before it owns the shields for the crew: the one who needs the kit
             var fit = bot.Ms.TickOf("kit:fit:midt");
             var fight = bot.Ms.TickOf("fight:midt");
             Assert.That(bot.Ms.TickOf("kill:mili"), Is.InRange(1, fight), "the lone Wakeful is its first fight, won before the crew");

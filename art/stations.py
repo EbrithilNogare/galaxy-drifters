@@ -482,8 +482,27 @@ def cart(b, p0, p1, f):
     """A yellow work cart on a truss, f of the way along it."""
     with b.at((p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f, 0), rz=math.atan2(p1[1] - p0[1], p1[0] - p0[0])): b.box(0, 0, ZW, 2.8, 2.4, .4, 'furn_yellow', top='hazard')
 
+HOLE, DEEP = 11.3, 9.0                                          # the opening of the landing deck: its corner radius, how deep the shaft under it is
 def deck(b, ph=0.0):
-    b.prism(hexagon(13.4, 0, 0, ph), T - 2.8, T - 1.5, 'station_dark'); dock(b, hexagon(12.4, 0, 0, ph), z=T - .4, lamps=2.6)
+    """The landing deck of Earth Station: only its edge. The game closes the opening with a field of hexagon tiles (Features/Sol/View, anchor `hatch`), and ships rise out of the lit shaft
+    below it (the user's picks of 2027-01-01: loose tiles, the ripple)."""
+    z = T - .4; hole = hexagon(HOLE, 0, 0, ph)
+    b.ring(hexagon(13.4, 0, 0, ph), hole, T - 2.8, T - 1.5, 'station_dark')
+    b.ring(hexagon(12.4, 0, 0, ph), hole, z - 1.1, z, 'station_dark', top='runway')
+    o, i = hexagon(12.15, 0, 0, ph), hexagon(11.8, 0, 0, ph)
+    for k in range(6): b.decal([(*o[k], z + .02), (*o[(k + 1) % 6], z + .02), (*i[(k + 1) % 6], z + .02), (*i[k], z + .02)], 'hazard', (0, 0, 1))
+    for k in range(6):                                          # lamps on the edge, two to a side
+        for t in (.3, .7):
+            p, q = o[k], o[(k + 1) % 6]; lamp(b, (p[0] + (q[0] - p[0]) * t) * 1.012, (p[1] + (q[1] - p[1]) * t) * 1.012, z + .01, 'lamp_y', .25)
+    for n in range(3):                                          # the shaft: three rings of wall under the edge
+        top = T - 2.8 - n * 2.66
+        b.ring(hexagon(HOLE + 1, 0, 0, ph), hexagon(HOLE + .03, 0, 0, ph), top - 2.66, top, 'metal_dark' if n % 2 else 'metal_black')
+    for n in range(4):                                          # and four bars of light on each of its sides
+        for k in range(6):
+            a = ph + math.radians(30 + 60 * k); r = HOLE * math.cos(math.pi / 6) - .05
+            with b.allow_clip(), b.at((math.cos(a) * r, math.sin(a) * r, T - 2.4 - n * 2.1), rz=a): b.box(0, 0, 0, .2, 6.5, .22, 'light_blue')
+    b.prism(hexagon(HOLE + 1, 0, 0, ph), z - DEEP - 1.4, z - DEEP - .9, 'metal_black', top='deck_plate')
+    b.anchor('dock', (0, 0, z)); b.anchor('hatch', (HOLE * math.cos(ph), HOLE * math.sin(ph), z))      # a corner of the opening: how large it is and how it is turned
 
 def tunnel(b, x0, y0, x1, y1, cut=1.7, m='hull_dark'):
     """A pressurised tunnel people walk through, a window every cell and a half; cut short at both ends for a joint."""

@@ -145,6 +145,7 @@ namespace GD.Features.Sol.Sim
                 throw new DataException(new[] { $"systems.json: {system.Id} trafficFrom {system.TrafficFrom} is less than pilotflight.json near {t.Near} plus the station's {system.Stations[0].Cells} cells: traffic would come and go where a player at the station sees it" });
             Places();
             CheckLone();
+            FindHatch();
         }
 
         /// <summary>The system this Sim lays out.</summary>
@@ -186,6 +187,7 @@ namespace GD.Features.Sol.Sim
             Roll(sim);
             if (sleepy) Rouse(world);
             nearCount = 0;
+            Turns(sim);
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!pilots.Has(id)) continue;

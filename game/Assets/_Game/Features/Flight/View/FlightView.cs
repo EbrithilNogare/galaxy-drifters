@@ -82,7 +82,7 @@ namespace GD.Features.Flight.View
             var player = view.Bodies.Of(view.Player);
             if (!player) return;
             if (flying == null || !flying.Has(view.Player)) player.rotation = Facing(Heading.North);
-            view.Camera.LookAt(player.position);
+            view.Camera.LookAt(player.position - view.Bodies.ShiftOf(view.Player));   // where the Sim has it, not where a rise out of a station shows it
         }
 
         /// <summary>The rotation of a model whose nose points at <paramref name="heading"/> (radians from east toward north, the Sim's).</summary>

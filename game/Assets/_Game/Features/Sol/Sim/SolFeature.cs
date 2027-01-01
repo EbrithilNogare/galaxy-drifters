@@ -9,7 +9,7 @@ namespace GD.Features.Sol.Sim
     /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>, <see cref="Systems"/> and <see cref="Begin"/>; its View is SolView.</summary>
     public static class SolFeature
     {
-        public static Topic[] Topics() => new Topic[] { StarSystem.Topic(), PilotTuning.Topic(), Zone.Topic(), SunLook.Topic(), Crew.Topic(), Callsigns.Topic() };
+        public static Topic[] Topics() => new Topic[] { StarSystem.Topic(), PilotTuning.Topic(), HatchTuning.Topic(), Zone.Topic(), SunLook.Topic(), Crew.Topic(), Callsigns.Topic() };
 
         /// <summary>The system a game plays in: the save's when this data lays it out, else the one a new game starts in (data/start.json). A save of a system that is gone starts at the start system's start point (<see cref="Pilots"/>).</summary>
         public static string SystemFor(DataSet data, SaveData save)

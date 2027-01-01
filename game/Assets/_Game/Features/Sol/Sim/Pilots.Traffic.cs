@@ -47,11 +47,13 @@ namespace GD.Features.Sol.Sim
             if (p.Mode == Pilot.Docked || p.Mode == Pilot.Away)
             {
                 if (--p.Wait > 0) return;
+                if (p.Mode == Pilot.Docked && MustWait(world, p)) { p.Wait = 1; return; }   // another ship is in the opening
                 if (p.Mode == Pilot.Docked)   // undocks: from the station's middle out to a point on the edge
                 {
                     p.Mode = Pilot.Leaving;
                     p.Target = Edge(p.Slot, p.Trip * 2 + 1);
                     world.Bodies.Set(id, Body.At(dock));
+                    StartClimb(id, ref p);
                 }
                 else   // the next ship of this place comes in, a new pilot
                 {
@@ -69,17 +71,18 @@ namespace GD.Features.Sol.Sim
             }
             if (!world.Bodies.Has(id)) return;
             ref var b = ref world.Bodies.Get(id);
+            if (AtHatch(world, id, ref p, ref b)) return;
             if (think) p.Far = !Near(b.Pos);
             if (p.Far && !think) return;
             p.Leg += p.Far ? thinkTicks : 1;
-            var near = p.Mode == Pilot.Arriving ? dockRadius : arrive * t.LeaveReach;
+            var near = p.Mode != Pilot.Arriving ? arrive * t.LeaveReach : hatch != null && !p.Far && p.Member >= 0 ? 0f : dockRadius;   // into an opening it sinks (AtHatch)
             if ((p.Target - b.Pos).Length < near || p.Leg > legMax * t.TripLegs)   // there (or never getting there): it docks, or it has left the system
             {
                 var docking = p.Mode == Pilot.Arriving;
                 if (Near(b.Pos) && !(docking && (b.Pos - dock).Length <= dockRadius))   // the player would see it vanish: a ship leaving flies on outward, one that never got in tries again
                 {
                     if (!docking) { var outward = p.Target - dock; var l = outward.Length; p.Target = circle.Inside(p.Target + (l < 1e-4f ? new Vec2(1f, 0f) : outward * (1f / l)) * (t.Near * 0.5f)); }
-                    p.Leg = 0;
+                    p.Leg = docking ? 0 : Gone;
                     return;
                 }
                 var h = Callsigns.Seed(system.Id, Traffic, p.Slot, p.Trip * 2 + (p.Mode == Pilot.Arriving ? 0 : 1)) + 7;

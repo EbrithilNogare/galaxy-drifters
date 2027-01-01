@@ -11,7 +11,7 @@ How to work here, one short line each. Delete what no longer helps.
 - Tests pass while nothing is drawn: take `node tools/unity.js shot` and open the picture.
 - `test` and `run` are `-nographics`: render tests and camera pictures need `shot` or the editor binary.
 - A failed compile leaves `game/Temp/UnityLockfile`: delete it only when no Unity process runs.
-- A new `.glb` or shader needs `ProjectSetup.Run` (WorldFinishes); it also rewrites a last digit in `toon_bands.mat`: put the file's HEAD content back. Search for shader-name checks before adding a shader.
+- A new `.glb`, or a changed one with a material it had not, or a shader needs `ProjectSetup.Run` (WorldFinishes; else that material is drawn raw, nearly black); it also rewrites a last digit in `toon_bands.mat`: put the file's HEAD content back. Search for shader-name checks before adding a shader.
 - A new view model id, system or race: `node tools/unity.js run GD.EditorTools.ProjectSetup.Run` (SolSetup) before `shot`, then `GD.Features.Books.Editor.BooksSetup.Run` and `GD.Features.Missions.Editor.MissionsSetup.Run`, which it does not call. The Editor asmdef cannot see View types. After placing a backdrop planet: `dotnet.js test --filter SkySeen` (else only `check.js` finds it off the screen).
 - Edit mode runs no LateUpdate, OnDestroy or unscaledTime: give Views a public `Draw()`, classes a `Frame(dt)` and `Stop()`; reset static screen state in TearDown.
 - Editor pictures: UiRoots show up to the HUD's sorting order; set `UiScale.Use(graphics.json desktopUi)` first; crop with `node_modules/sharp` and look at 1:1.

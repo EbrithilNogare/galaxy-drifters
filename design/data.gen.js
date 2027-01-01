@@ -3181,6 +3181,22 @@ window.GDD_DATA = {
    "foundSeconds": 8
   }
  ],
+ "hatch": [
+  {
+   "id": "default",
+   "stations": [
+    "station_hoop"
+   ],
+   "open": 0.7,
+   "lead": 0.42,
+   "climb": 1.05,
+   "close": 0.7,
+   "deep": 7,
+   "over": 6,
+   "ring": 20,
+   "keep": 60
+  }
+ ],
  "heights": [
   {
    "id": "default",
