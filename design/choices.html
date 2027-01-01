@@ -43,6 +43,7 @@ article.v p b{color:var(--dim);font-weight:600;margin-right:6px}
 button.pk{background:#102a38;color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:38px}
 button.pk[aria-pressed=true]{background:var(--ok);color:#03130c;border-color:var(--ok);font-weight:700}
 button.pk:disabled{opacity:.45;cursor:default}
+details{margin:8px 0}details li{margin:5px 0}summary{cursor:pointer}details a{color:#5fd6ee}
 textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:8px;font:inherit;font-size:13px;resize:vertical}
 .sum{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}
 .sum b{color:var(--ok)}
@@ -56,8 +57,21 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 </header>
 <main id="topics"></main>
 <script>
-/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], video (a silent clip that loops while it is on the screen, its poster the same name .webp), audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. most: this many variants may be picked (kept as a list, numbered instead of lettered). verb: the words on its buttons instead of [Pick, Picked]. small: small cards. swatch: [colour, colour]. Add a topic = add an entry (and its pictures under pics/). */
+/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], video (a silent clip that loops while it is on the screen, its poster the same name .webp), audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. most: this many variants may be picked (kept as a list, numbered instead of lettered). study: what was learned for it, [sentence, link, name of the source]. verb: the words on its buttons instead of [Pick, Picked]. small: small cards. swatch: [colour, colour]. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
+ {"id": "music5", "card": "#553", "name": "Music, version 2: it changes with what you do", "look": "Sound", "build": "In a fight", "q": "Three example flights of 2 minutes 48. You hear the same flight three times, each with its own music: 0:00 you gather ore, 0:44 an enemy notices you, 0:52 the fight, 1:12 it gets hard, 1:32 you have won, 1:52 you reach a station, 2:22 you fly into a dark system. In the game each change comes when it happens, not by the clock. Turn the sound down a little first. I made them without listening to them and checked them only by numbers: a fight is 4 to 5 decibels louder than gathering, and nothing starts suddenly. Please write below how often you want music at all: always, or with silence in between.",
+  "study": [
+   ["Nobody writes an hour of music. In No Man's Sky the music engine is, in the words of its maker, a better random player: recorded pieces, and rules that say what may sound when.","https://www.lacedrecords.com/blogs/blog/interview-hello-games-audio-director-on-the-sound-and-music-of-no-man-s-sky","Interview with Paul Weir"],
+   ["Loops of different lengths hardly ever meet in the same way again. Brian Eno made whole albums like that in the 1970s. Three quiet layers of 47, 51 and 53 seconds, as I plan them, start together again only after 35 hours.","https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports","Music for Airports"],
+   ["One steady low sound holds everything together, so parts can come and go above it. Ours is Breathing hall. All parts use the same five notes, so every mix of them fits.","https://cbgamedev.substack.com/p/010-designing-dynamic-game-music","Interview with the composer Pav Gekko"],
+   ["Music that repeats too much tires players and spoils their fun. That is a finding of a university study, not only a feeling.","https://etheses.whiterose.ac.uk/id/eprint/38684/","PhD thesis, University of York"],
+   ["Silence is part of it: music for thinking and exploring may fade to nothing now and then.","https://www.gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers","Article by the composer of Spyder and Sackboy"],
+   ["In a browser Unity can play many sounds at once, start them on time and change how loud each is, but it has no effects. So the echo of the hall has to be inside the files.","https://docs.unity3d.com/6000.3/Documentation/Manual/webgl-audio.html","Unity manual"]],
+  "slots": [{"id":"flight","label":"Pick one","once":true}], "variants": [
+   {"id":"a","name":"The hall wakes","audio":"a.wav","what":"Only air, no struck notes, as in Breathing hall. The hall breathes calmly while you gather.","build":"The same breath, twice as fast, over a slow heartbeat of air.","judge":"The quietest change. Closest to what you picked."},
+   {"id":"b","name":"The belt starts","audio":"b.wav","what":"The air of the hall, and now and then a single soft tone that swells and goes, never at the same time.","build":"The soft notes of Conveyor start to run, first far away, then close.","judge":"Recommended. It joins the two pieces you liked best, and you hear at once that something has begun."},
+   {"id":"c","name":"Somebody hums","audio":"c.wav","what":"The air of the hall, and now and then somebody hums one long note, far away.","build":"The humming stops. Slow low notes and a strong heartbeat.","judge":"The most feeling, and a little eerie. The humming may become too much after many hours."}
+  ]},
 ];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};
@@ -71,6 +85,7 @@ function build(){
  for(const t of TOPICS){
   const sec=el('section','topic');sec.id=t.id;
   sec.append(el('h2','',t.card+'  '+t.name),el('p','muted',t.q));
+  if(t.study){const d=el('details');d.append(el('summary','','What I learned, with the sources'));const u=el('ul');for(const [x,href,name] of t.study){const li=el('li','',x+' '),a=el('a','',name);a.href=href;a.target='_blank';a.rel='noopener';li.append(a);u.append(li);}d.append(u);sec.append(d);}
   const sum=el('div','sum');sum.id='sum-'+t.id;sec.append(sum);
   if(t.now){const n=pic(t,t.now);n.classList.add('now');sec.append(n);}
   for(const s of t.slots){
