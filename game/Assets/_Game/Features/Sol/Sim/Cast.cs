@@ -47,6 +47,8 @@ namespace GD.Features.Sol.Sim
         public string[] Stops { get; } = Array.Empty<string>();
         /// <summary>The key "near" (only for a crew; 0: <see cref="PilotTuning.Near"/>): killed, it comes back once the player is this many cells from its spot, for an enemy a mission needs close to a station.</summary>
         public float Near { get; }
+        /// <summary>The key "buds" (only for a crew; 0: none): a carrier. While it lives, the killed ones of its home come out of it again, one after this many seconds (<see cref="Npc.Bud"/>).</summary>
+        public float Buds { get; }
         public bool Friendly => Kind != CastKind.Crew;
         /// <summary>The foe's id: <see cref="Foe"/>, else the class.</summary>
         public string FoeId => Foe ?? Class;
@@ -74,6 +76,12 @@ namespace GD.Features.Sol.Sim
             {
                 Asleep = f.Bool("asleep");
                 if (Asleep && Kind != CastKind.Crew) throw f.Bad("asleep", $"is on a {kind}: only a crew sleeps");
+            }
+            if (f.Has("buds"))
+            {
+                Buds = f.Float("buds");
+                if (Kind != CastKind.Crew) throw f.Bad("buds", $"is on a {kind}: only a crew has it");
+                if (!(Buds >= 2 && Buds <= 120)) throw f.Bad("buds", $"is {Buds}, must be 2 to 120 seconds");
             }
             if (f.Has("near"))
             {

@@ -33,6 +33,8 @@ namespace GD.Core.Sim
         public bool Shut;
         /// <summary>It holds its fire: it hunts as ever, but no beam burns while this is set (Combat; the Listener while he listens). In the hash and the state only when set.</summary>
         public bool Holds;
+        /// <summary>Let out by another ship in a fight (an Oolm carrier): it fights as ever, but leaves no wreck and its kill pays nothing (Combat), or the carrier would be a mine of lode. In the hash and the state only when set.</summary>
+        public bool Bud;
         /// <summary>Ticks it still lies in pieces (0: whole). One that cannot be killed (the Hush) falls apart instead; Combat counts it down and then it is whole again. Until then it does nothing and nothing can aim at it. In the hash and the state only when set.</summary>
         public int Apart;
 
@@ -55,6 +57,7 @@ namespace GD.Core.Sim
             if (n.Shell) h = SimHash.Mix(h, 0x5E11UL);
             if (n.Shut) h = SimHash.Mix(h, 0x5407UL);
             if (n.Holds) h = SimHash.Mix(h, 0x401DUL);
+            if (n.Bud) h = SimHash.Mix(h, 0xB0DUL);
             if (n.Apart != 0) h = SimHash.Mix(h, 0xA9A4700000000UL | (uint)n.Apart);
             if (n.Steered) h = SimHash.Mix(SimHash.Mix(h, 0x57EE4UL), SimHash.Bits(n.Course));
             return n.Asleep ? SimHash.Mix(h, 0x51EEB5UL) : h;
@@ -72,6 +75,7 @@ namespace GD.Core.Sim
             if (n.Shell) e.Add("shell", Json.Of(true));
             if (n.Shut) e.Add("shut", Json.Of(true));
             if (n.Holds) e.Add("holds", Json.Of(true));
+            if (n.Bud) e.Add("bud", Json.Of(true));
             if (n.Steered) e.Add("steered", Json.Of(true));
             if (n.Apart != 0) e.Add("apart", Json.Of(n.Apart));
         }

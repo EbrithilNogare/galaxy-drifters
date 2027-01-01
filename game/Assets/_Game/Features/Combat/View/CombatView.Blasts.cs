@@ -51,6 +51,7 @@ namespace GD.Features.Combat.View
             var events = sim.Events.Items;
             for (int i = 0; i < events.Length; i++)
             {
+                if (events[i].Type == ShipEvents.Budded && view.Bodies.Of(events[i].Other) is { } carrier && carrier) effects.Tear(carrier.position, 6f, 14, sim.Tick, Gel.Torn);   // it bursts out of her gel
                 if (events[i].Type != Sim.Combat.Destroyed || events[i].Entity == view.Player) continue;   // the player's own: CombatView.Loss.cs
                 var model = view.Bodies.Of(events[i].Entity);
                 if (!model) continue;

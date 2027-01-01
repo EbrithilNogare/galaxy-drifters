@@ -260,6 +260,13 @@ namespace GD.Features.Combat.Sim
             var foe = world.Npcs.Has(id) ? world.Npcs.Get(id).FoeId : null;   // its wreck is of its class, its loot is its foe's
             var pos = world.Bodies.Get(id).Pos;
             if (foe != null && foes.TryGetValue(foe, out var lasting) && lasting.Mends > 0f) { FallApart(sim, id, lasting, pos); return; }   // nobody kills it: no wreck of a ship, no event of a kill, no pay
+            if (world.Npcs.Has(id) && world.Npcs.Get(id).Bud)   // let out by a carrier: no wreck, no pay
+            {
+                Unaim(world, id);
+                sim.Emit(new Event(Combat.Destroyed, id, 0, pos));
+                world.Destroy(id);
+                return;
+            }
             var wreck = world.Create();
             var size = t.WreckSize;
             if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;

@@ -22,6 +22,7 @@
   {"id": "wenna-worker", "class": "mili", "foe": "wenna_worker", "kind": "crew", "model": "wenna_worker"},
   {"id": "oolm-scout", "class": "micro", "foe": "oolm_scout", "kind": "crew", "model": "oolm_scout"},
   {"id": "oolm-warship", "class": "bigs", "foe": "oolm_warship", "kind": "crew", "model": "oolm_warship"},
+  {"id": "oolm-carrier", "class": "bigt", "foe": "oolm_carrier", "kind": "crew", "model": "oolm_carrier"},
   {"id": "umbra-scout", "class": "micro", "foe": "umbra_scout", "kind": "crew", "model": "umbra_scout"},
   {"id": "umbra-warship", "class": "bigs", "foe": "umbra_warship", "kind": "crew", "model": "umbra_warship"},
   {"id": "tesk-scout", "class": "micro", "foe": "tesk_scout", "kind": "crew", "model": "tesk_scout"},

@@ -119,7 +119,19 @@ namespace GD.Features.Sol.Sim
             {
                 if (r.Ship[i] != 0)
                 {
-                    if (!world.Alive(r.Ship[i])) { r.Ship[i] = 0; r.Back[i] = sim.Tick + respawnTicks; }
+                    if (!world.Alive(r.Ship[i])) { r.Ship[i] = 0; r.Back[i] = Carrier(world, r, i, out _) is > 0 and var wait ? Bud(r, i, sim.Tick, wait) : sim.Tick + respawnTicks; }
+                    continue;
+                }
+                if (r.Back[i] < 0)   // it comes out of its carrier
+                {
+                    if (sim.Tick < -r.Back[i]) continue;
+                    if (Carrier(world, r, i, out var carrier) == 0) { r.Back[i] = sim.Tick + respawnTicks; continue; }   // gone in the meantime
+                    r.Lives[i]++;
+                    var side = Callsigns.Seed(system.Id, BackList, i, r.Lives[i]);
+                    var angle = Callsigns.Next(ref side) * 2f * MathF.PI;
+                    r.Ship[i] = MakeMember(sim, i, world.Bodies.Get(carrier).Pos + new Vec2(MathF.Cos(angle), MathF.Sin(angle)) * BudOut, r.Lives[i]);
+                    world.Npcs.Get(r.Ship[i]).Bud = true;
+                    sim.Emit(new Event(ShipEvents.Budded, r.Ship[i], carrier, world.Bodies.Get(r.Ship[i]).Pos));
                     continue;
                 }
                 if (sim.Tick < r.Back[i] || (sim.Tick + i) % thinkTicks != 0 || homeOf[i] < 0 || homes[homeOf[i]] == null) continue;
@@ -129,6 +141,26 @@ namespace GD.Features.Sol.Sim
                 r.Lives[i]++;
                 r.Ship[i] = MakeMember(sim, i, at, r.Lives[i]);
             }
+        }
+
+        const float BudOut = 6f;   // cells from the middle of the carrier
+
+        /// <summary>The ticks between two that come out of the living carrier of that member's home (<see cref="CastMember.Buds"/>), 0: it has none, or is one itself.</summary>
+        int Carrier(World world, in Roster r, int member, out int ship)
+        {
+            ship = 0;
+            if (cast[member].Buds > 0f || cast[member].Kind != CastKind.Crew) return 0;
+            for (int j = 0; j < cast.Length; j++)
+                if (cast[j].Buds > 0f && homeOf[j] == homeOf[member] && r.Ship[j] != 0 && world.Alive(r.Ship[j])) { ship = r.Ship[j]; return Simulation.Ticks(cast[j].Buds); }
+            return 0;
+        }
+
+        /// <summary>When that member comes out, as the roster keeps it (below 0): one after the other, never two at once.</summary>
+        int Bud(in Roster r, int member, int now, int wait)
+        {
+            var last = now;
+            for (int j = 0; j < cast.Length; j++) if (homeOf[j] == homeOf[member] && r.Ship[j] == 0) last = Math.Max(last, -r.Back[j]);
+            return -(last + wait);
         }
 
         /// <summary>A near pilot or crew has arrived (or given up): it rests a while and picks its next point, a crew at a rock of its home (it mines there), else a point in its home.</summary>

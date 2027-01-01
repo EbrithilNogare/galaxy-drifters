@@ -130,6 +130,36 @@ namespace GD.Features.Combat.Editor
             });
         }
 
+        /// <summary>An Oolm carrier that lets its small ones out: out/unity/carrier.png and -phone.</summary>
+        [SnapshotShot(206)]
+        public static void Carrier(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = "lohun" });
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(3);
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: the game in Lohun has no HudView"); return; }
+            var sim = root.Driver.Sim;
+            sim.World.Ships.Get(1).Class = "max";   // the ship of that hour: a Nano would not live long enough for a picture
+            root.Driver.Step(2);
+            int carrier = Enumerable.Range(1, sim.World.NextId - 1).FirstOrDefault(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && sim.World.Npcs.Get(id).FoeId == "oolm_carrier");
+            if (carrier == 0) { Debug.LogError("Snapshot: no carrier in Lohun"); return; }
+            var here = sim.World.Bodies.Get(carrier).Pos + new Vec2(-30f, -6f);
+            HudShot.Crisp(() =>
+            {
+                Hold(root, here, 3);
+                foreach (var id in Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Npcs.Has(id) && sim.World.Bodies.Has(id) && sim.World.Npcs.Get(id).FoeId == "oolm_scout" && (sim.World.Bodies.Get(id).Pos - here).Length < 70f).Take(2).ToArray()) sim.World.Destroy(id);
+                sim.Send(new Command(Sim.Combat.Fire, carrier));
+                for (int i = 0; i < 15 * Simulation.TickRate && !sim.Events.Items.ToArray().Any(e => e.Type == ShipEvents.Budded); i++) Hold(root, here, 1);
+                Hold(root, here, 9);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "carrier");
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "carrier-phone");
+            });
+        }
+
         static List<int> Pack(Simulation sim, Vec2 at)
         {
             var ids = new List<int>();

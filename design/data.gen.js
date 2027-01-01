@@ -1911,6 +1911,13 @@ window.GDD_DATA = {
    "model": "oolm_warship"
   },
   {
+   "id": "oolm-carrier",
+   "class": "bigt",
+   "foe": "oolm_carrier",
+   "kind": "crew",
+   "model": "oolm_carrier"
+  },
+  {
    "id": "umbra-scout",
    "class": "micro",
    "foe": "umbra_scout",
@@ -2347,6 +2354,28 @@ window.GDD_DATA = {
     "steady": 0.5,
     "most": 0.6
    }
+  },
+  {
+   "id": "oolm_carrier",
+   "class": "bigt",
+   "name": "Oolm carrier",
+   "race": "oolm",
+   "warns": "Oolm: we are many. Put out your light.",
+   "color": "#c8d47a",
+   "hull": 1500,
+   "shield": 0,
+   "gel": 900,
+   "hides": true,
+   "dps": 60,
+   "antimatter": 2,
+   "guns": [
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.9,
+   "pack": "oolm",
+   "fights": "tesk"
   },
   {
    "id": "umbra_scout",
@@ -5923,6 +5952,26 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "oolm_carrier",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 6,
+     "max": 9
+    },
+    {
+     "resource": "core",
+     "min": 2,
+     "max": 4
+    },
+    {
+     "resource": "gel",
+     "min": 2,
+     "max": 2
+    }
+   ]
+  },
+  {
    "id": "umbra_scout",
    "drops": [
     {
@@ -6542,6 +6591,10 @@ window.GDD_DATA = {
     {
      "id": "oolm_warship",
      "text": "Oolm warship"
+    },
+    {
+     "id": "oolm_carrier",
+     "text": "Oolm carrier"
     },
     {
      "id": "oolm_scout",
@@ -19982,16 +20035,11 @@ window.GDD_DATA = {
      "home": "patrol-1"
     },
     {
-     "class": "bigs",
+     "class": "bigt",
      "kind": "crew",
-     "foe": "oolm_warship",
-     "home": "patrol-2"
-    },
-    {
-     "class": "bigs",
-     "kind": "crew",
-     "foe": "oolm_warship",
-     "home": "patrol-2"
+     "foe": "oolm_carrier",
+     "home": "patrol-2",
+     "buds": 6
     },
     {
      "class": "bigs",
@@ -20346,16 +20394,11 @@ window.GDD_DATA = {
      "home": "drift-east"
     },
     {
-     "class": "bigs",
+     "class": "bigt",
      "kind": "crew",
-     "foe": "oolm_warship",
-     "home": "patrol-1"
-    },
-    {
-     "class": "bigs",
-     "kind": "crew",
-     "foe": "oolm_warship",
-     "home": "patrol-1"
+     "foe": "oolm_carrier",
+     "home": "patrol-1",
+     "buds": 6
     },
     {
      "class": "bigs",
@@ -20382,6 +20425,12 @@ window.GDD_DATA = {
      "home": "patrol-1"
     },
     {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "patrol-1"
+    },
+    {
      "class": "bigs",
      "kind": "crew",
      "foe": "oolm_warship",
@@ -20424,10 +20473,11 @@ window.GDD_DATA = {
      "home": "patrol-2"
     },
     {
-     "class": "bigs",
+     "class": "bigt",
      "kind": "crew",
-     "foe": "oolm_warship",
-     "home": "patrol-3"
+     "foe": "oolm_carrier",
+     "home": "patrol-3",
+     "buds": 6
     },
     {
      "class": "bigs",
@@ -20816,16 +20866,11 @@ window.GDD_DATA = {
      "home": "patrol-2"
     },
     {
-     "class": "bigs",
+     "class": "bigt",
      "kind": "crew",
-     "foe": "oolm_warship",
-     "home": "patrol-3"
-    },
-    {
-     "class": "bigs",
-     "kind": "crew",
-     "foe": "oolm_warship",
-     "home": "patrol-3"
+     "foe": "oolm_carrier",
+     "home": "patrol-3",
+     "buds": 6
     },
     {
      "class": "bigs",
